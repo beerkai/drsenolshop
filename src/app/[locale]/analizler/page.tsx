@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import AnalysisReportGrid from '@/components/analizler/AnalysisReportGrid'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { getAnalysisReports } from '@/lib/analysis-reports'
-
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
+export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: 'Analizler · Dr. Şenol Shop',

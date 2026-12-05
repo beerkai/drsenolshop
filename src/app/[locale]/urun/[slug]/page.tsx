@@ -5,6 +5,7 @@ import Footer from '@/components/Footer'
 import ProductCard from '@/components/ProductCard'
 import ProductDetailClient from '@/components/product/ProductDetailClient'
 import { getProductBySlug, getProductsByCategory } from '@/lib/products'
+import { getSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import {
   getProductDescription,
   getProductMetaTitle,
@@ -13,9 +14,22 @@ import {
 } from '@/types'
 import { productDescriptionParagraphs } from '@/lib/product-description'
 import { productLd, breadcrumbLd, toJsonLdScript } from '@/lib/jsonld'
-import { getApprovedReviews, getReviewStats, getUserReview } from '@/lib/reviews'
-import { getCurrentCustomer } from '@/lib/customer-auth'
+import { getApprovedReviews, getReviewStats } from '@/lib/reviews'
 import ProductReviews from '@/components/product/ProductReviews'
+import ProductTrustPanel from '@/components/product/ProductTrustPanel'
+import { withCanonical } from '@/lib/seo'
+
+export const revalidate = 3600
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  if (!isSupabaseConfigured()) return []
+  const { data } = await getSupabase().from('products').select('slug').eq('is_active', true)
+  return (data ?? [])
+    .map((row) => row.slug)
+    .filter((slug): slug is string => typeof slug === 'string' && slug.length > 0)
+    .map((slug) => ({ slug }))
+}
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -24,11 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProductBySlug(slug)
   if (!product) return { title: 'Ürün Bulunamadı' }
   const image = getProductImage(product)
-  return {
+  return withCanonical(`/urun/${product.slug}`, {
     title: getProductMetaTitle(product),
     description: getProductMetaDescription(product),
-    openGraph: { images: image ? [{ url: image }] : [] },
-  }
+    openGraph: {
+      type: 'website',
+      images: image ? [{ url: image, alt: product.name }] : [],
+    },
+  })
 }
 
 export default async function UrunPage({ params }: Props) {
@@ -39,16 +56,14 @@ export default async function UrunPage({ params }: Props) {
   const description = getProductDescription(product)
   const descriptionParagraphs = productDescriptionParagraphs(description)
 
-  const [related, reviews, stats, me] = await Promise.all([
+  const [related, reviews, stats] = await Promise.all([
     product.category?.slug
       ? getProductsByCategory(product.category.slug, { limit: 4 })
       : Promise.resolve([]),
     getApprovedReviews(product.id, 20),
     getReviewStats(product.id),
-    getCurrentCustomer(),
   ])
   const relatedProducts = related.filter((p) => p.id !== product.id).slice(0, 3)
-  const userReview = me ? await getUserReview(product.id, me.user.id) : null
 
   const breadcrumbs: { label: string; href?: string }[] = [
     { label: 'Anasayfa', href: '/' },
@@ -80,6 +95,12 @@ export default async function UrunPage({ params }: Props) {
       />
       <main className="min-h-screen w-full bg-surface">
         <ProductDetailClient product={product} />
+
+        <ProductTrustPanel
+          labReportUrl={product.lab_report_url}
+          limitedBatchLabel={product.limited_batch_label}
+          originLocation={product.origin_location}
+        />
 
         {descriptionParagraphs.length > 0 && (
           <section className="w-full border-t border-hairline-light bg-surface-container-low ed-section-y">
@@ -127,10 +148,9 @@ export default async function UrunPage({ params }: Props) {
 
         <ProductReviews
           productId={product.id}
+          productPath={`/urun/${product.slug}`}
           reviews={reviews}
           stats={stats}
-          isLoggedIn={Boolean(me)}
-          userHasReview={Boolean(userReview)}
         />
 
         {relatedProducts.length > 0 && (
@@ -142,9 +162,12 @@ export default async function UrunPage({ params }: Props) {
                     Aynı Aileden
                   </span>
                   <h2 className="font-headline-lg text-headline-lg font-light text-on-surface">
-                    Benzer ürünler
+                    Aynı koleksiyondan
                   </h2>
                 </div>
+                <p className="max-w-sm font-body-sm text-body-sm text-on-surface-variant">
+                  Aynı kategorideki diğer kavanoz ve karışımlar.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">

@@ -15,8 +15,16 @@ interface ValidatedLine {
   image: string | null
   variantLabel: string | null
   unitPrice: number
+  listUnitPrice?: number
+  campaignLabel?: string | null
   taxRate: number
   quantity: number
+}
+interface CampaignInfo {
+  label: string
+  percent: number
+  endsAt: string
+  savings: number
 }
 interface Totals {
   subtotal: number
@@ -132,7 +140,12 @@ interface Props {
 export default function CheckoutClient({ prefill, paytrEnabled = false, bankTransferEnabled = false }: Props) {
   const router = useRouter()
   const { items, dispatch } = useCart()
-  const [validated, setValidated] = useState<{ lines: ValidatedLine[]; totals: Totals; shipping: ShippingInfo | null } | null>(null)
+  const [validated, setValidated] = useState<{
+    lines: ValidatedLine[]
+    totals: Totals
+    shipping: ShippingInfo | null
+    campaign: CampaignInfo | null
+  } | null>(null)
   const [validating, setValidating] = useState(true)
   const [validationError, setValidationError] = useState<string | null>(null)
   const [form, setForm] = useState<FormState>(() => buildInitial(prefill))
@@ -165,7 +178,12 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
       .then((r) => r.json())
       .then((data) => {
         if (data.ok) {
-          setValidated({ lines: data.lines, totals: data.totals, shipping: data.shipping ?? null })
+          setValidated({
+            lines: data.lines,
+            totals: data.totals,
+            shipping: data.shipping ?? null,
+            campaign: data.campaign ?? null,
+          })
         } else {
           setValidationError(data.message ?? 'Sepet doğrulanamadı')
         }
@@ -567,7 +585,11 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
                     </p>
                   )}
                   <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-on-surface-variant)', margin: 0 }}>
+                    {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
+                      <span style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
+                    ) : null}
                     {line.quantity} × {formatPrice(line.unitPrice)}
+                    {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
                   </p>
                 </div>
                 <div style={{ flexShrink: 0 }}>
@@ -580,6 +602,20 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
           </div>
 
           <div style={{ borderTop: '1px solid var(--color-hairline-light)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {validated.campaign && validated.campaign.savings > 0 ? (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
+                  <span>Kampanyasız</span>
+                  <span style={{ textDecoration: 'line-through' }}>
+                    {formatPrice(validated.totals.subtotal + validated.campaign.savings)}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-honey-amber)' }}>
+                  <span>{validated.campaign.label} %{validated.campaign.percent}</span>
+                  <span>-{formatPrice(validated.campaign.savings)}</span>
+                </div>
+              </>
+            ) : null}
             <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
               <span>Ara Toplam</span>
               <span>{formatPrice(validated.totals.subtotal)}</span>

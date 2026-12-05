@@ -5,6 +5,7 @@ interface ProductPriceRowProps {
     current: number
     original: number | null
     discount: number
+    campaignLabel?: string | null
   } | null
   placeholder?: string
   /** Kart alt satırı için kompakt görünüm */
@@ -42,16 +43,23 @@ export default function ProductPriceRow({
   const hasDiscount = price.original !== null && price.original > price.current && price.discount > 0
 
   return (
-    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
-      {price.original && price.original > price.current ? (
-        <span className={originalClass}>{formatPrice(price.original)}</span>
-      ) : null}
-      <span className={currentClass}>{formatPrice(price.current)}</span>
-      {showDiscountBadge && hasDiscount ? (
-        <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`} lang="en">
-          -%{price.discount}
+    <div className="flex flex-col gap-0.5" suppressHydrationWarning>
+      {price.campaignLabel ? (
+        <span className="font-label-spec text-[10px] uppercase tracking-[0.12em] text-honey-amber">
+          {price.campaignLabel}
         </span>
       ) : null}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
+        {price.original && price.original > price.current ? (
+          <span className={originalClass}>{formatPrice(price.original)}</span>
+        ) : null}
+        <span className={currentClass}>{formatPrice(price.current)}</span>
+        {showDiscountBadge && hasDiscount ? (
+          <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>
+            -%{price.discount}
+          </span>
+        ) : null}
+      </div>
     </div>
   )
 }

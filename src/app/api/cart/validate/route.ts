@@ -8,6 +8,7 @@ import { NextResponse } from 'next/server'
 import { validateCartItems, type ClientCartItem } from '@/lib/orders'
 import { calculateTotals } from '@/lib/cart-totals'
 import { getShippingConfig, calculateShipping } from '@/lib/site-settings'
+import { getCampaignConfig, isCampaignActive, roundMoney } from '@/lib/campaign'
 
 export async function POST(request: Request) {
   let body: unknown
@@ -35,11 +36,24 @@ export async function POST(request: Request) {
   const shippingConfig = await getShippingConfig()
   const shippingCost = calculateShipping(draft.subtotal, shippingConfig)
   const totals = calculateTotals(validated.lines, { shippingCost })
+  const campaign = isCampaignActive() ? getCampaignConfig() : null
+  const listSubtotal = roundMoney(
+    validated.lines.reduce((sum, line) => sum + line.listUnitPrice * line.quantity, 0),
+  )
+  const campaignSavings = campaign ? roundMoney(Math.max(0, listSubtotal - totals.subtotal)) : 0
 
   return NextResponse.json({
     ok: true,
     lines: validated.lines,
     totals,
+    campaign: campaign
+      ? {
+          label: campaign.label,
+          percent: campaign.percent,
+          endsAt: campaign.endsAt,
+          savings: campaignSavings,
+        }
+      : null,
     shipping: {
       flat_fee: shippingConfig.flat_fee,
       free_threshold: shippingConfig.free_threshold,

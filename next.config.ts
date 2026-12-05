@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
     ]
   },
   images: {
+    // Workers'ta istek başına görsel dönüştürme CPU yer. CF derlemesi
+    // NEXT_IMAGE_UNOPTIMIZED=1 ile hazır webp/CDN adresini olduğu gibi verir.
+    unoptimized: process.env.NEXT_IMAGE_UNOPTIMIZED === '1',
     remotePatterns: [
       {
         protocol: 'https',

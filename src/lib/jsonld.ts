@@ -6,7 +6,8 @@
 // ═══════════════════════════════════════════════════════════════
 
 import type { ProductWithRelations } from '@/types'
-import { getProductImage, getProductStartingPrice, getProductDescription } from '@/types'
+import { getProductImage, getProductStartingPrice, getProductDescription, isProductInStock } from '@/types'
+import { getCampaignConfig, isCampaignActive } from './campaign'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
 
@@ -67,18 +68,21 @@ export function productLd(product: ProductWithRelations): Record<string, unknown
   const image = getProductImage(product)
   const description = stripHtml(getProductDescription(product) || product.short_desc)
   const price = getProductStartingPrice(product)
-  const inStock = (product.stock_quantity ?? 0) > 0 ||
-    (product.variants ?? []).some((v) => (v.stock_quantity ?? 0) > 0)
+  const inStock = isProductInStock(product)
+  const campaign = isCampaignActive() ? getCampaignConfig() : null
+  const priceValidUntil = campaign ? campaign.endsAt.slice(0, 10) : undefined
 
   const offers: Record<string, unknown> = {
     '@type': 'Offer',
     url: `${SITE_URL}/urun/${product.slug}`,
     priceCurrency: 'TRY',
     price: (price?.current ?? 0).toFixed(2),
+    ...(priceValidUntil ? { priceValidUntil } : {}),
     availability: inStock
       ? 'https://schema.org/InStock'
       : 'https://schema.org/OutOfStock',
     seller: { '@id': `${SITE_URL}#organization` },
+    itemCondition: 'https://schema.org/NewCondition',
   }
 
   return {

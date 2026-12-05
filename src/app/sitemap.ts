@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { getSiteUrl } from '@/lib/site-url'
-import { listMirasJournalPosts } from '@/lib/miras-journal'
+import { listPublishedMirasJournalPosts } from '@/lib/miras-journal'
 
 const BASE_URL = getSiteUrl()
 
@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Marka sayfaları
     { url: `${BASE_URL}/hikaye`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE_URL}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
-    ...listMirasJournalPosts().map((p) => ({
+    ...listPublishedMirasJournalPosts().map((p) => ({
       url: `${BASE_URL}/blog/${p.slug}`,
       lastModified: new Date(p.publishedAt),
       changeFrequency: 'monthly' as const,

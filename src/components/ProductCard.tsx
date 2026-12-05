@@ -9,6 +9,7 @@ import { Link } from '@/i18n/navigation'
 import type { ProductWithRelations } from '@/types'
 import { useProductLabels } from '@/lib/product-labels-context'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
+import { stockScarcityLabel } from '@/lib/campaign'
 import {
   findDefaultVariant,
   getProductImages,
@@ -53,6 +54,10 @@ export default function ProductCard({
   const sizeLabel = hasSizeChoice && showcase && showcaseGrams ? getVariantLabel(showcase) : null
   const category = categoryOverride ?? product.category?.name ?? 'Koleksiyon'
   const inStock = isInStock(product)
+  const showcaseStock = showcase ? getVariantStock(showcase) : (product.stock_quantity ?? 0)
+  const scarcity =
+    showcaseStock > 0 ? stockScarcityLabel(showcaseStock, product.low_stock_threshold) : null
+  const limitedNote = product.limited_batch_label?.trim() || null
   const isDark = variant === 'dark'
 
   const shellClass = isDark
@@ -129,6 +134,14 @@ export default function ProductCard({
               ) : null}
             </div>
             <h3 className={titleClass}>{product.name}</h3>
+            {limitedNote ? (
+              <p className="mt-1 font-editorial-caption text-[11px] leading-snug text-honey-amber">{limitedNote}</p>
+            ) : null}
+            {scarcity ? (
+              <p className="mt-1 font-label-spec text-[10px] uppercase tracking-[0.08em] text-on-surface-variant">
+                {scarcity}
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-2 flex items-baseline justify-between gap-space-sm pt-3">

@@ -123,7 +123,14 @@ export async function proxy(request: NextRequest) {
   let pendingCookies: { name: string; value: string; options?: Parameters<NextResponse['cookies']['set']>[2] }[] = []
   let user: { email?: string | null } | null = null
 
-  if (supaUrl && anonKey) {
+  // Anonim vitrin isteğinde Supabase getUser() çağrılmaz. Workers ücretsiz
+  // planda her sayfa görüntüleme bir alt istek ve CPU harcamasın.
+  const needsSession =
+    isAdminPath(pathname) ||
+    pathname === '/admin/giris' ||
+    request.cookies.getAll().some((cookie) => cookie.name.startsWith('sb-') && cookie.name.includes('auth-token'))
+
+  if (supaUrl && anonKey && needsSession) {
     const supabase = createServerClient(supaUrl, anonKey, {
       cookies: {
         getAll() {
@@ -188,6 +195,12 @@ export async function proxy(request: NextRequest) {
   const response = skipsLocaleRouting ? NextResponse.next({ request }) : intlMiddleware(request)
 
   pendingCookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
+
+  if (!pathname.startsWith('/api/') && !pathname.startsWith('/admin') && !pathname.startsWith('/_next')) {
+    const canonicalPath = pathname === '/' ? '' : pathname
+    response.headers.set('Link', `<${getSiteUrl()}${canonicalPath}>; rel="canonical"`)
+  }
+
   return response
 }
 

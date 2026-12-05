@@ -11,6 +11,9 @@ import {
   GOLDYLIUM_CATALOG_ROOT_SLUG,
   isGoldyliumCatalogSlug,
 } from '@/lib/catalog-scope'
+import { withCanonical } from '@/lib/seo'
+
+export const revalidate = 3600
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -18,10 +21,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!category) {
     return { title: 'Kategori Bulunamadı · Dr. Şenol Shop' }
   }
-  return {
-    title: `${category.name} · Dr. Şenol Shop`,
-    description: category.description || `${category.name} koleksiyonu`,
-  }
+  const description =
+    category.meta_description ||
+    category.description ||
+    `${category.name}: laboratuvar analizli ham bal ve arı ürünleri.`
+  return withCanonical(`/kategori/${category.slug}`, {
+    title: category.meta_title || category.name,
+    description,
+  })
 }
 
 type SP = Promise<{ stock?: string; sort?: string }>

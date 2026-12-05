@@ -5,7 +5,7 @@
 // ─ Env eksikse isPaytrConfigured() false → checkout PayTR seçeneği gizler,
 //   /api/payments/paytr/* 503 döner
 // ─ Test modu yalnız önizlemede: PAYTR_TEST_MODE=1
-//   Canlı sitede (VERCEL_ENV=production) bu bayrak yok sayılır.
+//   Canlı sitede (VERCEL_ENV veya CLOUDFLARE_ENV=production) bu bayrak yok sayılır.
 //   test_mode=1, mağaza paneli canlı olsa bile sarı test şeridini açar.
 //
 // Referans: https://dev.paytr.com/iframe-api
@@ -24,8 +24,14 @@ export interface PaytrCredentials {
 }
 
 /** Canlı deploy'da her zaman kapalı. Önizlemede PAYTR_TEST_MODE=1 ile açılır. */
+export function isLiveDeploy(): boolean {
+  if (process.env.VERCEL_ENV === 'production') return true
+  if (process.env.CLOUDFLARE_ENV?.trim() === 'production') return true
+  return false
+}
+
 export function isPaytrTestMode(): boolean {
-  if (process.env.VERCEL_ENV === 'production') return false
+  if (isLiveDeploy()) return false
   return process.env.PAYTR_TEST_MODE?.trim() === '1'
 }
 
@@ -86,6 +92,8 @@ export async function paytrInitToken(input: InitInput): Promise<PaytrInitResult 
 
   const merchant_oid = input.order.order_number.replace(/[^a-zA-Z0-9]/g, '') // PayTR alphanumeric
   const email = input.order.customer_email
+  // total_amount, createOrder içinde kampanyalı birim fiyatlardan hesaplanır.
+  // Sepet (user_basket) aynı unit_price snapshot'ını kullanır; tutarlar birbirine uyar.
   const payment_amount = String(Math.round(input.order.total_amount * 100)) // kuruş
   const user_name = input.order.customer_name
   const user_phone = input.order.customer_phone || '0000000000'

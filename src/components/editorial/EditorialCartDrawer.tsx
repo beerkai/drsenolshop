@@ -15,9 +15,11 @@ import { Link } from '@/i18n/navigation'
 import { MAX_CUSTOMER_ORDER_QTY, useCart } from '@/lib/cart-context'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 import { formatPrice } from '@/types'
+import { getCampaignConfig, isCampaignActive } from '@/lib/campaign'
 
 export default function EditorialCartDrawer() {
   const { items, dispatch, isOpen, closeCart, itemCount, subtotal } = useCart()
+  const campaign = isCampaignActive() ? getCampaignConfig() : null
 
   // ESC ile kapat + body scroll kilidi
   useEffect(() => {
@@ -180,6 +182,12 @@ export default function EditorialCartDrawer() {
                 {formatPrice(subtotal)}
               </span>
             </div>
+
+            {campaign ? (
+              <p className="mb-space-sm font-label-spec text-[10px] uppercase tracking-[0.12em] text-honey-amber">
+                {campaign.label} %{campaign.percent} fiyatlara uygulandı
+              </p>
+            ) : null}
 
             <p className="mb-space-md font-editorial-caption text-editorial-caption text-on-surface-variant">
               {formatPrice(SHIPPING_FREE_THRESHOLD)} ve üzeri siparişlerde kargo ücretsizdir. Altında kargo {formatPrice(SHIPPING_FLAT_FEE)}.

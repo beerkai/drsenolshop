@@ -183,6 +183,16 @@ function asArray<T>(value: unknown, fallback: T[]): T[] {
   return Array.isArray(value) ? (value as T[]) : fallback
 }
 
+const LEGACY_SCARCITY_NOTES = new Set(['Sınırlı Dolum', 'Limited Batch'])
+
+/** Eski varsayılan "sınırlı dolum" her üründe kıtlık iddiasıydı. Gerçek not ürün alanındadır. */
+function sanitizeProductLabels(labels: ProductLabels): ProductLabels {
+  if (LEGACY_SCARCITY_NOTES.has(labels.variantNote.trim())) {
+    return { ...labels, variantNote: defaultProductLabels.variantNote }
+  }
+  return labels
+}
+
 function merge(stored: Partial<HomeContent> | null): HomeContent {
   if (!stored) return defaultHomeContent
   const d = defaultHomeContent
@@ -268,7 +278,7 @@ function merge(stored: Partial<HomeContent> | null): HomeContent {
         productIds: asArray(stored.curated?.signature?.productIds, d.curated.signature.productIds),
       },
     },
-    productLabels: { ...d.productLabels, ...(stored.productLabels ?? {}) },
+    productLabels: sanitizeProductLabels({ ...d.productLabels, ...(stored.productLabels ?? {}) }),
   }
   return normalizeLegacyCopy(restoreEditorialImageDefaults(merged))
 }

@@ -3,6 +3,7 @@
 // Mevcut ikas legacy kolonlarını + yeni v0.2.0 kolonlarını destekler
 // ═══════════════════════════════════════════════════════════════
 
+import { withCampaign, type PriceQuote } from '@/lib/campaign'
 import { getImageUrl } from '@/lib/images'
 
 // ───────────────────────────────────────────────────────────────
@@ -119,6 +120,8 @@ export interface Product {
   meta_description: string | null
   view_count: number | null
   sale_count: number | null
+  /** Sahip yazar. Boşsa vitrinde sınırlı parti cümlesi gösterilmez. */
+  limited_batch_label: string | null
   /** Katalog sıralaması — admin ürün yöneticisinden yönetilir (0018) */
   display_order: number | null
   /** Koleksiyon: En Yeni Hasat sırası (0024) */
@@ -389,31 +392,34 @@ export function getVariantStock(variant: ProductVariant): number {
 }
 
 /**
- * Varyant fiyat çözümlemesi — yalnızca gerçek indirim (`discount_price < price`).
- * compare_price (0019 backfill dahil) vitrinde indirim rozeti oluşturmaz.
+ * Varyant fiyatı. Önce gerçek indirim (`discount_price < price`);
+ * compare_price vitrinde rozet oluşturmaz. Aktif kampanya, o satış
+ * fiyatının üstüne biner ve çizili fiyat kampanyasız tutardır.
  */
-export function getVariantPrice(variant: ProductVariant): {
-  current: number
-  original: number | null
-  discount: number
-} {
+export function getVariantPrice(variant: ProductVariant, now = Date.now()): PriceQuote {
   const price = toFiniteNumber(variant.price, 0)
   const dpRaw = variant.discount_price
   const dp = dpRaw !== null && dpRaw !== undefined ? toFiniteNumber(dpRaw, NaN) : NaN
 
   if (!Number.isNaN(dp) && price > 0 && dp < price) {
-    return {
-      current: dp,
-      original: price,
-      discount: Math.round(((price - dp) / price) * 100),
-    }
+    return withCampaign(
+      {
+        current: dp,
+        original: price,
+        discount: Math.round(((price - dp) / price) * 100),
+      },
+      now,
+    )
   }
 
-  return {
-    current: price,
-    original: null,
-    discount: 0,
-  }
+  return withCampaign(
+    {
+      current: price,
+      original: null,
+      discount: 0,
+    },
+    now,
+  )
 }
 
 /** Etiket veya weight_grams içinden gramaj (355, 850, 1500) */
@@ -460,11 +466,7 @@ export function findDefaultVariant(variants: ProductVariant[]): ProductVariant |
 }
 
 /** Ürün listeleme fiyatı: varsayılan varyant veya base_price/compare_price */
-export function getProductStartingPrice(product: ProductWithRelations): {
-  current: number
-  original: number | null
-  discount: number
-} | null {
+export function getProductStartingPrice(product: ProductWithRelations, now = Date.now()): PriceQuote | null {
   const variants = product.variants
   if (!variants || variants.length === 0) {
     const baseRaw = product.base_price
@@ -472,11 +474,14 @@ export function getProductStartingPrice(product: ProductWithRelations): {
     const base = toFiniteNumber(baseRaw, NaN)
     if (Number.isNaN(base)) return null
 
-    return {
-      current: base,
-      original: null,
-      discount: 0,
-    }
+    return withCampaign(
+      {
+        current: base,
+        original: null,
+        discount: 0,
+      },
+      now,
+    )
   }
 
   const defaultVar = findDefaultVariant(variants)

@@ -13,6 +13,7 @@ import { getShippingConfig, calculateShipping, getBankInfo } from './site-settin
 import { validateCoupon, incrementCouponUsage } from './coupons'
 import { retryWithoutMissingColumns } from './order-schema-fallback'
 import { MAX_CUSTOMER_ORDER_QTY } from './order-qty'
+import { campaignUnitPrice } from './campaign'
 import {
   findDefaultVariant,
   getVariantPrice,
@@ -102,13 +103,21 @@ export async function validateCartItems(
     let stock: number
     let variantLabel: string | null = null
 
+    let listUnitPrice = 0
+    let campaignLabel: string | null = null
+
     if (variant) {
       const pd = getVariantPrice(variant)
       unitPrice = pd.current
+      listUnitPrice = pd.original && pd.original > pd.current ? pd.original : pd.current
+      campaignLabel = pd.campaignLabel
       stock = getVariantStock(variant)
       variantLabel = getVariantLabel(variant)
     } else {
-      unitPrice = product.base_price ?? 0
+      const pd = campaignUnitPrice(product.base_price ?? 0)
+      unitPrice = pd.current
+      listUnitPrice = pd.original && pd.original > pd.current ? pd.original : pd.current
+      campaignLabel = pd.campaignLabel
       stock = product.stock_quantity ?? 0
     }
 
@@ -135,6 +144,8 @@ export async function validateCartItems(
       image: getProductImage(product),
       variantLabel,
       unitPrice,
+      listUnitPrice,
+      campaignLabel,
       taxRate: Number(product.tax_rate ?? 0),
       quantity: item.quantity,
     })

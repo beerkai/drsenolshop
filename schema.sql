@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   stock_quantity INTEGER,
   low_stock_threshold INTEGER,
   lab_report_url TEXT,
+  limited_batch_label TEXT,
   lot_number TEXT,
   harvest_date DATE,
   origin_location TEXT,

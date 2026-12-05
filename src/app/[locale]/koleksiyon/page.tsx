@@ -7,11 +7,14 @@ import { getProducts } from '@/lib/products'
 import { getCategoryWithProductCount } from '@/lib/categories'
 import { parseGridSort } from '@/lib/catalog-sort'
 import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata = {
-  title: 'Koleksiyon · Dr. Şenol Shop',
-  description: 'Ham bal, arı ürünleri ve Goldylium: tüm ürünlerimiz.',
-}
+export const revalidate = 3600
+
+export const metadata = withCanonical('/koleksiyon', {
+  title: 'Koleksiyon',
+  description: 'Ham bal, Superblend karışımları ve Goldylium: tüm ürünler.',
+})
 
 type SP = Promise<{ stock?: string; sort?: string }>
 

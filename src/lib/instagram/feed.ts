@@ -320,6 +320,9 @@ function toPublicPost(post: InstagramFeedPost): InstagramFeedPost {
 
 /** Son 6 gönderi. Instagram engellerse boş dizi — çağıran CMS karolarını gösterir. */
 export async function getInstagramFeedPosts(): Promise<InstagramFeedPost[]> {
+  // Workers ücretsiz planda HTML ayrıştırması 10 ms CPU'yu aşabilir.
+  // SKIP_INSTAGRAM_FETCH=1 iken anasayfa CMS karolarına düşer.
+  if (process.env.SKIP_INSTAGRAM_FETCH?.trim() === '1') return []
   try {
     const posts = await cachedInstagramFeed()
     return posts.map(toPublicPost)
