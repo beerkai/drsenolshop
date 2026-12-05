@@ -16,8 +16,8 @@ export interface BannerAsset {
 const BANNERS = {
   xmasHeroDesktop: '/banners/xmas-hero-desktop_1920x800_1864.webp',
   xmasHeroMobile: '/banners/xmas-hero-mobile_1080x1350_fdfb.webp',
-  homeHeroDesktop: '/banners/home-hero-desktop_1920x800_4f50.webp',
-  homeHeroMobile: '/banners/home-hero-mobile_1080x1350_3744.webp',
+  homeHeroDesktop: '/banners/home-hero-v2b-desktop_1920x800.webp',
+  homeHeroMobile: '/banners/home-hero-v2b-mobile_1080x1350.webp',
   seckiGift: '/banners/xmas-yeni-yil-seckisi-gift_1600x1200_b04f.webp',
   categoryHamBal: '/banners/category-ham-bal_1600x500_28d1.webp',
   categorySuperblend: '/banners/category-superblend_1600x500_0228.webp',
