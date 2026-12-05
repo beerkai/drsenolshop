@@ -7,6 +7,8 @@
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { getEditorialImageUrl } from '@/lib/images'
+import { isSeasonalThemeActive } from '@/lib/campaign'
+import { isPublicBannerSrc } from '@/lib/seasonal-banners'
 import type { HeroProps } from '@/types/hero'
 
 function cx(...parts: (string | false | undefined)[]) {
@@ -51,6 +53,9 @@ export default function Hero({
   const mobileImage = imageMobile ?? image
   const desktopSrc = getEditorialImageUrl(image.src)
   const mobileSrc = getEditorialImageUrl(mobileImage.src)
+  const photoBanner = isPublicBannerSrc(desktopSrc) || isPublicBannerSrc(mobileSrc)
+  const desktopDims = photoBanner ? { width: 1920, height: 800 } : null
+  const mobileDims = photoBanner ? { width: 1080, height: 1350 } : null
 
   return (
     <section
@@ -65,33 +70,51 @@ export default function Hero({
       aria-label={title}
     >
       {/* Arka plan görseli */}
-      <div className="absolute inset-0 z-0 overflow-hidden lg:opacity-80 lg:mix-blend-luminosity">
+      <div
+        className={cx(
+          'absolute inset-0 z-0 overflow-hidden',
+          !photoBanner && 'lg:opacity-80 lg:mix-blend-luminosity',
+        )}
+      >
         <Image
           src={mobileSrc}
           alt={mobileImage.alt}
+          width={mobileDims?.width ?? 1080}
+          height={mobileDims?.height ?? 1350}
           fill
           priority
+          fetchPriority="high"
           sizes="100vw"
           className="object-cover object-center scale-[1.02] lg:hidden"
         />
         <Image
           src={desktopSrc}
           alt={image.alt}
+          width={desktopDims?.width ?? 1920}
+          height={desktopDims?.height ?? 800}
           fill
           priority
+          fetchPriority="high"
           sizes="100vw"
-          className="hidden object-cover object-center lg:block"
+          className="hidden object-cover object-[center_right] lg:block"
         />
       </div>
 
-      {/* Gradyan — mobil / masaüstü Stitch opaklıkları */}
+      {/* Gradyan — metin sol / üstte kontrast */}
       <div
         className={cx(
           'pointer-events-none absolute inset-0 z-10',
-          'bg-gradient-to-t from-charcoal-pure/90 via-charcoal-pure/30 to-transparent',
-          'lg:from-charcoal-pure/95 lg:via-charcoal-pure/40',
+          'bg-gradient-to-t from-charcoal-pure/92 via-charcoal-pure/35 to-charcoal-pure/55',
+          'lg:bg-gradient-to-r lg:from-charcoal-pure/92 lg:via-charcoal-pure/50 lg:to-transparent',
         )}
       />
+
+      {isSeasonalThemeActive() ? (
+        <div className="ed-hero-snow" aria-hidden>
+          <span />
+          <span />
+        </div>
+      ) : null}
 
       {/* Mobil: provenance rozeti */}
       {mobile?.badge ? (

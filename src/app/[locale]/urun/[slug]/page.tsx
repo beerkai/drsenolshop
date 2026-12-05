@@ -24,7 +24,10 @@ export const dynamic = 'force-static'
 export const dynamicParams = true
 
 export async function generateStaticParams() {
-  if (!isSupabaseConfigured()) return []
+  if (!isSupabaseConfigured()) {
+    const { listFallbackProductSlugs } = await import('@/lib/catalog-fallback')
+    return listFallbackProductSlugs().map((slug) => ({ slug }))
+  }
   const { data } = await getSupabase().from('products').select('slug').eq('is_active', true)
   return (data ?? [])
     .map((row) => row.slug)

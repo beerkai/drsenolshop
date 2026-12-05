@@ -1,4 +1,4 @@
-// Kampanya / bundle slug listeleri (env ile override)
+// Sezon / kampanya env listeleri — slug başına virgülle
 
 function readEnv(name: string): string | undefined {
   const v = process.env[name]?.trim()
@@ -15,8 +15,13 @@ export function parseSlugListFromEnv(envName: string, defaults: string[]): strin
   return items.length > 0 ? items : [...defaults]
 }
 
+const DEFAULT_SECKI_EXCLUDE = ['wild-saffron-blend']
 const DEFAULT_CAMPAIGN_EXCLUDE = ['signature-collection-6-in-1']
 const DEFAULT_BUNDLE_SLUGS = ['signature-collection-6-in-1']
+
+export function getSeckiExcludeSlugs(): string[] {
+  return parseSlugListFromEnv('NEXT_PUBLIC_SECKI_EXCLUDE_SLUGS', DEFAULT_SECKI_EXCLUDE)
+}
 
 export function getCampaignExcludeSlugs(): string[] {
   return parseSlugListFromEnv('NEXT_PUBLIC_CAMPAIGN_EXCLUDE_SLUGS', DEFAULT_CAMPAIGN_EXCLUDE)

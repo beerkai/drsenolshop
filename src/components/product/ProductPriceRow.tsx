@@ -1,5 +1,7 @@
 import { formatPrice } from '@/types'
 
+const SET_BUNDLE_BADGE = '%25 set avantajı'
+
 interface ProductPriceRowProps {
   price: {
     current: number
@@ -45,6 +47,12 @@ export default function ProductPriceRow({
       : 'font-label-spec text-[9px] uppercase tracking-wider text-charcoal-pure'
 
   const hasDiscount = price.original !== null && price.original > price.current && price.discount > 0
+  const separateTotal =
+    separatePurchaseTotal !== null && separatePurchaseTotal !== undefined && separatePurchaseTotal > 0
+      ? separatePurchaseTotal
+      : isSetBundle && price.original && price.original > price.current
+        ? price.original
+        : null
 
   return (
     <div className="flex flex-col gap-0.5" suppressHydrationWarning>
@@ -59,7 +67,7 @@ export default function ProductPriceRow({
         ) : null}
         <span className={currentClass}>{formatPrice(price.current)}</span>
         {showDiscountBadge && isSetBundle && hasDiscount ? (
-          <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>%25 set avantajı</span>
+          <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>{SET_BUNDLE_BADGE}</span>
         ) : null}
         {showDiscountBadge && hasDiscount && !isSetBundle ? (
           <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>
@@ -67,9 +75,9 @@ export default function ProductPriceRow({
           </span>
         ) : null}
       </div>
-      {isSetBundle && separatePurchaseTotal ? (
+      {isSetBundle && separateTotal ? (
         <span className="font-body-sm text-body-sm text-on-surface-variant">
-          Ayrı ayrı alsanız {formatPrice(separatePurchaseTotal)}
+          Ayrı ayrı alsanız {formatPrice(separateTotal)}
         </span>
       ) : null}
     </div>

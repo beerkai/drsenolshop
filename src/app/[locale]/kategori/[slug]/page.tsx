@@ -87,6 +87,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           description={category.description || undefined}
           totalProducts={total}
           titleLang={isEnglishCategory ? 'en' : 'tr'}
+          categorySlug={category.slug}
         />
         <Suspense fallback={<div className="min-h-[400px] bg-surface" aria-hidden />}>
           <CategoryPageClient
