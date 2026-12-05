@@ -65,7 +65,7 @@ export default function ProductDetailClient({
   const thumbStripRef = useRef<HTMLDivElement>(null)
 
   const selectedVariant = variants.find((v) => v.id === selectedVariantId) ?? defaultVar ?? null
-  const priceData = selectedVariant ? getVariantPrice(selectedVariant) : null
+  const priceData = selectedVariant ? getVariantPrice(selectedVariant, Date.now(), product.slug) : null
   const basePrice = product.base_price ?? 0
   const currentPrice = priceData?.current ?? (basePrice > 0 ? basePrice : 0)
   const stock = selectedVariant ? getVariantStock(selectedVariant) : (product.stock_quantity ?? 0)
@@ -529,6 +529,8 @@ export default function ProductDetailClient({
                       : null
                   }
                   size="card"
+                  isSetBundle={priceData?.isSetBundle}
+                  separatePurchaseTotal={priceData?.separatePurchaseTotal}
                 />
                 <span className="font-editorial-caption text-editorial-caption uppercase text-on-surface-variant">
                   KDV Dahil
@@ -686,6 +688,8 @@ export default function ProductDetailClient({
                   : null
               }
               size="inline"
+              isSetBundle={priceData?.isSetBundle}
+              separatePurchaseTotal={priceData?.separatePurchaseTotal}
             />
           </div>
           <button

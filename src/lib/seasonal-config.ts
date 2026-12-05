@@ -1,0 +1,37 @@
+// Kampanya / bundle slug listeleri (env ile override)
+
+function readEnv(name: string): string | undefined {
+  const v = process.env[name]?.trim()
+  return v ? v : undefined
+}
+
+export function parseSlugListFromEnv(envName: string, defaults: string[]): string[] {
+  const raw = readEnv(envName)
+  if (!raw) return [...defaults]
+  const items = raw
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+  return items.length > 0 ? items : [...defaults]
+}
+
+const DEFAULT_CAMPAIGN_EXCLUDE = ['signature-collection-6-in-1']
+const DEFAULT_BUNDLE_SLUGS = ['signature-collection-6-in-1']
+
+export function getCampaignExcludeSlugs(): string[] {
+  return parseSlugListFromEnv('NEXT_PUBLIC_CAMPAIGN_EXCLUDE_SLUGS', DEFAULT_CAMPAIGN_EXCLUDE)
+}
+
+export function getBundleProductSlugs(): string[] {
+  return parseSlugListFromEnv('NEXT_PUBLIC_BUNDLE_SLUGS', DEFAULT_BUNDLE_SLUGS)
+}
+
+export function isCampaignExcludedSlug(slug: string | null | undefined): boolean {
+  if (!slug) return false
+  return getCampaignExcludeSlugs().includes(slug.trim().toLowerCase())
+}
+
+export function isBundleProductSlug(slug: string | null | undefined): boolean {
+  if (!slug) return false
+  return getBundleProductSlugs().includes(slug.trim().toLowerCase())
+}

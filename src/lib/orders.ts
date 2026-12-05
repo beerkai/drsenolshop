@@ -107,14 +107,14 @@ export async function validateCartItems(
     let campaignLabel: string | null = null
 
     if (variant) {
-      const pd = getVariantPrice(variant)
+      const pd = getVariantPrice(variant, Date.now(), product.slug)
       unitPrice = pd.current
       listUnitPrice = pd.original && pd.original > pd.current ? pd.original : pd.current
       campaignLabel = pd.campaignLabel
       stock = getVariantStock(variant)
       variantLabel = getVariantLabel(variant)
     } else {
-      const pd = campaignUnitPrice(product.base_price ?? 0)
+      const pd = campaignUnitPrice(product.base_price ?? 0, Date.now(), product.slug)
       unitPrice = pd.current
       listUnitPrice = pd.original && pd.original > pd.current ? pd.original : pd.current
       campaignLabel = pd.campaignLabel

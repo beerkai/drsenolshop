@@ -155,7 +155,12 @@ export default function ProductCard({
                   {sizeLabel}
                 </p>
               ) : null}
-              <ProductPriceRow price={price} placeholder={labels.variantPricePlaceholder} />
+              <ProductPriceRow
+                price={price}
+                placeholder={labels.variantPricePlaceholder}
+                isSetBundle={price?.isSetBundle}
+                separatePurchaseTotal={price?.separatePurchaseTotal}
+              />
             </div>
             {footnote ? (
               <span

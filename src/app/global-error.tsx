@@ -1,6 +1,6 @@
 'use client'
 
-import * as Sentry from '@sentry/nextjs'
+import { captureException } from '@/lib/sentry-stub'
 import { useEffect } from 'react'
 
 // Next.js global error boundary — root layout dahil tüm hatalar burada.
@@ -14,7 +14,7 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
-    Sentry.captureException(error)
+    captureException(error)
   }, [error])
 
   return (

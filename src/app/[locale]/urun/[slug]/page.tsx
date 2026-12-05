@@ -20,6 +20,7 @@ import ProductTrustPanel from '@/components/product/ProductTrustPanel'
 import { withCanonical } from '@/lib/seo'
 
 export const revalidate = 3600
+export const dynamic = 'force-static'
 export const dynamicParams = true
 
 export async function generateStaticParams() {

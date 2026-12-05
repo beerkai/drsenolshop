@@ -1,19 +1,50 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const disableSentry = process.env.DISABLE_SENTRY === "1";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ['pg'],
+  serverExternalPackages: ['pg', 'sharp'],
+  turbopack: disableSentry
+    ? {
+        resolveAlias: {
+          '@sentry/nextjs': './src/lib/sentry-stub.ts',
+        },
+      }
+    : undefined,
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
+  webpack: (config) => {
+    if (disableSentry) {
+      config.resolve ??= {}
+      config.resolve.alias ??= {}
+      const stub = path.join(projectRoot, 'src/lib/sentry-stub.ts')
+      config.resolve.alias['@sentry/nextjs'] = stub
+    }
+    return config
+  },
   outputFileTracingIncludes: {
     '/api/health/orders-schema': [
       './supabase/migrations/0016_paytr_order_metadata.sql',
       './supabase/migrations/0017_stock_movement.sql',
     ],
   },
+  // Workers worker.gz limit — mağaza runtime'da pg/sharp kullanılmıyor (health DDL ayrı host).
+  outputFileTracingExcludes: {
+    '/**': ['node_modules/pg/**', 'node_modules/pg-native/**', 'node_modules/sharp/**'],
+  },
   async redirects() {
     return [
       { source: '/analiz-raporlari', destination: '/analizler', permanent: true },
       { source: '/hikaye/:slug', destination: '/blog/:slug', permanent: true },
+      { source: '/sepet', destination: '/', permanent: false },
+      { source: '/tr/sepet', destination: '/tr', permanent: false },
+      { source: '/en/sepet', destination: '/en', permanent: false },
     ]
   },
   async headers() {
@@ -63,16 +94,18 @@ const nextConfig: NextConfig = {
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-// Sentry wrapper — env yoksa zaten init etmiyor (no-op).
-// SENTRY_AUTH_TOKEN tanımlı değilse source-map upload skip edilir.
-export default withSentryConfig(withNextIntl(nextConfig), {
-  silent: true,
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN,
-  widenClientFileUpload: true,
-  reactComponentAnnotation: { enabled: false },
-  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
-  disableLogger: true,
-  automaticVercelMonitors: false,
-});
+const app = withNextIntl(nextConfig);
+
+export default disableSentry
+  ? app
+  : withSentryConfig(app, {
+      silent: true,
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      widenClientFileUpload: true,
+      reactComponentAnnotation: { enabled: false },
+      sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+      disableLogger: true,
+      automaticVercelMonitors: false,
+    });

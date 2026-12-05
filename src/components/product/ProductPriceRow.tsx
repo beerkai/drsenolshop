@@ -12,6 +12,8 @@ interface ProductPriceRowProps {
   size?: 'card' | 'inline'
   /** -%15 rozeti */
   showDiscountBadge?: boolean
+  isSetBundle?: boolean
+  separatePurchaseTotal?: number | null
 }
 
 export default function ProductPriceRow({
@@ -19,6 +21,8 @@ export default function ProductPriceRow({
   placeholder,
   size = 'card',
   showDiscountBadge = true,
+  isSetBundle = false,
+  separatePurchaseTotal = null,
 }: ProductPriceRowProps) {
   if (!price || price.current <= 0) {
     if (!placeholder) return null
@@ -54,12 +58,20 @@ export default function ProductPriceRow({
           <span className={originalClass}>{formatPrice(price.original)}</span>
         ) : null}
         <span className={currentClass}>{formatPrice(price.current)}</span>
-        {showDiscountBadge && hasDiscount ? (
+        {showDiscountBadge && isSetBundle && hasDiscount ? (
+          <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>%25 set avantajı</span>
+        ) : null}
+        {showDiscountBadge && hasDiscount && !isSetBundle ? (
           <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>
             -%{price.discount}
           </span>
         ) : null}
       </div>
+      {isSetBundle && separatePurchaseTotal ? (
+        <span className="font-body-sm text-body-sm text-on-surface-variant">
+          Ayrı ayrı alsanız {formatPrice(separatePurchaseTotal)}
+        </span>
+      ) : null}
     </div>
   )
 }

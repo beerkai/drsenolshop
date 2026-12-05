@@ -1,22 +1,22 @@
 // ═══════════════════════════════════════════════════════════════
-// Yılbaşı kampanyası — tek kaynak
-// ─ Yüzde, başlangıç ve bitiş env ile değişir; varsayılan bitiş
-//   31 Aralık 2026 23:59:59 Europe/Istanbul (Türkiye UTC+3, DST yok).
-// ─ Süre dolunca isCampaignActive false döner; fiyatlar kendiliğinden
-//   liste/indirimli satış fiyatına döner. Sayaç bu tarihe akar, sıfırlanmaz.
-// ─ NEXT_PUBLIC_* çünkü vitrin (client) ve sipariş (server) aynı pencereyi okur.
+// Yılbaşı kampanyası — tek kaynak (vitrin + sipariş + PayTR)
+// Aktifken: effective = min(discount_price ?? price, round2(price × (1−%)))
+// Kampanya asla ikinci indirim katmanı değildir; DB'deki 0,85 ile üst üste binmez.
+// Paket / exclude slug: yalnızca kendi discount_price.
 // ═══════════════════════════════════════════════════════════════
+
+import {
+  getCampaignExcludeSlugs,
+  isBundleProductSlug,
+  isCampaignExcludedSlug,
+} from '@/lib/seasonal-config'
 
 export interface CampaignConfig {
   id: string
-  /** Vitrinde görünen ad. Varsayılan: Yılbaşı indirimi */
   label: string
-  /** 0–90. 0 kampanyayı kapatır. */
   percent: number
-  /** ISO 8601, ofsetli. */
   startsAt: string
   endsAt: string
-  /** Stok bu sayının altındaysa (ve ürün eşiği yoksa) "Son N adet". */
   lowStockThreshold: number
 }
 
@@ -25,6 +25,8 @@ export interface PriceQuote {
   original: number | null
   discount: number
   campaignLabel: string | null
+  isSetBundle?: boolean
+  separatePurchaseTotal?: number | null
 }
 
 const DEFAULTS: CampaignConfig = {
@@ -76,61 +78,110 @@ export function getCampaignConfig(): CampaignConfig {
   }
 }
 
-export function isCampaignActive(now = Date.now(), config = getCampaignConfig()): boolean {
-  if (config.percent <= 0) return false
+export function isCampaignWindow(now = Date.now(), config = getCampaignConfig()): boolean {
   const start = Date.parse(config.startsAt)
   const end = Date.parse(config.endsAt)
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return false
   return now >= start && now <= end
 }
 
+export function isCampaignActive(now = Date.now(), config = getCampaignConfig()): boolean {
+  if (config.percent <= 0) return false
+  return isCampaignWindow(now, config)
+}
+
 export function roundMoney(amount: number): number {
   return Math.round(amount * 100) / 100
 }
 
-/**
- * Kampanya, o anki satış fiyatının üstüne biner (varsa discount_price).
- * Çizili fiyat, kampanyasız ödenecek tutardır — uydurma yüksek liste değil.
- */
-export function withCampaign(
-  quote: Omit<PriceQuote, 'campaignLabel'> & { campaignLabel?: string | null },
+function shelfUnitPrice(listPrice: number, discountPrice: number | null | undefined): number {
+  const price = roundMoney(listPrice)
+  if (price <= 0) return 0
+  if (discountPrice === null || discountPrice === undefined) return price
+  const dp = roundMoney(discountPrice)
+  if (!Number.isFinite(dp) || dp <= 0 || dp >= price) return price
+  return dp
+}
+
+/** Liste fiyatı + opsiyonel discount_price → vitrin / sepet birim fiyatı */
+export function priceFromListAndDiscount(
+  listPrice: number,
+  discountPrice: number | null | undefined,
   now = Date.now(),
+  productSlug?: string | null,
 ): PriceQuote {
   const config = getCampaignConfig()
-  const base = roundMoney(quote.current)
-  if (!isCampaignActive(now, config) || base <= 0) {
+  const price = roundMoney(listPrice)
+  if (price <= 0) {
+    return { current: 0, original: null, discount: 0, campaignLabel: null }
+  }
+
+  const bundle =
+    isBundleProductSlug(productSlug) || isCampaignExcludedSlug(productSlug)
+  const shelf = shelfUnitPrice(price, discountPrice)
+  const hasShelfDiscount = shelf < price
+
+  if (bundle) {
+    const isSet = isBundleProductSlug(productSlug)
     return {
-      current: base,
-      original: quote.original,
-      discount: quote.discount,
+      current: shelf,
+      original: hasShelfDiscount ? price : null,
+      discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
+      campaignLabel: null,
+      isSetBundle: isSet && hasShelfDiscount,
+      separatePurchaseTotal: isSet && hasShelfDiscount ? price : null,
+    }
+  }
+
+  if (!isCampaignActive(now, config)) {
+    return {
+      current: shelf,
+      original: hasShelfDiscount ? price : null,
+      discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
       campaignLabel: null,
     }
   }
 
-  const current = roundMoney((base * (100 - config.percent)) / 100)
-  if (!(current > 0) || current >= base) {
+  const campaignCap = roundMoney((price * (100 - config.percent)) / 100)
+  const effective = roundMoney(Math.min(shelf, campaignCap))
+
+  if (!(effective > 0) || effective >= price) {
     return {
-      current: base,
-      original: quote.original,
-      discount: quote.discount,
+      current: shelf,
+      original: hasShelfDiscount ? price : null,
+      discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
       campaignLabel: null,
     }
   }
+
+  const appliedCampaign = effective <= campaignCap + 0.001
 
   return {
-    current,
-    original: base,
-    discount: config.percent,
-    campaignLabel: config.label,
+    current: effective,
+    original: price,
+    discount: Math.round(((price - effective) / price) * 100),
+    campaignLabel: appliedCampaign ? config.label : null,
   }
 }
 
-/** Ham tutara kampanyayı uygular. Sipariş satırındaki birim fiyat buradan gelir. */
-export function campaignUnitPrice(amount: number, now = Date.now()): PriceQuote {
-  return withCampaign(
-    { current: roundMoney(amount), original: null, discount: 0 },
-    now,
-  )
+export function withCampaign(
+  quote: Omit<PriceQuote, 'campaignLabel'> & { campaignLabel?: string | null },
+  now = Date.now(),
+  productSlug?: string | null,
+): PriceQuote {
+  const price =
+    quote.original !== null && quote.original > quote.current ? quote.original : quote.current
+  const discountPrice =
+    quote.original !== null && quote.original > quote.current ? quote.current : null
+  return priceFromListAndDiscount(price, discountPrice, now, productSlug)
+}
+
+export function campaignUnitPrice(
+  amount: number,
+  now = Date.now(),
+  productSlug?: string | null,
+): PriceQuote {
+  return priceFromListAndDiscount(roundMoney(amount), null, now, productSlug)
 }
 
 export function resolveLowStockThreshold(productThreshold: number | null | undefined): number {
@@ -140,7 +191,6 @@ export function resolveLowStockThreshold(productThreshold: number | null | undef
   return getCampaignConfig().lowStockThreshold
 }
 
-/** Gerçek stok. 0 → Tükendi, eşik ve altı → Son N adet, aksi halde metin yok. */
 export function stockScarcityLabel(
   stock: number,
   productThreshold?: number | null,
@@ -150,4 +200,9 @@ export function stockScarcityLabel(
   const threshold = resolveLowStockThreshold(productThreshold)
   if (qty <= threshold) return `Son ${qty} adet`
   return null
+}
+
+/** Test / dokümantasyon için exclude listesi */
+export function getCampaignExcludeSlugsForTests(): string[] {
+  return getCampaignExcludeSlugs()
 }

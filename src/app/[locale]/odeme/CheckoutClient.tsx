@@ -137,9 +137,16 @@ interface Props {
   bankTransferEnabled?: boolean
 }
 
-export default function CheckoutClient({ prefill, paytrEnabled = false, bankTransferEnabled = false }: Props) {
+export default function CheckoutClient({
+  prefill: prefillProp,
+  paytrEnabled: paytrProp = false,
+  bankTransferEnabled: bankProp = false,
+}: Props) {
   const router = useRouter()
   const { items, dispatch } = useCart()
+  const [prefill, setPrefill] = useState<CheckoutPrefill | null | undefined>(prefillProp)
+  const [paytrEnabled, setPaytrEnabled] = useState(paytrProp)
+  const [bankTransferEnabled, setBankTransferEnabled] = useState(bankProp)
   const [validated, setValidated] = useState<{
     lines: ValidatedLine[]
     totals: Totals
@@ -148,7 +155,7 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
   } | null>(null)
   const [validating, setValidating] = useState(true)
   const [validationError, setValidationError] = useState<string | null>(null)
-  const [form, setForm] = useState<FormState>(() => buildInitial(prefill))
+  const [form, setForm] = useState<FormState>(() => buildInitial(prefillProp))
   const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>(paytrEnabled ? 'paytr' : 'bank_transfer')
   const [couponInput, setCouponInput] = useState('')
   const [couponLoading, setCouponLoading] = useState(false)
@@ -156,6 +163,28 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/checkout/bootstrap')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return
+        if (data.prefill) {
+          setPrefill(data.prefill)
+          setForm(buildInitial(data.prefill))
+        }
+        const paytr = Boolean(data.paytrEnabled)
+        const bank = Boolean(data.bankTransferEnabled)
+        setPaytrEnabled(paytr)
+        setBankTransferEnabled(bank)
+        setPaymentMethod(paytr ? 'paytr' : 'bank_transfer')
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Sayfa yüklenince cart'ı doğrula
   useEffect(() => {

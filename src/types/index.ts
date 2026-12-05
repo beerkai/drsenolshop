@@ -3,7 +3,8 @@
 // Mevcut ikas legacy kolonlarını + yeni v0.2.0 kolonlarını destekler
 // ═══════════════════════════════════════════════════════════════
 
-import { withCampaign, type PriceQuote } from '@/lib/campaign'
+import { priceFromListAndDiscount, type PriceQuote } from '@/lib/campaign'
+import { isBundleProductSlug } from '@/lib/seasonal-config'
 import { getImageUrl } from '@/lib/images'
 
 // ───────────────────────────────────────────────────────────────
@@ -396,30 +397,24 @@ export function getVariantStock(variant: ProductVariant): number {
  * compare_price vitrinde rozet oluşturmaz. Aktif kampanya, o satış
  * fiyatının üstüne biner ve çizili fiyat kampanyasız tutardır.
  */
-export function getVariantPrice(variant: ProductVariant, now = Date.now()): PriceQuote {
+export function getVariantPrice(
+  variant: ProductVariant,
+  now = Date.now(),
+  productSlug?: string | null,
+): PriceQuote {
   const price = toFiniteNumber(variant.price, 0)
   const dpRaw = variant.discount_price
   const dp = dpRaw !== null && dpRaw !== undefined ? toFiniteNumber(dpRaw, NaN) : NaN
-
-  if (!Number.isNaN(dp) && price > 0 && dp < price) {
-    return withCampaign(
-      {
-        current: dp,
-        original: price,
-        discount: Math.round(((price - dp) / price) * 100),
-      },
-      now,
-    )
+  const discountPrice = !Number.isNaN(dp) ? dp : null
+  const quote = priceFromListAndDiscount(price, discountPrice, now, productSlug)
+  if (isBundleProductSlug(productSlug) && quote.original && quote.original > quote.current) {
+    return {
+      ...quote,
+      isSetBundle: true,
+      separatePurchaseTotal: quote.original,
+    }
   }
-
-  return withCampaign(
-    {
-      current: price,
-      original: null,
-      discount: 0,
-    },
-    now,
-  )
+  return quote
 }
 
 /** Etiket veya weight_grams içinden gramaj (355, 850, 1500) */
@@ -474,20 +469,13 @@ export function getProductStartingPrice(product: ProductWithRelations, now = Dat
     const base = toFiniteNumber(baseRaw, NaN)
     if (Number.isNaN(base)) return null
 
-    return withCampaign(
-      {
-        current: base,
-        original: null,
-        discount: 0,
-      },
-      now,
-    )
+    return priceFromListAndDiscount(base, null, now, product.slug)
   }
 
   const defaultVar = findDefaultVariant(variants)
   if (!defaultVar) return null
 
-  return getVariantPrice(defaultVar)
+  return getVariantPrice(defaultVar, now, product.slug)
 }
 
 /** Stok durumu: varyant yoksa ürün stoğu; varsa en az bir aktif varyantta stok */
