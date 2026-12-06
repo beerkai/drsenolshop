@@ -576,7 +576,7 @@ export default function CheckoutClient({
               width: '100%',
               padding: '20px',
               backgroundColor: submitting ? 'var(--color-honey-amber)' : 'var(--color-honey-amber)',
-              color: 'var(--color-surface)',
+              color: 'var(--color-charcoal-pure)',
               fontFamily: 'var(--font-label-spec)',
               fontSize: '12px',
               letterSpacing: '0.28em',
@@ -613,9 +613,9 @@ export default function CheckoutClient({
                       {line.variantLabel}
                     </p>
                   )}
-                  <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-on-surface-variant)', margin: 0 }}>
+                  <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-on-surface)', margin: 0 }}>
                     {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
-                      <span style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
+                      <span className="ed-price-compare" style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
                     ) : null}
                     {line.quantity} × {formatPrice(line.unitPrice)}
                     {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
@@ -635,11 +635,11 @@ export default function CheckoutClient({
               <>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
                   <span>Kampanyasız</span>
-                  <span style={{ textDecoration: 'line-through' }}>
+                  <span className="ed-price-compare" style={{ textDecoration: 'line-through' }}>
                     {formatPrice(validated.totals.subtotal + validated.campaign.savings)}
                   </span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-honey-amber)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface)' }}>
                   <span>{validated.campaign.label} %{validated.campaign.percent}</span>
                   <span>-{formatPrice(validated.campaign.savings)}</span>
                 </div>
@@ -662,7 +662,7 @@ export default function CheckoutClient({
               )}
             </div>
             {validated.shipping && validated.shipping.flat_fee > 0 && validated.shipping.free_threshold > 0 && validated.totals.shippingCost > 0 && (
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--color-honey-amber)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--color-on-surface)', margin: 0 }}>
                 · Ücretsiz kargoya {formatPrice(Math.max(0, validated.shipping.free_threshold - validated.totals.subtotal))} kaldı
               </p>
             )}
@@ -742,7 +742,7 @@ export default function CheckoutClient({
 
           <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '20px', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-            <span style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-honey-amber)', fontSize: '28px', fontWeight: 500 }}>
+            <span className="ed-price" style={{ fontFamily: 'var(--font-headline-lg)', fontSize: '28px', fontWeight: 500 }}>
               {formatPrice(Math.max(0, validated.totals.total - (appliedCoupon?.discount ?? 0)))}
             </span>
           </div>

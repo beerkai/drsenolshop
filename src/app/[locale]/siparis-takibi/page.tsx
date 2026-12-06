@@ -372,7 +372,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
           <SumRow label="Kargo" value={Number(order.shipping_cost ?? 0) > 0 ? formatPrice(Number(order.shipping_cost)) : 'Ücretsiz'} highlight={Number(order.shipping_cost ?? 0) === 0} />
           <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '8px', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span className="font-label-spec" style={{ fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-            <span className="font-headline-lg" style={{ color: 'var(--color-honey-amber)', fontSize: '24px', fontWeight: 500 }}>
+            <span className="ed-price font-headline-lg" style={{ fontSize: '24px', fontWeight: 500 }}>
               {formatPrice(Number(order.total_amount))}
             </span>
           </div>

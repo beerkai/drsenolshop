@@ -16,6 +16,8 @@ interface ProductPriceRowProps {
   showDiscountBadge?: boolean
   isSetBundle?: boolean
   separatePurchaseTotal?: number | null
+  /** Koyu kart zemini — fiyat kemik, eski fiyat soluk krem */
+  tone?: 'light' | 'dark'
 }
 
 export default function ProductPriceRow({
@@ -25,6 +27,7 @@ export default function ProductPriceRow({
   showDiscountBadge = true,
   isSetBundle = false,
   separatePurchaseTotal = null,
+  tone = 'light',
 }: ProductPriceRowProps) {
   if (!price || price.current <= 0) {
     if (!placeholder) return null
@@ -33,18 +36,19 @@ export default function ProductPriceRow({
     )
   }
 
+  const onDark = tone === 'dark'
   const currentClass =
     size === 'card'
-      ? 'ed-accent-safe font-price-tag text-price-tag font-medium'
-      : 'ed-accent-safe font-price-tag text-sm font-medium'
+      ? `ed-price${onDark ? ' ed-price--on-dark' : ''} font-price-tag text-price-tag font-medium`
+      : `ed-price${onDark ? ' ed-price--on-dark' : ''} font-price-tag text-sm font-medium`
   const originalClass =
     size === 'card'
-      ? 'font-price-tag text-price-tag text-on-surface-variant line-through'
-      : 'font-price-tag text-sm text-on-surface-variant line-through'
+      ? `ed-price-compare${onDark ? ' ed-price-compare--on-dark' : ''} font-price-tag text-price-tag line-through`
+      : `ed-price-compare${onDark ? ' ed-price-compare--on-dark' : ''} font-price-tag text-sm line-through`
   const badgeClass =
     size === 'card'
-      ? 'font-label-spec text-[10px] uppercase tracking-wider text-charcoal-pure'
-      : 'font-label-spec text-[9px] uppercase tracking-wider text-charcoal-pure'
+      ? 'ed-price-badge font-label-spec text-[10px] uppercase tracking-wider'
+      : 'ed-price-badge font-label-spec text-[9px] uppercase tracking-wider'
 
   const hasDiscount = price.original !== null && price.original > price.current && price.discount > 0
   const separateTotal =
@@ -57,7 +61,7 @@ export default function ProductPriceRow({
   return (
     <div className="flex flex-col gap-0.5" suppressHydrationWarning>
       {price.campaignLabel ? (
-        <span className="ed-accent-safe font-label-spec text-[10px] uppercase tracking-[0.12em]">
+        <span className={`ed-price${onDark ? ' ed-price--on-dark' : ''} font-label-spec text-[10px] uppercase tracking-[0.12em]`}>
           {price.campaignLabel}
         </span>
       ) : null}
@@ -67,16 +71,16 @@ export default function ProductPriceRow({
         ) : null}
         <span className={currentClass}>{formatPrice(price.current)}</span>
         {showDiscountBadge && isSetBundle && hasDiscount ? (
-          <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>{SET_BUNDLE_BADGE}</span>
+          <span className={`${badgeClass} px-1.5 py-0.5`}>{SET_BUNDLE_BADGE}</span>
         ) : null}
         {showDiscountBadge && hasDiscount && !isSetBundle ? (
-          <span className={`${badgeClass} bg-honey-amber/25 px-1.5 py-0.5`}>
+          <span className={`${badgeClass} px-1.5 py-0.5`}>
             -%{price.discount}
           </span>
         ) : null}
       </div>
       {isSetBundle && separateTotal ? (
-        <span className="font-body-sm text-body-sm text-on-surface-variant">
+        <span className={onDark ? 'ed-price-compare ed-price-compare--on-dark font-body-sm text-body-sm' : 'font-body-sm text-body-sm text-on-surface-variant'}>
           Ayrı ayrı alsanız {formatPrice(separateTotal)}
         </span>
       ) : null}

@@ -169,6 +169,7 @@ export default function ProductCard({
                 placeholder={labels.variantPricePlaceholder}
                 isSetBundle={price?.isSetBundle}
                 separatePurchaseTotal={price?.separatePurchaseTotal}
+                tone={isDark ? 'dark' : 'light'}
               />
             </div>
             {footnote ? (

@@ -219,13 +219,25 @@ html[data-campaign='1'] {
   --editorial-header-stack-mobile: 8.35rem;
 }
 
-/* Açık zeminde honey-amber küçük metin ~2.3:1. Koyu kartta amber kalır. */
-.ed-accent-safe {
-  color: var(--color-secondary);
+/* Fiyat rakamları. Bal/amber fiyatta kullanılmaz.
+   Açık zemin: mürekkep #1A1C1B (≥15:1). Koyu kart: kemik #F4F0E8 (≥16:1).
+   Üstü çizili eski fiyat soluk gri; açıkta #6B6258 (≥4.6:1), koyuda #C3BCA9 (≥9.8:1).
+   İndirim rozeti dolu amber zemin + kömür yazı (8.8:1). Yarı saydam amber yıkama koyu kartta ~1.6:1 kalır. */
+.ed-price {
+  color: var(--color-on-surface);
 }
-.bg-charcoal-pure .ed-accent-safe,
-.bg-primary-container .ed-accent-safe {
-  color: var(--color-honey-amber);
+.ed-price--on-dark {
+  color: var(--color-bone);
+}
+.ed-price-compare {
+  color: var(--color-text-muted);
+}
+.ed-price-compare--on-dark {
+  color: var(--color-cream-muted);
+}
+.ed-price-badge {
+  color: var(--color-charcoal-pure);
+  background-color: var(--color-honey-amber);
 }
 
 .ed-campaign {

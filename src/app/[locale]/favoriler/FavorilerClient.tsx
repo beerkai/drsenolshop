@@ -317,11 +317,11 @@ function FavCard({
             </p>
           ) : priceText ? (
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginTop: '4px' }}>
-              <span className="font-headline-lg" style={{ color: inStock ? 'var(--color-on-surface)' : 'var(--color-on-surface-variant)', fontSize: '22px', fontWeight: 500 }}>
+              <span className="ed-price font-headline-lg" style={{ color: inStock ? 'var(--color-on-surface)' : 'var(--color-text-muted)', fontSize: '22px', fontWeight: 500 }}>
                 {priceText}
               </span>
               {originalPriceText && (
-                <span className="font-label-spec" style={{ fontSize: '11px', color: 'var(--color-outline)', textDecoration: 'line-through' }}>
+                <span className="ed-price-compare font-label-spec" style={{ fontSize: '11px', textDecoration: 'line-through' }}>
                   {originalPriceText}
                 </span>
               )}

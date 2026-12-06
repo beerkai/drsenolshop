@@ -151,7 +151,7 @@ export default function EditorialCartDrawer() {
                         </button>
                       </div>
 
-                      <span className="shrink-0 font-price-tag text-price-tag font-medium text-honey-amber">
+                      <span className="ed-price shrink-0 font-price-tag text-price-tag font-medium">
                         {formatPrice(item.price * item.quantity)}
                       </span>
                     </div>
@@ -178,13 +178,13 @@ export default function EditorialCartDrawer() {
               <span className="font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface">
                 Ara Toplam
               </span>
-              <span className="font-price-tag text-[20px] font-semibold leading-none text-on-surface">
+              <span className="ed-price font-price-tag text-[20px] font-semibold leading-none">
                 {formatPrice(subtotal)}
               </span>
             </div>
 
             {campaign ? (
-              <p className="mb-space-sm font-label-spec text-[10px] uppercase tracking-[0.12em] text-honey-amber">
+              <p className="ed-price mb-space-sm font-label-spec text-[10px] uppercase tracking-[0.12em]">
                 {campaign.label} %{campaign.percent} fiyatlara uygulandı
               </p>
             ) : null}
