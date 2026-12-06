@@ -28,13 +28,7 @@ const nextConfig: NextConfig = {
     }
     return config
   },
-  outputFileTracingIncludes: {
-    '/api/health/orders-schema': [
-      './supabase/migrations/0016_paytr_order_metadata.sql',
-      './supabase/migrations/0017_stock_movement.sql',
-    ],
-  },
-  // Workers worker.gz limit — mağaza runtime'da pg/sharp kullanılmıyor (health DDL ayrı host).
+  // Workers worker.gz limit — mağaza runtime'da pg/sharp kullanılmıyor (DDL Vercel build).
   outputFileTracingExcludes: {
     '/**': ['node_modules/pg/**', 'node_modules/pg-native/**', 'node_modules/sharp/**'],
   },
