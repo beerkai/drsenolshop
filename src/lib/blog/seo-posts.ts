@@ -12,10 +12,10 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
       'Renk, aroma ve kıvam balın hangi floradan geldiğini anlatır. Ham bal seçerken çeşitleri karıştırmadan okumak için pratik bir rehber.',
     publishedAt: '2026-12-06',
     category: 'Ham bal',
-    coverImage: '/blog/ham-bal-cesitleri-cover.webp',
-    coverImageAlt: 'Cam kavanozda altın rengi süzme bal ve ahşap kaşık',
-    coverCredit: 'Markus Spiske',
-    coverLicense: 'Unsplash License',
+    coverImage: '/blog/ham-bal-cesitleri-turkiye-rehberi/cover-ham-bal-cesitleri_1600x900.webp',
+    coverImageAlt:
+      'Çayır önünde ahşap masada dizilmiş dört Dr. Şenol ham bal kavanozu: süzme çiçek, kestane, kestane-ıhlamur ve çam balı',
+    coverCaption: 'Fotoğraf: Dr. Şenol Shop',
     relatedSlugs: [
       'gercek-bal-nasil-anlasilir-laboratuvar',
       'bal-saklama-kristallesme-rehberi',
@@ -41,6 +41,11 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
           'Kestane florasından üretilen bal, daha koyu renklidir ve aroması tanınabilir şekilde yoğundur. Türkiye\'de özellikle Karadeniz ve yüksek rakımlı orman kuşaklarında kestane hasadı yapılır. Saitabat yamaçlarında kestane, ıhlamur ve çam aynı mikro-iklimde buluştuğu için polen raporu, bir kavanozun baskın florasını gösterir.',
           '[[Kestane Balı|/urun/kestane-bali]] ürün sayfasında lota özel analiz belgesi varsa oradan bakabilirsiniz; yoksa genel [[analizler|/analizler]] sayfamızdaki raporlar referanstır. Kestane ile ıhlamur florasını bir arada görmek isterseniz [[Kestane ve Ihlamur Balı|/urun/kestane-ihlamur-bali]] karışım notlarına göz atın. Aroma güçlü olduğu için tariflerde daha az miktar yeterli olabilir; bu bir "güç" iddiası değil, mutfak pratiğidir.',
         ],
+        image: {
+          src: '/blog/ham-bal-cesitleri-turkiye-rehberi/inline-cicek-kestane-renk-karsilastirma_1600x1067.webp',
+          alt: 'Yan yana iki bal kavanozu: solda açık amber çiçek balı, sağda koyu kızıl-kahve kestane balı; yanında kestane yaprağı, kestane dikeni ve sarı kır çiçekleri',
+          caption: 'Fotoğraf: Dr. Şenol Shop',
+        },
       },
       {
         heading: 'Karışım ve aromalı süzümler',
@@ -92,10 +97,10 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
       'Su bardağı testinden C4 şekerine: market ballarında güven için laboratuvar panelini satır satır okuma rehberi.',
     publishedAt: '2026-12-06',
     category: 'Rehber',
-    coverImage: '/blog/gercek-bal-testi-cover.webp',
-    coverImageAlt: 'Ahşap kaşıkta damlayan süzme bal',
-    coverCredit: 'Pexels',
-    coverLicense: 'Pexels License',
+    coverImage: '/blog/gercek-bal-nasil-anlasilir-laboratuvar/cover-bal-ve-analiz-raporu_1600x900.webp',
+    coverImageAlt:
+      'Kestane balı kavanozu, yanında basılı analiz raporu, büyüteç ve kalem; arkada sıcak kır manzarası',
+    coverCaption: 'Fotoğraf: Dr. Şenol Shop',
     relatedSlugs: ['ham-bal-cesitleri-turkiye-rehberi', 'bal-analizi-nasil-okunur', 'laboratuvar-prolin-olcumu'],
     sections: [
       {
@@ -111,10 +116,9 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
           'Ham bal iddiası için üreticinin süzüm ve ısı politikasını okuyun. [[Bilim yaklaşımımız|/bilim-yaklasimimiz]] sayfasında pastörize edilmediği ve süzümün düşük sıcaklık bandında yapıldığı anlatılır. Bu, lezzet tercihidir; "şifa" vaadi değildir.',
         ],
         image: {
-          src: '/blog/gercek-bal-testi-inline.webp',
-          alt: 'Süzme bal damlası yakın plan',
-          credit: 'Pexels',
-          license: 'Pexels License',
+          src: '/blog/gercek-bal-nasil-anlasilir-laboratuvar/inline-etiket-kontrolu_1600x1067.webp',
+          alt: 'Etiketi net görünen Süzme Çiçek Balı kavanozu, yanında büyüteç ve bal kaşığı ahşap masada',
+          caption: 'Fotoğraf: Dr. Şenol Shop',
         },
       },
       {
@@ -174,10 +178,10 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
       'Kristalleşme neden olur, ısıtırken nelere dikkat edilir? Ham balı evde saklarken aroma ve nem koruma ipuçları.',
     publishedAt: '2026-12-06',
     category: 'Mutfak',
-    coverImage: '/blog/bal-saklama-kristal-cover.webp',
-    coverImageAlt: 'Petek ve süzme bal detayı',
-    coverCredit: 'Pexels',
-    coverLicense: 'Pexels License',
+    coverImage: '/blog/bal-saklama-kristallesme-rehberi/cover-kristallesmis-bal-kavanoz_1600x900.webp',
+    coverImageAlt:
+      'Ahşap rafta, alt kısmı doğal olarak kristalleşmiş kremsi bal kavanozu ve kaşıkta kristalleşmiş bal',
+    coverCaption: 'Fotoğraf: Dr. Şenol Shop',
     relatedSlugs: ['ham-bal-cesitleri-turkiye-rehberi', 'gercek-bal-nasil-anlasilir-laboratuvar'],
     sections: [
       {
@@ -192,12 +196,6 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
           'Bal glikoz ve fruktoz içerir. Zamanla glikoz kristalleşirse bal opak ve katılaşık görünür. Kestane ve bazı çiçek ballarında bu süreç hızlı, akasya tipi ballarda yavaş olabilir. Kristal yapısı ürünün sahte olduğu anlamına gelmez; aksine çoğu pastörize edilmemiş balda beklenen bir süreçtir.',
           'Sütun halinde beyazlaşma bazen yüzeyde şeker ayrışmasıdır. Küf kokusu, gaz çıkışı veya alkollü fermantasyon belirtisi görürseniz kavanozu tüketmeyin ve üreticiye bildirin.',
         ],
-        image: {
-          src: '/blog/bal-saklama-inline.webp',
-          alt: 'Doğal bal dokusu yakın plan',
-          credit: 'Pexels',
-          license: 'Pexels License',
-        },
       },
       {
         heading: 'Sıcaklık, ışık ve nem',
@@ -212,6 +210,11 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
           'Kavanozu kapalı şekilde 40 °C civarında su dolu kaba oturtarak yavaşça ısıtabilirsiniz. Mikrodalga veya kaynar su doğrudan teması enzim aktivitesini düşürür ve aromayı yakar; ham bal için önerilmez. Sadece akışkanlık için kısa süreli ısıtma yapıyorsanız kontrollü su banyosu daha güvenlidir.',
           'Sıvı hale geldikten sonra tekrar oda sıcaklığında saklayın; soğuk ortam yeniden kristalleşmeyi başlatabilir.',
         ],
+        image: {
+          src: '/blog/bal-saklama-kristallesme-rehberi/inline-benmari-yumusatma_1600x1067.webp',
+          alt: 'Kristalleşmiş bal kavanozu, ılık su dolu tencerede (benmari) yavaşça yumuşatılıyor',
+          caption: 'Fotoğraf: Dr. Şenol Shop',
+        },
       },
       {
         heading: 'Satın alma ve lot takibi',
@@ -251,8 +254,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
     category: 'Tarif',
     coverImage: '/blog/superblend-kullanim-cover.webp',
     coverImageAlt: 'Superblend ürün grubu — mağaza görseli',
-    coverCredit: 'Dr. Şenol Shop',
-    coverLicense: 'Mağaza varlığı',
+    coverCaption: 'Fotoğraf: Dr. Şenol Shop',
     relatedSlugs: ['ham-bal-cesitleri-turkiye-rehberi', 'goldylium-yilbasi-hediye-rehberi'],
     sections: [
       {
@@ -267,6 +269,11 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
           'Yoğurt kasesine bir çay kaşığı Superblend ekleyip ceviz ve taze meyveyle karıştırabilirsiniz. Sıcak ekmek üzerine ince tabaka sürüp üzerine peynir veya labne ile dengeleyebilirsiniz; arı ürünlerinin baskın tadı böyle yumuşar.',
           'Sıcak içeceğe doğrudan kaynamış suyla eklemek yerine, içecek ılındığında karıştırmak aromayı korur. Bal bazlı olduğu için çok yüksek ısı enzim kaybına yol açar.',
         ],
+        image: {
+          src: '/blog/superblend-karisim-nasil-kullanilir/inline-kahvalti-yogurt-superblend_1600x1067.webp',
+          alt: 'Superblend 5 kavanozu yanında ceviz ve muzlu yoğurt kasesi, tam tahıllı ekmek ve kuruyemiş, sabah ışığında ahşap masa',
+          caption: 'Fotoğraf: Dr. Şenol Shop',
+        },
       },
       {
         heading: 'Atıştırmalık ve spor çantası',
@@ -317,10 +324,10 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
       'Yeni Yıl için bal kutusu mu, Goldylium parfüm mü? Birlikte sunulan hediye fikirleri ve mağaza seçkisi.',
     publishedAt: '2026-12-06',
     category: 'Hediye',
-    coverImage: '/blog/goldylium-hediye-cover.webp',
-    coverImageAlt: 'Şık parfüm şişeleri ve hediye ambalajı',
-    coverCredit: 'Pexels',
-    coverLicense: 'Pexels License',
+    coverImage: '/blog/goldylium-yilbasi-hediye-rehberi/cover-goldylium-yilbasi-hediye_1600x900.webp',
+    coverImageAlt:
+      'Krem saten üzerinde iki Goldylium parfüm şişesi, açık hediye kutusu, altın kurdele, çam dalı ve ışıklı yılbaşı atmosferi',
+    coverCaption: 'Fotoğraf: Dr. Şenol Shop',
     relatedSlugs: ['superblend-karisim-nasil-kullanilir', 'ham-bal-cesitleri-turkiye-rehberi'],
     sections: [
       {
@@ -335,10 +342,9 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
           'Bilmiyorsanız küçük hacim veya discovery set tarzı seçenekler (stokta varsa) daha güvenlidir. Mağaza stoklarını [[Goldylium kataloğu|/goldylium]] üzerinden güncel olarak görürsünüz.',
         ],
         image: {
-          src: '/blog/goldylium-hediye-inline.webp',
-          alt: 'Hediye paketi ve kurdele detayı',
-          credit: 'Pexels',
-          license: 'Pexels License',
+          src: '/blog/goldylium-yilbasi-hediye-rehberi/inline-koku-ailesi-malzemeler_1600x1067.webp',
+          alt: 'Dört Goldylium parfüm şişesi ahşap tahtada; önlerinde portakal kabuğu, tarçın ve anason, safran ve amber/odun parçaları',
+          caption: 'Fotoğraf: Dr. Şenol Shop',
         },
       },
       {

@@ -8,9 +8,11 @@ export interface BlogFaqItem {
 export interface BlogImage {
   src: string
   alt: string
-  /** Unsplash / Pexels fotoğrafçı adı */
+  /** Figcaption: “Fotoğraf: …” — yalnızca credit verilir */
   credit?: string
   license?: string
+  /** Tam figcaption metni; varsa credit/license yerine kullanılır */
+  caption?: string
 }
 
 export interface BlogSection {
@@ -36,6 +38,8 @@ export interface MirasJournalPost {
   coverImageAlt?: string
   coverCredit?: string
   coverLicense?: string
+  /** Kapak figcaption tam metni */
+  coverCaption?: string
   faq?: BlogFaqItem[]
   relatedSlugs?: string[]
   status?: 'published' | 'draft'

@@ -7,10 +7,10 @@ import type { Metadata } from 'next'
 import { getSiteUrl } from './site-url'
 
 /** Varsayılan paylaşım görseli — public/ altında statik dosya. */
-export const DEFAULT_OG_IMAGE_PATH = '/design-preview/stitch-01.jpg'
+export const DEFAULT_OG_IMAGE_PATH = '/banners/og-default_1200x630.jpg'
 
 const DEFAULT_OG_IMAGE_ALT =
-  'Amber cam kavanozda ham bal; doğal taş zemin, sinematik sabah ışığı.'
+  'Saitabat çayırında ham bal ve Dr. Şenol vitrin hero görseli.'
 
 export function absoluteSiteUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`

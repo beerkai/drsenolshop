@@ -1,12 +1,30 @@
 import Image from 'next/image'
 import { H2, P, Eyebrow, FAQItem } from '@/components/StaticContent'
 import { BlogParagraph } from '@/lib/blog/inline-links'
-import type { BlogSection, MirasJournalPost } from '@/lib/blog/types'
+import type { BlogImage, BlogSection, MirasJournalPost } from '@/lib/blog/types'
+
+function coverFigcaption(post: MirasJournalPost): string | null {
+  if (post.coverCaption) return post.coverCaption
+  if (post.coverCredit) {
+    return `Fotoğraf: ${post.coverCredit}${post.coverLicense ? ` · ${post.coverLicense}` : ''}`
+  }
+  return null
+}
+
+function inlineFigcaption(image: BlogImage): string | null {
+  if (image.caption) return image.caption
+  if (image.credit) {
+    return `Fotoğraf: ${image.credit}${image.license ? ` · ${image.license}` : ''}`
+  }
+  return null
+}
 
 export default function BlogPostBody({ post }: { post: MirasJournalPost }) {
   const sections: BlogSection[] = post.sections?.length
     ? post.sections
     : (post.body?.map((paragraph) => ({ paragraphs: [paragraph] }) satisfies BlogSection) ?? [])
+
+  const coverCap = coverFigcaption(post)
 
   return (
     <>
@@ -21,7 +39,7 @@ export default function BlogPostBody({ post }: { post: MirasJournalPost }) {
             sizes="(max-width: 640px) 100vw, 720px"
             style={{ width: '100%', height: 'auto', display: 'block' }}
           />
-          {post.coverCredit ? (
+          {coverCap ? (
             <figcaption
               style={{
                 marginTop: '8px',
@@ -30,8 +48,7 @@ export default function BlogPostBody({ post }: { post: MirasJournalPost }) {
                 fontFamily: 'var(--font-body-md)',
               }}
             >
-              Fotoğraf: {post.coverCredit}
-              {post.coverLicense ? ` · ${post.coverLicense}` : ''}
+              {coverCap}
             </figcaption>
           ) : null}
         </figure>
@@ -50,13 +67,13 @@ export default function BlogPostBody({ post }: { post: MirasJournalPost }) {
               <Image
                 src={section.image.src}
                 alt={section.image.alt}
-                width={1200}
-                height={800}
+                width={1600}
+                height={1067}
                 loading="lazy"
                 sizes="(max-width: 640px) 100vw, 720px"
                 style={{ width: '100%', height: 'auto', display: 'block' }}
               />
-              {section.image.credit ? (
+              {inlineFigcaption(section.image) ? (
                 <figcaption
                   style={{
                     marginTop: '8px',
@@ -64,8 +81,7 @@ export default function BlogPostBody({ post }: { post: MirasJournalPost }) {
                     color: 'var(--color-on-surface-variant)',
                   }}
                 >
-                  Fotoğraf: {section.image.credit}
-                  {section.image.license ? ` · ${section.image.license}` : ''}
+                  {inlineFigcaption(section.image)}
                 </figcaption>
               ) : null}
             </figure>
