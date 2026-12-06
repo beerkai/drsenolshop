@@ -132,7 +132,7 @@ export default async function OdemeBasariliPage({ searchParams }: { searchParams
                 <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.2em', color: 'var(--color-outline)', textTransform: 'uppercase' }}>
                   Tutar
                 </span>
-                <span style={{ fontFamily: 'var(--font-headline-lg)', fontSize: '18px', color: 'var(--color-honey-amber)', fontWeight: 500 }}>
+                <span className="ed-price" style={{ fontFamily: 'var(--font-headline-lg)', fontSize: '18px', fontWeight: 500 }}>
                   {formatPrice(Number(order.total_amount))}
                 </span>
               </div>

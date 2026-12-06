@@ -91,6 +91,18 @@ export async function proxy(request: NextRequest) {
 
   const adminHosts = getAdminHosts()
   const host = (request.headers.get('host') ?? '').toLowerCase()
+  const bareHost = host.split(':')[0] ?? ''
+
+  // Eski vitrin alan adları tek kanonik origin'e (drsenol.shop) gider.
+  const aliasHosts = new Set([
+    'drsenolnaturalhoney.shop',
+    'www.drsenolnaturalhoney.shop',
+    'www.drsenol.shop',
+  ])
+  if (aliasHosts.has(bareHost)) {
+    const dest = new URL(pathname + request.nextUrl.search, getSiteUrl())
+    return NextResponse.redirect(dest, 308)
+  }
 
   // ── 0) ADMIN-ONLY HOST → mağaza canonical site'a (drsenol.shop) ─
   // ADMIN_HOSTS'ta tanımlı host'ta /admin dışı istekler vitrine gitmesin
@@ -199,7 +211,12 @@ export async function proxy(request: NextRequest) {
   pendingCookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
 
   if (!pathname.startsWith('/api/') && !pathname.startsWith('/admin') && !pathname.startsWith('/_next')) {
-    const canonicalPath = pathname === '/' ? '' : pathname
+    // HTML canonical TR (prefix'siz). /en/* için Link başlığı da aynı adresi
+    // göstermeli; aksi halde rel=canonical çakışır.
+    let canonicalPath = pathname
+    if (canonicalPath === '/en') canonicalPath = '/'
+    else if (canonicalPath.startsWith('/en/')) canonicalPath = canonicalPath.slice(3)
+    if (canonicalPath === '/') canonicalPath = ''
     response.headers.set('Link', `<${getSiteUrl()}${canonicalPath}>; rel="canonical"`)
   }
 

@@ -6,6 +6,7 @@ import CheckoutClient from './CheckoutClient'
 export const metadata: Metadata = {
   title: 'Ödeme',
   description: 'Sipariş bilgilerinizi tamamlayın.',
+  robots: { index: false, follow: false },
 }
 
 export const revalidate = 3600

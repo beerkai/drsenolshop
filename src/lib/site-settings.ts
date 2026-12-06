@@ -3,6 +3,7 @@
 // ─ Sunucu okuma için isSupabaseConfigured + getSupabase / Admin
 // ═══════════════════════════════════════════════════════════════
 
+import { unstable_cache } from 'next/cache'
 import { getSupabase, getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from './shipping-policy'
 
@@ -49,7 +50,7 @@ export async function setSiteSetting(key: string, value: Record<string, unknown>
   return !error
 }
 
-export async function getBankInfo(): Promise<BankInfo> {
+async function loadBankInfo(): Promise<BankInfo> {
   const v = await getSiteSetting<Partial<BankInfo>>('bank_info')
   return {
     bank_name: v?.bank_name ?? EMPTY_BANK.bank_name,
@@ -58,6 +59,16 @@ export async function getBankInfo(): Promise<BankInfo> {
     enabled: v?.enabled ?? EMPTY_BANK.enabled,
   }
 }
+
+/** Sipariş oluşturma ve admin taze okur. */
+export async function getBankInfo(): Promise<BankInfo> {
+  return loadBankInfo()
+}
+
+/** Checkout bootstrap gibi sıcak okumalar. 5 dk; ücret hesabı bunu kullanmaz. */
+export const getBankInfoCached = unstable_cache(loadBankInfo, ['bank-info-v1'], {
+  revalidate: 300,
+})
 
 export async function setBankInfo(input: BankInfo): Promise<boolean> {
   return setSiteSetting('bank_info', {
@@ -75,7 +86,7 @@ function toFiniteNumber(v: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback
 }
 
-export async function getShippingConfig(): Promise<ShippingConfig> {
+async function loadShippingConfig(): Promise<ShippingConfig> {
   const v = await getSiteSetting<Partial<ShippingConfig>>('shipping_config')
   return {
     flat_fee: Math.max(0, toFiniteNumber(v?.flat_fee, DEFAULT_SHIPPING.flat_fee)),
@@ -83,6 +94,16 @@ export async function getShippingConfig(): Promise<ShippingConfig> {
     courier_name: (v?.courier_name ?? DEFAULT_SHIPPING.courier_name).toString().trim(),
   }
 }
+
+/** Sipariş oluşturma taze kargo ücretini kullanır. */
+export async function getShippingConfig(): Promise<ShippingConfig> {
+  return loadShippingConfig()
+}
+
+/** Sepet doğrulama ve statik yardım sayfaları. Sipariş yazmaz. */
+export const getShippingConfigCached = unstable_cache(loadShippingConfig, ['shipping-config-v1'], {
+  revalidate: 300,
+})
 
 export async function setShippingConfig(input: ShippingConfig): Promise<boolean> {
   return setSiteSetting('shipping_config', {

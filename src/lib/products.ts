@@ -392,6 +392,32 @@ export async function getProductsByIds(ids: string[]): Promise<ProductWithRelati
   return (data as ProductQueryResult[]).map(transformProductData)
 }
 
+/**
+ * Sepet doğrulama için dar select. Açıklama / SEO metni JSON parse'ı
+ * Workers CPU'sunu şişirmesin. Fiyat fonksiyonlarının okuduğu kolonlar durur.
+ */
+export async function getProductsForCart(ids: string[]): Promise<ProductWithRelations[]> {
+  if (!isSupabaseConfigured() || ids.length === 0) return []
+
+  const { data, error } = await getSupabase()
+    .from('products')
+    .select(`
+      id, slug, name, is_active, base_price, tax_rate, stock_quantity, image_url, images,
+      variants:product_variants (
+        id, price, discount_price, compare_price, stock, stock_quantity,
+        is_active, is_default, display_order, label, variant_value, weight_grams, volume_ml, images
+      )
+    `)
+    .in('id', ids)
+
+  if (error) {
+    console.error('[getProductsForCart] Hata:', error.message)
+    return []
+  }
+
+  return (data as ProductQueryResult[]).map(transformProductData)
+}
+
 // ───────────────────────────────────────────────────────────────
 // Görüntülenme — anon güncelleme RLS'e bağlı; sessiz başarısızlık
 // ───────────────────────────────────────────────────────────────

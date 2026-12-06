@@ -6,7 +6,14 @@
 // ═══════════════════════════════════════════════════════════════
 
 import type { ProductWithRelations } from '@/types'
-import { getProductImage, getProductStartingPrice, getProductDescription, isProductInStock } from '@/types'
+import {
+  getProductImage,
+  getProductStartingPrice,
+  getProductDescription,
+  getVariantPrice,
+  getVariantStock,
+  isProductInStock,
+} from '@/types'
 import { getCampaignConfig, isCampaignActive } from './campaign'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
@@ -64,19 +71,18 @@ export function websiteLd(): Record<string, unknown> {
   }
 }
 
-export function productLd(product: ProductWithRelations): Record<string, unknown> {
-  const image = getProductImage(product)
-  const description = stripHtml(getProductDescription(product) || product.short_desc)
-  const price = getProductStartingPrice(product)
-  const inStock = isProductInStock(product)
+function offerLd(
+  product: ProductWithRelations,
+  current: number,
+  inStock: boolean,
+): Record<string, unknown> {
   const campaign = isCampaignActive() ? getCampaignConfig() : null
   const priceValidUntil = campaign ? campaign.endsAt.slice(0, 10) : undefined
-
-  const offers: Record<string, unknown> = {
+  return {
     '@type': 'Offer',
     url: `${SITE_URL}/urun/${product.slug}`,
     priceCurrency: 'TRY',
-    price: (price?.current ?? 0).toFixed(2),
+    price: current.toFixed(2),
     ...(priceValidUntil ? { priceValidUntil } : {}),
     availability: inStock
       ? 'https://schema.org/InStock'
@@ -84,6 +90,36 @@ export function productLd(product: ProductWithRelations): Record<string, unknown
     seller: { '@id': `${SITE_URL}#organization` },
     itemCondition: 'https://schema.org/NewCondition',
   }
+}
+
+export function productLd(product: ProductWithRelations): Record<string, unknown> {
+  const image = getProductImage(product)
+  const description = stripHtml(getProductDescription(product) || product.short_desc)
+  const price = getProductStartingPrice(product)
+  const inStock = isProductInStock(product)
+  const url = `${SITE_URL}/urun/${product.slug}`
+
+  const variantOffers = (product.variants ?? [])
+    .filter((variant) => variant.is_active !== false)
+    .map((variant) => {
+      const quote = getVariantPrice(variant, Date.now(), product.slug)
+      if (!quote.current || quote.current <= 0) return null
+      return offerLd(product, quote.current, getVariantStock(variant) > 0)
+    })
+    .filter((offer): offer is Record<string, unknown> => offer !== null)
+
+  const offers: Record<string, unknown> =
+    variantOffers.length > 1
+      ? {
+          '@type': 'AggregateOffer',
+          url,
+          priceCurrency: 'TRY',
+          lowPrice: Math.min(...variantOffers.map((o) => Number(o.price))).toFixed(2),
+          highPrice: Math.max(...variantOffers.map((o) => Number(o.price))).toFixed(2),
+          offerCount: variantOffers.length,
+          offers: variantOffers,
+        }
+      : offerLd(product, variantOffers.length === 1 ? Number(variantOffers[0].price) : (price?.current ?? 0), inStock)
 
   return {
     '@context': 'https://schema.org',
@@ -92,6 +128,7 @@ export function productLd(product: ProductWithRelations): Record<string, unknown
     description: description.slice(0, 5000),
     image: image ? [image] : [],
     sku: product.sku ?? product.id,
+    url,
     brand: { '@type': 'Brand', name: 'Dr. Şenol' },
     category: product.category?.name ?? undefined,
     offers,
@@ -122,19 +159,30 @@ export function blogPostingLd(input: {
   description: string
   publishedAt: string
   coverImage?: string
+  articleSection?: string
 }): Record<string, unknown> {
+  const pageUrl = `${SITE_URL}/blog/${input.slug}`
+  const image = input.coverImage
+    ? [input.coverImage.startsWith('http') ? input.coverImage : `${SITE_URL}${input.coverImage}`]
+    : undefined
   return {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
+    '@type': 'Article',
     headline: input.title,
     description: input.description.slice(0, 5000),
     datePublished: input.publishedAt,
     dateModified: input.publishedAt,
-    author: { '@type': 'Organization', name: 'Dr. Şenol Shop' },
-    publisher: { '@id': `${SITE_URL}#organization` },
-    mainEntityOfPage: `${SITE_URL}/blog/${input.slug}`,
+    author: { '@type': 'Organization', name: 'Dr. Şenol', '@id': `${SITE_URL}#organization` },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Dr. Şenol',
+      '@id': `${SITE_URL}#organization`,
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.svg` },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
     inLanguage: 'tr-TR',
-    ...(input.coverImage ? { image: [`${SITE_URL}${input.coverImage}`] } : {}),
+    ...(input.articleSection ? { articleSection: input.articleSection } : {}),
+    ...(image ? { image } : {}),
   }
 }
 

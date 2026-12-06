@@ -4,12 +4,15 @@ import LegalCompanyCard from '@/components/LegalCompanyCard'
 import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
 import { SHIPPING_WINDOW } from '@/lib/shipping-copy'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Ön Bilgilendirme Formu · Dr. Şenol Shop',
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/on-bilgilendirme-formu', {
+  title: 'Ön Bilgilendirme Formu',
   description:
-    'Mesafeli sözleşme öncesi tüketiciye sunulan ön bilgilendirme — satıcı bilgileri, cayma hakkı, teslimat ve ödeme koşulları.',
-}
+    'Mesafeli sözleşme öncesi ön bilgilendirme: satıcı bilgileri, cayma hakkı, teslimat ve ödeme.',
+})
 
 export default function OnBilgilendirmePage() {
   const co = getLegalCompany()

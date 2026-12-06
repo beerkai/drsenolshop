@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Cormorant_Garamond, DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { Inter, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -27,22 +27,14 @@ const inter = Inter({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-inter',
   display: 'swap',
-  weight: ['300', '400', '500', '600'],
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-cormorant',
-  display: 'swap',
-  weight: ['300', '400', '500', '600', '700'],
-  style: ['normal', 'italic'],
+  weight: ['300', '400', '500'],
 });
 
 const dmSans = DM_Sans({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-dm-sans',
   display: 'swap',
-  weight: ['300', '400', '500'],
+  weight: ['300', '400'],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -50,6 +42,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains',
   display: 'swap',
   weight: ['400', '500'],
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -108,7 +101,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-campaign={isCampaignActive() ? '1' : undefined}
-      className={`${inter.variable} ${cormorant.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <script

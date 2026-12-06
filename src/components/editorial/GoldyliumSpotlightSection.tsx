@@ -49,7 +49,7 @@ export default function GoldyliumSpotlightSection({ content }: { content: Goldyl
                 </div>
               </div>
               <div className="ed-goldylium-card__footer">
-                <span className="font-price-tag text-price-tag font-semibold text-honey-amber">{product.price}</span>
+                <span className="ed-price ed-price--on-dark font-price-tag text-price-tag font-semibold">{product.price}</span>
                 <Link
                   href={product.href}
                   className="shrink-0 font-nav-caps text-[10px] uppercase tracking-widest text-surface-container-lowest transition-colors hover:text-honey-amber"

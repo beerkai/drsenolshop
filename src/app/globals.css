@@ -209,7 +209,7 @@
   --color-alert-soft: #D17B6A;
   --color-success-soft: #7AAD8B;
 
-  --font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+  --font-display: Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
 }
@@ -217,6 +217,27 @@
 html[data-campaign='1'] {
   --editorial-header-stack: 9.65rem;
   --editorial-header-stack-mobile: 8.35rem;
+}
+
+/* Fiyat rakamları. Bal/amber fiyatta kullanılmaz.
+   Açık zemin: mürekkep #1A1C1B (≥15:1). Koyu kart: kemik #F4F0E8 (≥16:1).
+   Üstü çizili eski fiyat soluk gri; açıkta #6B6258 (≥4.6:1), koyuda #C3BCA9 (≥9.8:1).
+   İndirim rozeti dolu amber zemin + kömür yazı (8.8:1). Yarı saydam amber yıkama koyu kartta ~1.6:1 kalır. */
+.ed-price {
+  color: var(--color-on-surface);
+}
+.ed-price--on-dark {
+  color: var(--color-bone);
+}
+.ed-price-compare {
+  color: var(--color-text-muted);
+}
+.ed-price-compare--on-dark {
+  color: var(--color-cream-muted);
+}
+.ed-price-badge {
+  color: var(--color-charcoal-pure);
+  background-color: var(--color-honey-amber);
 }
 
 .ed-campaign {

@@ -3,12 +3,15 @@ import StaticPageLayout from '@/components/StaticPageLayout'
 import LegalCompanyCard from '@/components/LegalCompanyCard'
 import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'KVKK Aydınlatma Metni · Dr. Şenol Shop',
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/kvkk-aydinlatma', {
+  title: 'KVKK Aydınlatma Metni',
   description:
-    '6698 sayılı KVKK kapsamında kişisel verilerin işlenmesi, aktarımı ve ilgili kişi hakları hakkında aydınlatma metni.',
-}
+    '6698 sayılı KVKK kapsamında kişisel verilerin işlenmesi, aktarımı ve ilgili kişi hakları.',
+})
 
 export default function KvkkAydinlatmaPage() {
   const co = getLegalCompany()

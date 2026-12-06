@@ -4,11 +4,14 @@ import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
 import { getLegalCompany } from '@/lib/legal-info'
 import { SITE_EMAILS, mailto } from '@/lib/site-contact'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'İade & Değişim · Dr. Şenol Shop',
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/iade-degisim', {
+  title: 'İade ve Değişim',
   description: '14 günlük cayma hakkı, iade koşulları ve hasarlı teslimat süreci.',
-}
+})
 
 export default function IadeDegisimPage() {
   const co = getLegalCompany()

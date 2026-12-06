@@ -1,21 +1,35 @@
 import type { Metadata } from 'next'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { Eyebrow, FAQItem } from '@/components/StaticContent'
-import { getShippingConfig } from '@/lib/site-settings'
+import { getShippingConfigCached } from '@/lib/site-settings'
 import { shippingCopy } from '@/lib/shipping-copy'
 import { getSiteCopy } from '@/lib/site-copy'
+import { faqPageLd, toJsonLdScript } from '@/lib/jsonld'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Sıkça Sorulanlar · Dr. Şenol Shop',
+export const metadata: Metadata = withCanonical('/sikca-sorulanlar', {
+  title: 'Sıkça Sorulanlar',
   description: 'Bal, kargo, fatura, iade ve analiz raporları hakkında sık sorulanlar.',
-}
+})
 
 export default async function SikcaSorulanlarPage() {
-  const [copy, shippingConfig] = await Promise.all([getSiteCopy(), getShippingConfig()])
+  const [copy, shippingConfig] = await Promise.all([getSiteCopy(), getShippingConfigCached()])
   const faq = copy.faq
   const ship = shippingCopy(shippingConfig)
 
+  const faqEntities = faq.sections.flatMap((sec) =>
+    sec.items.map((item) => ({
+      question: item.question,
+      answer: item.id === 'fee' || item.answer.includes('Ayarlar → Kargo') ? ship.intro : item.answer,
+    })),
+  )
+
   return (
+    <>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: toJsonLdScript(faqPageLd(faqEntities)) }}
+    />
     <StaticPageLayout
       eyebrow={faq.eyebrow}
       title={faq.title}
@@ -36,5 +50,6 @@ export default async function SikcaSorulanlarPage() {
         </div>
       ))}
     </StaticPageLayout>
+    </>
   )
 }

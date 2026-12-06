@@ -53,7 +53,7 @@ export default function EditorialFeedCard({ item }: { item: EditorialFeedItem })
               ) : null}
             </div>
             <div className="ed-card-footer">
-              <span className="font-price-tag text-price-tag font-medium text-honey-amber">{item.price}</span>
+              <span className="ed-price font-price-tag text-price-tag font-medium">{item.price}</span>
               <ProductCta label={item.ctaLabel} href={item.href} />
             </div>
           </div>
@@ -86,7 +86,7 @@ export default function EditorialFeedCard({ item }: { item: EditorialFeedItem })
               <p className="ed-card-desc font-body-sm text-[12px] font-light text-surface-dim">{item.description}</p>
             </div>
             <div className="ed-card-footer ed-card-footer--dark">
-              <span className="font-price-tag text-price-tag font-semibold text-honey-amber">{item.price}</span>
+              <span className="ed-price ed-price--on-dark font-price-tag text-price-tag font-semibold">{item.price}</span>
               <Link
                 href={item.href}
                 className="flex shrink-0 items-center gap-1.5 font-nav-caps text-[10px] uppercase tracking-wider text-surface-container-lowest transition-colors hover:text-honey-amber"
@@ -226,7 +226,7 @@ export default function EditorialFeedCard({ item }: { item: EditorialFeedItem })
                 {item.description}
               </p>
             </div>
-            <span className="shrink-0 font-price-tag text-[18px] font-semibold leading-none text-on-surface sm:pt-1">
+            <span className="ed-price shrink-0 font-price-tag text-[18px] font-semibold leading-none sm:pt-1">
               {item.price}
             </span>
           </div>

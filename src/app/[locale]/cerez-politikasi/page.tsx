@@ -2,11 +2,14 @@ import type { Metadata } from 'next'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
 import { LEGAL_LAST_UPDATED, getLegalCompany } from '@/lib/legal-info'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Çerez Politikası · Dr. Şenol Shop',
-  description: 'Sitemizde kullanılan çerezler, türleri ve tercih yönetimi hakkında bilgi.',
-}
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/cerez-politikasi', {
+  title: 'Çerez Politikası',
+  description: 'Sitemizde kullanılan çerezler, türleri ve tercih yönetimi.',
+})
 
 export default function CerezPolitikasiPage() {
   const co = getLegalCompany()

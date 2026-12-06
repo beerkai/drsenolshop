@@ -196,7 +196,7 @@ export default async function OrderPage({ params }: Props) {
               <SummaryRow label="Kargo" value={Number(order.shipping_cost ?? 0) > 0 ? formatPrice(Number(order.shipping_cost)) : 'Ücretsiz'} highlight={Number(order.shipping_cost ?? 0) === 0} />
               <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '8px', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-                <span style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-honey-amber)', fontSize: '26px', fontWeight: 500 }}>
+                <span className="ed-price" style={{ fontFamily: 'var(--font-headline-lg)', fontSize: '26px', fontWeight: 500 }}>
                   {formatPrice(Number(order.total_amount))}
                 </span>
               </div>

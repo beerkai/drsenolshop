@@ -140,7 +140,7 @@ export default function ProductGrid({
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {products.map((product, i) => (
-            <ProductCard key={product.id} product={product} priority={i < 4} />
+            <ProductCard key={product.id} product={product} priority={i < 2} />
           ))}
         </div>
       )}

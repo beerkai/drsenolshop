@@ -66,6 +66,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       description: post.metaDescription ?? post.excerpt,
       publishedAt: post.publishedAt,
       coverImage: post.coverImage,
+      articleSection: post.category,
     }),
   ]
   if (post.faq?.length) jsonLd.push(faqPageLd(post.faq))

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import StaticPageLayout from '@/components/StaticPageLayout'
+import { withCanonical } from '@/lib/seo'
 import { P, Eyebrow, InfoBox } from '@/components/StaticContent'
 import {
   INSTAGRAM_HANDLE,
@@ -13,10 +14,12 @@ import {
   mailto,
 } from '@/lib/site-contact'
 
-export const metadata: Metadata = {
-  title: 'İletişim · Dr. Şenol Shop',
-  description: 'Sipariş, destek ve genel sorular için Dr. Şenol Shop iletişim bilgileri.',
-}
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/iletisim', {
+  title: 'İletişim',
+  description: 'Sipariş, destek ve genel sorular için iletişim bilgileri. Saitabat, Bursa.',
+})
 
 export default function IletisimPage() {
   return (

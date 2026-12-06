@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import { Link } from '@/i18n/navigation'
+import { withCanonical } from '@/lib/seo'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, Quote, InfoBox, List } from '@/components/StaticContent'
 
-export const metadata: Metadata = {
-  title: 'Bilim Yaklaşımımız · Dr. Şenol Shop',
-  description: 'Arıcılığı bir bilim olarak ele alıyoruz. Her hasat belgelenir, her lot izlenir.',
-}
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/bilim-yaklasimimiz', {
+  title: 'Bilim Yaklaşımımız',
+  description: 'Her hasat belgelenir, her lot izlenir. HMF, prolin ve diastaz notları.',
+})
 
 export default function BilimYaklasimimizPage() {
   return (
