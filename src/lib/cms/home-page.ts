@@ -321,59 +321,12 @@ export const editorialHomeContent: EditorialHomeContent = {
     eyebrow: 'Bizi Takip Edin',
     title: "Instagram'da @drsenol.shop",
     followLink: {
-      label: '@drsenol.shop',
+      label: "Instagram'da takip edin",
       href: 'https://instagram.com/drsenol.shop',
     },
-    tiles: [
-      {
-        id: 'ig1',
-        hoverLabel: 'Görüntüle',
-        image: {
-          src: '/design-preview/stitch-16.jpg',
-          alt: 'Kahvaltı masasında bal kavanozu.',
-        },
-      },
-      {
-        id: 'ig2',
-        hoverLabel: 'Görüntüle',
-        image: {
-          src: '/design-preview/stitch-17.jpg',
-          alt: 'Dağ lavantasında arı makro.',
-        },
-      },
-      {
-        id: 'ig3',
-        hoverLabel: 'Görüntüle',
-        image: {
-          src: '/design-preview/stitch-18.jpg',
-          alt: 'Bal kaşığı parşömen üzerinde.',
-        },
-      },
-      {
-        id: 'ig4',
-        hoverLabel: 'Görüntüle',
-        image: {
-          src: '/design-preview/stitch-19.jpg',
-          alt: 'El yapımı hediye paketi.',
-        },
-      },
-      {
-        id: 'ig5',
-        hoverLabel: 'Görüntüle',
-        image: {
-          src: '/design-preview/stitch-20.jpg',
-          alt: 'Laboratuvar camı ve bal.',
-        },
-      },
-      {
-        id: 'ig6',
-        hoverLabel: 'Görüntüle',
-        image: {
-          src: '/design-preview/stitch-21.jpg',
-          alt: 'Sisli Saitabat arılığı.',
-        },
-      },
-    ],
+    // Stitch / AIDA stok görselleri buraya konmaz. Kareler
+    // src/lib/instagram/static-posts.ts üzerinden gelir.
+    tiles: [],
     newsletter: {
       eyebrow: 'E-Bülten',
       title: 'Yeni hasatlardan ilk siz haberdar olun',
