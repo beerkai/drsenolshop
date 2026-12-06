@@ -26,7 +26,7 @@ export default function EditorialJournalSection({ content }: { content: Editoria
           </div>
 
           <div className="ed-stack-lg ed-min-w-0 lg:col-span-6 lg:pl-space-lg">
-            <div className="flex flex-wrap items-center gap-space-sm text-hairline-subtle">
+            <div className="flex flex-wrap items-center gap-space-sm text-text-muted">
               <span className="font-label-spec text-label-spec uppercase tracking-widest">
                 {content.breadcrumb[0]}
               </span>

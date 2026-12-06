@@ -4,7 +4,6 @@ import { Link } from '@/i18n/navigation'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import {
   formatMirasJournalDate,
-  listMirasJournalPosts,
   listPublishedMirasJournalPosts,
 } from '@/lib/miras-journal'
 import { withCanonical } from '@/lib/seo'
@@ -29,7 +28,6 @@ export const metadata: Metadata = withCanonical('/blog', {
 
 export default function BlogPage() {
   const published = listPublishedMirasJournalPosts()
-  const drafts = listMirasJournalPosts().filter((p) => p.status === 'draft')
 
   return (
     <StaticPageLayout
@@ -46,7 +44,7 @@ export default function BlogPage() {
           marginBottom: '16px',
         }}
       >
-        <a href="/feed.xml" style={{ color: 'var(--color-honey-amber)' }}>
+        <a href="/feed.xml" style={{ color: 'var(--color-honey-amber-text)' }}>
           RSS beslemesi
         </a>
       </p>
@@ -112,31 +110,6 @@ export default function BlogPage() {
             </div>
           </Link>
         ))}
-        {drafts.length > 0 ? (
-          <>
-            <p
-              style={{
-                marginTop: '32px',
-                fontFamily: 'var(--font-nav-caps)',
-                fontSize: '11px',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                color: 'var(--color-on-surface-variant)',
-              }}
-            >
-              Taslaklar (sahip onayı)
-            </p>
-            {drafts.map((post) => (
-              <Link key={post.slug} href={`/blog/${post.slug}`} className="blog-card blog-card--no-thumb">
-                <div>
-                  <BlogCardMeta post={post} draft />
-                  <h2 className="blog-card-title">{post.title}</h2>
-                  <p className="blog-card-excerpt">{post.excerpt}</p>
-                </div>
-              </Link>
-            ))}
-          </>
-        ) : null}
       </div>
       <style>{`
         .blog-card-title {
@@ -169,10 +142,8 @@ export default function BlogPage() {
 
 function BlogCardMeta({
   post,
-  draft,
 }: {
   post: { category: string; publishedAt: string }
-  draft?: boolean
 }) {
   return (
     <div
@@ -190,11 +161,10 @@ function BlogCardMeta({
           fontSize: '10px',
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
-          color: 'var(--color-honey-amber)',
+          color: 'var(--color-honey-amber-text)',
         }}
       >
         {post.category}
-        {draft ? ' · Taslak' : ''}
       </span>
       <time
         dateTime={post.publishedAt}

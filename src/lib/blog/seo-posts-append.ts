@@ -57,7 +57,7 @@ export const SEO_POST_EXTRA_SECTIONS: Record<string, BlogSection[]> = {
       paragraphs: [
         'PDF açıldığında önce numune adı ve alındığı tarih ile etiketinizdeki lotu eşleştirin. Sonra nem ve fruktoz/glukoz oranına bakın; aşırı yüksek nem saklama riskini hatırlatır. HMF ve diastaz satırını birlikte okuyun; biri ısı geçmişi, diğeri enzim hikâyesi anlatır.',
         'Polen tablosunda yüzde dağılımına bakın; baskın tür etiketle uyumlu olmalıdır. Son olarak raporun imza ve laboratuvar akreditasyon bilgisini kontrol edin. TÜRKAK logosu veya uluslararası eşdeğerlik notu arayın.',
-        'Okumakta zorlanırsanız [[bal analizi nasıl okunur|/blog/bal-analizi-nasil-okunur]] taslağı veya [[prolin notu|/blog/laboratuvar-prolin-olcumu]] yazısı özet tablo sunar. Gerekirse [[iletişim|/iletisim]] üzerinden lot numaranızı iletip açıklama isteyebilirsiniz.',
+        'Okumakta zorlanırsanız [[prolin notu|/blog/laboratuvar-prolin-olcumu]] yazısı özet tablo sunar. Gerekirse [[iletişim|/iletisim]] üzerinden lot numaranızı iletip açıklama isteyebilirsiniz.',
       ],
     },
     {

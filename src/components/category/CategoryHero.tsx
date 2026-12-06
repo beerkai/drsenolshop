@@ -25,7 +25,7 @@ export default function CategoryHero({
   titleLang,
   description,
   totalProducts,
-  eyebrow = 'Saitabat Köyü • Rakım 1120m • 2025 Mahsulü',
+  eyebrow = 'Saitabat Köyü • Rakım 1120m • 2026 Mahsulü',
   statusNote,
   categorySlug,
 }: CategoryHeroProps) {

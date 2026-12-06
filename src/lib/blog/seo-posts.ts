@@ -101,7 +101,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
     coverImageAlt:
       'Kestane balı kavanozu, yanında basılı analiz raporu, büyüteç ve kalem; arkada sıcak kır manzarası',
     coverCaption: 'Fotoğraf: Dr. Şenol Shop',
-    relatedSlugs: ['ham-bal-cesitleri-turkiye-rehberi', 'bal-analizi-nasil-okunur', 'laboratuvar-prolin-olcumu'],
+    relatedSlugs: ['ham-bal-cesitleri-turkiye-rehberi', 'laboratuvar-prolin-olcumu', 'bal-saklama-kristallesme-rehberi'],
     sections: [
       {
         paragraphs: [
@@ -139,7 +139,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
         heading: 'Sitede belgeye nasıl ulaşılır?',
         paragraphs: [
           'Genel raporlar [[analizler|/analizler]] menüsündedir. Ürün sayfasında "Laboratuvar" bağlantısı varsa o partiye özel PDF açılır. Örneğin [[Kestane Balı|/urun/kestane-bali]] veya [[Süzme Çiçek Balı|/urun/cicek-bali]] sayfalarını kontrol edebilirsiniz.',
-          'Taslak niteliğindeki [[bal analizi nasıl okunur|/blog/bal-analizi-nasil-okunur]] içeriği de panel satırlarını özetler; yayınlanmış sürümle birlikte okunabilir.',
+          'Aynı paneli [[laboratuvar notu: prolin ve diastaz|/blog/laboratuvar-prolin-olcumu]] yazısında sitedeki hedeflerle birlikte de okuyabilirsiniz.',
         ],
       },
       {

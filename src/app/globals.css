@@ -75,6 +75,8 @@
   --color-on-error-container: #93000a;
 
   --color-honey-amber: #d9a342;
+  /* Deep amber for text on light surfaces — 6.45:1 on white, 5.68:1 on cream #F4F0E8, 4.55:1 on bone-3 #E0D8C7 (WCAG AA). */
+  --color-honey-amber-text: #745B1B;
   --color-canvas-cream: #f4f0e8;
   --color-hairline-light: #e8e8e4;
   --color-hairline-subtle: #8c8c8c;
@@ -239,6 +241,24 @@ html[data-campaign='1'] {
   color: var(--color-charcoal-pure);
   background-color: var(--color-honey-amber);
 }
+
+/* Honey text: deeper amber on light surfaces (AA). Bright #D9A342 stays on fills, badges, and dark backgrounds. */
+.text-honey-amber {
+  color: var(--color-honey-amber-text);
+}
+.text-honey-amber-text {
+  color: var(--color-honey-amber-text);
+}
+.ed-on-dark .text-honey-amber,
+.bg-charcoal-pure .text-honey-amber,
+.bg-ink .text-honey-amber,
+.bg-ink-2 .text-honey-amber,
+.bg-ink-3 .text-honey-amber,
+.bg-ink-4 .text-honey-amber,
+.bg-primary .text-honey-amber {
+  color: var(--color-honey-amber);
+}
+
 
 .ed-campaign {
   background: var(--color-charcoal-pure);
@@ -869,7 +889,7 @@ button {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   font-weight: 500;
-  color: var(--color-gold);
+  color: var(--color-honey-amber-text);
 }
 
 .eyebrow-muted {
