@@ -54,6 +54,7 @@ export const editorialHomeContent: EditorialHomeContent = {
     wordmark: { text: 'Dr. Şenol', year: '1985' },
     nav: [
       { id: 'koleksiyon', label: 'Koleksiyon', href: '/koleksiyon' },
+      { id: 'blog', label: 'Blog', href: '/blog' },
       { id: 'aricilik', label: 'Hikâyemiz', href: '/hikaye' },
       { id: 'signature', label: 'Signature Series', href: '/kategori/signature', lang: 'en' },
       { id: 'goldylium', label: 'Goldylium Cosmetics', href: '/goldylium', lang: 'en' },
@@ -66,6 +67,7 @@ export const editorialHomeContent: EditorialHomeContent = {
   mobileNav: [
     { id: 'kesfet', label: 'Ana Sayfa', href: '/', icon: 'explore' },
     { id: 'koleksiyon', label: 'Koleksiyon', href: '/koleksiyon', icon: 'grid' },
+    { id: 'blog', label: 'Blog', href: '/blog', icon: 'blog' },
     { id: 'miras', label: 'Hikâyemiz', href: '/hikaye', icon: 'book' },
     { id: 'canta', label: 'Sepet', href: '/odeme', icon: 'bag' },
     { id: 'hesap', label: 'Hesap', href: '/hesabim', icon: 'account' },
@@ -398,6 +400,7 @@ export const editorialHomeContent: EditorialHomeContent = {
         title: 'Koleksiyon & Marka',
         links: [
           { label: 'Tüm Koleksiyon', href: '/koleksiyon' },
+          { label: 'Blog', href: '/blog' },
           { label: 'Goldylium Parfüm', href: '/goldylium' },
           { label: 'Analizler', href: '/analizler' },
           { label: 'Hikâyemiz', href: '/hikaye' },

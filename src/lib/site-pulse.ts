@@ -68,7 +68,7 @@ export function presencePageLabel(path: string): string {
     ['/koleksiyon', 'Koleksiyon'],
     ['/goldylium', 'Goldylium'],
     ['/hikaye', 'Hikâyemiz'],
-    ['/blog', 'Hasat günlüğü'],
+    ['/blog', 'Blog'],
     ['/odeme', 'Ödeme'],
     ['/sepet', 'Sepet'],
     ['/favoriler', 'Favoriler'],
