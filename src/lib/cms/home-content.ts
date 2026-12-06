@@ -61,6 +61,17 @@ function pickEditorialImageSrc(stored: string | undefined, defaultSrc: string): 
   return defaultSrc
 }
 
+/** Instagram ızgarasında Stitch/AIDA stok görselleri gösterilmez. */
+function isForeignInstagramPlaceholderSrc(src: string | undefined): boolean {
+  if (!src) return true
+  const v = src.trim()
+  return v.includes('/design-preview/stitch-') || v.includes('lh3.googleusercontent.com/aida-public/')
+}
+
+function withoutForeignInstagramTiles<T extends { image?: { src?: string } }>(tiles: T[]): T[] {
+  return tiles.filter((t) => !isForeignInstagramPlaceholderSrc(t.image?.src))
+}
+
 /** DB'deki hatalı ürün CDN görsellerini kod varsayılanına (stitch → Google) döndürür */
 function restoreEditorialImageDefaults(content: HomeContent): HomeContent {
   const d = defaultHomeContent
@@ -91,17 +102,19 @@ function restoreEditorialImageDefaults(content: HomeContent): HomeContent {
     }
   })
 
-  const igTiles = editorial.instagram.tiles.map((t) => {
-    const defT = defEd.instagram.tiles.find((x) => x.id === t.id)
-    if (!defT) return t
-    return {
-      ...t,
-      image: {
-        ...t.image,
-        src: pickEditorialImageSrc(t.image.src, defT.image.src),
-      },
-    }
-  })
+  const igTiles = editorial.instagram.tiles
+    .map((t) => {
+      const defT = defEd.instagram.tiles.find((x) => x.id === t.id)
+      if (!defT) return t
+      return {
+        ...t,
+        image: {
+          ...t.image,
+          src: pickEditorialImageSrc(t.image.src, defT.image.src),
+        },
+      }
+    })
+    .filter((t) => !isForeignInstagramPlaceholderSrc(t.image?.src))
 
   return {
     ...content,
@@ -241,7 +254,9 @@ function merge(stored: Partial<HomeContent> | null): HomeContent {
       instagram: {
         ...d.editorial.instagram,
         ...(stored.editorial?.instagram ?? {}),
-        tiles: asArray(stored.editorial?.instagram?.tiles, d.editorial.instagram.tiles),
+        tiles: withoutForeignInstagramTiles(
+          asArray(stored.editorial?.instagram?.tiles, d.editorial.instagram.tiles),
+        ),
       },
       goldylium: {
         ...d.editorial.goldylium,

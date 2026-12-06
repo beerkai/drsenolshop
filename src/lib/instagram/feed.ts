@@ -5,13 +5,16 @@
 // adresleriyle gelir ve mobilde (Safari, uygulama içi tarayıcı)
 // doğrudan açılmayabilir. Bu yüzden sayfa aynı origin'deki
 // /api/instagram/media/[code] yolunu kullanır.
-// Başarısız olursa anasayfa CMS karolarına düşer.
+// Başarısız olursa veya SKIP_INSTAGRAM_FETCH=1 ise canlı çekim yapılmaz.
+// Vitrin önce static-posts.ts listesini kullanır; liste boşsa profil
+// bağlantısı gösterilir. Stitch/stok karolarına düşülmez.
 // ═══════════════════════════════════════════════════════════════
 
 import type { IncomingHttpHeaders } from 'node:http'
 import http2 from 'node:http2'
 import https from 'node:https'
 import { unstable_cache } from 'next/cache'
+import { STATIC_INSTAGRAM_POSTS } from './static-posts'
 
 export interface InstagramFeedPost {
   id: string
@@ -318,10 +321,11 @@ function toPublicPost(post: InstagramFeedPost): InstagramFeedPost {
   return { ...post, imageUrl: instagramMediaPath(post.id) }
 }
 
-/** Son 6 gönderi. Instagram engellerse boş dizi — çağıran CMS karolarını gösterir. */
+/** Kendi gönderiler: statik liste, yoksa (SKIP kapalıysa) kısa süreli önbellekli çekim. */
 export async function getInstagramFeedPosts(): Promise<InstagramFeedPost[]> {
-  // Workers ücretsiz planda HTML ayrıştırması 10 ms CPU'yu aşabilir.
-  // SKIP_INSTAGRAM_FETCH=1 iken anasayfa CMS karolarına düşer.
+  if (STATIC_INSTAGRAM_POSTS.length > 0) return STATIC_INSTAGRAM_POSTS
+  // Workers ücretsiz planda canlı Instagram isteği CPU / alt istek harcar.
+  // SKIP_INSTAGRAM_FETCH=1 iken boş dizi — vitrin profil bağlantısına düşer.
   if (process.env.SKIP_INSTAGRAM_FETCH?.trim() === '1') return []
   try {
     const posts = await cachedInstagramFeed()
