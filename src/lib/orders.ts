@@ -8,7 +8,7 @@ import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 import type { Order, OrderItem } from '@/types'
 import type { CheckoutLine } from './cart-totals'
 import { calculateTotals } from './cart-totals'
-import { getProductsByIds } from './products'
+import { getProductsForCart } from './products'
 import { getShippingConfig, calculateShipping, getBankInfo } from './site-settings'
 import { validateCoupon, incrementCouponUsage } from './coupons'
 import { retryWithoutMissingColumns } from './order-schema-fallback'
@@ -78,7 +78,7 @@ export async function validateCartItems(
   }
 
   const productIds = Array.from(new Set(items.map((i) => i.productId)))
-  const products = await getProductsByIds(productIds)
+  const products = await getProductsForCart(productIds)
   const productMap = new Map(products.map((p) => [p.id, p]))
 
   const lines: CheckoutLine[] = []

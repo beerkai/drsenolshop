@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentCustomer } from '@/lib/customer-auth'
 import { getSupabaseServer } from '@/lib/supabase-server'
 import { isPaytrConfigured } from '@/lib/paytr'
-import { getBankInfo } from '@/lib/site-settings'
+import { getBankInfoCached } from '@/lib/site-settings'
 import type { Order } from '@/types'
 import type { CheckoutPrefill } from '@/app/[locale]/odeme/CheckoutClient'
 
@@ -50,7 +50,7 @@ async function getCustomerPrefill(): Promise<CheckoutPrefill | null> {
 }
 
 export async function GET() {
-  const [prefill, bankInfo] = await Promise.all([getCustomerPrefill(), getBankInfo()])
+  const [prefill, bankInfo] = await Promise.all([getCustomerPrefill(), getBankInfoCached()])
   return NextResponse.json({
     prefill,
     paytrEnabled: isPaytrConfigured(),

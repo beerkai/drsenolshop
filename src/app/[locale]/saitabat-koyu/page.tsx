@@ -1,13 +1,16 @@
 import type { Metadata } from 'next'
 import { Link } from '@/i18n/navigation'
+import { withCanonical } from '@/lib/seo'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, Quote, InfoBox, List } from '@/components/StaticContent'
 
-export const metadata: Metadata = {
-  title: 'Saitabat Köyü · Dr. Şenol Shop',
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/saitabat-koyu', {
+  title: 'Saitabat Köyü',
   description:
     "Uludağ eteklerinde 1.100 metre rakımda, endemik bitki örtüsünün balın karakterini yazdığı mikro-iklim.",
-}
+})
 
 export default function SaitabatKoyuPage() {
   return (

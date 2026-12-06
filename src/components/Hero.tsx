@@ -4,7 +4,7 @@
 // design/stitch-export/.../dr._enol_mobil_editoryal_anasayfa/code.html
 // ═══════════════════════════════════════════════════════════════
 
-import Image from 'next/image'
+import { preload } from 'react-dom'
 import { Link } from '@/i18n/navigation'
 import { getEditorialImageUrl } from '@/lib/images'
 import { isSeasonalThemeActive } from '@/lib/campaign'
@@ -54,8 +54,24 @@ export default function Hero({
   const desktopSrc = getEditorialImageUrl(image.src)
   const mobileSrc = getEditorialImageUrl(mobileImage.src)
   const photoBanner = isPublicBannerSrc(desktopSrc) || isPublicBannerSrc(mobileSrc)
-  const desktopDims = photoBanner ? { width: 1920, height: 800 } : null
-  const mobileDims = photoBanner ? { width: 1080, height: 1350 } : null
+  const mobileDims = {
+    width: mobileImage.width ?? 960,
+    height: mobileImage.height ?? 1200,
+  }
+  // Yalnızca eşleşen viewport indirilsin. İkisi birden priority ile preload
+  // edilince mobil LCP, masaüstü kahramanla bant genişliğini paylaşır.
+  preload(mobileSrc, {
+    as: 'image',
+    fetchPriority: 'high',
+    media: '(max-width: 1023px)',
+  })
+  if (desktopSrc !== mobileSrc) {
+    preload(desktopSrc, {
+      as: 'image',
+      fetchPriority: 'high',
+      media: '(min-width: 1024px)',
+    })
+  }
 
   return (
     <section
@@ -76,28 +92,18 @@ export default function Hero({
           !photoBanner && 'lg:opacity-80 lg:mix-blend-luminosity',
         )}
       >
-        <Image
-          src={mobileSrc}
-          alt={mobileImage.alt}
-          width={mobileDims?.width ?? 1080}
-          height={mobileDims?.height ?? 1350}
-          fill
-          priority
-          fetchPriority="high"
-          sizes="100vw"
-          className="object-cover object-center scale-[1.02] lg:hidden"
-        />
-        <Image
-          src={desktopSrc}
-          alt={image.alt}
-          width={desktopDims?.width ?? 1920}
-          height={desktopDims?.height ?? 800}
-          fill
-          priority
-          fetchPriority="high"
-          sizes="100vw"
-          className="hidden object-cover object-[center_right] lg:block"
-        />
+        <picture className="absolute inset-0 block h-full w-full">
+          <source media="(min-width: 1024px)" srcSet={desktopSrc} />
+          <img
+            src={mobileSrc}
+            alt={mobileImage.alt}
+            width={mobileDims.width}
+            height={mobileDims.height}
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-center scale-[1.02] lg:object-[center_right] lg:scale-100"
+          />
+        </picture>
       </div>
 
       {/* Gradyan — metin sol / üstte kontrast */}
@@ -132,9 +138,9 @@ export default function Hero({
           <p className="font-editorial-caption text-editorial-caption uppercase tracking-[0.2em] text-secondary-fixed">
             {mobileKicker}
           </p>
-          <h1 className="font-headline-lg-mobile text-headline-lg-mobile font-light text-surface">
-            {title}
-          </h1>
+            <h1 className="font-headline-lg-mobile text-headline-lg-mobile font-light text-surface">
+              {title}
+            </h1>
         </div>
         <p className="max-w-[300px] font-body-sm text-body-sm leading-relaxed text-surface-container-highest">
           {mobileSubtitle}

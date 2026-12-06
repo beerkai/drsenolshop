@@ -18,6 +18,8 @@ import { getApprovedReviews, getReviewStats } from '@/lib/reviews'
 import ProductReviews from '@/components/product/ProductReviews'
 import ProductTrustPanel from '@/components/product/ProductTrustPanel'
 import { withCanonical } from '@/lib/seo'
+import { blogPostsForProduct } from '@/lib/blog/product-mentions'
+import { Link } from '@/i18n/navigation'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
@@ -68,6 +70,7 @@ export default async function UrunPage({ params }: Props) {
     getReviewStats(product.id),
   ])
   const relatedProducts = related.filter((p) => p.id !== product.id).slice(0, 3)
+  const relatedPosts = blogPostsForProduct(product.slug)
 
   const breadcrumbs: { label: string; href?: string }[] = [
     { label: 'Anasayfa', href: '/' },
@@ -156,6 +159,35 @@ export default async function UrunPage({ params }: Props) {
           reviews={reviews}
           stats={stats}
         />
+
+        {relatedPosts.length > 0 && (
+          <section className="w-full border-t border-hairline-light bg-surface ed-section-y">
+            <div className="ed-section-inner">
+              <div className="ed-section-head">
+                <div>
+                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
+                    Blog
+                  </span>
+                  <h2 className="font-headline-lg text-headline-lg font-light text-on-surface">
+                    Bu ürünü anlatan yazılar
+                  </h2>
+                </div>
+              </div>
+              <ul className="mt-space-md flex flex-col gap-space-sm">
+                {relatedPosts.map((post) => (
+                  <li key={post.slug}>
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className="font-body-md text-body-md text-on-surface underline decoration-honey-amber/50 underline-offset-4"
+                    >
+                      {post.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {relatedProducts.length > 0 && (
           <section className="w-full border-t border-hairline-light bg-surface ed-section-y">

@@ -2,17 +2,18 @@ import type { Metadata } from 'next'
 import { Link } from '@/i18n/navigation'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
-import { getShippingConfig } from '@/lib/site-settings'
+import { getShippingConfigCached } from '@/lib/site-settings'
 import { shippingCopy, SHIPPING_CUTOFF, SHIPPING_WINDOW } from '@/lib/shipping-copy'
 import { SITE_EMAILS, mailto } from '@/lib/site-contact'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Kargo & Teslimat · Dr. Şenol Shop',
-  description: 'Kargo ücreti, teslimat süresi ve ambalaj koşullarımız.',
-}
+export const metadata: Metadata = withCanonical('/kargo-teslimat', {
+  title: 'Kargo ve Teslimat',
+  description: 'Kargo ücreti, teslimat süresi ve ambalaj koşulları.',
+})
 
 export default async function KargoTeslimatPage() {
-  const copy = shippingCopy(await getShippingConfig())
+  const copy = shippingCopy(await getShippingConfigCached())
 
   return (
     <StaticPageLayout

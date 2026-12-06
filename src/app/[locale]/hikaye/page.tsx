@@ -1,14 +1,17 @@
 import type { Metadata } from 'next'
 import { Link } from '@/i18n/navigation'
+import { withCanonical } from '@/lib/seo'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import MirasJournalSection from '@/components/miras/MirasJournalSection'
 import { P, H2, Eyebrow, Quote, InfoBox } from '@/components/StaticContent'
 
-export const metadata: Metadata = {
-  title: 'Hikâyemiz · Dr. Şenol Shop',
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/hikaye', {
+  title: 'Hikâyemiz',
   description:
     "1985'ten bu yana Saitabat Köyü'nde üç kuşaktır süren, bilimle buluşan arıcılık.",
-}
+})
 
 export default function HikayemizPage() {
   return (

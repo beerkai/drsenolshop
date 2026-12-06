@@ -59,7 +59,6 @@ export default function EditorialHeader({ content }: { content: EditorialHeaderC
                 alt={content.logo.alt}
                 width={160}
                 height={32}
-                priority
                 className="h-8 w-auto object-contain"
               />
             ) : (

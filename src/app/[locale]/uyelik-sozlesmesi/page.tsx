@@ -3,11 +3,14 @@ import StaticPageLayout from '@/components/StaticPageLayout'
 import LegalCompanyCard from '@/components/LegalCompanyCard'
 import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Üyelik Sözleşmesi · Dr. Şenol Shop',
-  description: 'Dr. Şenol Shop üyelik koşulları ve kullanım kuralları.',
-}
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/uyelik-sozlesmesi', {
+  title: 'Üyelik Sözleşmesi',
+  description: 'Üyelik koşulları ve kullanım kuralları.',
+})
 
 export default function UyelikSozlesmesiPage() {
   const co = getLegalCompany()

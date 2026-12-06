@@ -4,8 +4,10 @@
 
 'use client'
 
+import { useState } from 'react'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
+import { getOptimizedImageUrl } from '@/lib/images'
 import type { ProductWithRelations } from '@/types'
 import { useProductLabels } from '@/lib/product-labels-context'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
@@ -45,8 +47,10 @@ export default function ProductCard({
 }: ProductCardProps) {
   const labels = useProductLabels()
   const images = getProductImages(product)
-  const primary = images[0] ?? null
-  const secondary = images[1] ?? null
+  const primary = images[0] ? getOptimizedImageUrl(images[0]) : null
+  const secondary = images[1] ? getOptimizedImageUrl(images[1]) : null
+  // İkinci kare yalnızca masaüstü hover'da. Mobil ilk yüklemede inmez.
+  const [showSecondary, setShowSecondary] = useState(false)
   const price = getProductStartingPrice(product)
   const showcase = findDefaultVariant(product.variants ?? [])
   const showcaseGrams = showcase ? variantSizeGrams(showcase) : null
@@ -73,7 +77,12 @@ export default function ProductCard({
     : 'font-body-md text-body-md font-normal leading-snug text-on-surface'
 
   return (
-    <article className={shellClass}>
+    <article
+      className={shellClass}
+      onMouseEnter={() => {
+        if (secondary) setShowSecondary(true)
+      }}
+    >
       <Link href={`/urun/${product.slug}`} className="flex flex-1 flex-col">
         <div className={`relative aspect-[3/4] w-full shrink-0 overflow-hidden ${imageBg}`}>
           {primary ? (
@@ -91,7 +100,7 @@ export default function ProductCard({
             />
           ) : null}
 
-          {secondary ? (
+          {secondary && showSecondary ? (
             <Image
               src={secondary}
               alt=""

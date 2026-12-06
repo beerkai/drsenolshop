@@ -14,14 +14,14 @@ export interface BannerAsset {
 }
 
 const BANNERS = {
-  xmasHeroDesktop: '/banners/xmas-hero-desktop_1920x800_1864.webp',
-  xmasHeroMobile: '/banners/xmas-hero-mobile_1080x1350_fdfb.webp',
-  homeHeroDesktop: '/banners/home-hero-v2b-desktop_1920x800.webp',
-  homeHeroMobile: '/banners/home-hero-v2b-mobile_1080x1350.webp',
-  seckiGift: '/banners/xmas-yeni-yil-seckisi-gift_1600x1200_b04f.webp',
-  categoryHamBal: '/banners/category-ham-bal_1600x500_28d1.webp',
-  categorySuperblend: '/banners/category-superblend_1600x500_0228.webp',
-  categoryGoldylium: '/banners/category-goldylium-parfum_1600x500_754f.webp',
+  xmasHeroDesktop: '/banners/xmas-hero-desktop_1600.webp',
+  xmasHeroMobile: '/banners/xmas-hero-mobile_960.webp',
+  homeHeroDesktop: '/banners/home-hero-desktop_1600.webp',
+  homeHeroMobile: '/banners/home-hero-mobile_960.webp',
+  seckiGift: '/banners/xmas-secki-gift_960.webp',
+  categoryHamBal: '/banners/category-ham-bal_1280.webp',
+  categorySuperblend: '/banners/category-superblend_1280.webp',
+  categoryGoldylium: '/banners/category-goldylium_1280.webp',
 } as const
 
 function envBannerUrl(name: string): string | undefined {
@@ -49,14 +49,14 @@ export function getHomeHeroBannerAssets(now = Date.now()): {
     return {
       desktop: {
         src: resolveBannerSrc(BANNERS.xmasHeroDesktop, 'NEXT_PUBLIC_BANNER_HERO_DESKTOP_URL'),
-        width: 1920,
-        height: 800,
+        width: 1600,
+        height: 667,
         alt: 'Yılbaşı döneminde Dr. Şenol ham bal ve arı ürünleri — ürünler görselin sağında',
       },
       mobile: {
         src: resolveBannerSrc(BANNERS.xmasHeroMobile, 'NEXT_PUBLIC_BANNER_HERO_MOBILE_URL'),
-        width: 1080,
-        height: 1350,
+        width: 960,
+        height: 1200,
         alt: 'Mobil kahraman: ürünler altta, üstte başlık alanı için boş alan',
       },
     }
@@ -64,14 +64,14 @@ export function getHomeHeroBannerAssets(now = Date.now()): {
   return {
     desktop: {
       src: resolveBannerSrc(BANNERS.homeHeroDesktop, 'NEXT_PUBLIC_BANNER_HERO_DESKTOP_URL'),
-      width: 1920,
-      height: 800,
+      width: 1600,
+      height: 667,
       alt: 'Dr. Şenol ham bal, Superblend ve Goldylium ürünleri — sağda ürün vitrini',
     },
     mobile: {
       src: resolveBannerSrc(BANNERS.homeHeroMobile, 'NEXT_PUBLIC_BANNER_HERO_MOBILE_URL'),
-      width: 1080,
-      height: 1350,
+      width: 960,
+      height: 1200,
       alt: 'Mobil anasayfa kahramanı — üstte metin, altta ürün görseli',
     },
   }
@@ -80,8 +80,8 @@ export function getHomeHeroBannerAssets(now = Date.now()): {
 export function getSeckiSectionBanner(): BannerAsset {
   return {
     src: resolveBannerSrc(BANNERS.seckiGift, 'NEXT_PUBLIC_BANNER_SECKI_URL'),
-    width: 1600,
-    height: 1200,
+    width: 960,
+    height: 720,
     alt: 'Yeni yıl hediye seçkisi — bal ve karışım ürünleri',
   }
 }
@@ -117,8 +117,8 @@ export function getCategoryBannerAsset(categorySlug: string | null | undefined):
         : 'NEXT_PUBLIC_BANNER_CATEGORY_GOLDYLIUM_URL'
   return {
     src: resolveBannerSrc(path, envKey),
-    width: 1600,
-    height: 500,
+    width: 1280,
+    height: 400,
     alt: CATEGORY_ALT[categorySlug.trim().toLowerCase()] ?? 'Kategori başlık görseli',
   }
 }
@@ -132,7 +132,12 @@ export function isPublicBannerSrc(src: string | null | undefined): boolean {
 export function applyHomeHeroBannerSlots(hero: HeroProps, now = Date.now()): HeroProps {
   if (isUploadedEditorialSrc(hero.image.src)) return hero
   const { desktop, mobile } = getHomeHeroBannerAssets(now)
-  const toHeroImage = (b: BannerAsset): HeroImage => ({ src: b.src, alt: b.alt })
+  const toHeroImage = (b: BannerAsset): HeroImage => ({
+    src: b.src,
+    alt: b.alt,
+    width: b.width,
+    height: b.height,
+  })
   return {
     ...hero,
     image: toHeroImage(desktop),

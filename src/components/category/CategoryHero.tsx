@@ -38,6 +38,7 @@ export default function CategoryHero({
           <div className="relative aspect-[16/5] max-h-[min(50vh,420px)] w-full md:max-h-none">
             <ResponsiveBanner
               desktop={banner}
+              priority
               objectPosition="right center"
               className="absolute inset-0 block h-full w-full"
             />

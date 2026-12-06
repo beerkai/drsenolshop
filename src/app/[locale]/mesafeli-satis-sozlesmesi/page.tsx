@@ -3,12 +3,15 @@ import StaticPageLayout from '@/components/StaticPageLayout'
 import LegalCompanyCard from '@/components/LegalCompanyCard'
 import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Mesafeli Satış Sözleşmesi · Dr. Şenol Shop',
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/mesafeli-satis-sozlesmesi', {
+  title: 'Mesafeli Satış Sözleşmesi',
   description:
-    'Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği kapsamında Satıcı ile Alıcı arasında düzenlenen sözleşme metni.',
-}
+    'Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği kapsamında sözleşme metni.',
+})
 
 export default function MesafeliSatisSozlesmesiPage() {
   const co = getLegalCompany()

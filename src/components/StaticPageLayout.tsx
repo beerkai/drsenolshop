@@ -10,6 +10,7 @@ import type { ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import { breadcrumbLd, toJsonLdScript } from '@/lib/jsonld'
 
 export interface StaticBreadcrumbItem {
   label: string
@@ -39,8 +40,18 @@ export default function StaticPageLayout({
   below,
   children,
 }: StaticPageLayoutProps) {
+  const crumbItems = breadcrumbs?.length
+    ? [{ label: 'Anasayfa', href: '/' }, ...breadcrumbs]
+    : null
+
   return (
     <>
+      {crumbItems ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLdScript(breadcrumbLd(crumbItems)) }}
+        />
+      ) : null}
       <Header />
 
       <main className="min-h-screen w-full bg-surface">

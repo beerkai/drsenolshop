@@ -4,12 +4,15 @@ import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
 import { getSiteUrl } from '@/lib/site-url'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Gizlilik Politikası · Dr. Şenol Shop',
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/gizlilik-politikasi', {
+  title: 'Gizlilik Politikası',
   description:
-    'drsenol.shop üzerinde hangi bilgileri topladığımız, çerezler, analitik ve veri güvenliği hakkında gizlilik politikası.',
-}
+    'drsenol.shop üzerinde hangi bilgileri topladığımız, çerezler, analitik ve veri güvenliği.',
+})
 
 export default function GizlilikPolitikasiPage() {
   const co = getLegalCompany()

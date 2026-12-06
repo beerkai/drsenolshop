@@ -209,7 +209,7 @@
   --color-alert-soft: #D17B6A;
   --color-success-soft: #7AAD8B;
 
-  --font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+  --font-display: Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
 }
@@ -217,6 +217,15 @@
 html[data-campaign='1'] {
   --editorial-header-stack: 9.65rem;
   --editorial-header-stack-mobile: 8.35rem;
+}
+
+/* Açık zeminde honey-amber küçük metin ~2.3:1. Koyu kartta amber kalır. */
+.ed-accent-safe {
+  color: var(--color-secondary);
+}
+.bg-charcoal-pure .ed-accent-safe,
+.bg-primary-container .ed-accent-safe {
+  color: var(--color-honey-amber);
 }
 
 .ed-campaign {

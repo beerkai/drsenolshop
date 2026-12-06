@@ -35,8 +35,8 @@ export default function ProductPriceRow({
 
   const currentClass =
     size === 'card'
-      ? 'font-price-tag text-price-tag font-medium text-honey-amber'
-      : 'font-price-tag text-sm font-medium text-honey-amber'
+      ? 'ed-accent-safe font-price-tag text-price-tag font-medium'
+      : 'ed-accent-safe font-price-tag text-sm font-medium'
   const originalClass =
     size === 'card'
       ? 'font-price-tag text-price-tag text-on-surface-variant line-through'
@@ -57,7 +57,7 @@ export default function ProductPriceRow({
   return (
     <div className="flex flex-col gap-0.5" suppressHydrationWarning>
       {price.campaignLabel ? (
-        <span className="font-label-spec text-[10px] uppercase tracking-[0.12em] text-honey-amber">
+        <span className="ed-accent-safe font-label-spec text-[10px] uppercase tracking-[0.12em]">
           {price.campaignLabel}
         </span>
       ) : null}

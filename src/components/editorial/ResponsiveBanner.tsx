@@ -2,6 +2,7 @@
 // Art direction — <picture> + img (CLS: width/height)
 // ═══════════════════════════════════════════════════════════════
 
+import { preload } from 'react-dom'
 import type { BannerAsset } from '@/lib/seasonal-banners'
 
 interface ResponsiveBannerProps {
@@ -20,6 +21,9 @@ export default function ResponsiveBanner({
   objectPosition = 'center',
 }: ResponsiveBannerProps) {
   const mob = mobile ?? desktop
+  if (priority) {
+    preload(mob.src, { as: 'image', fetchPriority: 'high' })
+  }
 
   return (
     <picture className={className}>

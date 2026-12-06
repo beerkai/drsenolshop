@@ -1,13 +1,16 @@
 import type { Metadata } from 'next'
 import { Link } from '@/i18n/navigation'
+import { withCanonical } from '@/lib/seo'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
 import { SITE_EMAILS, mailto } from '@/lib/site-contact'
 
-export const metadata: Metadata = {
-  title: 'Basında Biz · Dr. Şenol Shop',
-  description: 'Dr. Şenol Shop basın ve iş birliği iletişimi.',
-}
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/basinda-biz', {
+  title: 'Basında Biz',
+  description: 'Basın ve iş birliği iletişimi.',
+})
 
 export default function BasindaBizPage() {
   return (

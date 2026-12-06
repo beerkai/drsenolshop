@@ -127,7 +127,7 @@ export default async function HomeCuratedProducts({ settings }: Props) {
                   <ProductCard
                     key={product.id}
                     product={product}
-                    priority={i < 2}
+                    priority={false}
                     variant={cfgS.darkCards ? 'dark' : 'light'}
                   />
                 ))}

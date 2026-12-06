@@ -19,6 +19,7 @@ import ProductPriceRow from '@/components/product/ProductPriceRow'
 import { productHeroBlurb } from '@/lib/product-description'
 import { stockScarcityLabel } from '@/lib/campaign'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
+import { getOptimizedImageUrl } from '@/lib/images'
 import {
   findDefaultVariant,
   getProductImage,
@@ -82,7 +83,7 @@ export default function ProductDetailClient({
   const maxQty = inStock ? customerOrderCap(stock) : 1
 
   const images = useMemo(
-    () => getProductImagesForVariant(product, selectedVariant),
+    () => getProductImagesForVariant(product, selectedVariant).map((src) => getOptimizedImageUrl(src)),
     [product, selectedVariant]
   )
   const categoryName = product.category?.name ?? 'Koleksiyon'

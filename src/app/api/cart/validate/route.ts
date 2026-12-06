@@ -7,7 +7,7 @@
 import { NextResponse } from 'next/server'
 import { validateCartItems, type ClientCartItem } from '@/lib/orders'
 import { calculateTotals } from '@/lib/cart-totals'
-import { getShippingConfig, calculateShipping } from '@/lib/site-settings'
+import { getShippingConfigCached, calculateShipping } from '@/lib/site-settings'
 import { getCampaignConfig, isCampaignActive, roundMoney } from '@/lib/campaign'
 
 export async function POST(request: Request) {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
   // Subtotal'ı önce çıplak hesapla (kargo dahil değil), sonra kargo ücreti uygula
   const draft = calculateTotals(validated.lines, { shippingCost: 0 })
-  const shippingConfig = await getShippingConfig()
+  const shippingConfig = await getShippingConfigCached()
   const shippingCost = calculateShipping(draft.subtotal, shippingConfig)
   const totals = calculateTotals(validated.lines, { shippingCost })
   const campaign = isCampaignActive() ? getCampaignConfig() : null

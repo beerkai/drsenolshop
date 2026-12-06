@@ -88,7 +88,7 @@ export default function ProductHorizontalRail({ products, sectionKey = 'rail' }:
         <div ref={scrollerRef} className="home-product-rail__track">
         {products.map((product, i) => (
           <div key={product.id} className="home-product-rail__slide">
-            <ProductCard product={product} priority={i < 2} footnote={product.is_new ? 'Yeni' : undefined} />
+            <ProductCard product={product} footnote={product.is_new ? 'Yeni' : undefined} />
           </div>
         ))}
         </div>

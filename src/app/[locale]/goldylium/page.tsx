@@ -6,15 +6,15 @@ import CategoryPageClient from '@/app/[locale]/koleksiyon/CategoryPageClient'
 import { getProducts } from '@/lib/products'
 import { getCategoryBySlug, getCategoryWithProductCount } from '@/lib/categories'
 import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
+import { withCanonical } from '@/lib/seo'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
 
-export const metadata = {
-  title: 'Goldylium Parfüm · Dr. Şenol Shop',
-  description:
-    'Goldylium parfümleri — kadın, erkek ve unisex kokular. Apiterapi geleneğinden ilham alan kozmetik serisi.',
-}
+export const metadata = withCanonical('/goldylium', {
+  title: 'Goldylium Parfüm',
+  description: 'Goldylium parfümleri — kadın, erkek ve unisex kokular.',
+})
 
 export default async function GoldyliumPage() {
   const inStockOnly = true

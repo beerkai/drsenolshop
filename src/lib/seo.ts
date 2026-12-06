@@ -95,6 +95,21 @@ export function withSocialSharing(meta: Metadata = {}): Metadata {
   }
 }
 
+/** Layout şablonu `%s · Dr. Şenol` ekler; sayfa başlığındaki marka eki çift yazılmasın. */
+export function pageTitle(title: string): string {
+  return title
+    .replace(/\s*[|·]\s*Dr\.?\s*Şenol(?:\s+Shop)?\s*$/iu, '')
+    .trim()
+}
+
+function withoutBrandSuffix(title: Metadata['title']): Metadata['title'] {
+  if (typeof title === 'string') return pageTitle(title)
+  if (title && typeof title === 'object' && 'absolute' in title && typeof title.absolute === 'string') {
+    return { ...title, absolute: pageTitle(title.absolute) }
+  }
+  return title
+}
+
 export function canonicalUrl(path: string): string {
   const base = getSiteUrl()
   if (!path || path === '/') return base
@@ -112,6 +127,7 @@ export function withCanonical(path: string, meta: Metadata = {}): Metadata {
 
   return {
     ...withSocial,
+    title: withoutBrandSuffix(withSocial.title),
     alternates: {
       ...(typeof meta.alternates === 'object' ? meta.alternates : {}),
       canonical: url,
