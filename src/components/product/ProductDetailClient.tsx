@@ -17,6 +17,8 @@ import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
 import { productHeroBlurb } from '@/lib/product-description'
+import { stockScarcityLabel } from '@/lib/campaign'
+import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import {
   findDefaultVariant,
   getProductImage,
@@ -63,11 +65,20 @@ export default function ProductDetailClient({
   const thumbStripRef = useRef<HTMLDivElement>(null)
 
   const selectedVariant = variants.find((v) => v.id === selectedVariantId) ?? defaultVar ?? null
-  const priceData = selectedVariant ? getVariantPrice(selectedVariant) : null
+  const priceData = selectedVariant ? getVariantPrice(selectedVariant, Date.now(), product.slug) : null
   const basePrice = product.base_price ?? 0
   const currentPrice = priceData?.current ?? (basePrice > 0 ? basePrice : 0)
   const stock = selectedVariant ? getVariantStock(selectedVariant) : (product.stock_quantity ?? 0)
   const inStock = stock > 0
+  const scarcity = stockScarcityLabel(stock, product.low_stock_threshold)
+  const limitedNote = product.limited_batch_label?.trim() || null
+  const ctaLabel = !inStock
+    ? labels.outOfStock
+    : added
+      ? labels.addedToCart
+      : priceData?.campaignLabel
+        ? `${labels.addToCart} · %${priceData.discount}`
+        : labels.addToCart
   const maxQty = inStock ? customerOrderCap(stock) : 1
 
   const images = useMemo(
@@ -513,15 +524,27 @@ export default function ProductDetailClient({
                               ? priceData.original
                               : null,
                           discount: priceData?.discount ?? 0,
+                          campaignLabel: priceData?.campaignLabel ?? null,
                         }
                       : null
                   }
                   size="card"
+                  isSetBundle={priceData?.isSetBundle}
+                  separatePurchaseTotal={priceData?.separatePurchaseTotal}
                 />
                 <span className="font-editorial-caption text-editorial-caption uppercase text-on-surface-variant">
                   KDV Dahil
                 </span>
               </div>
+
+              {scarcity ? (
+                <p className="font-label-spec text-[11px] uppercase tracking-[0.12em] text-on-surface">
+                  {scarcity}
+                </p>
+              ) : null}
+              {limitedNote ? (
+                <p className="font-body-sm text-body-sm text-on-surface-variant">{limitedNote}</p>
+              ) : null}
 
               {/* Varyant seçimi */}
               {variants.length > 1 ? (
@@ -604,9 +627,18 @@ export default function ProductDetailClient({
                   disabled={!inStock}
                   className={`pdc-add-to-cart-btn ${inStock ? 'is-in-stock' : 'is-disabled'}`}
                 >
-                  {!inStock ? labels.outOfStock : added ? labels.addedToCart : labels.addToCart}
+                  {ctaLabel}
                 </button>
               </div>
+
+              <a
+                href={SITE_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant underline decoration-honey-amber underline-offset-4"
+              >
+                WhatsApp ile sorun
+              </a>
             </div>
           </div>
         </div>
@@ -651,10 +683,13 @@ export default function ProductDetailClient({
                           ? priceData.original
                           : null,
                       discount: priceData?.discount ?? 0,
+                      campaignLabel: priceData?.campaignLabel ?? null,
                     }
                   : null
               }
               size="inline"
+              isSetBundle={priceData?.isSetBundle}
+              separatePurchaseTotal={priceData?.separatePurchaseTotal}
             />
           </div>
           <button
@@ -663,7 +698,7 @@ export default function ProductDetailClient({
             disabled={!inStock}
             className={`pdc-sticky-add-btn ${inStock ? 'is-in-stock' : 'is-disabled'}`}
           >
-            {!inStock ? labels.outOfStock : added ? labels.addedToCart : labels.addToCart}
+            {ctaLabel}
           </button>
         </div>
       </div>

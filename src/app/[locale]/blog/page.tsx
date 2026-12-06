@@ -2,12 +2,16 @@ import type { Metadata } from 'next'
 import { Link } from '@/i18n/navigation'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { formatMirasJournalDate, listMirasJournalPosts } from '@/lib/miras-journal'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Blog · Dr. Şenol Shop',
+export const revalidate = 86400
+export const dynamic = 'force-static'
+
+export const metadata: Metadata = withCanonical('/blog', {
+  title: 'Blog',
   description:
-    "Hasat defterinden laboratuvar notlarına: Saitabat'ın mevsimlik kayıtları.",
-}
+    'Ham bal, kestane florası ve bal analizi nasıl okunur: Saitabat notları. Taslaklar sahip onayını bekler.',
+})
 
 export default function BlogPage() {
   const posts = listMirasJournalPosts()
@@ -68,6 +72,7 @@ export default function BlogPage() {
                 }}
               >
                 {post.category}
+                {post.status === 'draft' ? ' · Taslak' : ''}
               </span>
               <time
                 dateTime={post.publishedAt}

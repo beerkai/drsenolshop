@@ -6,14 +6,13 @@
 // ═══════════════════════════════════════════════════════════════
 
 import type { ProductReview, ReviewStats } from '@/lib/reviews'
-import ReviewForm from './ReviewForm'
+import ReviewPrompt from './ReviewPrompt'
 
 interface Props {
   productId: string
+  productPath: string
   reviews: ProductReview[]
   stats: ReviewStats | null
-  isLoggedIn: boolean
-  userHasReview: boolean
 }
 
 function Stars({ rating, className }: { rating: number; className?: string }) {
@@ -48,10 +47,9 @@ function formatDate(iso: string): string {
 
 export default function ProductReviews({
   productId,
+  productPath,
   reviews,
   stats,
-  isLoggedIn,
-  userHasReview,
 }: Props) {
   const count = stats?.review_count ?? reviews.length
   const avg = stats?.avg_rating ?? 0
@@ -119,25 +117,21 @@ export default function ProductReviews({
               </div>
             ) : null}
 
-            {isLoggedIn && !userHasReview ? (
-              <div className="border border-hairline-light bg-surface-container-lowest p-space-lg">
-                <ReviewForm productId={productId} />
-              </div>
-            ) : (
-              <p className="font-body-sm text-body-sm text-on-surface-variant">
-                {userHasReview
-                  ? 'Bu ürün için değerlendirmeniz alındı.'
-                  : 'Değerlendirme yazmak için giriş yapın.'}
-              </p>
-            )}
+            <ReviewPrompt productId={productId} productPath={productPath} />
           </div>
 
           {/* Sağ: yorum listesi */}
           <div className="lg:col-span-8">
             {reviews.length === 0 ? (
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                Bu ürün için henüz değerlendirme yok.
-              </p>
+              <div className="border border-dashed border-hairline-light px-space-lg py-space-xl">
+                <p className="font-headline-sm text-headline-sm font-light text-on-surface">
+                  Henüz yayımlanmış bir değerlendirme yok.
+                </p>
+                <p className="mt-space-sm max-w-prose font-body-sm text-body-sm text-on-surface-variant">
+                  Bu bölüm boş başlar. Yalnızca gerçek siparişlerden gelen ve onaylanan yorumlar burada görünür;
+                  örnek puan veya uydurma yorum eklenmez.
+                </p>
+              </div>
             ) : (
               <ul className="flex flex-col">
                 {reviews.map((r) => (

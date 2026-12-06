@@ -11,7 +11,10 @@ export interface CheckoutLine {
   slug: string
   image: string | null
   variantLabel: string | null
-  unitPrice: number      // KDV dahil, TL
+  unitPrice: number      // KDV dahil, tahsil edilen birim fiyat (kampanya uygulanmış)
+  /** Kampanyasız satış fiyatı. unitPrice ile aynıysa çizilmez. */
+  listUnitPrice: number
+  campaignLabel: string | null
   taxRate: number        // yüzde, ör. 1 veya 20
   quantity: number
 }

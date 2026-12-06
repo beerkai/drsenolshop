@@ -214,6 +214,64 @@
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
 }
 
+html[data-campaign='1'] {
+  --editorial-header-stack: 9.65rem;
+  --editorial-header-stack-mobile: 8.35rem;
+}
+
+.ed-campaign {
+  background: var(--color-charcoal-pure);
+  color: var(--color-surface-container-lowest);
+  text-align: center;
+  padding: 0.45rem 1rem;
+}
+.ed-campaign-line {
+  margin: 0;
+  font-family: var(--font-label-spec);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ed-campaign-line time {
+  white-space: nowrap;
+}
+.ed-campaign-label {
+  color: var(--color-honey-amber);
+}
+.ed-campaign-dot {
+  margin: 0 0.4rem;
+  color: var(--color-honey-amber);
+}
+
+.wa-float {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .wa-float {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    position: fixed;
+    z-index: 40;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--color-charcoal-pure);
+    color: var(--color-surface-container-lowest);
+    font-family: var(--font-label-spec);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .wa-float-num {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--color-honey-amber);
+    text-transform: none;
+  }
+}
+
 /*
  * ══ RESET ══
  * Element reset'leri @layer base içinde OLMAK ZORUNDA.

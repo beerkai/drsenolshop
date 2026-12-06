@@ -12,6 +12,8 @@ import PresenceBeacon from '@/components/PresenceBeacon';
 import { organizationLd, websiteLd, toJsonLdScript } from '@/lib/jsonld';
 import { getSiteUrl } from '@/lib/site-url';
 import { routing } from '@/i18n/routing';
+import { getCampaignConfig, isCampaignActive } from '@/lib/campaign';
+import WhatsAppButton from '@/components/WhatsAppButton';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -65,12 +67,18 @@ export async function generateMetadata({
       template: '%s · Dr. Şenol',
     },
     description:
-      '1985\'ten beri Saitabat Köyü\'nden, laboratuvar analizli ham bal ve arı ürünleri. Kovandan kavanoza, bilimle.',
+      '1985\'ten beri Saitabat Köyü\'nden, laboratuvar analizli ham bal, Superblend karışımları ve Goldylium. Kovandan kavanoza, bilimle.',
     metadataBase: new URL(getSiteUrl()),
     openGraph: {
       type: 'website',
       locale: locale === 'en' ? 'en_US' : 'tr_TR',
       siteName: 'Dr. Şenol',
+      images: [
+        {
+          url: '/design-preview/stitch-01.jpg',
+          alt: 'Amber cam kavanozda ham bal; doğal taş zemin, sinematik sabah ışığı.',
+        },
+      ],
     },
     icons: {
       icon: [
@@ -98,15 +106,23 @@ export default async function LocaleLayout({
 
   // Katalog etiketleri tema editöründen gelir; istek başına tek okuma (cache)
   const [{ productLabels }, messages] = await Promise.all([getHomeContent(), getMessages()]);
+  const campaignEnd = getCampaignConfig().endsAt;
 
   return (
     <html
       lang={locale}
+      data-campaign={isCampaignActive() ? '1' : undefined}
       className={`${inter.variable} ${cormorant.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var e=Date.parse(${JSON.stringify(campaignEnd)});if(Number.isFinite(e)&&Date.now()<=e)document.documentElement.dataset.campaign="1";})();`,
+          }}
+        />
         <NextIntlClientProvider messages={messages}>
           <Providers productLabels={productLabels}>{children}</Providers>
+          <WhatsAppButton />
           <CookieConsent />
           <Analytics />
           <PresenceBeacon />

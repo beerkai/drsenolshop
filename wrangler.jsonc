@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "drsenolshop",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "drsenolshop"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "fa7c8d45eee34fd6840fbc008f0dc03f"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 7 * * *"]
+  },
+  "vars": {
+    "SKIP_INSTAGRAM_FETCH": "1",
+    "NEXT_PUBLIC_SITE_URL": "https://drsenol.shop"
+  }
+}

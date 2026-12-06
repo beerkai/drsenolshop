@@ -5,8 +5,10 @@ import CategoryHero from '@/components/category/CategoryHero'
 import CategoryPageClient from '@/app/[locale]/koleksiyon/CategoryPageClient'
 import { getProducts } from '@/lib/products'
 import { getCategoryBySlug, getCategoryWithProductCount } from '@/lib/categories'
-import { parseGridSort } from '@/lib/catalog-sort'
 import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
+
+export const revalidate = 3600
+export const dynamic = 'force-static'
 
 export const metadata = {
   title: 'Goldylium Parfüm · Dr. Şenol Shop',
@@ -14,12 +16,9 @@ export const metadata = {
     'Goldylium parfümleri — kadın, erkek ve unisex kokular. Apiterapi geleneğinden ilham alan kozmetik serisi.',
 }
 
-type SP = Promise<{ stock?: string; sort?: string }>
-
-export default async function GoldyliumPage(props: { searchParams: SP }) {
-  const sp = await props.searchParams
-  const inStockOnly = sp.stock !== 'all'
-  const sortBy = parseGridSort(sp.sort)
+export default async function GoldyliumPage() {
+  const inStockOnly = true
+  const sortBy = 'newest' as const
 
   const category = await getCategoryBySlug(GOLDYLIUM_CATALOG_ROOT_SLUG)
 

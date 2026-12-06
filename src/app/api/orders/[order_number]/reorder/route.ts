@@ -87,7 +87,7 @@ export async function POST(
     let label: string | null = null
 
     if (variant) {
-      const p = getVariantPrice(variant)
+      const p = getVariantPrice(variant, Date.now(), product.slug)
       price = p?.current ?? 0
       stock = getVariantStock(variant)
       label = getVariantLabel(variant)

@@ -5,12 +5,22 @@ import Footer from '@/components/Footer'
 import CategoryHero from '@/components/category/CategoryHero'
 import CategoryPageClient from '@/app/[locale]/koleksiyon/CategoryPageClient'
 import { getProducts } from '@/lib/products'
-import { getCategoryBySlug, getCategoryWithProductCount } from '@/lib/categories'
-import { parseGridSort } from '@/lib/catalog-sort'
+import { getAllCategories, getCategoryBySlug, getCategoryWithProductCount } from '@/lib/categories'
 import {
   GOLDYLIUM_CATALOG_ROOT_SLUG,
   isGoldyliumCatalogSlug,
 } from '@/lib/catalog-scope'
+import { isSupabaseConfigured } from '@/lib/supabase'
+import { withCanonical } from '@/lib/seo'
+
+export const revalidate = 3600
+export const dynamic = 'force-static'
+
+export async function generateStaticParams() {
+  if (!isSupabaseConfigured()) return []
+  const categories = await getAllCategories()
+  return categories.map((c) => ({ slug: c.slug }))
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -18,23 +28,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!category) {
     return { title: 'Kategori Bulunamadı · Dr. Şenol Shop' }
   }
-  return {
-    title: `${category.name} · Dr. Şenol Shop`,
-    description: category.description || `${category.name} koleksiyonu`,
-  }
+  const description =
+    category.meta_description ||
+    category.description ||
+    `${category.name}: laboratuvar analizli ham bal ve arı ürünleri.`
+  return withCanonical(`/kategori/${category.slug}`, {
+    title: category.meta_title || category.name,
+    description,
+  })
 }
 
-type SP = Promise<{ stock?: string; sort?: string }>
-
-export default async function CategoryPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>
-  searchParams: SP
-}) {
+export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const sp = await searchParams
+  const inStockOnly = true
+  const sortBy = 'newest' as const
 
   const category = await getCategoryBySlug(slug)
 
@@ -42,8 +49,6 @@ export default async function CategoryPage({
     notFound()
   }
 
-  const inStockOnly = sp.stock !== 'all'
-  const sortBy = parseGridSort(sp.sort)
   const isEnglishCategory = !/[ğüşıöçĞÜŞİÖÇ]/.test(category.name)
 
   const allCategories = await getCategoryWithProductCount()

@@ -102,7 +102,7 @@ export const enProductLabels: ProductLabels = {
   outOfStock: 'Sold Out',
   variantPricePlaceholder: 'Varies by option',
   variantHeading: 'Weight / Size',
-  variantNote: 'Limited Batch',
+  variantNote: 'Choose one',
   variantSelected: 'Selected',
   variantAvailable: 'Available',
   emptyTitle: 'No products match these filters.',

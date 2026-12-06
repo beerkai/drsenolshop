@@ -15,8 +15,16 @@ interface ValidatedLine {
   image: string | null
   variantLabel: string | null
   unitPrice: number
+  listUnitPrice?: number
+  campaignLabel?: string | null
   taxRate: number
   quantity: number
+}
+interface CampaignInfo {
+  label: string
+  percent: number
+  endsAt: string
+  savings: number
 }
 interface Totals {
   subtotal: number
@@ -129,13 +137,25 @@ interface Props {
   bankTransferEnabled?: boolean
 }
 
-export default function CheckoutClient({ prefill, paytrEnabled = false, bankTransferEnabled = false }: Props) {
+export default function CheckoutClient({
+  prefill: prefillProp,
+  paytrEnabled: paytrProp = false,
+  bankTransferEnabled: bankProp = false,
+}: Props) {
   const router = useRouter()
   const { items, dispatch } = useCart()
-  const [validated, setValidated] = useState<{ lines: ValidatedLine[]; totals: Totals; shipping: ShippingInfo | null } | null>(null)
+  const [prefill, setPrefill] = useState<CheckoutPrefill | null | undefined>(prefillProp)
+  const [paytrEnabled, setPaytrEnabled] = useState(paytrProp)
+  const [bankTransferEnabled, setBankTransferEnabled] = useState(bankProp)
+  const [validated, setValidated] = useState<{
+    lines: ValidatedLine[]
+    totals: Totals
+    shipping: ShippingInfo | null
+    campaign: CampaignInfo | null
+  } | null>(null)
   const [validating, setValidating] = useState(true)
   const [validationError, setValidationError] = useState<string | null>(null)
-  const [form, setForm] = useState<FormState>(() => buildInitial(prefill))
+  const [form, setForm] = useState<FormState>(() => buildInitial(prefillProp))
   const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>(paytrEnabled ? 'paytr' : 'bank_transfer')
   const [couponInput, setCouponInput] = useState('')
   const [couponLoading, setCouponLoading] = useState(false)
@@ -143,6 +163,28 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/checkout/bootstrap')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return
+        if (data.prefill) {
+          setPrefill(data.prefill)
+          setForm(buildInitial(data.prefill))
+        }
+        const paytr = Boolean(data.paytrEnabled)
+        const bank = Boolean(data.bankTransferEnabled)
+        setPaytrEnabled(paytr)
+        setBankTransferEnabled(bank)
+        setPaymentMethod(paytr ? 'paytr' : 'bank_transfer')
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Sayfa yüklenince cart'ı doğrula
   useEffect(() => {
@@ -165,7 +207,12 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
       .then((r) => r.json())
       .then((data) => {
         if (data.ok) {
-          setValidated({ lines: data.lines, totals: data.totals, shipping: data.shipping ?? null })
+          setValidated({
+            lines: data.lines,
+            totals: data.totals,
+            shipping: data.shipping ?? null,
+            campaign: data.campaign ?? null,
+          })
         } else {
           setValidationError(data.message ?? 'Sepet doğrulanamadı')
         }
@@ -567,7 +614,11 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
                     </p>
                   )}
                   <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-on-surface-variant)', margin: 0 }}>
+                    {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
+                      <span style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
+                    ) : null}
                     {line.quantity} × {formatPrice(line.unitPrice)}
+                    {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
                   </p>
                 </div>
                 <div style={{ flexShrink: 0 }}>
@@ -580,6 +631,20 @@ export default function CheckoutClient({ prefill, paytrEnabled = false, bankTran
           </div>
 
           <div style={{ borderTop: '1px solid var(--color-hairline-light)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {validated.campaign && validated.campaign.savings > 0 ? (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
+                  <span>Kampanyasız</span>
+                  <span style={{ textDecoration: 'line-through' }}>
+                    {formatPrice(validated.totals.subtotal + validated.campaign.savings)}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-honey-amber)' }}>
+                  <span>{validated.campaign.label} %{validated.campaign.percent}</span>
+                  <span>-{formatPrice(validated.campaign.savings)}</span>
+                </div>
+              </>
+            ) : null}
             <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
               <span>Ara Toplam</span>
               <span>{formatPrice(validated.totals.subtotal)}</span>

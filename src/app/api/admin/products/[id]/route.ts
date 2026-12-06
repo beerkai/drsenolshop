@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server'
 import { getCurrentAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase'
+import { retryWithoutMissingColumns } from '@/lib/order-schema-fallback'
 
 interface PatchBody {
   is_active?: boolean
@@ -30,6 +31,8 @@ interface PatchBody {
   weight_grams?: number | null
   meta_title?: string | null
   meta_description?: string | null
+  /** Boş string vitrindeki sınırlı parti notunu siler. */
+  limited_batch_label?: string | null
 
   // Görseller ve sıra
   images?: string[]
@@ -111,6 +114,9 @@ export async function PATCH(
   if (body.short_desc !== undefined) productUpdates.short_desc = nullableText(body.short_desc)
   if (body.long_desc !== undefined) productUpdates.long_desc = nullableText(body.long_desc)
   if (body.badge !== undefined) productUpdates.badge = nullableText(body.badge)
+  if (body.limited_batch_label !== undefined) {
+    productUpdates.limited_batch_label = nullableText(body.limited_batch_label)
+  }
   if (body.sku !== undefined) productUpdates.sku = nullableText(body.sku)
   if (body.meta_title !== undefined) productUpdates.meta_title = nullableText(body.meta_title)
   if (body.meta_description !== undefined) productUpdates.meta_description = nullableText(body.meta_description)
@@ -155,10 +161,17 @@ export async function PATCH(
     productUpdates.display_order = n
   }
 
+  let warning: string | undefined
   if (Object.keys(productUpdates).length > 0) {
-    const { error: prodErr } = await supabase.from('products').update(productUpdates).eq('id', id)
-    if (prodErr) {
-      return NextResponse.json({ ok: false, message: 'Ürün güncellenemedi', details: prodErr.message }, { status: 500 })
+    const updated = await retryWithoutMissingColumns(productUpdates, async (payload) => {
+      const res = await supabase.from('products').update(payload).eq('id', id)
+      return { data: res.data, error: res.error }
+    })
+    if (updated.error) {
+      return NextResponse.json({ ok: false, message: 'Ürün güncellenemedi', details: updated.error.message }, { status: 500 })
+    }
+    if (updated.dropped.includes('limited_batch_label')) {
+      warning = 'Sınırlı parti notu kaydedilemedi. 0030_limited_batch_label.sql migration\'ını uygulayın.'
     }
   }
 
@@ -200,5 +213,5 @@ export async function PATCH(
     if (tasks.length > 0) await Promise.all(tasks)
   }
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, warning })
 }

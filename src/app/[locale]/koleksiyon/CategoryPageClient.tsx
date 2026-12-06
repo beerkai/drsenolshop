@@ -8,7 +8,7 @@ import CatalogFilterPanel from '@/components/category/CatalogFilterPanel'
 import ProductGrid from '@/components/category/ProductGrid'
 import type { SortOption } from '@/components/category/SortDropdown'
 import type { ProductWithRelations, Category } from '@/types'
-import type { GridSortOption } from '@/lib/catalog-sort'
+import { parseGridSort, type GridSortOption } from '@/lib/catalog-sort'
 import {
   GOLDYLIUM_CATALOG_ROOT_SLUG,
   GOLDYLIUM_LANDING_PATH,
@@ -71,6 +71,16 @@ export default function CategoryPageClient({
     setFilters({ inStockOnly: initialInStockOnly })
     setSortBy(initialSort)
   }, [initialInStockOnly, initialSort])
+
+  // URL ?stock=&sort= sunucuda ISR'i dinamik yapmaz; ilk paint sonrası okunur.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search)
+    const stock = sp.get('stock')
+    const sortRaw = sp.get('sort')
+    if (stock === 'all') setFilters({ inStockOnly: false })
+    if (stock === 'in-stock') setFilters({ inStockOnly: true })
+    if (sortRaw) setSortBy(parseGridSort(sortRaw))
+  }, [])
 
   useEffect(() => {
     const params = new URLSearchParams()

@@ -5,20 +5,20 @@ import CategoryHero from '@/components/category/CategoryHero'
 import CategoryPageClient from './CategoryPageClient'
 import { getProducts } from '@/lib/products'
 import { getCategoryWithProductCount } from '@/lib/categories'
-import { parseGridSort } from '@/lib/catalog-sort'
 import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
+import { withCanonical } from '@/lib/seo'
 
-export const metadata = {
-  title: 'Koleksiyon · Dr. Şenol Shop',
-  description: 'Ham bal, arı ürünleri ve Goldylium: tüm ürünlerimiz.',
-}
+export const revalidate = 3600
+export const dynamic = 'force-static'
 
-type SP = Promise<{ stock?: string; sort?: string }>
+export const metadata = withCanonical('/koleksiyon', {
+  title: 'Koleksiyon',
+  description: 'Ham bal, Superblend karışımları ve Goldylium: tüm ürünler.',
+})
 
-export default async function KoleksiyonPage(props: { searchParams: SP }) {
-  const sp = await props.searchParams
-  const inStockOnly = sp.stock !== 'all'
-  const sortBy = parseGridSort(sp.sort)
+export default async function KoleksiyonPage() {
+  const inStockOnly = true
+  const sortBy = 'newest' as const
 
   const [{ products, total }, categories, catalogTotal] = await Promise.all([
     getProducts({

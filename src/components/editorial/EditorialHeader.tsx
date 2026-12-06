@@ -8,6 +8,7 @@ import { Search, User, ShoppingBag } from 'lucide-react'
 import { useCart } from '@/lib/cart-context'
 import EditorialSearchOverlay from '@/components/editorial/EditorialSearchOverlay'
 import EditorialWordmark from '@/components/editorial/EditorialWordmark'
+import CampaignBanner from '@/components/editorial/CampaignBanner'
 import { getEditorialImageUrl } from '@/lib/images'
 import type { EditorialHeaderContent } from '@/types/editorial-home'
 
@@ -19,6 +20,7 @@ export default function EditorialHeader({ content }: { content: EditorialHeaderC
   return (
     <>
     <header className="fixed left-0 right-0 top-0 z-50 bg-surface/95 backdrop-blur-md">
+      <CampaignBanner />
       <style>{`
         .ed-main-nav a {
           white-space: nowrap;

@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useReducer, useEffect, useState } from 'react'
+import { createContext, useContext, useReducer, useEffect, useState, useRef } from 'react'
 import type { Dispatch } from 'react'
 import { MAX_CUSTOMER_ORDER_QTY } from '@/lib/order-qty'
 
@@ -25,6 +25,7 @@ type CartAction =
   | { type: 'ADD'; item: Omit<CartItem, 'id' | 'quantity'>; quantity?: number }
   | { type: 'REMOVE'; id: string }
   | { type: 'SET_QTY'; id: string; quantity: number }
+  | { type: 'REPRICE'; lines: { productId: string; variantId: string | null; unitPrice: number }[] }
   | { type: 'CLEAR' }
 
 function makeId(productId: string, variantId: string | null): string {
@@ -57,6 +58,19 @@ function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
         const cap = i.maxQuantity ?? MAX_CUSTOMER_ORDER_QTY
         return { ...i, quantity: Math.min(action.quantity, cap) }
       })
+    case 'REPRICE': {
+      const prices = new Map(
+        action.lines.map((line) => [`${line.productId}:${line.variantId ?? 'base'}`, line.unitPrice]),
+      )
+      let changed = false
+      const next = items.map((item) => {
+        const price = prices.get(item.id)
+        if (price === undefined || price === item.price) return item
+        changed = true
+        return { ...item, price }
+      })
+      return changed ? next : items
+    }
     case 'CLEAR':
       return []
     default:
@@ -79,17 +93,54 @@ const CartContext = createContext<CartContextValue | null>(null)
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, dispatch] = useReducer(cartReducer, [])
   const [isOpen, setIsOpen] = useState(false)
+  const [hydrated, setHydrated] = useState(false)
+  const itemsRef = useRef(items)
+  itemsRef.current = items
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem('drsenol-cart')
       if (stored) dispatch({ type: 'LOAD', items: JSON.parse(stored) })
     } catch {}
+    setHydrated(true)
   }, [])
 
   useEffect(() => {
+    if (!hydrated) return
     localStorage.setItem('drsenol-cart', JSON.stringify(items))
-  }, [items])
+  }, [items, hydrated])
+
+  // Sepet fiyatı sunucudaki satış fiyatıdır (kampanya dahil). localStorage'a güvenilmez.
+  const priceSignature = items.map((item) => `${item.productId}:${item.variantId ?? ''}:${item.quantity}`).join('|')
+  useEffect(() => {
+    if (!hydrated || !priceSignature) return
+    const controller = new AbortController()
+    const payload = itemsRef.current.map((item) => ({
+      productId: item.productId,
+      variantId: item.variantId,
+      quantity: item.quantity,
+    }))
+    fetch('/api/cart/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: payload }),
+      signal: controller.signal,
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data?.ok || !Array.isArray(data.lines)) return
+        dispatch({
+          type: 'REPRICE',
+          lines: data.lines.map((line: { productId: string; variantId: string | null; unitPrice: number }) => ({
+            productId: line.productId,
+            variantId: line.variantId,
+            unitPrice: line.unitPrice,
+          })),
+        })
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [hydrated, priceSignature])
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : ''

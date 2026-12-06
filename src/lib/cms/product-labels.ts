@@ -31,7 +31,7 @@ export const defaultProductLabels: ProductLabels = {
   outOfStock: 'Tükendi',
   variantPricePlaceholder: 'Seçeneğe göre',
   variantHeading: 'Gramaj / Boyut',
-  variantNote: 'Sınırlı Dolum',
+  variantNote: 'Birini seçin',
   variantSelected: 'Seçili',
   variantAvailable: 'Mevcut',
   emptyTitle: 'Bu filtrelerle ürün bulunamadı.',

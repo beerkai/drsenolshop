@@ -29,6 +29,7 @@ export default function ProductEditForm({
   const [longDesc, setLongDesc] = useState(product.long_desc ?? product.description ?? '')
   const [categoryId, setCategoryId] = useState(product.category_id ?? '')
   const [badge, setBadge] = useState(product.badge ?? '')
+  const [limitedBatchLabel, setLimitedBatchLabel] = useState(product.limited_batch_label ?? '')
   const [sku, setSku] = useState(product.sku ?? '')
   const [weight, setWeight] = useState(product.weight_grams?.toString() ?? '')
   const [tagsText, setTagsText] = useState((product.tags ?? []).join(', '))
@@ -72,6 +73,7 @@ export default function ProductEditForm({
           long_desc: longDesc,
           category_id: categoryId,
           badge,
+          limited_batch_label: limitedBatchLabel,
           sku,
           weight_grams: weight === '' ? null : Number(weight),
           tags: tagsText.split(',').map((t) => t.trim()).filter(Boolean),
@@ -90,7 +92,7 @@ export default function ProductEditForm({
       if (!res.ok || !data.ok) {
         toast.error(data.message ?? 'Güncelleme başarısız.')
       } else {
-        toast.success(`${product.name} güncellendi.`)
+        toast.success(data.warning ? data.warning : `${product.name} güncellendi.`)
         router.refresh()
       }
     } catch {
@@ -152,7 +154,19 @@ export default function ProductEditForm({
           </div>
           <div>
             <label className="pn-label">Rozet</label>
-            <input value={badge} onChange={(e) => setBadge(e.target.value)} className="pn-input" placeholder="Örn. Sınırlı Hasat" />
+            <input value={badge} onChange={(e) => setBadge(e.target.value)} className="pn-input" placeholder="İsteğe bağlı kısa etiket" />
+          </div>
+          <div>
+            <label className="pn-label">Sınırlı parti notu</label>
+            <input
+              value={limitedBatchLabel}
+              onChange={(e) => setLimitedBatchLabel(e.target.value)}
+              className="pn-input"
+              placeholder="Boş bırakın"
+            />
+            <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.04em' }}>
+              Yalnızca gerçek bir özel hasat veya sınırlı parti varsa yazın. Boşsa vitrinde görünmez.
+            </p>
           </div>
           <div>
             <label className="pn-label">Stok Kodu (SKU)</label>

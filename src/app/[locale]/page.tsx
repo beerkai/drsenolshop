@@ -12,9 +12,19 @@ import HomeValuesTicker from '@/components/editorial/HomeValuesTicker'
 import { getHomeContent } from '@/lib/cms/home-content'
 import { getInstagramFeedPosts } from '@/lib/instagram/feed'
 import { getHomeHtmlBlocks } from '@/lib/cms/home-html-blocks'
+import { withCanonical } from '@/lib/seo'
+import type { Metadata } from 'next'
 
-// İçerik admin tema editöründen geldiği için her istekte tazelenir.
-export const revalidate = 0
+export const metadata: Metadata = withCanonical('/', {
+  title: 'Ham bal, Superblend ve Goldylium',
+  description:
+    "Saitabat Köyü'nden laboratuvar analizli ham bal, Superblend karışımları ve Goldylium. Dr. Şenol, Bal Bilimcisi.",
+})
+
+// Tema ve vitrin saatte bir yenilenir. force-static: çerez okunmuyor;
+// Workers ücretsiz planda her ziyaretçi sayfayı baştan üretmesin.
+export const revalidate = 3600
+export const dynamic = 'force-static'
 
 // GoldyliumSpotlightSection (Apiterapi placeholder) anasayfada kapalı.
 

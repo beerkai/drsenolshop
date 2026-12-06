@@ -8,6 +8,11 @@ import {
   getMirasJournalPost,
   MIRAS_JOURNAL_POSTS,
 } from '@/lib/miras-journal'
+import { withCanonical } from '@/lib/seo'
+import { InfoBox } from '@/components/StaticContent'
+
+export const revalidate = 86400
+export const dynamic = 'force-static'
 
 type PageProps = { params: Promise<{ slug: string }> }
 
@@ -19,10 +24,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const post = getMirasJournalPost(slug)
   if (!post) return { title: 'Yazı bulunamadı' }
-  return {
-    title: `${post.title} · Blog · Dr. Şenol Shop`,
+  return withCanonical(`/blog/${post.slug}`, {
+    title: post.title,
     description: post.excerpt,
-  }
+    robots: post.status === 'draft' ? { index: false, follow: false } : undefined,
+  })
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
@@ -40,6 +46,10 @@ export default async function BlogPostPage({ params }: PageProps) {
         { label: post.title },
       ]}
     >
+      {post.status === 'draft' && post.reviewNote ? (
+        <InfoBox title="Taslak — sahip onayı bekliyor">{post.reviewNote}</InfoBox>
+      ) : null}
+
       {post.body.map((paragraph, i) => (
         <P key={i}>{paragraph}</P>
       ))}
