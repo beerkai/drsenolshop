@@ -37,61 +37,13 @@ export const MIRAS_JOURNAL_POSTS: MirasJournalPost[] = [
       'Bu üç değer, polen analizi ve şeker profiliyle birlikte okunur. Yayımlanan belgeler analizler sayfasında yer alır.',
     ],
   },
-  {
-    slug: 'ham-bal-ne-demek',
-    title: 'Ham bal: sitede ne diyoruz',
-    excerpt:
-      'Pastörize edilmeyen, endüstriyel filtreden geçmeyen ve lotu belgelenen bal. Sağlık vaadi yok; tanım hikâye ve bilim sayfalarından.',
-    publishedAt: '2026-12-05',
-    category: 'Taslak',
-    status: 'draft',
-    reviewNote:
-      'Sahip onayı bekliyor. Rakım, flora ve 1985 tarihi hikâye sayfasındaki cümlelerden alındı. Sağlık iddiası eklenmedi. Yayınlamadan önce metni okuyun.',
-    body: [
-      'Saitabat, hikâye sayfasında Uludağ\'ın 1.100 metre rakımlı flora kuşağında, kestane, ıhlamur ve çamın aynı yamaçta buluştuğu bir mikro-iklim olarak anlatılır. Arıcılık 1985\'ten beri burada sürüyor.',
-      'Anasayfadaki tanım da aynı çizgidedir: bal pastörize edilmez ve endüstriyel filtreden geçirilmez. Bilim sayfası bunu şöyle bağlar: ısıl işlem uygulanmaz; süzüm, enzimleri koruyacak sıcaklık bandında tutulur.',
-      'Ham bal bu sitede bir sağlık vaadi değildir. Her kavanozun arkasında hasat kaydı, laboratuvar analizi ve lot takibi olduğu söylenir. Rapor onaylanmadan o lot satışa çıkmaz.',
-      'Okurken analiz belgesine bakmak için analizler sayfasına, ölçülen değerlere bilim yaklaşımımız sayfasına geçebilirsiniz.',
-    ],
-  },
-  {
-    slug: 'bal-analizi-nasil-okunur',
-    title: 'Bal analizi nasıl okunur',
-    excerpt:
-      'HMF, prolin, diastaz, nem, şeker profili ve polen: bilim sayfasındaki panelin kısa okuma rehberi.',
-    publishedAt: '2026-12-05',
-    category: 'Taslak',
-    status: 'draft',
-    reviewNote:
-      'Sahip onayı bekliyor. Sayılar bilim yaklaşımımız sayfasındaki hedef ve yasal sınırdır. Mevcut "Laboratuvar notu: prolin ve diastaz" yazısıyla örtüşür; hangisinin kalacağına sahip karar versin.',
-    body: [
-      'Bilim yaklaşımımız sayfası, hasat kapandıktan sonra her partiden numune alındığını ve TÜRKAK akreditasyonuna sahip bağımsız laboratuvarlara gönderildiğini yazar. Rapor onaylanmadan lot satışa çıkmaz.',
-      'Aynı sayfadaki panel şöyle okunur. HMF, ısıl işlem veya uzun beklemenin izidir; sitede hedef 10 mg/kg\'ın altı, yasal üst sınır 40 mg/kg olarak durur. Prolin olgunluk ve doğal protein izidir. Diastaz (amilaz) canlı enzimdir ve aşırı ısıda düşer.',
-      'Nem, fermentasyon riskini kontrol eder. Şeker profili ve C4, ilave şeker veya şurup karışımının tespiti için yazılmıştır. Polen analizi botanik kaynağı — kestane, ıhlamur, çiçek — gösterir. Fenolik madde flora ve oksidatif profil olarak anılır.',
-      'Yayımlanan PDF belgeler analizler sayfasındadır. Bir kavanozun kendi belgesi varsa ürün sayfasındaki laboratuvar bağlantısı o dosyaya gider; yoksa genel analizler sayfasına düşersiniz.',
-    ],
-  },
-  {
-    slug: 'kestane-bali',
-    title: 'Kestane balı: sitedeki flora notu',
-    excerpt:
-      'Kestane, hikâye sayfasında Saitabat florasının bir parçasıdır. Bu taslak fayda iddiası kurmaz.',
-    publishedAt: '2026-12-05',
-    category: 'Taslak',
-    status: 'draft',
-    reviewNote:
-      'Sahip onayı bekliyor. Metin yalnızca hikâye ve bilim sayfalarındaki flora / polen cümlelerine dayanır. Hangi ürünlerin kestane balı olduğu ürün kayıtlarından doğrulanmalı. Fayda cümlesi yazılmadı.',
-    body: [
-      'Hikâye sayfası Saitabat\'ı, kestane, ıhlamur ve çamın aynı yamaçta buluştuğu bir mikro-iklim diye anlatır. Bu, tek bir kavanozun tamamının kestane balı olduğu anlamına gelmez.',
-      'Bilim sayfası polen analizini botanik kaynağı okumak için kullanır ve örnek olarak kestaneyi, ıhlamuru ve çiçeği sayar. Bir lotun kestane olup olmadığı, o lotun polen raporunda yazar.',
-      'Bu not sağlık, enerji veya hastalık üzerine bir cümle kurmaz. Ürün sayfasındaki analiz belgesi veya analizler sayfasındaki PDF, o partinin kaydıdır.',
-    ],
-  },
   ...SEO_BLOG_POSTS.map(withExtraSections),
 ]
 
 export function getMirasJournalPost(slug: string): MirasJournalPost | undefined {
-  return MIRAS_JOURNAL_POSTS.find((p) => p.slug === slug)
+  const post = MIRAS_JOURNAL_POSTS.find((p) => p.slug === slug)
+  if (!post || post.status === 'draft') return undefined
+  return post
 }
 
 export function listMirasJournalPosts(): MirasJournalPost[] {

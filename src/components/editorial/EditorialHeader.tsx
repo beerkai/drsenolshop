@@ -105,6 +105,7 @@ export default function EditorialHeader({ content }: { content: EditorialHeaderC
           <Link
             href="/hesabim"
             className="flex items-center gap-space-xs text-on-surface-variant transition-colors hover:text-on-surface"
+            aria-label={content.accountLabel}
           >
             <User className="h-[18px] w-[18px]" strokeWidth={1.5} />
             <span className="hidden font-nav-caps text-nav-caps uppercase xl:inline">{content.accountLabel}</span>

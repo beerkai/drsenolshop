@@ -59,7 +59,7 @@ export default function CookieConsent() {
           font-size: 10px;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: var(--color-honey-amber);
+          color: var(--color-honey-amber-text);
         }
         .cookie-copy {
           margin: 0;
@@ -72,7 +72,7 @@ export default function CookieConsent() {
           color: var(--color-on-surface);
           text-underline-offset: 2px;
         }
-        .cookie-copy a:hover { color: var(--color-honey-amber); }
+        .cookie-copy a:hover { color: var(--color-honey-amber-text); }
         .cookie-actions {
           display: grid;
           grid-template-columns: 1fr 1fr;

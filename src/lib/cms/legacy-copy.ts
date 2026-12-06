@@ -14,14 +14,16 @@ const LEGACY_COPY: Record<string, string> = {
     "Saitabat'ın sakin yamaçlarından, yılda bir kez hasat edilen ham bal.",
   'Uludağ eteklerinin el değmemiş 1100 metre rakım florası; pastörize edilmemiş, endüstriyel filtre görmemiş, saf apiterapi mirası.':
     'Uludağ eteklerinde, 1.100 metre rakımdaki doğal florada üretilir. Pastörize edilmez, endüstriyel filtreden geçirilmez.',
-  '2025 Rezerve Hasat Koleksiyonu Keşfet': '2025 Hasadını İnceleyin',
-  '2025 Hasadını Keşfet': '2025 Hasadını İnceleyin',
+  '2025 Rezerve Hasat Koleksiyonu Keşfet': '2026 Hasadını İnceleyin',
+  '2025 Hasadını Keşfet': '2026 Hasadını İnceleyin',
+  '2025 Hasadını İnceleyin': '2026 Hasadını İnceleyin',
   'GPS Koor: 40.1683° N, 29.2155° E': 'Konum: 40.1683° K, 29.2155° D',
   'Rakım: 1100 Metre • Uludağ Endemik Flora Kuşağı': 'Rakım: 1.100 m • Uludağ endemik flora kuşağı',
   'Tek Hasat • Sınırlı Rezerv': 'Yılda Tek Hasat • Sınırlı Sayıda',
   'İşlenmemiş, pastörize edilmemiş, saf flora ile kovan sıcaklığında şişelendi.':
     'Pastörize edilmeden, ısıl işlem görmeden kovan sıcaklığında kavanoza alınır.',
-  '2024–2025 Kestane & Karakovan Seçkisi Yayında': '2024–2025 kestane ve karakovan balları satışta',
+  '2024–2025 Kestane & Karakovan Seçkisi Yayında': '2025–2026 kestane ve karakovan balları satışta',
+  '2024–2025 kestane ve karakovan balları satışta': '2025–2026 kestane ve karakovan balları satışta',
 
   // Menü
   Miras: 'Hikâyemiz',

@@ -154,7 +154,7 @@ export default function Hero({
           )}
         >
           <span>{mobileCta.label}</span>
-          <ArrowForwardIcon className="text-honey-amber" />
+          <ArrowForwardIcon className="text-honey-amber-text" />
         </Link>
       </div>
 

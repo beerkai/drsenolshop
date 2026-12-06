@@ -25,7 +25,7 @@ export const homeHeroProps: HeroProps = {
   title: "Saitabat'ın sakin yamaçlarından, yılda bir kez hasat edilen ham bal.",
   subtitle:
     'Uludağ eteklerinde, 1.100 metre rakımdaki doğal florada üretilir. Pastörize edilmez, endüstriyel filtreden geçirilmez.',
-  cta: { label: '2025 Hasadını İnceleyin', href: '/koleksiyon' },
+  cta: { label: '2026 Hasadını İnceleyin', href: '/koleksiyon' },
   metaLabel: 'Hasat Kodu: 25-STB-01',
   provenance: {
     gpsLine: 'Konum: 40.1683° K, 29.2155° D',
@@ -35,14 +35,14 @@ export const homeHeroProps: HeroProps = {
     badge: 'SAİTABAT • 1985',
     kicker: 'Yılda Tek Hasat • Sınırlı Sayıda',
     subtitle: 'Pastörize edilmeden, ısıl işlem görmeden kovan sıcaklığında kavanoza alınır.',
-    cta: { label: '2025 Hasadını İnceleyin', href: '/koleksiyon' },
+    cta: { label: '2026 Hasadını İnceleyin', href: '/koleksiyon' },
   },
   underlapHeader: true,
 }
 
 export const homeCurationStrip = {
   harvestTitle: 'HASAT DÖNEMİ:',
-  harvestDetail: '2024–2025 kestane ve karakovan balları satışta',
+  harvestDetail: '2025–2026 kestane ve karakovan balları satışta',
   highlights: ['%100 Ham', 'HMF Değeri: <10 mg/kg', 'Akredite Laboratuvar Analizli'],
 }
 

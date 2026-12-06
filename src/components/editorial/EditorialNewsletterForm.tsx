@@ -33,7 +33,7 @@ export default function EditorialNewsletterForm({ content }: { content: Editoria
         </form>
       )}
       {!done ? (
-        <span className="mt-1.5 block font-editorial-caption text-[10px] text-hairline-subtle">
+        <span className="mt-1.5 block font-editorial-caption text-[10px] text-text-muted">
           {content.disclaimer}
         </span>
       ) : null}

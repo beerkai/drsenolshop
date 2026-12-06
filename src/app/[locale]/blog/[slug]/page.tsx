@@ -7,10 +7,9 @@ import BlogPostBody from '@/components/blog/BlogPostBody'
 import {
   formatMirasJournalDate,
   getMirasJournalPost,
-  MIRAS_JOURNAL_POSTS,
+  listPublishedMirasJournalPosts,
 } from '@/lib/miras-journal'
 import { withCanonical } from '@/lib/seo'
-import { InfoBox } from '@/components/StaticContent'
 import { blogPostingLd, breadcrumbLd, faqPageLd, toJsonLdScript } from '@/lib/jsonld'
 export const revalidate = 86400
 export const dynamic = 'force-static'
@@ -18,7 +17,7 @@ export const dynamic = 'force-static'
 type PageProps = { params: Promise<{ slug: string }> }
 
 export function generateStaticParams() {
-  return MIRAS_JOURNAL_POSTS.map((p) => ({ slug: p.slug }))
+  return listPublishedMirasJournalPosts().map((p) => ({ slug: p.slug }))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -80,10 +79,6 @@ export default async function BlogPostPage({ params }: PageProps) {
         intro={`${formatMirasJournalDate(post.publishedAt)} · Dr. Şenol Shop`}
         breadcrumbs={breadcrumbItems}
       >
-        {post.status === 'draft' && post.reviewNote ? (
-          <InfoBox title="Taslak — sahip onayı bekliyor">{post.reviewNote}</InfoBox>
-        ) : null}
-
         <BlogPostBody post={post} />
 
         {related.length > 0 ? (
