@@ -323,6 +323,9 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
 
 export async function getProductBySlug(slug: string): Promise<ProductWithRelations | null> {
   if (!isSupabaseConfigured()) {
+    const { getFallbackProductBySlug } = await import('@/lib/catalog-fallback')
+    const fallback = getFallbackProductBySlug(slug)
+    if (fallback) return fallback
     console.warn('[getProductBySlug] Supabase ortam değişkenleri eksik.')
     return null
   }

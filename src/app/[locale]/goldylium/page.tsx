@@ -53,6 +53,7 @@ export default async function GoldyliumPage() {
           titleLang="en"
           description={description}
           totalProducts={total}
+          categorySlug={GOLDYLIUM_CATALOG_ROOT_SLUG}
         />
         <Suspense fallback={<div className="min-h-[400px] bg-surface" aria-hidden />}>
           <CategoryPageClient

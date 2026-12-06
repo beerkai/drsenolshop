@@ -64,6 +64,8 @@ function isAdminAuthExempt(pathname: string): boolean {
 function isLocaleExemptRootFile(pathname: string): boolean {
   return pathname === '/sitemap.xml' ||
     pathname === '/robots.txt' ||
+    pathname === '/feed.xml' ||
+    pathname === '/blog/rss.xml' ||
     pathname === '/admin-sw.js' ||
     pathname === '/sw-reset'
 }

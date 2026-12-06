@@ -36,7 +36,7 @@ export interface EditorialHeaderContent {
 
 export interface EditorialMobileNavItem extends EditorialLink {
   id: string
-  icon: 'explore' | 'grid' | 'book' | 'bag' | 'account'
+  icon: 'explore' | 'grid' | 'blog' | 'book' | 'bag' | 'account'
 }
 
 export interface HomeHarvestMetricCell {

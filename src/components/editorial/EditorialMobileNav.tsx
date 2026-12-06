@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookOpen, Compass, Grid3X3, ShoppingBag, UserCircle } from 'lucide-react'
+import { BookOpen, Compass, FileText, Grid3X3, ShoppingBag, UserCircle } from 'lucide-react'
 import type { EditorialMobileNavItem } from '@/types/editorial-home'
 
 const ICONS = {
   explore: Compass,
   grid: Grid3X3,
+  blog: FileText,
   book: BookOpen,
   bag: ShoppingBag,
   account: UserCircle,

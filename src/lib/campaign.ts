@@ -90,6 +90,13 @@ export function isCampaignActive(now = Date.now(), config = getCampaignConfig())
   return isCampaignWindow(now, config)
 }
 
+/** Giydirme + seçki. NEXT_PUBLIC_SEASONAL_THEME=0 ile penceredeyken de kapanır. */
+export function isSeasonalThemeActive(now = Date.now(), config = getCampaignConfig()): boolean {
+  const flag = readEnv('NEXT_PUBLIC_SEASONAL_THEME')?.toLowerCase()
+  if (flag === '0' || flag === 'false' || flag === 'off') return false
+  return isCampaignWindow(now, config)
+}
+
 export function roundMoney(amount: number): number {
   return Math.round(amount * 100) / 100
 }
@@ -103,7 +110,6 @@ function shelfUnitPrice(listPrice: number, discountPrice: number | null | undefi
   return dp
 }
 
-/** Liste fiyatı + opsiyonel discount_price → vitrin / sepet birim fiyatı */
 export function priceFromListAndDiscount(
   listPrice: number,
   discountPrice: number | null | undefined,
@@ -116,8 +122,7 @@ export function priceFromListAndDiscount(
     return { current: 0, original: null, discount: 0, campaignLabel: null }
   }
 
-  const bundle =
-    isBundleProductSlug(productSlug) || isCampaignExcludedSlug(productSlug)
+  const bundle = isBundleProductSlug(productSlug) || isCampaignExcludedSlug(productSlug)
   const shelf = shelfUnitPrice(price, discountPrice)
   const hasShelfDiscount = shelf < price
 
@@ -202,7 +207,6 @@ export function stockScarcityLabel(
   return null
 }
 
-/** Test / dokümantasyon için exclude listesi */
 export function getCampaignExcludeSlugsForTests(): string[] {
   return getCampaignExcludeSlugs()
 }

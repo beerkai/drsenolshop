@@ -1,22 +1,12 @@
 // ═══════════════════════════════════════════════════════════════
-// Miras — statik hasat günlüğü. Liste: /blog, yazı: /blog/[slug]
-// İleride MDX veya CMS ile genişletilebilir
+// Miras — statik blog / hasat günlüğü. Liste: /blog, yazı: /blog/[slug]
 // ═══════════════════════════════════════════════════════════════
 
-export interface MirasJournalPost {
-  slug: string
-  title: string
-  excerpt: string
-  /** ISO date YYYY-MM-DD */
-  publishedAt: string
-  category: string
-  /** Detay sayfası gövdesi — paragraflar */
-  body: string[]
-  /** draft: vitrinde "taslak" bandı, sitemap dışı, noindex */
-  status?: 'published' | 'draft'
-  /** Sahibin yayınlamadan okuması gereken not */
-  reviewNote?: string
-}
+import type { MirasJournalPost } from '@/lib/blog/types'
+import { SEO_BLOG_POSTS } from '@/lib/blog/seo-posts'
+import { withExtraSections } from '@/lib/blog/merge-posts'
+
+export type { MirasJournalPost } from '@/lib/blog/types'
 
 export const MIRAS_JOURNAL_POSTS: MirasJournalPost[] = [
   {
@@ -97,6 +87,7 @@ export const MIRAS_JOURNAL_POSTS: MirasJournalPost[] = [
       'Bu not sağlık, enerji veya hastalık üzerine bir cümle kurmaz. Ürün sayfasındaki analiz belgesi veya analizler sayfasındaki PDF, o partinin kaydıdır.',
     ],
   },
+  ...SEO_BLOG_POSTS.map(withExtraSections),
 ]
 
 export function getMirasJournalPost(slug: string): MirasJournalPost | undefined {

@@ -116,6 +116,42 @@ export function breadcrumbLd(items: BreadcrumbItem[]): Record<string, unknown> {
   }
 }
 
+export function blogPostingLd(input: {
+  slug: string
+  title: string
+  description: string
+  publishedAt: string
+  coverImage?: string
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: input.title,
+    description: input.description.slice(0, 5000),
+    datePublished: input.publishedAt,
+    dateModified: input.publishedAt,
+    author: { '@type': 'Organization', name: 'Dr. Şenol Shop' },
+    publisher: { '@id': `${SITE_URL}#organization` },
+    mainEntityOfPage: `${SITE_URL}/blog/${input.slug}`,
+    inLanguage: 'tr-TR',
+    ...(input.coverImage ? { image: [`${SITE_URL}${input.coverImage}`] } : {}),
+  }
+}
+
+export function faqPageLd(
+  items: Array<{ question: string; answer: string }>
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  }
+}
+
 /** <script type="application/ld+json"> için string serializer */
 export function toJsonLdScript(data: Record<string, unknown> | Array<Record<string, unknown>>): string {
   return JSON.stringify(data).replace(/</g, '\\u003c')

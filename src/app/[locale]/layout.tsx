@@ -10,6 +10,7 @@ import CookieConsent from '@/components/editorial/EditorialCookieConsent';
 import Analytics from '@/components/Analytics';
 import PresenceBeacon from '@/components/PresenceBeacon';
 import { organizationLd, websiteLd, toJsonLdScript } from '@/lib/jsonld';
+import { defaultOgImages, withSocialSharing } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site-url';
 import { routing } from '@/i18n/routing';
 import { getCampaignConfig, isCampaignActive } from '@/lib/campaign';
@@ -61,7 +62,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return {
+  return withSocialSharing({
     title: {
       default: 'Dr. Şenol — The Honey Scientist',
       template: '%s · Dr. Şenol',
@@ -73,12 +74,7 @@ export async function generateMetadata({
       type: 'website',
       locale: locale === 'en' ? 'en_US' : 'tr_TR',
       siteName: 'Dr. Şenol',
-      images: [
-        {
-          url: '/design-preview/stitch-01.jpg',
-          alt: 'Amber cam kavanozda ham bal; doğal taş zemin, sinematik sabah ışığı.',
-        },
-      ],
+      images: defaultOgImages(),
     },
     icons: {
       icon: [
@@ -87,7 +83,7 @@ export async function generateMetadata({
       ],
       apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
     },
-  };
+  });
 }
 
 export default async function LocaleLayout({
