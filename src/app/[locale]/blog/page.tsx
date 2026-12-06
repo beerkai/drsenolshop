@@ -19,7 +19,6 @@ export const metadata: Metadata = withCanonical('/blog', {
     'Ham bal, analiz raporları, saklama, Superblend ve hediye rehberleri. Saitabat kökenli içerikler; sağlık vaadi yok, bilim ve mutfak odağı.',
   openGraph: {
     type: 'website',
-    images: [{ url: '/blog/ham-bal-cesitleri-cover.webp', alt: 'Dr. Şenol Shop blog' }],
   },
   alternates: {
     types: {
