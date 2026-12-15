@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from '@/i18n/navigation'
 import Image from 'next/image'
+import { ChevronDown } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
-import { formatPrice } from '@/types'
+import { summarizeCartAmounts } from '@/lib/cart-totals'
+import { formatPrice, normalizeVariantLabelText } from '@/lib/format'
 
 interface ValidatedLine {
   productId: string
@@ -98,28 +100,11 @@ function buildInitial(prefill: CheckoutPrefill | null | undefined): FormState {
   }
 }
 
-// Editorial Minimal — form alanları (Stitch: kare, hairline, zeminsiz)
-const LABEL_STYLE: React.CSSProperties = {
-  display: 'block',
-  fontFamily: 'var(--font-editorial-caption)',
-  fontSize: '11px',
-  lineHeight: '16px',
-  letterSpacing: '0.12em',
-  color: 'var(--color-on-surface-variant)',
-  textTransform: 'uppercase',
-  marginBottom: '8px',
-}
-
-const INPUT_STYLE: React.CSSProperties = {
-  width: '100%',
-  padding: '14px 16px',
-  backgroundColor: 'var(--color-surface-container-lowest)',
-  border: '1px solid var(--color-hairline-light)',
-  color: 'var(--color-on-surface)',
-  fontSize: '14px',
-  fontFamily: 'var(--font-body-md)',
-  outline: 'none',
-  transition: 'border-color 0.2s',
+/** Tek varyant / varsayılan etiket özette gösterilmez */
+function shouldShowVariantLabel(label: string | null): boolean {
+  if (!label?.trim()) return false
+  const normalized = label.trim().toLowerCase()
+  return normalized !== 'standart' && normalized !== 'standard'
 }
 
 type PaymentChoice = 'bank_transfer' | 'paytr'
@@ -163,6 +148,21 @@ export default function CheckoutClient({
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false)
+  const [viewportIsMobile, setViewportIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)')
+    const sync = () => setViewportIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  const checkoutTotal = useMemo(() => {
+    if (!validated) return 0
+    return Math.max(0, validated.totals.total - (appliedCoupon?.discount ?? 0))
+  }, [validated, appliedCoupon])
 
   useEffect(() => {
     let cancelled = false
@@ -323,18 +323,14 @@ export default function CheckoutClient({
   // ─── Boş sepet
   if (!validating && items.length === 0) {
     return (
-      <div className="px-margin" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 16px' }}>
-          Ödeme
-        </p>
-        <h1 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 500, margin: '0 0 24px' }}>
-          Sepetiniz boş.
-        </h1>
-        <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '14px', marginBottom: '32px' }}>
+      <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
+        <p className="ck-eyebrow">Ödeme</p>
+        <h1 className="ck-title" style={{ marginBottom: '24px' }}>Sepetiniz boş.</h1>
+        <p style={{ color: 'var(--brand-color-on-surface-muted)', fontSize: '15px', marginBottom: '32px', fontFamily: 'var(--font-body-md)' }}>
           Önce sepetinize ürün ekleyin.
         </p>
-        <Link href="/koleksiyon" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '14px 28px', backgroundColor: 'var(--color-charcoal-pure)', color: 'var(--color-surface-container-lowest)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.25em', textTransform: 'uppercase', textDecoration: 'none' }}>
-          Koleksiyona Git →
+        <Link href="/koleksiyon" className="ck-btn-primary" style={{ display: 'inline-flex', width: 'auto', textDecoration: 'none', justifyContent: 'center' }}>
+          Koleksiyona git
         </Link>
       </div>
     )
@@ -343,8 +339,8 @@ export default function CheckoutClient({
   // ─── Yükleniyor
   if (validating) {
     return (
-      <div className="px-margin" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <p style={{ color: 'var(--color-outline)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase' }}>
+      <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
+        <p style={{ color: 'var(--brand-color-on-surface-muted)', fontFamily: 'var(--font-body-md)', fontSize: '15px' }}>
           Sepet doğrulanıyor…
         </p>
       </div>
@@ -354,184 +350,148 @@ export default function CheckoutClient({
   // ─── Doğrulama hatası
   if (validationError || !validated) {
     return (
-      <div className="px-margin" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-error)', textTransform: 'uppercase', margin: '0 0 16px' }}>
-          Hata
-        </p>
-        <p style={{ color: 'var(--color-on-surface)', fontSize: '16px', marginBottom: '32px' }}>
+      <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
+        <p className="ck-eyebrow" style={{ color: 'var(--color-error)' }}>Hata</p>
+        <p style={{ color: 'var(--brand-color-on-surface)', fontSize: '16px', marginBottom: '32px', fontFamily: 'var(--font-body-md)' }}>
           {validationError ?? 'Sepet doğrulanamadı.'}
         </p>
-        <Link href="/koleksiyon" style={{ color: 'var(--color-honey-amber)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase', textDecoration: 'none' }}>
-          ← Alışverişe Dön
+        <Link href="/koleksiyon" className="ck-link">
+          ← Alışverişe dön
         </Link>
       </div>
     )
   }
 
   return (
-    <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '40px', paddingBottom: '80px' }}>
-      <style>{`
-        .checkout-grid {
-          display: grid;
-          grid-template-columns: 1.4fr 1fr;
-          gap: 48px;
-          align-items: start;
-        }
-        .checkout-summary {
-          position: sticky;
-          top: 108px;
-          background-color: var(--color-surface-container-low);
-          padding: 28px;
-          border: 1px solid var(--color-hairline-light);
-        }
-        .form-row-2 {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 14px;
-        }
-        @media (max-width: 768px) {
-          .checkout-grid { grid-template-columns: 1fr; gap: 32px; }
-          .checkout-summary { position: static; padding: 20px; }
-          .form-row-2 { grid-template-columns: 1fr; }
-        }
-        .ck-input:focus { border-color: var(--color-honey-amber) !important; }
-      `}</style>
-
+    <div
+      className="brand-ui checkout-page px-margin"
+      data-brand-preview="drsenol"
+      style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '40px', paddingBottom: '80px' }}
+    >
       {/* Header */}
-      <div style={{ marginBottom: '40px' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 14px' }}>
-          Adım 1 / 1 · Ödeme
-        </p>
-        <h1 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: 'clamp(28px, 4.5vw, 48px)', fontWeight: 500, lineHeight: 1.1, margin: 0 }}>
-          Sipariş bilgileri.
-        </h1>
+      <div style={{ marginBottom: '44px' }}>
+        <p className="ck-eyebrow">Adım 1 / 1 · Ödeme</p>
+        <h1 className="ck-title">Sipariş bilgileri</h1>
       </div>
 
-      {/* Hesap bilgilendirme şeridi */}
+      {/* Hesap bilgilendirme */}
       {prefill ? (
         prefill.hasPriorOrder && (
-          <div
-            role="status"
-            style={{
-              marginBottom: '24px',
-              padding: '12px 16px',
-              border: '1px solid var(--color-hairline-light)',
-              backgroundColor: 'var(--color-hairline-light)',
-              color: '#E5DDC8',
-              fontSize: '13px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              flexWrap: 'wrap',
-            }}
-          >
+          <div role="status" className="ck-login-card">
             <span>
-              <span style={{ color: 'var(--color-honey-amber)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', marginRight: '8px' }}>✓ Hesap</span>
+              <strong style={{ color: 'var(--ck-honey-deep)' }}>Hesap · </strong>
               Önceki siparişinizdeki adres otomatik dolduruldu. Düzenleyebilirsiniz.
             </span>
           </div>
         )
       ) : (
-        <div
-          role="note"
-          style={{
-            marginBottom: '24px',
-            padding: '12px 16px',
-            border: '1px solid var(--color-hairline-light)',
-            backgroundColor: 'var(--color-hairline-light)',
-            color: 'var(--color-on-surface-variant)',
-            fontSize: '13px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            flexWrap: 'wrap',
-          }}
-        >
+        <div role="note" className="ck-login-card">
           <span>Hesabınız varsa giriş yapın — adresleriniz otomatik gelsin.</span>
-          <Link
-            href="/giris?next=/odeme"
-            style={{
-              fontFamily: 'var(--font-label-spec)',
-              fontSize: '11px',
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-              color: 'var(--color-honey-amber)',
-              textDecoration: 'none',
-            }}
-          >
-            Giriş Yap →
+          <Link href="/giris?next=/odeme" className="ck-link">
+            Giriş yap
           </Link>
         </div>
       )}
 
       <div className="checkout-grid">
+        {/* Mobilde formun üstünde — Sipariş özeti · X TL */}
+        <div className="checkout-summary-mobile-wrap" aria-hidden={!viewportIsMobile}>
+          <button
+            type="button"
+            className="checkout-mobile-toggle"
+            aria-expanded={mobileSummaryOpen}
+            onClick={() => setMobileSummaryOpen((open) => !open)}
+          >
+            <span className="min-w-0 truncate">
+              Sipariş özeti ·{' '}
+              <span className="font-semibold tabular-nums">{formatPrice(checkoutTotal)}</span>
+            </span>
+            <ChevronDown
+              className={`checkout-mobile-toggle-chevron h-5 w-5 text-on-surface-variant ${mobileSummaryOpen ? 'is-open' : ''}`}
+              strokeWidth={1.75}
+              aria-hidden
+            />
+          </button>
+          {mobileSummaryOpen ? (
+            <div className="checkout-summary-mobile-panel checkout-summary">
+              <CheckoutOrderSummary
+                validated={validated}
+                appliedCoupon={appliedCoupon}
+                couponInput={couponInput}
+                couponLoading={couponLoading}
+                couponError={couponError}
+                onCouponInputChange={setCouponInput}
+                onApplyCoupon={applyCoupon}
+                onRemoveCoupon={removeCoupon}
+                checkoutTotal={checkoutTotal}
+                couponFieldId="coupon-code-mobile"
+                showHeading={false}
+                showCouponError={viewportIsMobile && mobileSummaryOpen}
+              />
+            </div>
+          ) : null}
+        </div>
+
         {/* SOL — Form */}
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} noValidate style={{ minWidth: 0 }}>
           {/* İletişim */}
-          <section style={{ marginBottom: '40px' }}>
-            <h2 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '20px', fontWeight: 500, marginBottom: '20px' }}>
-              İletişim
-            </h2>
+          <section className="ck-section">
+            <h2 className="ck-section-title">İletişim</h2>
             <div style={{ marginBottom: '16px' }}>
-              <label style={LABEL_STYLE} htmlFor="email">E-mail</label>
-              <input className="ck-input" id="email" type="email" required value={form.email} onChange={(e) => updateField('email', e.target.value)} style={INPUT_STYLE} placeholder="ornek@mail.com" />
+              <label className="ck-label" htmlFor="email">E-posta</label>
+              <input className="ck-field" id="email" type="email" required value={form.email} onChange={(e) => updateField('email', e.target.value)} placeholder="ornek@mail.com" />
             </div>
             <div className="form-row-2">
               <div>
-                <label style={LABEL_STYLE} htmlFor="customer_name">Ad / Soyad</label>
-                <input className="ck-input" id="customer_name" type="text" required value={form.customer_name} onChange={(e) => updateField('customer_name', e.target.value)} style={INPUT_STYLE} />
+                <label className="ck-label" htmlFor="customer_name">Ad / Soyad</label>
+                <input className="ck-field" id="customer_name" type="text" required value={form.customer_name} onChange={(e) => updateField('customer_name', e.target.value)} />
               </div>
               <div>
-                <label style={LABEL_STYLE} htmlFor="phone">Telefon</label>
-                <input className="ck-input" id="phone" type="tel" required value={form.phone} onChange={(e) => updateField('phone', e.target.value)} style={INPUT_STYLE} placeholder="0(5xx) xxx xx xx" />
+                <label className="ck-label" htmlFor="phone">Telefon</label>
+                <input className="ck-field" id="phone" type="tel" required value={form.phone} onChange={(e) => updateField('phone', e.target.value)} placeholder="0(5xx) xxx xx xx" />
               </div>
             </div>
           </section>
 
           {/* Teslimat Adresi */}
-          <section style={{ marginBottom: '40px' }}>
-            <h2 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '20px', fontWeight: 500, marginBottom: '20px' }}>
-              Teslimat Adresi
-            </h2>
+          <section className="ck-section">
+            <h2 className="ck-section-title">Teslimat adresi</h2>
             <div style={{ marginBottom: '16px' }}>
-              <label style={LABEL_STYLE} htmlFor="address1">Adres (cadde, sokak, no)</label>
-              <input className="ck-input" id="address1" type="text" required value={form.address_line1} onChange={(e) => updateField('address_line1', e.target.value)} style={INPUT_STYLE} />
+              <label className="ck-label" htmlFor="address1">Adres (cadde, sokak, no)</label>
+              <input className="ck-field" id="address1" type="text" required value={form.address_line1} onChange={(e) => updateField('address_line1', e.target.value)} />
             </div>
             <div style={{ marginBottom: '16px' }}>
-              <label style={LABEL_STYLE} htmlFor="address2">Apartman / Daire (ops.)</label>
-              <input className="ck-input" id="address2" type="text" value={form.address_line2} onChange={(e) => updateField('address_line2', e.target.value)} style={INPUT_STYLE} />
+              <label className="ck-label" htmlFor="address2">Apartman / daire (opsiyonel)</label>
+              <input className="ck-field" id="address2" type="text" value={form.address_line2} onChange={(e) => updateField('address_line2', e.target.value)} />
             </div>
             <div className="form-row-2" style={{ marginBottom: '16px' }}>
               <div>
-                <label style={LABEL_STYLE} htmlFor="district">İlçe</label>
-                <input className="ck-input" id="district" type="text" required value={form.district} onChange={(e) => updateField('district', e.target.value)} style={INPUT_STYLE} />
+                <label className="ck-label" htmlFor="district">İlçe</label>
+                <input className="ck-field" id="district" type="text" required value={form.district} onChange={(e) => updateField('district', e.target.value)} />
               </div>
               <div>
-                <label style={LABEL_STYLE} htmlFor="city">İl</label>
-                <input className="ck-input" id="city" type="text" required value={form.city} onChange={(e) => updateField('city', e.target.value)} style={INPUT_STYLE} />
+                <label className="ck-label" htmlFor="city">İl</label>
+                <input className="ck-field" id="city" type="text" required value={form.city} onChange={(e) => updateField('city', e.target.value)} />
               </div>
             </div>
             <div>
-              <label style={LABEL_STYLE} htmlFor="postal">Posta Kodu</label>
-              <input className="ck-input" id="postal" type="text" value={form.postal_code} onChange={(e) => updateField('postal_code', e.target.value)} style={{ ...INPUT_STYLE, maxWidth: '200px' }} />
+              <label className="ck-label" htmlFor="postal">Posta kodu</label>
+              <input className="ck-field" id="postal" type="text" value={form.postal_code} onChange={(e) => updateField('postal_code', e.target.value)} style={{ maxWidth: '200px' }} />
             </div>
           </section>
 
           {/* Notlar */}
-          <section style={{ marginBottom: '40px' }}>
-            <h2 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '20px', fontWeight: 500, marginBottom: '20px' }}>
-              Sipariş Notu <span style={{ color: 'var(--color-outline)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.15em', marginLeft: '8px' }}>(ops.)</span>
+          <section className="ck-section">
+            <h2 className="ck-section-title">
+              Sipariş notu{' '}
+              <span style={{ color: 'var(--brand-color-on-surface-muted)', fontFamily: 'var(--font-body-md)', fontSize: '14px', fontWeight: 400 }}>(opsiyonel)</span>
             </h2>
-            <textarea className="ck-input" rows={3} value={form.notes} onChange={(e) => updateField('notes', e.target.value)} style={{ ...INPUT_STYLE, resize: 'vertical', minHeight: '90px', fontFamily: 'var(--font-body-md)' }} placeholder="Teslimat tercihi, fatura bilgisi vb." />
+            <textarea className="ck-field" rows={3} value={form.notes} onChange={(e) => updateField('notes', e.target.value)} style={{ resize: 'vertical', minHeight: '90px' }} placeholder="Teslimat tercihi, fatura bilgisi vb." />
           </section>
 
           {/* Ödeme yöntemi */}
-          <section style={{ marginBottom: '40px' }}>
-            <h2 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '20px', fontWeight: 500, marginBottom: '20px' }}>
-              Ödeme Yöntemi
-            </h2>
+          <section className="ck-section">
+            <h2 className="ck-section-title">Ödeme yöntemi</h2>
 
             {paytrEnabled && (
               <PaymentOption
@@ -553,202 +513,420 @@ export default function CheckoutClient({
           </section>
 
           {/* Mesafeli satış sözleşmesi onayı (tüketici hakkı bildirimi) */}
-          <p style={{ fontSize: '12px', color: 'var(--color-on-surface-variant)', lineHeight: 1.7, margin: '0 0 20px', padding: '14px 16px', border: '1px solid var(--color-hairline-light)', backgroundColor: 'var(--color-hairline-light)' }}>
+          <p className="ck-legal">
             Siparişi tamamlayarak{' '}
-            <Link href="/on-bilgilendirme-formu" target="_blank" rel="noopener" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+            <Link href="/on-bilgilendirme-formu" target="_blank" rel="noopener" className="ck-link">
               Ön Bilgilendirme Formu
             </Link>
             &apos;nu okuduğunuzu, ön bilgilerin tarafınıza iletildiğini ve{' '}
-            <Link href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+            <Link href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener" className="ck-link">
               Mesafeli Satış Sözleşmesi
             </Link>
             &apos;ni elektronik ortamda kabul ettiğinizi beyan etmiş olursunuz.
           </p>
 
           {submitError && (
-            <div style={{ padding: '14px 16px', border: '1px solid var(--color-error)', backgroundColor: 'rgba(200,71,45,0.08)', color: 'var(--color-on-surface)', fontSize: '13px', marginBottom: '20px' }}>
+            <div style={{ padding: '14px 16px', border: '1px solid var(--color-error)', borderRadius: 'var(--ck-radius-card)', backgroundColor: 'rgba(186, 26, 26, 0.06)', color: 'var(--brand-color-on-surface)', fontSize: '14px', marginBottom: '20px', fontFamily: 'var(--font-body-md)' }}>
               {submitError}
             </div>
           )}
 
-          <button type="submit" disabled={submitting}
-            style={{
-              width: '100%',
-              padding: '20px',
-              backgroundColor: submitting ? 'var(--color-honey-amber)' : 'var(--color-honey-amber)',
-              color: 'var(--color-charcoal-pure)',
-              fontFamily: 'var(--font-label-spec)',
-              fontSize: '12px',
-              letterSpacing: '0.28em',
-              textTransform: 'uppercase',
-              border: 'none',
-              cursor: submitting ? 'wait' : 'pointer',
-            }}>
-            {submitting ? 'Gönderiliyor…' : `Siparişi Tamamla · ${formatPrice(Math.max(0, validated.totals.total - (appliedCoupon?.discount ?? 0)))}`}
+          <button type="submit" disabled={submitting} className="ck-btn-primary">
+            {submitting ? 'Gönderiliyor…' : `Siparişi tamamla · ${formatPrice(checkoutTotal)}`}
           </button>
         </form>
 
-        {/* SAĞ — Özet */}
-        <aside className="checkout-summary">
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 20px' }}>
-            Sipariş Özeti
-          </p>
-
-          <div style={{ marginBottom: '24px' }}>
-            {validated.lines.map((line) => (
-              <div key={`${line.productId}:${line.variantId ?? 'base'}`} style={{ display: 'flex', gap: '14px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid var(--color-hairline-light)' }}>
-                <div style={{ width: '60px', height: '75px', flexShrink: 0, backgroundColor: 'var(--color-surface)', position: 'relative' }}>
-                  {line.image ? (
-                    <Image src={line.image} alt={line.name} fill sizes="60px" style={{ objectFit: 'cover' }} />
-                  ) : (
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3A3530', fontSize: '10px' }}>—</div>
-                  )}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '15px', fontWeight: 500, lineHeight: 1.3, margin: '0 0 4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {line.name}
-                  </p>
-                  {line.variantLabel && (
-                    <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '9px', letterSpacing: '0.18em', color: 'var(--color-outline)', textTransform: 'uppercase', margin: '0 0 6px' }}>
-                      {line.variantLabel}
-                    </p>
-                  )}
-                  <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-on-surface)', margin: 0 }}>
-                    {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
-                      <span className="ed-price-compare" style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
-                    ) : null}
-                    {line.quantity} × {formatPrice(line.unitPrice)}
-                    {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
-                  </p>
-                </div>
-                <div style={{ flexShrink: 0 }}>
-                  <p style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '15px', fontWeight: 500, margin: 0 }}>
-                    {formatPrice(line.unitPrice * line.quantity)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--color-hairline-light)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {validated.campaign && validated.campaign.savings > 0 ? (
-              <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
-                  <span>Kampanyasız</span>
-                  <span className="ed-price-compare" style={{ textDecoration: 'line-through' }}>
-                    {formatPrice(validated.totals.subtotal + validated.campaign.savings)}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface)' }}>
-                  <span>{validated.campaign.label} %{validated.campaign.percent}</span>
-                  <span>-{formatPrice(validated.campaign.savings)}</span>
-                </div>
-              </>
-            ) : null}
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
-              <span>Ara Toplam</span>
-              <span>{formatPrice(validated.totals.subtotal)}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-outline)' }}>
-              <span>· içerisinde KDV</span>
-              <span>{formatPrice(validated.totals.taxAmount)}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
-              <span>Kargo</span>
-              {validated.totals.shippingCost > 0 ? (
-                <span>{formatPrice(validated.totals.shippingCost)}</span>
-              ) : (
-                <span style={{ color: 'var(--color-success)' }}>Ücretsiz</span>
-              )}
-            </div>
-            {validated.shipping && validated.shipping.flat_fee > 0 && validated.shipping.free_threshold > 0 && validated.totals.shippingCost > 0 && (
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--color-on-surface)', margin: 0 }}>
-                · Ücretsiz kargoya {formatPrice(Math.max(0, validated.shipping.free_threshold - validated.totals.subtotal))} kaldı
-              </p>
-            )}
-            {appliedCoupon && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-success)' }}>
-                <span>
-                  İndirim ·{' '}
-                  <span style={{ fontFamily: 'var(--font-label-spec)', letterSpacing: '0.1em' }}>{appliedCoupon.code}</span>
-                </span>
-                <span>-{formatPrice(appliedCoupon.discount)}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Kupon alanı */}
-          <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '16px', paddingTop: '16px' }}>
-            {appliedCoupon ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', border: '1px solid rgba(122,173,139,0.4)', backgroundColor: 'rgba(122,173,139,0.06)' }}>
-                <div style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: '#E5DDC8' }}>
-                  <span style={{ color: 'var(--color-success)', marginRight: '6px' }}>✓</span>
-                  Kupon uygulandı: <strong style={{ color: 'var(--color-on-surface)', letterSpacing: '0.06em' }}>{appliedCoupon.code}</strong>
-                </div>
-                <button
-                  type="button"
-                  onClick={removeCoupon}
-                  aria-label="Kuponu kaldır"
-                  style={{ background: 'transparent', border: 'none', color: 'var(--color-on-surface-variant)', fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', cursor: 'pointer', padding: '4px 6px' }}
-                >
-                  Kaldır
-                </button>
-              </div>
-            ) : (
-              <>
-                <label htmlFor="coupon-code" style={{ display: 'block', fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--color-outline)', marginBottom: '6px' }}>
-                  Kupon kodu (opsiyonel)
-                </label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    id="coupon-code"
-                    className="ck-input"
-                    type="text"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                    placeholder="KUPON"
-                    autoCapitalize="characters"
-                    style={{ ...INPUT_STYLE, padding: '11px 12px', fontFamily: 'var(--font-label-spec)', letterSpacing: '0.1em' }}
-                  />
-                  <button
-                    type="button"
-                    onClick={applyCoupon}
-                    disabled={couponLoading || !couponInput.trim()}
-                    style={{
-                      padding: '0 16px',
-                      backgroundColor: 'transparent',
-                      border: '1px solid var(--color-honey-amber)',
-                      color: 'var(--color-honey-amber)',
-                      fontFamily: 'var(--font-label-spec)',
-                      fontSize: '11px',
-                      letterSpacing: '0.22em',
-                      textTransform: 'uppercase',
-                      whiteSpace: 'nowrap',
-                      cursor: couponLoading || !couponInput.trim() ? 'not-allowed' : 'pointer',
-                      opacity: couponLoading || !couponInput.trim() ? 0.5 : 1,
-                    }}
-                  >
-                    {couponLoading ? '…' : 'Uygula'}
-                  </button>
-                </div>
-                {couponError && (
-                  <p role="alert" style={{ marginTop: '8px', fontSize: '12px', color: 'var(--color-error)', fontFamily: 'var(--font-body-md)' }}>
-                    {couponError}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '20px', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-            <span className="ed-price" style={{ fontFamily: 'var(--font-headline-lg)', fontSize: '28px', fontWeight: 500 }}>
-              {formatPrice(Math.max(0, validated.totals.total - (appliedCoupon?.discount ?? 0)))}
-            </span>
-          </div>
+        {/* SAĞ — Özet (masaüstü) */}
+        <aside
+          className="checkout-summary checkout-summary--desktop"
+          aria-hidden={viewportIsMobile}
+        >
+          <CheckoutOrderSummary
+            validated={validated}
+            appliedCoupon={appliedCoupon}
+            couponInput={couponInput}
+            couponLoading={couponLoading}
+            couponError={couponError}
+            onCouponInputChange={setCouponInput}
+            onApplyCoupon={applyCoupon}
+            onRemoveCoupon={removeCoupon}
+            checkoutTotal={checkoutTotal}
+            couponFieldId="coupon-code"
+            showCouponError={!viewportIsMobile}
+          />
         </aside>
       </div>
     </div>
+  )
+}
+
+function CheckoutOrderSummary({
+  validated,
+  appliedCoupon,
+  couponInput,
+  couponLoading,
+  couponError,
+  onCouponInputChange,
+  onApplyCoupon,
+  onRemoveCoupon,
+  checkoutTotal,
+  couponFieldId = 'coupon-code',
+  showHeading = true,
+  showCouponError = true,
+}: {
+  validated: {
+    lines: ValidatedLine[]
+    totals: Totals
+    shipping: ShippingInfo | null
+    campaign: CampaignInfo | null
+  }
+  appliedCoupon: AppliedCoupon | null
+  couponInput: string
+  couponLoading: boolean
+  couponError: string | null
+  onCouponInputChange: (v: string) => void
+  onApplyCoupon: () => void
+  onRemoveCoupon: () => void
+  checkoutTotal: number
+  couponFieldId?: string
+  showHeading?: boolean
+  /** Yalnızca görünür özet kopyasında kupon hatası (mobil+masaüstü çift DOM) */
+  showCouponError?: boolean
+}) {
+  const amounts = useMemo(
+    () => summarizeCartAmounts(validated.totals, validated.campaign),
+    [validated.totals, validated.campaign],
+  )
+
+  return (
+    <>
+      {showHeading ? <p className="ck-summary-heading">Sipariş özeti</p> : null}
+
+      <div style={{ marginBottom: '24px' }}>
+        {validated.lines.map((line) => (
+          <div
+            key={`${line.productId}:${line.variantId ?? 'base'}`}
+            className="checkout-line-row"
+          >
+            <div
+              className="ck-thumb"
+              style={{
+                width: '56px',
+                height: '70px',
+                flexShrink: 0,
+                backgroundColor: 'var(--brand-color-surface-muted)',
+                position: 'relative',
+              }}
+            >
+              {line.image ? (
+                <Image src={line.image} alt={line.name} fill sizes="56px" style={{ objectFit: 'cover' }} />
+              ) : (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--color-outline)',
+                    fontSize: '10px',
+                  }}
+                >
+                  —
+                </div>
+              )}
+            </div>
+            <div className="checkout-line-body">
+              <p
+                className="checkout-line-title"
+                style={{
+                  fontFamily: 'var(--font-headline-lg)',
+                  color: 'var(--ck-forest)',
+                  fontSize: '15px',
+                  fontWeight: 500,
+                  lineHeight: 1.3,
+                  margin: '0 0 4px',
+                }}
+              >
+                {line.name}
+              </p>
+              {shouldShowVariantLabel(line.variantLabel) ? (
+                <p
+                  style={{
+                    fontFamily: 'var(--font-body-md)',
+                    fontSize: '13px',
+                    color: 'var(--brand-color-on-surface-muted)',
+                    margin: '0 0 6px',
+                  }}
+                >
+                  {normalizeVariantLabelText(line.variantLabel!)}
+                </p>
+              ) : null}
+              <div
+                style={{
+                  fontFamily: 'var(--font-body-md)',
+                  fontSize: '13px',
+                  color: 'var(--brand-color-on-surface-muted)',
+                  margin: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                }}
+              >
+                {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
+                  <span style={{ textDecoration: 'line-through', color: 'var(--brand-color-on-surface-faint)' }}>
+                    {formatPrice(line.listUnitPrice)}
+                  </span>
+                ) : null}
+                <span>
+                  {line.quantity} × {formatPrice(line.unitPrice)}
+                  {line.campaignLabel ? (
+                    <span style={{ color: 'var(--ck-honey-deep)' }}> · {line.campaignLabel}</span>
+                  ) : null}
+                </span>
+              </div>
+            </div>
+            <div style={{ flexShrink: 0 }}>
+              <p
+                style={{
+                  fontFamily: 'var(--font-headline-sm)',
+                  color: 'var(--color-on-surface)',
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  margin: 0,
+                  whiteSpace: 'nowrap',
+                }}
+                className="tabular-nums"
+              >
+                {formatPrice(line.unitPrice * line.quantity)}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className="checkout-totals-block"
+        style={{
+          borderTop: '1px solid var(--ck-border)',
+          paddingTop: '16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+        }}
+      >
+        {amounts.discount > 0 && amounts.discountLabel ? (
+          <>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '12px',
+                fontFamily: 'var(--font-body-md)',
+                fontSize: '13px',
+                color: 'var(--color-on-surface-variant)',
+              }}
+            >
+              <span className="min-w-0">Ürün tutarı</span>
+              <span className="tabular-nums shrink-0">{formatPrice(amounts.productTotal)}</span>
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '12px',
+                fontFamily: 'var(--font-body-md)',
+                fontSize: '13px',
+                color: 'var(--color-on-surface)',
+              }}
+            >
+              <span className="min-w-0">{amounts.discountLabel}</span>
+              <span className="text-discount tabular-nums shrink-0">-{formatPrice(amounts.discount)}</span>
+            </div>
+          </>
+        ) : null}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontFamily: 'var(--font-body-md)',
+            fontSize: '13px',
+            color: 'var(--color-on-surface-variant)',
+          }}
+        >
+          <span>Ara Toplam</span>
+          <span className="tabular-nums shrink-0">{formatPrice(validated.totals.subtotal)}</span>
+        </div>
+        <div className="ck-kdv-row" style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+          <span>· İçerisinde KDV</span>
+          <span className="tabular-nums shrink-0">{formatPrice(validated.totals.taxAmount)}</span>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontFamily: 'var(--font-body-md)',
+            fontSize: '13px',
+            color: 'var(--color-on-surface-variant)',
+          }}
+        >
+          <span>Kargo</span>
+          {validated.totals.shippingCost > 0 ? (
+            <span className="tabular-nums shrink-0">{formatPrice(validated.totals.shippingCost)}</span>
+          ) : (
+            <span className="ck-shipping-free">Ücretsiz</span>
+          )}
+        </div>
+        {validated.shipping &&
+        validated.shipping.flat_fee > 0 &&
+        validated.shipping.free_threshold > 0 &&
+        validated.totals.shippingCost > 0 ? (
+          <p
+            style={{
+              fontFamily: 'var(--font-body-sm)',
+              fontSize: '12px',
+              color: 'var(--color-on-surface-variant)',
+              margin: 0,
+            }}
+          >
+            · Ücretsiz kargoya{' '}
+            {formatPrice(Math.max(0, validated.shipping.free_threshold - validated.totals.subtotal))}{' '}
+            kaldı
+          </p>
+        ) : null}
+        {appliedCoupon ? (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: '12px',
+              fontFamily: 'var(--font-body-md)',
+              fontSize: '13px',
+              color: 'var(--ck-honey-deep)',
+            }}
+          >
+            <span className="min-w-0">
+              İndirim · <span>{appliedCoupon.code}</span>
+            </span>
+            <span className="tabular-nums shrink-0">-{formatPrice(appliedCoupon.discount)}</span>
+          </div>
+        ) : null}
+      </div>
+
+      <div
+        style={{
+          borderTop: '1px solid var(--ck-border)',
+          marginTop: '16px',
+          paddingTop: '16px',
+        }}
+      >
+        {appliedCoupon ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              padding: '10px 12px',
+              border: '1px solid var(--ck-border)',
+              borderRadius: 'var(--ck-radius-field)',
+              backgroundColor: 'var(--ck-cream-card)',
+            }}
+          >
+            <div style={{ fontFamily: 'var(--font-body-sm)', fontSize: '12px', color: 'var(--color-on-surface)', minWidth: 0 }}>
+              <span style={{ color: 'var(--ck-forest)', marginRight: '6px' }}>✓</span>
+              Kupon: <strong>{appliedCoupon.code}</strong>
+            </div>
+            <button
+              type="button"
+              onClick={onRemoveCoupon}
+              aria-label="Kuponu kaldır"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--color-on-surface-variant)',
+                fontFamily: 'var(--font-body-sm)',
+                fontSize: '11px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                cursor: 'pointer',
+                padding: '4px 6px',
+                flexShrink: 0,
+              }}
+            >
+              Kaldır
+            </button>
+          </div>
+        ) : (
+          <>
+            <label className="ck-label" htmlFor={couponFieldId}>
+              Kupon kodu (opsiyonel)
+            </label>
+            <div className="checkout-coupon-row">
+              <input
+                id={couponFieldId}
+                className="ck-field"
+                type="text"
+                value={couponInput}
+                onChange={(e) => onCouponInputChange(e.target.value.toUpperCase())}
+                placeholder="Kupon"
+                autoCapitalize="characters"
+                style={{ padding: '11px 12px' }}
+              />
+              <button
+                type="button"
+                onClick={onApplyCoupon}
+                disabled={couponLoading || !couponInput.trim()}
+                className="ck-btn-coupon"
+              >
+                {couponLoading ? '…' : 'Uygula'}
+              </button>
+            </div>
+            {couponError && showCouponError ? (
+              <p role="alert" style={{ marginTop: '8px', fontSize: '12px', color: 'var(--color-error)', fontFamily: 'var(--font-body-md)' }}>
+                {couponError}
+              </p>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      <div
+        style={{
+          borderTop: '1px solid var(--ck-border)',
+          marginTop: '20px',
+          paddingTop: '20px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: '12px',
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'var(--font-body-md)',
+            fontSize: '15px',
+            fontWeight: 600,
+            color: 'var(--ck-forest)',
+          }}
+        >
+          Toplam
+        </span>
+        <span
+          style={{
+            fontFamily: 'var(--font-headline-lg)',
+            fontSize: 'clamp(22px, 5vw, 28px)',
+            fontWeight: 600,
+            color: 'var(--ck-forest)',
+          }}
+          className="tabular-nums"
+        >
+          {formatPrice(checkoutTotal)}
+        </span>
+      </div>
+    </>
   )
 }
 
@@ -768,34 +946,26 @@ function PaymentOption({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      style={{
-        display: 'block',
-        width: '100%',
-        textAlign: 'left',
-        padding: '20px',
-        border: `1px solid ${selected ? 'var(--color-honey-amber)' : 'var(--color-hairline-light)'}`,
-        backgroundColor: selected ? 'var(--color-hairline-light)' : 'transparent',
-        marginBottom: '12px',
-        cursor: 'pointer',
-        transition: 'border-color 0.15s, background-color 0.15s',
-      }}
+      className="ck-payment-option"
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
         <div
           style={{
-            width: '14px',
-            height: '14px',
+            width: '16px',
+            height: '16px',
             borderRadius: '50%',
-            border: '1px solid var(--color-honey-amber)',
-            backgroundColor: selected ? 'var(--color-honey-amber)' : 'transparent',
+            border: `2px solid var(--ck-forest)`,
+            backgroundColor: selected ? 'var(--ck-forest)' : 'transparent',
+            boxShadow: selected ? 'inset 0 0 0 3px #fdfbf6' : 'none',
             flexShrink: 0,
           }}
+          aria-hidden
         />
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '12px', letterSpacing: '0.18em', color: 'var(--color-on-surface)', textTransform: 'uppercase', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-headline-sm)', fontSize: '15px', fontWeight: 600, color: 'var(--ck-forest)', margin: 0 }}>
           {title}
         </p>
       </div>
-      <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '13px', lineHeight: 1.6, margin: 0 }}>
+      <p style={{ color: 'var(--brand-color-on-surface-muted)', fontSize: '14px', lineHeight: 1.65, margin: 0, fontFamily: 'var(--font-body-md)' }}>
         {desc}
       </p>
     </button>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import CheckoutClient from './CheckoutClient'
+import './checkout-theme.css'
 
 export const metadata: Metadata = {
   title: 'Ödeme',
@@ -16,7 +17,11 @@ export default function OdemePage() {
   return (
     <>
       <Header />
-      <main style={{ backgroundColor: 'var(--color-surface)', minHeight: '70vh' }}>
+      <main
+        className="brand-ui checkout-route"
+        data-brand-preview="drsenol"
+        style={{ backgroundColor: '#FDFBF6', minHeight: '70vh' }}
+      >
         <CheckoutClient />
       </main>
       <Footer />
