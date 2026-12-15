@@ -19,129 +19,63 @@ export default async function OdemeBasarisizPage({ searchParams }: { searchParam
   return (
     <>
       <Header />
-      <main
-        style={{
-          background: 'var(--color-surface)',
-          minHeight: '70vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 'clamp(32px, 8vw, 96px) clamp(16px, 4vw, 48px)',
-        }}
-      >
-        <div style={{ maxWidth: '600px', textAlign: 'center' }}>
+      <main className="brand-ui flex min-h-[70vh] items-center justify-center bg-surface px-margin py-[clamp(32px,8vw,96px)]">
+        <div className="max-w-[600px] text-center">
           <div
+            className="mx-auto mb-8 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-outline bg-surface-container-low"
             style={{
-              width: '72px',
-              height: '72px',
-              borderRadius: '50%',
-              background: 'var(--color-surface-container)',
-              border: '1px solid var(--color-hairline-light)',
-              margin: '0 auto 32px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              backgroundColor: 'color-mix(in srgb, var(--color-alert-soft) 10%, var(--color-surface-container-low))',
+              borderColor: 'color-mix(in srgb, var(--color-alert-soft) 35%, var(--color-outline))',
             }}
           >
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke='var(--color-on-surface-variant)' strokeWidth="2" aria-hidden>
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--color-alert-soft)"
+              strokeWidth="2"
+              aria-hidden
+            >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </div>
 
-          <p
-            style={{
-              fontFamily: 'var(--font-label-spec)',
-              fontSize: 'clamp(10px, 2vw, 11px)',
-              letterSpacing: '0.3em',
-              color: 'var(--color-on-surface-variant)',
-              textTransform: 'uppercase',
-              margin: '0 0 16px',
-            }}
-          >
-            Ödeme Başarısız
+          <p className="mb-4 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-[color:var(--color-alert-text)]">
+            Ödeme başarısız
           </p>
 
-          <h1
-            style={{
-              fontFamily: 'var(--font-headline-lg)',
-              fontSize: 'clamp(28px, 5vw, 44px)',
-              fontWeight: 500,
-              color: 'var(--color-on-surface)',
-              margin: '0 0 24px',
-              lineHeight: 1.2,
-            }}
-          >
+          <h1 className="font-headline-lg text-headline-lg font-medium leading-tight text-on-surface">
             Ödeme tamamlanamadı.
           </h1>
 
-          <p
-            style={{
-              fontSize: 'clamp(14px, 2.5vw, 16px)',
-              lineHeight: 1.7,
-              color: 'var(--color-on-surface-variant)',
-              margin: '0 0 32px',
-            }}
-          >
+          <p className="mt-6 font-body-md text-body-md leading-relaxed text-on-surface-variant">
             {reason ||
               'Lütfen kart bilgilerinizi kontrol edip tekrar deneyin. Sorun devam ederse bankanızla iletişime geçmeniz gerekebilir.'}
           </p>
 
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             {orderNumber ? (
               <Link
                 href={`/odeme/paytr/${orderNumber}`}
-                style={{
-                  display: 'inline-block',
-                  padding: '16px 32px',
-                  background: 'var(--color-charcoal-pure)',
-                  color: 'var(--color-surface-container-lowest)',
-                  fontFamily: 'var(--font-label-spec)',
-                  fontSize: '11px',
-                  letterSpacing: '0.3em',
-                  textTransform: 'uppercase',
-                  fontWeight: 500,
-                  textDecoration: 'none',
-                }}
+                className="inline-block rounded-brand-pill bg-primary px-8 py-4 font-nav-caps text-nav-caps uppercase tracking-[0.18em] text-on-primary no-underline"
               >
-                Tekrar Dene
+                Tekrar dene
               </Link>
             ) : (
               <Link
                 href="/odeme"
-                style={{
-                  display: 'inline-block',
-                  padding: '16px 32px',
-                  background: 'var(--color-charcoal-pure)',
-                  color: 'var(--color-surface-container-lowest)',
-                  fontFamily: 'var(--font-label-spec)',
-                  fontSize: '11px',
-                  letterSpacing: '0.3em',
-                  textTransform: 'uppercase',
-                  fontWeight: 500,
-                  textDecoration: 'none',
-                }}
+                className="inline-block rounded-brand-pill bg-primary px-8 py-4 font-nav-caps text-nav-caps uppercase tracking-[0.18em] text-on-primary no-underline"
               >
-                Ödemeye Dön
+                Ödemeye dön
               </Link>
             )}
             <Link
               href="/iletisim"
-              style={{
-                display: 'inline-block',
-                padding: '16px 32px',
-                background: 'transparent',
-                color: 'var(--color-on-surface)',
-                border: '1px solid var(--color-hairline-light)',
-                fontFamily: 'var(--font-label-spec)',
-                fontSize: '11px',
-                letterSpacing: '0.3em',
-                textTransform: 'uppercase',
-                fontWeight: 500,
-                textDecoration: 'none',
-              }}
+              className="inline-block rounded-brand-pill border border-outline px-8 py-4 font-nav-caps text-nav-caps uppercase tracking-[0.18em] text-on-surface no-underline"
             >
-              Bize Ulaşın
+              Bize ulaşın
             </Link>
           </div>
         </div>

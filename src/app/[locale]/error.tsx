@@ -2,6 +2,7 @@
 
 import { Link } from '@/i18n/navigation'
 import { useEffect } from 'react'
+import { shellBtnPrimary, shellBtnSecondary } from '@/components/shell/shell-ui'
 
 export default function Error({
   error,
@@ -17,38 +18,31 @@ export default function Error({
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface px-margin py-16 text-on-surface">
       <div className="max-w-lg text-center">
-        <p className="font-label-spec text-label-spec uppercase tracking-[0.2em] text-honey-amber">
+        <p className="font-body-sm text-[11px] uppercase tracking-[0.14em] text-honey-amber-text">
           Beklenmedik bir sorun
         </p>
-        <h1 className="mt-4 font-display-hero text-display-hero-mobile font-light tracking-tight">
+        <h1 className="mt-4 font-headline-lg text-headline-lg font-normal leading-snug text-on-surface">
           Bir şeyler{' '}
-          <span className="text-honey-amber">ters gitti.</span>
+          <span className="italic text-on-surface-variant">ters gitti.</span>
         </h1>
-        <p className="mt-4 font-body-md text-body-md font-light text-on-surface-variant">
-          Sayfa yüklenirken hata oluştu. Dev sunucusunu yeniden başlatmayı deneyin; sorun sürerse bize yazın.
+        <p className="mt-4 font-body-md text-body-md text-on-surface-variant">
+          Sayfa yüklenirken hata oluştu. Tekrar deneyin; sorun sürerse bizimle iletişime geçin.
         </p>
 
         {error.message ? (
-          <p className="mt-4 font-label-spec text-[10px] text-hairline-subtle">{error.message}</p>
+          <p className="mt-4 font-body-sm text-body-sm text-on-surface-variant">{error.message}</p>
         ) : null}
 
         {error.digest ? (
-          <p className="mt-2 font-label-spec text-[10px] text-hairline-subtle">ref: {error.digest}</p>
+          <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">Referans: {error.digest}</p>
         ) : null}
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={reset}
-            className="h-12 bg-primary px-6 font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-surface-container-lowest transition-colors hover:bg-primary-hover"
-          >
+          <button type="button" onClick={reset} className={shellBtnPrimary}>
             Tekrar dene
           </button>
-          <Link
-            href="/"
-            className="inline-flex h-12 items-center border border-hairline-light px-6 font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface transition-colors hover:border-on-surface"
-          >
-            Anasayfa
+          <Link href="/" className={shellBtnSecondary}>
+            Ana sayfaya dön
           </Link>
         </div>
       </div>

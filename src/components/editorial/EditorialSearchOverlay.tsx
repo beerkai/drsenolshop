@@ -1,15 +1,13 @@
 'use client'
 
 // ═══════════════════════════════════════════════════════════════
-// Editorial arama overlay — Stitch "Botanical Index" dili
-// ─ Sıfır köşe yuvarlaklığı, sıfır gölge, hairline ayraçlar
-// ─ Veil: rgba(20,20,20,0.25), backdrop-blur YOK (DESIGN.md)
-// ─ Veri sözleşmesi değişmedi: GET /api/products?q=…&limit=8
+// Arama overlay — PDF vitrin (yumuşak panel, butik tipografi)
+// Veri sözleşmesi: GET /api/products?q=…&limit=8
 // ═══════════════════════════════════════════════════════════════
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Link } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import type { ProductWithRelations } from '@/types'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
 import { getProductImage, getProductStartingPrice } from '@/types'
@@ -27,13 +25,13 @@ export default function EditorialSearchOverlay({
   placeholder = 'Hasat, flora veya ürün ara…',
   emptyHint = 'Aramak için en az 2 karakter yazın.',
 }: Props) {
+  const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<ProductWithRelations[]>([])
   const [loading, setLoading] = useState(false)
   const [activeIdx, setActiveIdx] = useState(0)
 
-  // Açılışta sıfırla + odakla
   useEffect(() => {
     if (!open) return
     setQuery('')
@@ -43,7 +41,6 @@ export default function EditorialSearchOverlay({
     return () => clearTimeout(t)
   }, [open])
 
-  // Body scroll kilidi
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
@@ -53,7 +50,6 @@ export default function EditorialSearchOverlay({
     }
   }, [open])
 
-  // Debounced arama
   useEffect(() => {
     const q = query.trim()
     if (q.length < 2) {
@@ -86,7 +82,13 @@ export default function EditorialSearchOverlay({
 
   const close = useCallback(() => onClose(), [onClose])
 
-  // Klavye: ESC kapat, ok tuşlarıyla gez, Enter seç
+  const goToActive = useCallback(() => {
+    const product = results[activeIdx]
+    if (!product?.slug) return
+    close()
+    router.push(`/urun/${product.slug}`)
+  }, [results, activeIdx, close, router])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -102,11 +104,14 @@ export default function EditorialSearchOverlay({
       } else if (e.key === 'ArrowUp') {
         e.preventDefault()
         setActiveIdx((i) => (i - 1 + results.length) % results.length)
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        goToActive()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, results.length, close])
+  }, [open, results.length, close, goToActive])
 
   if (!open) return null
 
@@ -114,8 +119,7 @@ export default function EditorialSearchOverlay({
   const showNoResult = !showEmpty && !loading && results.length === 0
 
   return (
-    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Ürün arama">
-      {/* Veil — blur yok, ham ton sadakati (DESIGN.md) */}
+    <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Ürün arama">
       <button
         type="button"
         aria-label="Aramayı kapat"
@@ -123,73 +127,74 @@ export default function EditorialSearchOverlay({
         className="absolute inset-0 h-full w-full cursor-default bg-overlay-dim"
       />
 
-      <div className="relative mx-auto w-full max-w-editorial border-b border-hairline-light bg-surface">
-        {/* Arama satırı */}
+      <div className="relative mx-auto w-full max-w-editorial border-b border-hairline-light bg-surface-container-low shadow-[0_12px_40px_rgb(28_57_45/0.08)]">
         <div className="ed-section-inner flex items-center gap-space-md border-b border-hairline-light py-space-md">
+          <label className="sr-only" htmlFor="editorial-search-input">
+            Ürün ara
+          </label>
           <input
+            id="editorial-search-input"
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             type="search"
             placeholder={placeholder}
             aria-label="Ürün ara"
-            className="min-w-0 flex-1 bg-transparent font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:outline-none"
+            autoComplete="off"
+            className="min-w-0 flex-1 bg-transparent font-body-lg text-body-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none"
           />
           <button
             type="button"
             onClick={close}
-            className="shrink-0 font-nav-caps text-nav-caps uppercase text-on-surface-variant transition-colors hover:text-honey-amber"
+            className="shrink-0 rounded-full px-3 py-2 font-body-md text-body-sm text-primary underline decoration-hairline-light underline-offset-4 transition-colors hover:decoration-[var(--color-honey-amber-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Kapat
           </button>
         </div>
 
-        {/* Sonuçlar */}
         <div className="ed-section-inner max-h-[min(60vh,32rem)] overflow-y-auto py-space-md">
           {showEmpty ? (
-            <p className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant">
-              {emptyHint}
-            </p>
+            <p className="font-body-md text-body-md text-on-surface-variant">{emptyHint}</p>
           ) : loading ? (
-            <p className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant">
+            <p className="font-body-md text-body-md text-on-surface-variant" aria-live="polite">
               Aranıyor…
             </p>
           ) : showNoResult ? (
-            <p className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant">
+            <p className="font-body-md text-body-md text-on-surface-variant">
               &ldquo;{query.trim()}&rdquo; için sonuç bulunamadı.
             </p>
           ) : (
-            <ul className="flex flex-col">
+            <ul className="flex flex-col gap-1" role="listbox" aria-label="Arama sonuçları">
               {results.map((product, i) => {
                 const price = getProductStartingPrice(product)
                 const image = getProductImage(product)
                 const active = i === activeIdx
                 return (
-                  <li key={product.id}>
+                  <li key={product.id} role="option" aria-selected={active}>
                     <Link
                       href={`/urun/${product.slug}`}
                       onClick={close}
                       onMouseEnter={() => setActiveIdx(i)}
-                      className={`flex items-center gap-space-md border-b border-hairline-light py-space-sm transition-colors ${
-                        active ? 'bg-surface-container-low' : ''
+                      className={`flex items-start gap-2 rounded-2xl border border-transparent px-2 py-space-sm transition-colors sm:gap-space-md ${
+                        active ? 'border-hairline-light bg-surface' : 'hover:bg-surface'
                       }`}
                     >
-                      <span className="relative block h-14 w-14 shrink-0 overflow-hidden bg-surface-container-low">
+                      <span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface">
                         {image ? (
                           <Image src={image} alt="" fill sizes="56px" className="object-cover" />
                         ) : null}
                       </span>
 
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="font-editorial-caption text-[10px] uppercase tracking-[0.1em] text-on-surface-variant">
+                        <span className="break-words font-body-sm text-[11px] uppercase leading-tight tracking-[0.08em] text-honey-amber-text">
                           {product.category?.name ?? 'Koleksiyon'}
                         </span>
-                        <span className="ed-caption-truncate font-headline-sm text-headline-sm font-normal text-on-surface">
+                        <span className="break-words font-headline-sm text-base font-normal leading-snug text-on-surface">
                           {product.name}
                         </span>
                       </span>
 
-                      <span className="shrink-0">
+                      <span className="w-[5.5rem] shrink-0 text-right sm:w-[6.75rem]">
                         <ProductPriceRow price={price} size="inline" />
                       </span>
                     </Link>

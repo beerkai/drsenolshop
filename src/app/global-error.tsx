@@ -2,9 +2,7 @@
 
 import { captureException } from '@/lib/sentry-stub'
 import { useEffect } from 'react'
-
-// Next.js global error boundary — root layout dahil tüm hatalar burada.
-// Sentry'ye otomatik raporlanır.
+import './globals.css'
 
 export default function GlobalError({
   error,
@@ -19,57 +17,36 @@ export default function GlobalError({
 
   return (
     <html lang="tr">
-      <body style={{ margin: 0, backgroundColor: 'var(--color-surface)', color: 'var(--color-on-surface)', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-        <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 16px', textAlign: 'center' }}>
-          <p style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--color-honey-amber)', margin: '0 0 16px' }}>
-            Bir şeyler ters gitti
+      <body className="m-0 min-h-screen bg-surface font-body-md text-on-surface antialiased">
+        <main className="flex min-h-screen flex-col items-center justify-center px-margin py-16 text-center">
+          <p className="font-body-sm text-[11px] uppercase tracking-[0.14em] text-honey-amber-text">
+            Beklenmedik bir sorun
           </p>
-          <h1 style={{ fontSize: 'clamp(28px, 5vw, 44px)', fontWeight: 500, lineHeight: 1.1, margin: '0 0 16px', color: 'var(--color-on-surface)' }}>
-            Beklenmedik bir hata oluştu.
+          <h1 className="mt-4 max-w-lg font-headline-lg text-headline-lg font-normal leading-snug">
+            Bir şeyler{' '}
+            <span className="italic text-on-surface-variant">ters gitti.</span>
           </h1>
-          <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '14px', lineHeight: 1.7, maxWidth: '420px', margin: '0 0 28px' }}>
-            Üzgünüz, sayfayı yüklerken bir sorun yaşadık. Lütfen tekrar deneyin veya anasayfaya dönün.
+          <p className="mt-4 max-w-md font-body-md text-body-md text-on-surface-variant">
+            Üzgünüz, sayfayı yüklerken bir sorun yaşadık. Lütfen tekrar deneyin veya ana sayfaya dönün.
           </p>
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => reset()}
-              style={{
-                padding: '13px 24px',
-                backgroundColor: 'var(--color-charcoal-pure)',
-                border: '1px solid var(--color-honey-amber)',
-                color: 'var(--color-surface)',
-                fontFamily: 'monospace',
-                fontSize: '12px',
-                letterSpacing: '0.22em',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-              }}
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-2.5 font-body-md text-body-md text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              Tekrar Dene
+              Tekrar dene
             </button>
             <a
               href="/"
-              style={{
-                padding: '13px 24px',
-                backgroundColor: 'transparent',
-                border: '1px solid rgba(244,240,232,0.25)',
-                color: 'var(--color-on-surface)',
-                fontFamily: 'monospace',
-                fontSize: '12px',
-                letterSpacing: '0.22em',
-                textTransform: 'uppercase',
-                textDecoration: 'none',
-              }}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-hairline-light bg-surface px-6 py-2.5 font-body-md text-body-md text-primary no-underline transition-colors hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              Anasayfa
+              Ana sayfaya dön
             </a>
           </div>
-          {error.digest && (
-            <p style={{ marginTop: '32px', fontFamily: 'monospace', fontSize: '11px', color: 'var(--color-outline)', letterSpacing: '0.05em' }}>
-              ref: {error.digest}
-            </p>
-          )}
+          {error.digest ? (
+            <p className="mt-8 font-body-sm text-body-sm text-outline">Referans: {error.digest}</p>
+          ) : null}
         </main>
       </body>
     </html>

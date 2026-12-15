@@ -25,8 +25,8 @@ function NavLinkItem({
         lang={item.lang}
         className={
           active
-            ? 'inline-block whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-primary underline decoration-[var(--brand-color-accent)] decoration-1 underline-offset-8'
-            : 'inline-block whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface'
+            ? 'inline-block whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-medium tracking-[0.02em] text-primary underline decoration-[var(--brand-color-accent)] decoration-1 underline-offset-8'
+            : 'inline-block whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-normal tracking-[0.02em] text-on-surface transition-colors hover:text-accent'
         }
       >
         {item.label}
@@ -53,6 +53,14 @@ function NavDropdownItem({
   onClose: () => void
 }) {
   const menuId = `site-nav-${item.id}`
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  const focusFirstItem = () => {
+    window.requestAnimationFrame(() => {
+      const first = document.getElementById(`${menuId}-menu`)?.querySelector<HTMLElement>('[role="menuitem"]')
+      first?.focus()
+    })
+  }
 
   return (
     <li
@@ -62,8 +70,20 @@ function NavDropdownItem({
         onOpen()
       }}
       onMouseLeave={onScheduleClose}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          onClose()
+          buttonRef.current?.focus()
+        }
+        if (e.key === 'ArrowDown') {
+          e.preventDefault()
+          onOpen()
+          focusFirstItem()
+        }
+      }}
     >
       <button
+        ref={buttonRef}
         type="button"
         id={`${menuId}-button`}
         aria-haspopup="true"
@@ -73,8 +93,8 @@ function NavDropdownItem({
         onClick={() => (isOpen ? onClose() : onOpen())}
         className={
           active
-            ? 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-primary'
-            : 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface'
+            ? 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-medium tracking-[0.02em] text-primary'
+            : 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-normal tracking-[0.02em] text-on-surface transition-colors hover:text-accent'
         }
       >
         {item.label}
@@ -88,7 +108,7 @@ function NavDropdownItem({
           id={`${menuId}-menu`}
           role="menu"
           aria-labelledby={`${menuId}-button`}
-          className="absolute left-0 top-full z-50 min-w-[12rem] rounded-brand-lg border border-[var(--brand-color-outline)] bg-[var(--brand-color-surface-elevated)] py-2 shadow-brand-floating"
+          className="absolute left-0 top-full z-[60] min-w-[12rem] rounded-brand-lg border border-[var(--brand-color-outline)] bg-[var(--brand-color-surface-elevated)] py-2 shadow-brand-floating"
           onMouseEnter={onClearClose}
           onMouseLeave={onScheduleClose}
         >
@@ -98,7 +118,7 @@ function NavDropdownItem({
                 <Link
                   href={child.href}
                   role="menuitem"
-                  className="block px-4 py-2.5 font-body-sm text-[0.875rem] text-on-surface transition-colors hover:bg-[var(--brand-color-surface-muted)]"
+                  className="block px-4 py-2.5 font-body-sm text-[0.875rem] text-on-surface transition-colors hover:bg-[var(--brand-color-surface-muted)] hover:text-accent"
                   onClick={onClose}
                 >
                   {child.label}

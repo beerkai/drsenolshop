@@ -461,26 +461,39 @@ export function variantSizeGrams(variant: ProductVariant): number | null {
  * 355 gr + daha büyük kavanoz varsa fotoğrafla aynı olan 355 gr seçilir;
  * aksi halde is_default → display_order → ilk kayıt.
  */
-export function findDefaultVariant(variants: ProductVariant[]): ProductVariant | null {
-  if (!variants || variants.length === 0) return null
+function pickPreferredVariantAmong(candidates: ProductVariant[]): ProductVariant | null {
+  if (candidates.length === 0) return null
 
-  const jar355 = variants.find((v) => variantSizeGrams(v) === 355)
-  const hasLargerJar = variants.some((v) => {
+  const jar355 = candidates.find((v) => variantSizeGrams(v) === 355)
+  const hasLargerJar = candidates.some((v) => {
     const grams = variantSizeGrams(v)
     return grams !== null && grams > 355
   })
   if (jar355 && hasLargerJar) return jar355
 
-  const defaultVariant = variants.find((v) => v.is_default === true)
+  const defaultVariant = candidates.find((v) => v.is_default === true)
   if (defaultVariant) return defaultVariant
 
-  const sorted = [...variants].sort((a, b) => {
+  const sorted = [...candidates].sort((a, b) => {
     const aOrder = a.display_order ?? 999
     const bOrder = b.display_order ?? 999
     return toFiniteNumber(aOrder, 999) - toFiniteNumber(bOrder, 999)
   })
 
   return sorted[0] ?? null
+}
+
+export function findDefaultVariant(variants: ProductVariant[]): ProductVariant | null {
+  if (!variants || variants.length === 0) return null
+
+  const active = variants.filter((v) => v.is_active !== false)
+  if (active.length === 0) return null
+
+  const inStock = active.filter((v) => getVariantStock(v) > 0)
+  const preferredInStock = pickPreferredVariantAmong(inStock)
+  if (preferredInStock) return preferredInStock
+
+  return pickPreferredVariantAmong(active)
 }
 
 /** Ürün listeleme fiyatı: varsayılan varyant veya base_price/compare_price */

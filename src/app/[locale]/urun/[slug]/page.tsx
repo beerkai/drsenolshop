@@ -17,6 +17,7 @@ import { productLd, breadcrumbLd, toJsonLdScript } from '@/lib/jsonld'
 import { getApprovedReviews, getReviewStats } from '@/lib/reviews'
 import ProductReviews from '@/components/product/ProductReviews'
 import ProductTrustPanel from '@/components/product/ProductTrustPanel'
+import { getShippingConfigCached } from '@/lib/site-settings'
 import { withCanonical } from '@/lib/seo'
 import { blogPostsForProduct } from '@/lib/blog/product-mentions'
 import { Link } from '@/i18n/navigation'
@@ -62,12 +63,13 @@ export default async function UrunPage({ params }: Props) {
   const description = getProductDescription(product)
   const descriptionParagraphs = productDescriptionParagraphs(description)
 
-  const [related, reviews, stats] = await Promise.all([
+  const [related, reviews, stats, shippingConfig] = await Promise.all([
     product.category?.slug
       ? getProductsByCategory(product.category.slug, { limit: 4 })
       : Promise.resolve([]),
     getApprovedReviews(product.id, 20),
     getReviewStats(product.id),
+    getShippingConfigCached(),
   ])
   const relatedProducts = related.filter((p) => p.id !== product.id).slice(0, 3)
   const relatedPosts = blogPostsForProduct(product.slug)
@@ -101,9 +103,10 @@ export default async function UrunPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: toJsonLdScript([productSchema, breadcrumbLd(breadcrumbs)]) }}
       />
       <main className="min-h-screen w-full bg-surface">
-        <ProductDetailClient product={product} />
+        <ProductDetailClient product={product} shippingConfig={shippingConfig} />
 
         <ProductTrustPanel
+          className="hidden lg:block"
           labReportUrl={product.lab_report_url}
           limitedBatchLabel={product.limited_batch_label}
           originLocation={product.origin_location}
@@ -113,7 +116,7 @@ export default async function UrunPage({ params }: Props) {
           <section className="w-full border-t border-hairline-light bg-surface-container-low ed-section-y">
             <div className="ed-section-inner">
               <div className="mx-auto max-w-[760px]">
-                <p className="mb-space-lg font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber">
+                <p className="mb-space-lg font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber-text">
                   Ürün Hakkında
                 </p>
 
@@ -128,7 +131,7 @@ export default async function UrunPage({ params }: Props) {
                     {product.certifications.map((cert, i) => (
                       <span
                         key={i}
-                        className="border border-hairline-light px-2.5 py-1 font-label-spec text-label-spec uppercase tracking-[0.12em] text-honey-amber"
+                        className="border border-hairline-light px-2.5 py-1 font-label-spec text-label-spec uppercase tracking-[0.12em] text-honey-amber-text"
                       >
                         {cert}
                       </span>
@@ -165,7 +168,7 @@ export default async function UrunPage({ params }: Props) {
             <div className="ed-section-inner">
               <div className="ed-section-head">
                 <div>
-                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
+                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber-text">
                     Blog
                   </span>
                   <h2 className="font-headline-lg text-headline-lg font-light text-on-surface">
@@ -194,7 +197,7 @@ export default async function UrunPage({ params }: Props) {
             <div className="ed-section-inner">
               <div className="ed-section-head">
                 <div>
-                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
+                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber-text">
                     Aynı Aileden
                   </span>
                   <h2 className="font-headline-lg text-headline-lg font-light text-on-surface">

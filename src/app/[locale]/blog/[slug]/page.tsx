@@ -89,7 +89,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <li key={r.slug} style={{ marginBottom: '8px' }}>
                   <Link
                     href={`/blog/${r.slug}`}
-                    style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}
+                    style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}
                   >
                     {r.title}
                   </Link>
@@ -101,7 +101,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <Eyebrow>Blog</Eyebrow>
         <P>
-          <Link href="/blog" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+          <Link href="/blog" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
             ← Tüm yazılar
           </Link>
         </P>

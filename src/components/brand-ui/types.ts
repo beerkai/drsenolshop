@@ -20,6 +20,7 @@ export type TrustStripItem = {
 export type SizeChipOption = {
   id: string
   label: string
+  disabled?: boolean
 }
 
 export type AccordionItem = {

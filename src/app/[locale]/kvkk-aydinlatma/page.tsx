@@ -112,7 +112,7 @@ export default function KvkkAydinlatmaPage() {
       <H2>Bize nasıl ulaşırsınız</H2>
       <P>
         Yukarıdaki haklarınızı kullanmak için talebinizi{' '}
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">
           {co.email}
         </a>{' '}
         e-posta adresimize veya yazılı olarak şirket adresimize iletebilirsiniz. Başvurunuz en geç 30 gün içinde

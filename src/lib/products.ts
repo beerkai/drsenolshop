@@ -260,75 +260,129 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     total = totalCount ?? 0
   }
 
-  let query = supabase.from('products').select(`
-      *,
-      variants:product_variants(*),
-      category:categories(*)
-    `)
-
-  if (isActive !== undefined) query = query.eq('is_active', isActive)
-  if (isFeatured !== undefined) query = query.eq('is_featured', isFeatured)
-  if (isNew !== undefined) query = query.eq('is_new', isNew)
-  query = applyCategoryFilters(query)
-  if (search) query = query.ilike('name', `%${search}%`)
-
-  switch (orderBy) {
-    case 'oldest':
-      query = query.order('created_at', { ascending: true })
-      break
-    case 'name':
-      query = query.order('name', { ascending: true })
-      break
-    case 'popular':
-      query = query
-        .order('featured_sort_order', { ascending: true, nullsFirst: false })
-        .order('sale_count', { ascending: false, nullsFirst: false })
-      break
-    case 'price_asc':
-      query = query.order('base_price', { ascending: true, nullsFirst: false })
-      break
-    case 'price_desc':
-      query = query.order('base_price', { ascending: false, nullsFirst: false })
-      break
-    case 'newest':
-    default:
-      query = query
-        .order('harvest_sort_order', { ascending: true, nullsFirst: false })
-        .order('created_at', { ascending: false })
-      break
-  }
-
-  query = query.range(offset, offset + limit - 1)
-
-  let { data, error } = await query
-
-  if (
-    error &&
-    (orderBy === 'newest' || orderBy === 'popular') &&
-    /harvest_sort_order|featured_sort_order|42703|PGRST204/i.test(error.message)
-  ) {
-    console.warn('[getProducts] Sıralama kolonu yok, varsayılan sıraya düşülüyor:', error.message)
-    let fallback = getSupabase()
-      .from('products')
-      .select(
-        `
+  const productSelect = `
       *,
       variants:product_variants(*),
       category:categories(*)
     `
-      )
-    if (isActive !== undefined) fallback = fallback.eq('is_active', isActive)
-    if (isFeatured !== undefined) fallback = fallback.eq('is_featured', isFeatured)
-    if (isNew !== undefined) fallback = fallback.eq('is_new', isNew)
-    if (categoryId) fallback = fallback.eq('category_id', categoryId)
-    if (search) fallback = fallback.ilike('name', `%${search}%`)
-    if (orderBy === 'popular') {
-      fallback = fallback.order('sale_count', { ascending: false, nullsFirst: false })
-    } else {
-      fallback = fallback.order('created_at', { ascending: false })
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function baseListQuery(): any {
+    let q = supabase.from('products').select(productSelect)
+    if (isActive !== undefined) q = q.eq('is_active', isActive)
+    if (isFeatured !== undefined) q = q.eq('is_featured', isFeatured)
+    if (isNew !== undefined) q = q.eq('is_new', isNew)
+    q = applyCategoryFilters(q)
+    if (search) q = q.ilike('name', `%${search}%`)
+    return q
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function applyListOrdering(q: any, sortMode: 'primary' | 'fallback'): any {
+    if (sortMode === 'fallback') {
+      if (orderBy === 'popular') {
+        return q.order('sale_count', { ascending: false, nullsFirst: false })
+      }
+      if (orderBy === 'oldest') {
+        return q.order('created_at', { ascending: true })
+      }
+      return q.order('created_at', { ascending: false })
     }
-    fallback = fallback.range(offset, offset + limit - 1)
-    ;({ data, error } = await fallback)
+
+    switch (orderBy) {
+      case 'oldest':
+        return q.order('created_at', { ascending: true })
+      case 'name':
+        return q.order('name', { ascending: true })
+      case 'popular':
+        return q
+          .order('featured_sort_order', { ascending: true, nullsFirst: false })
+          .order('sale_count', { ascending: false, nullsFirst: false })
+      case 'price_asc':
+        return q.order('base_price', { ascending: true, nullsFirst: false })
+      case 'price_desc':
+        return q.order('base_price', { ascending: false, nullsFirst: false })
+      case 'newest':
+      default:
+        return q
+          .order('harvest_sort_order', { ascending: true, nullsFirst: false })
+          .order('created_at', { ascending: false })
+    }
+  }
+
+  async function fetchProductRows(
+    dbOffset: number,
+    rowLimit: number,
+    sortMode: 'primary' | 'fallback'
+  ): Promise<{ rows: ProductQueryResult[]; error: Error | null }> {
+    let q = applyListOrdering(baseListQuery(), sortMode)
+    const { data, error } = await q.range(dbOffset, dbOffset + rowLimit - 1)
+    if (error) {
+      return { rows: [], error: new Error(error.message) }
+    }
+    return { rows: (data ?? []) as ProductQueryResult[], error: null }
+  }
+
+  // Stok filtresi: offset = atlanacak stokta ürün sayısı (DB satır offset'i değil)
+  if (inStockOnly) {
+    const collected: ProductWithRelations[] = []
+    const seenIds = new Set<string>()
+    let skipped = 0
+    let dbOffset = 0
+    const chunk = Math.max(limit * 4, 36)
+    let sortMode: 'primary' | 'fallback' = 'primary'
+
+    while (collected.length < limit) {
+      let { rows, error } = await fetchProductRows(dbOffset, chunk, sortMode)
+      if (
+        error &&
+        sortMode === 'primary' &&
+        (orderBy === 'newest' || orderBy === 'popular') &&
+        /harvest_sort_order|featured_sort_order|42703|PGRST204/i.test(error.message)
+      ) {
+        console.warn('[getProducts] Sıralama kolonu yok, varsayılan sıraya düşülüyor:', error.message)
+        sortMode = 'fallback'
+        ;({ rows, error } = await fetchProductRows(dbOffset, chunk, sortMode))
+      }
+      if (error) {
+        console.error('[getProducts] Hata:', error.message)
+        break
+      }
+      if (rows.length === 0) break
+
+      for (const row of rows) {
+        const product = transformProductData(row)
+        if (!isInStock(product)) continue
+        if (seenIds.has(product.id)) continue
+        if (skipped < offset) {
+          skipped++
+          seenIds.add(product.id)
+          continue
+        }
+        seenIds.add(product.id)
+        collected.push(product)
+        if (collected.length >= limit) break
+      }
+
+      dbOffset += rows.length
+      if (rows.length < chunk) break
+    }
+
+    return { products: collected, total }
+  }
+
+  let sortMode: 'primary' | 'fallback' = 'primary'
+  let { rows, error } = await fetchProductRows(offset, limit, sortMode)
+
+  if (
+    error &&
+    sortMode === 'primary' &&
+    (orderBy === 'newest' || orderBy === 'popular') &&
+    /harvest_sort_order|featured_sort_order|42703|PGRST204/i.test(error.message)
+  ) {
+    console.warn('[getProducts] Sıralama kolonu yok, varsayılan sıraya düşülüyor:', error.message)
+    sortMode = 'fallback'
+    ;({ rows, error } = await fetchProductRows(offset, limit, sortMode))
   }
 
   if (error) {
@@ -336,12 +390,7 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     return { products: [], total: 0 }
   }
 
-  let products = (data as ProductQueryResult[]).map(transformProductData)
-
-  if (inStockOnly) {
-    products = products.filter(isInStock)
-  }
-
+  const products = rows.map(transformProductData)
   return { products, total }
 }
 

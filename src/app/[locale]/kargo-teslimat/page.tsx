@@ -45,7 +45,7 @@ export default async function KargoTeslimatPage() {
         yalıtımlı olarak paketlenir. Soğuk zincir gerektiren apiterapi ürünleri ayrı protokolle
         gönderilir. Teslimatta ambalaj hasarlıysa kuryenin yanında tutanak tutturmanızı ve
         fotoğrafla{' '}
-        <Link href="/iade-degisim" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/iade-degisim" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           iade & değişim
         </Link>
         {' '}sürecini başlatmanızı rica ederiz.
@@ -59,13 +59,13 @@ export default async function KargoTeslimatPage() {
           </>
         ) : null}
         Takip numarası, sipariş &quot;Kargoda&quot; olduğunda e-posta ile iletilir.{' '}
-        <Link href="/siparis-takibi" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/siparis-takibi" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           Sipariş takibi
         </Link>
         {' '}sayfasından da durumu kontrol edebilirsiniz.
         <br />
         Destek:{' '}
-        <a href={mailto(SITE_EMAILS.destek)} style={{ color: 'var(--color-honey-amber)' }} lang="en">
+        <a href={mailto(SITE_EMAILS.destek)} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">
           {SITE_EMAILS.destek}
         </a>
       </InfoBox>

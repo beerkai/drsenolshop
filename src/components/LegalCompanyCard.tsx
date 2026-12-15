@@ -27,7 +27,7 @@ export default function LegalCompanyCard({ title = 'Satıcı' }: Props) {
         ) : null}
         <br />
         E-posta:{' '}
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">
           {co.email}
         </a>
         {co.phone ? (

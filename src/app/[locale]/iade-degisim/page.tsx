@@ -31,15 +31,15 @@ export default function IadeDegisimPage() {
         6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği
         uyarınca, ürünü teslim aldığınız tarihten itibaren 14 gün içinde herhangi bir gerekçe
         göstermeksizin cayma hakkınızı kullanabilirsiniz. Bildirim için{' '}
-        <a href={mailto(contactEmail)} style={{ color: 'var(--color-honey-amber)' }} lang="en">
+        <a href={mailto(contactEmail)} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">
           {contactEmail}
         </a>
         {' '}adresine sipariş numaranızı yazmanız yeterlidir. Tam metin{' '}
-        <Link href="/mesafeli-satis-sozlesmesi" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/mesafeli-satis-sozlesmesi" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           mesafeli satış sözleşmesinde
         </Link>
         {' '}ve{' '}
-        <Link href="/on-bilgilendirme-formu" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/on-bilgilendirme-formu" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           ön bilgilendirme formunda
         </Link>
         {' '}yer alır.
@@ -72,7 +72,7 @@ export default function IadeDegisimPage() {
 
       <InfoBox title="İade talebi">
         14 gün içinde e-posta:{' '}
-        <a href={mailto(contactEmail)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
+        <a href={mailto(contactEmail)} style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'none' }} lang="en">
           {contactEmail}
         </a>
         <br />

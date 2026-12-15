@@ -66,7 +66,7 @@ export default function OnBilgilendirmePage() {
         Alıcı, sözleşme konusu ürünü teslim aldığı tarihten itibaren{' '}
         <strong style={{ color: 'var(--color-on-surface)' }}>14 (on dört) gün</strong> içinde hiçbir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma
         hakkını kullanabilir. Cayma bildirimi yazılı olarak{' '}
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">{co.email}</a> adresine yapılır. Cayma hakkının kullanılmasından itibaren
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">{co.email}</a> adresine yapılır. Cayma hakkının kullanılmasından itibaren
         14 gün içinde ürün Satıcı&apos;ya iade edilir; iade kargo ücreti{' '}
         <strong style={{ color: 'var(--color-on-surface)' }}>anlaşmalı kargo ile yapıldığında Satıcı&apos;ya aittir</strong>, aksi halde Alıcı tarafından karşılanır.
       </P>
@@ -87,7 +87,7 @@ export default function OnBilgilendirmePage() {
       <H2>Şikayet ve uyuşmazlık çözüm yolları</H2>
       <P>
         Tüketici, talep ve şikayetlerini öncelikle{' '}
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">{co.email}</a>
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">{co.email}</a>
         {co.phone ? <> adresine veya {co.phone} numarasına</> : <> adresine</>} iletebilir.
         Uyuşmazlık halinde, T.C. Ticaret Bakanlığı tarafından belirlenen parasal sınırlar dahilinde tüketicinin yerleşim yerindeki veya
         tüketici işleminin yapıldığı yerdeki <strong style={{ color: 'var(--color-on-surface)' }}>Tüketici Hakem Heyetleri</strong> veya{' '}

@@ -42,12 +42,11 @@ export default async function KoleksiyonPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen w-full bg-surface">
+      <main className="brand-ui min-h-screen w-full bg-surface">
         <CategoryHero
           title="Tüm"
           titleAccent="Koleksiyon"
           titleAccentLang="tr"
-          description="Bilimin titizliği, doğanın saflığıyla buluşan tüm ürünlerimiz."
           totalProducts={totalAllProducts}
         />
         <Suspense fallback={<div className="min-h-[400px] bg-surface" aria-hidden />}>

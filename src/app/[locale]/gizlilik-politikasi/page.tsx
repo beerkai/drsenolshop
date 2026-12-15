@@ -31,7 +31,7 @@ export default function GizlilikPolitikasiPage() {
       <P>
         Bu metin, {co.trade_name} e-ticaret sitesinde ( {siteUrl} ) gezinirken, hesap oluştururken ve sipariş verirken
         toplanan bilgilerin genel çerçevesini açıklar. Türkiye&apos;deki yasal yükümlülüklerimiz için ayrıntılı{' '}
-        <Link href="/kvkk-aydinlatma" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/kvkk-aydinlatma" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           KVKK Aydınlatma Metni
         </Link>
         &apos;ni okumanızı öneririz.
@@ -52,7 +52,7 @@ export default function GizlilikPolitikasiPage() {
       <H2>Çerezler ve ölçüm</H2>
       <P>
         Zorunlu çerezler oturum ve sepet işlevleri için kullanılır. Detaylar için{' '}
-        <Link href="/cerez-politikasi" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/cerez-politikasi" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           Çerez Politikası
         </Link>
         &apos;na bakın. Trafik ölçümü için çerez kullanmayan Plausible Analytics tercih edilebilir; etkinse site
@@ -72,7 +72,7 @@ export default function GizlilikPolitikasiPage() {
       <P>
         Hesabınız üzerinden sipariş geçmişinizi görüntüleyebilir; hesap silme talebinde bulunabilirsiniz. KVKK
         kapsamındaki tüm haklar ve resmi başvuru yolu{' '}
-        <Link href="/kvkk-aydinlatma" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/kvkk-aydinlatma" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           KVKK Aydınlatma Metni
         </Link>
         &apos;nde açıklanmıştır.
@@ -82,7 +82,7 @@ export default function GizlilikPolitikasiPage() {
       <H2>Gizlilik soruları</H2>
       <P>
         Gizlilik ile ilgili sorularınız için{' '}
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">
           {co.email}
         </a>{' '}
         adresine yazabilirsiniz.

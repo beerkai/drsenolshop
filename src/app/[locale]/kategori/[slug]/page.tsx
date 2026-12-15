@@ -81,7 +81,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   return (
     <>
       <Header />
-      <main className="min-h-screen w-full bg-surface">
+      <main className="brand-ui min-h-screen w-full bg-surface">
         <CategoryHero
           title={category.name}
           description={category.description || undefined}

@@ -39,8 +39,8 @@ export default function MirasJournalSection() {
           transition: color 0.2s ease, border-color 0.2s ease;
         }
         .miras-journal-cta:hover {
-          color: var(--color-honey-amber);
-          border-color: var(--color-honey-amber);
+          color: #f6eedc;
+          border-color: #f6eedc;
         }
         .miras-journal-cta:focus-visible {
           outline: 2px solid var(--color-honey-amber);
@@ -92,7 +92,7 @@ export default function MirasJournalSection() {
                   fontSize: '11px',
                   letterSpacing: '0.16em',
                   textTransform: 'uppercase',
-                  color: 'var(--color-honey-amber)',
+                  color: '#cfb17c',
                   margin: 0,
                 }}
               >
@@ -145,7 +145,7 @@ export default function MirasJournalSection() {
                       fontSize: '10px',
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: 'var(--color-honey-amber)',
+                      color: '#cfb17c',
                     }}
                   >
                     {post.category}

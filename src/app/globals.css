@@ -38,9 +38,9 @@
   --radius-full: 9999px;
 
   /* ── Stitch yüzey & semantik renkler ── */
-  --color-background: #f9f9f7;
-  --color-on-background: #1a1c1b;
-  --color-surface: #f9f9f7;
+  --color-background: #fdfbf6;
+  --color-on-background: #1c241f;
+  --color-surface: #fdfbf6;
   --color-surface-bright: #f9f9f7;
   --color-surface-dim: #dadad8;
   --color-surface-variant: #e2e3e1;
@@ -51,16 +51,16 @@
   --color-surface-container-highest: #e2e3e1;
   --color-surface-tint: #5f5e5e;
 
-  --color-on-surface: #1a1c1b;
-  --color-on-surface-variant: #444748;
+  --color-on-surface: #1c241f;
+  --color-on-surface-variant: #4a524c;
   --color-inverse-surface: #2f3130;
   --color-inverse-on-surface: #f1f1ef;
   --color-outline: #747878;
   --color-outline-variant: #c4c7c7;
 
-  /* Primary: DESIGN.md soot-charcoal (#141414); saf #000 kullanılmaz */
-  --color-primary: #141414;
-  --color-primary-hover: #2a2a28;
+  /* Primary: koyu orman yeşili (PDF paleti) */
+  --color-primary: #1c392d;
+  --color-primary-hover: #243d30;
   --color-on-primary: #ffffff;
   --color-primary-container: #1c1b1b;
   --color-on-primary-container: #858383;
@@ -70,7 +70,7 @@
   --color-on-primary-fixed: #1c1b1b;
   --color-on-primary-fixed-variant: #474646;
 
-  --color-secondary: #745b1b;
+  --color-secondary: #ab7340;
   --color-on-secondary: #ffffff;
   --color-secondary-container: #ffdc8e;
   --color-on-secondary-container: #795f1f;
@@ -93,13 +93,12 @@
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
 
-  --color-honey-amber: #d9a342;
-  /* Deep amber for text on light surfaces — 6.45:1 on white, 5.68:1 on cream #F4F0E8, 4.55:1 on bone-3 #E0D8C7 (WCAG AA). */
-  --color-honey-amber-text: #745B1B;
-  --color-canvas-cream: #f4f0e8;
-  --color-hairline-light: #e8e8e4;
+  --color-honey-amber: #ab7340;
+  --color-honey-amber-text: #92531d;
+  --color-canvas-cream: #f6eedc;
+  --color-hairline-light: #e8e0d4;
   --color-hairline-subtle: #8c8c8c;
-  --color-charcoal-pure: #0a0908;
+  --color-charcoal-pure: #1c392d;
   --color-stone-muted: #737370;
   --color-overlay-dim: rgb(20 20 20 / 0.25);
 
@@ -116,12 +115,13 @@
 
   /* Sabit header (kampanya şeridi + nav) — hero / spacer üst boşluğu */
   --editorial-header-stack: 6.875rem;
-  --editorial-header-stack-mobile: 5.75rem;
-  --editorial-mobile-nav-height: 4rem;
+  --editorial-header-stack-mobile: 6.25rem;
+  --header-h: var(--editorial-header-stack-mobile);
+  /* Alt sekme çubuğu yok; ürün yapışkan çubuğu kendi payını bırakır. */
+  --editorial-mobile-nav-height: 0px;
 
   /*
-   * Tipografi — Stitch / saitabat_minimal_luxury/DESIGN.md (tek kaynak).
-   * Başlık & display & nav-caps: DM Sans. Gövde & caption: Inter. Spec & fiyat: JetBrains Mono.
+   * Tipografi — vitrin: DM Sans (gövde, spec, fiyat); display başlık Source Serif (brand-ui).
    */
   --font-display-hero: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-display-hero-mobile: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
@@ -130,14 +130,14 @@
   --font-headline-md: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-headline-sm: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
-  --font-body-lg: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-body-md: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-body-sm: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-editorial-caption: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-body-lg: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-body-md: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-body-sm: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-editorial-caption: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-nav-caps: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
-  --font-label-spec: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
-  --font-price-tag: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+  --font-label-spec: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-price-tag: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
   /* Fluid tipografi (mobile → 1024px+); Stitch sabit px değerlerinin clamp karşılığı */
   --text-display-hero: clamp(2.25rem, 1.15rem + 3.4vw, 3.5rem);
@@ -231,8 +231,16 @@
   --color-success-soft: #7AAD8B;
 
   --font-display: Georgia, 'Times New Roman', serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  --font-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-mono: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-inter: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-jetbrains: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: var(--editorial-header-stack);
+  }
 }
 
 /* Kampanya teması sayfa gövdesini uzatır; header tek şerit (yükseklik sabit). */
@@ -254,8 +262,8 @@
   color: var(--color-cream-muted);
 }
 .ed-price-badge {
-  color: var(--color-charcoal-pure);
-  background-color: var(--color-honey-amber);
+  color: var(--brand-color-discount-badge-text, #3d3428);
+  background-color: var(--brand-color-discount-badge-bg, #fffaf0);
 }
 
 /* Honey text: deeper amber on light surfaces (AA). Bright #D9A342 stays on fills, badges, and dark backgrounds. */
@@ -375,26 +383,42 @@
 @media (min-width: 1024px) {
   .wa-float {
     display: inline-flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: 0.65rem;
     position: fixed;
     z-index: 40;
     right: 1.25rem;
     bottom: 1.25rem;
-    padding: 0.7rem 0.9rem;
-    background: var(--color-charcoal-pure);
-    color: var(--color-surface-container-lowest);
-    font-family: var(--font-label-spec);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-body-md);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: normal;
     text-decoration: none;
+    box-shadow: 0 8px 28px rgb(28 57 45 / 0.18);
+    transition: background-color 0.2s ease, transform 0.2s ease;
   }
-  .wa-float-num {
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    color: var(--color-honey-amber);
-    text-transform: none;
+  .wa-float:hover {
+    background: var(--color-primary-hover);
+  }
+  .wa-float:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  .wa-float-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.12);
+  }
+  .wa-float-label {
+    padding-right: 0.35rem;
   }
 }
 
@@ -455,13 +479,8 @@ body {
 
 /* Header altı boşluk — fixed header yüksekliği ile eşleşir */
 .ed-header-spacer {
-  height: var(--editorial-header-stack-mobile);
+  height: var(--header-h, var(--editorial-header-stack-mobile));
   flex-shrink: 0;
-}
-@media (min-width: 64rem) {
-  .ed-header-spacer {
-    height: var(--editorial-header-stack);
-  }
 }
 
 a {
@@ -693,7 +712,7 @@ button {
     display: flex;
     min-height: 92vh;
     flex-direction: column;
-    padding-top: var(--editorial-header-stack);
+    padding-top: var(--header-h, var(--editorial-header-stack));
   }
 }
 
@@ -1176,16 +1195,16 @@ a {
    :focus-visible — yalnız klavye gezgini halkayı görür, fare tıklamada görünmez. */
 .auth-input:focus-visible,
 .ck-input:focus-visible {
-  border-color: #C9A961 !important;
+  border-color: #1c392d !important;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.18);
+  box-shadow: 0 0 0 3px rgb(28 57 45 / 0.18);
 }
 
 /* Auth ekranındaki yardımcı tuşlar (göster/gizle, link tuşları) için halka */
 .auth-input-toggle:focus-visible,
 .auth-link:focus-visible,
 .auth-submit:focus-visible {
-  outline: 2px solid #C9A961;
+  outline: 2px solid #1c392d;
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -1204,13 +1223,14 @@ a {
 }
 
 .ed-text-action:hover {
-  color: var(--color-honey-amber);
-  text-decoration-color: var(--color-honey-amber);
+  color: var(--color-honey-amber-text);
+  text-decoration-color: var(--color-honey-amber-text);
 }
 
-/* ── Yükleniyor iskeleti — Editorial Minimal ── */
+/* ── Yükleniyor iskeleti — PDF vitrin (yumuşak köşe, sıcak panel tonu) ── */
 .ed-skeleton {
-  background-color: var(--color-surface-container);
+  background-color: var(--color-surface-container-low);
+  border-radius: 0.75rem;
   position: relative;
   overflow: hidden;
 }
@@ -1230,4 +1250,226 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .ed-skeleton::after { animation: none; }
+}
+
+/* ══ Statik sayfalar — brand-ui (T10) ══ */
+
+.static-page-brand .static-eyebrow {
+  color: var(--color-honey-amber-text);
+}
+
+.static-page-brand .static-title-accent {
+  color: var(--color-secondary);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.static-page-brand .static-kicker,
+.static-page-brand .static-meta {
+  font-family: var(--font-nav-caps);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.static-page-brand .static-meta {
+  letter-spacing: 0.12em;
+  color: var(--color-on-surface-variant);
+}
+
+.static-page-brand .static-kicker {
+  color: var(--color-honey-amber-text);
+}
+
+.static-page-brand .static-bullet {
+  background-color: var(--color-secondary);
+}
+
+.static-page-brand .static-price,
+.static-page-brand .ed-price {
+  font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.static-page-brand .static-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.75rem;
+  min-height: 2.75rem;
+  border-radius: var(--brand-radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-nav-caps);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--brand-duration-fast) var(--brand-ease-out);
+}
+
+.static-page-brand .static-btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.static-page-brand .static-btn-primary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.static-page-brand .static-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.75rem;
+  min-height: 2.75rem;
+  border-radius: var(--brand-radius-pill);
+  border: 1px solid var(--color-primary);
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-nav-caps);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.static-page-brand .static-btn-secondary:hover {
+  background: var(--color-surface-container-low);
+  border-color: var(--color-primary-hover);
+}
+
+.static-page-brand .static-btn-ghost {
+  font-family: var(--font-nav-caps);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--color-on-surface);
+}
+
+.static-page-brand .static-info-link {
+  color: var(--color-honey-amber-text);
+  text-decoration: none;
+}
+
+.static-page-brand .static-info-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.static-page-brand .static-card {
+  border: 1px solid var(--color-outline);
+  border-radius: var(--brand-radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+.static-page-brand .static-card--warm {
+  background: var(--color-surface-container-low);
+}
+
+.static-page-brand .static-quote {
+  border-left: 3px solid var(--color-secondary);
+}
+
+/* Blog listesi */
+.static-page-brand .blog-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.5rem;
+}
+
+.static-page-brand .blog-card {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1.25rem;
+  padding: 1.375rem 0;
+  border-bottom: 1px solid var(--color-outline);
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 0.2s ease;
+}
+
+.static-page-brand .blog-card:first-child {
+  border-top: 1px solid var(--color-outline);
+}
+
+.static-page-brand .blog-card:hover {
+  opacity: 0.85;
+}
+
+.static-page-brand .blog-card:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 4px;
+  border-radius: var(--brand-radius-sm);
+}
+
+.static-page-brand .blog-card--no-thumb {
+  grid-template-columns: 1fr;
+}
+
+.static-page-brand .blog-card-title {
+  font-family: var(--font-headline-md);
+  font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  color: var(--color-on-surface);
+}
+
+.static-page-brand .blog-card-excerpt {
+  font-family: var(--font-body-md);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.static-page-brand .blog-card-cta {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-family: var(--font-nav-caps);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-surface);
+}
+
+.static-page-brand .blog-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.static-page-brand .blog-card-meta-category {
+  font-family: var(--font-nav-caps);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-honey-amber-text);
+}
+
+.static-page-brand .blog-card-meta-date {
+  font-family: var(--font-nav-caps);
+  font-size: 0.6875rem;
+  color: var(--color-on-surface-variant);
+}
+
+@media (max-width: 40rem) {
+  .static-page-brand .blog-card {
+    grid-template-columns: 1fr;
+    padding: 1rem 0;
+  }
+
+  .static-page-brand .blog-card-thumb {
+    max-height: 11.25rem;
+    object-fit: cover;
+    width: 100%;
+    border-radius: var(--brand-radius-lg);
+  }
 }

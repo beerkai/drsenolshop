@@ -38,7 +38,7 @@ export default function BasindaBizPage() {
       />
 
       <InfoBox title="Basın hattı">
-        <a href={mailto(SITE_EMAILS.hello)} style={{ color: 'var(--color-honey-amber)' }} lang="en">
+        <a href={mailto(SITE_EMAILS.hello)} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">
           {SITE_EMAILS.hello}
         </a>
         <br />
@@ -47,11 +47,11 @@ export default function BasindaBizPage() {
 
       <P>
         Marka anlatısı için{' '}
-        <Link href="/hikaye" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/hikaye" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           hikâyemiz
         </Link>
         , yöntem için{' '}
-        <Link href="/bilim-yaklasimimiz" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/bilim-yaklasimimiz" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           bilim yaklaşımımız
         </Link>
         {' '}sayfalarını kullanabilirsiniz.

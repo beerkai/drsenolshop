@@ -131,7 +131,7 @@ export default function RegisterForm({ next }: { next: string }) {
 
       {info && (
         <div role="status" style={infoBoxStyle}>
-          <span aria-hidden style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', flexShrink: 0, color: 'var(--color-honey-amber)' }}>✓</span>
+          <span aria-hidden style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', flexShrink: 0, color: 'var(--color-honey-amber-text)' }}>✓</span>
           <span>{info}</span>
         </div>
       )}
@@ -150,7 +150,7 @@ export default function RegisterForm({ next }: { next: string }) {
         {!loading && <span style={{ fontFamily: 'var(--font-label-spec)', opacity: 0.7 }}>→</span>}
       </button>
 
-      <p style={{ fontSize: '11px', color: 'var(--color-outline)', lineHeight: 1.6, margin: '16px 0 0', textAlign: 'center' }}>
+      <p style={{ fontSize: '11px', color: 'var(--color-on-surface-variant)', lineHeight: 1.6, margin: '16px 0 0', textAlign: 'center' }}>
         Hesap oluşturarak{' '}
         <Link href="/uyelik-sozlesmesi" target="_blank" rel="noopener" className="auth-link" style={{ color: 'var(--color-on-surface-variant)', textDecoration: 'underline' }}>
           Üyelik Sözleşmesi
@@ -192,8 +192,8 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '13px 14px',
-  backgroundColor: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
+  backgroundColor: 'var(--color-surface-container-lowest)',
+  border: '1px solid var(--color-outline)',
   color: 'var(--color-on-surface)',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '14px',
@@ -222,7 +222,7 @@ const hintStyle: React.CSSProperties = {
   fontFamily: 'var(--font-label-spec)',
   fontSize: '10px',
   letterSpacing: '0.1em',
-  color: 'var(--color-outline)',
+  color: 'var(--color-on-surface-variant)',
   margin: '6px 0 0',
 }
 
@@ -240,9 +240,9 @@ const errorBoxStyle: React.CSSProperties = {
 
 const infoBoxStyle: React.CSSProperties = {
   padding: '12px 14px',
-  border: '1px solid var(--color-honey-amber)',
-  backgroundColor: 'var(--color-hairline-light)',
-  color: '#E5DDC8',
+  border: '1px solid var(--color-outline)',
+  backgroundColor: 'var(--color-surface-container-low)',
+  color: 'var(--color-on-surface-variant)',
   fontSize: '13px',
   lineHeight: 1.6,
   marginBottom: '18px',
@@ -254,9 +254,10 @@ const infoBoxStyle: React.CSSProperties = {
 const submitBtnStyle: React.CSSProperties = {
   width: '100%',
   padding: '15px',
-  backgroundColor: 'var(--color-charcoal-pure)',
-  border: '1px solid var(--color-honey-amber)',
-  color: 'var(--color-surface)',
+  backgroundColor: 'var(--color-primary)',
+  border: '1px solid var(--color-primary)',
+  color: 'var(--color-on-primary)',
+  borderRadius: '9999px',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '12px',
   letterSpacing: '0.28em',
@@ -274,8 +275,9 @@ const altBtnStyle: React.CSSProperties = {
   width: '100%',
   padding: '14px',
   backgroundColor: 'transparent',
-  border: '1px solid var(--color-honey-amber)',
-  color: 'var(--color-honey-amber)',
+  border: '1px solid var(--color-primary)',
+  color: 'var(--color-primary)',
+  borderRadius: '9999px',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '12px',
   letterSpacing: '0.22em',

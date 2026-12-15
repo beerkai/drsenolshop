@@ -54,9 +54,9 @@ export default function SortDropdown({
           id="ed-sort-select"
           value={value}
           onChange={(e) => onChange(e.target.value as SortOption)}
-          className={`cursor-pointer appearance-none bg-transparent py-1 pr-5 font-nav-caps uppercase tracking-[0.12em] text-on-surface focus:outline-none focus-visible:underline focus-visible:decoration-honey-amber focus-visible:underline-offset-4 ${
+          className={`cursor-pointer appearance-none bg-transparent py-1 pr-5 font-nav-caps uppercase tracking-[0.12em] text-on-surface focus:outline-none focus-visible:underline focus-visible:decoration-primary focus-visible:underline-offset-4 ${
             isToolbar
-              ? 'max-w-full min-w-0 flex-1 truncate text-right text-[11px] sm:text-nav-caps'
+              ? 'min-w-0 max-w-full flex-1 truncate text-right text-[11px] sm:text-nav-caps'
               : 'text-nav-caps'
           }`}
         >

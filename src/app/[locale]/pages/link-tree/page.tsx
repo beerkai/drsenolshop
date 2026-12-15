@@ -181,12 +181,12 @@ export default async function LinkTreePage() {
   const copy = copyFor(locale)
 
   return (
-    <main className="lt">
+    <main className="lt brand-ui">
       <style>{`
         .lt {
           min-height: 100dvh;
-          background: var(--color-bone);
-          color: var(--color-ink);
+          background: var(--color-surface);
+          color: var(--color-on-surface);
           display: flex;
           justify-content: center;
           padding:
@@ -208,8 +208,9 @@ export default async function LinkTreePage() {
           gap: 4px;
           margin: 0 0 36px;
           padding: 4px;
-          border: 1px solid rgba(21, 17, 13, 0.16);
-          background: rgba(255, 255, 255, 0.45);
+          border: 1px solid var(--color-outline);
+          background: var(--color-surface-container-lowest);
+          border-radius: var(--brand-radius-pill);
         }
         .lt-lang a {
           min-width: 72px;
@@ -219,15 +220,17 @@ export default async function LinkTreePage() {
           justify-content: center;
           padding: 0 16px;
           text-decoration: none;
-          font-family: var(--font-label-spec);
-          font-size: var(--text-label-spec);
-          letter-spacing: 0.16em;
-          color: var(--color-text-muted);
+          font-family: var(--font-nav-caps);
+          font-size: var(--text-nav-caps);
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--color-on-surface-variant);
+          border-radius: var(--brand-radius-pill);
           -webkit-tap-highlight-color: transparent;
         }
         .lt-lang a[aria-current="page"] {
-          background: var(--color-ink);
-          color: var(--color-bone);
+          background: var(--color-primary);
+          color: var(--color-on-primary);
         }
         .lt-brand {
           display: flex;
@@ -239,12 +242,11 @@ export default async function LinkTreePage() {
           margin-bottom: 32px;
         }
         .lt-name {
-          font-family: var(--font-nav-caps);
-          font-weight: 400;
-          font-size: 22px;
-          line-height: 1;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
+          font-family: var(--font-headline-lg);
+          font-weight: 500;
+          font-size: clamp(1.5rem, 1.2rem + 1vw, 1.75rem);
+          line-height: 1.1;
+          letter-spacing: -0.02em;
         }
         .lt-kicker {
           margin-top: 14px;
@@ -253,7 +255,7 @@ export default async function LinkTreePage() {
           font-weight: var(--text-nav-caps--font-weight);
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: var(--color-honey-amber);
+          color: var(--color-honey-amber-text);
         }
         .lt-place {
           margin-top: 8px;
@@ -261,7 +263,7 @@ export default async function LinkTreePage() {
           font-size: var(--text-body-sm);
           font-weight: var(--text-body-sm--font-weight);
           letter-spacing: var(--text-body-sm--letter-spacing);
-          color: var(--color-text-muted);
+          color: var(--color-on-surface-variant);
         }
         .lt-list {
           display: flex;
@@ -278,25 +280,26 @@ export default async function LinkTreePage() {
           min-height: 68px;
           padding: 12px 14px 12px 16px;
           text-decoration: none;
-          color: var(--color-ink);
-          background: #fff;
-          border: 1px solid rgba(21, 17, 13, 0.12);
+          color: var(--color-on-surface);
+          background: var(--color-surface-container-lowest);
+          border: 1px solid var(--color-outline);
+          border-radius: var(--brand-radius-lg);
           -webkit-tap-highlight-color: transparent;
           touch-action: manipulation;
           transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
         .lt-btn-primary {
-          background: var(--color-ink);
-          border-color: var(--color-ink);
-          color: var(--color-bone);
+          background: var(--color-primary);
+          border-color: var(--color-primary);
+          color: var(--color-on-primary);
         }
         .lt-ico {
           width: 22px;
           height: 22px;
           flex: 0 0 22px;
-          color: var(--color-gold-deep);
+          color: var(--color-honey-amber-text);
         }
-        .lt-btn-primary .lt-ico { color: var(--color-gold); }
+        .lt-btn-primary .lt-ico { color: color-mix(in srgb, var(--color-on-primary) 75%, var(--color-honey-amber)); }
         .lt-copy {
           min-width: 0;
           flex: 1;
@@ -318,9 +321,9 @@ export default async function LinkTreePage() {
           font-weight: var(--text-body-sm--font-weight);
           letter-spacing: var(--text-body-sm--letter-spacing);
           line-height: 1.3;
-          color: var(--color-text-muted);
+          color: var(--color-on-surface-variant);
         }
-        .lt-btn-primary .lt-hint { color: rgba(244, 240, 232, 0.62); }
+        .lt-btn-primary .lt-hint { color: color-mix(in srgb, var(--color-on-primary) 65%, transparent); }
         .lt-go {
           width: 16px;
           height: 16px;
@@ -328,22 +331,22 @@ export default async function LinkTreePage() {
           opacity: 0.55;
         }
         .lt-btn:focus-visible {
-          outline: 2px solid var(--color-gold);
+          outline: 2px solid var(--color-primary);
           outline-offset: 3px;
         }
         .lt-btn:active {
-          background: var(--color-ink);
-          border-color: var(--color-ink);
-          color: var(--color-bone);
+          background: var(--color-primary);
+          border-color: var(--color-primary);
+          color: var(--color-on-primary);
         }
-        .lt-btn:active .lt-ico { color: var(--color-gold); }
-        .lt-btn:active .lt-hint { color: rgba(244, 240, 232, 0.62); }
+        .lt-btn:active .lt-ico { color: color-mix(in srgb, var(--color-on-primary) 75%, var(--color-honey-amber)); }
+        .lt-btn:active .lt-hint { color: color-mix(in srgb, var(--color-on-primary) 65%, transparent); }
         @media (hover: hover) {
           .lt-btn:hover {
-            border-color: var(--color-ink);
+            border-color: var(--color-primary);
           }
           .lt-btn-primary:hover {
-            background: var(--color-ink-3);
+            background: var(--color-primary-hover);
           }
         }
         .lt-foot {
@@ -358,18 +361,19 @@ export default async function LinkTreePage() {
         .lt-foot a {
           font-family: var(--font-body-sm);
           font-size: var(--text-body-sm);
-          color: var(--color-text-muted);
+          color: var(--color-on-surface-variant);
           text-decoration: none;
           min-height: 44px;
           display: inline-flex;
           align-items: center;
         }
-        .lt-foot a:hover { color: var(--color-ink); }
+        .lt-foot a:hover { color: var(--color-honey-amber-text); }
         .lt-year {
-          font-family: var(--font-label-spec);
-          font-size: var(--text-label-spec);
-          letter-spacing: 0.16em;
-          color: var(--color-text-faint);
+          font-family: var(--font-nav-caps);
+          font-size: var(--text-nav-caps);
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--color-on-surface-variant);
         }
       `}</style>
 

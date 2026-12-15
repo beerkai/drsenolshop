@@ -26,18 +26,13 @@ interface CategoryPageClientProps {
   totalAllProducts: number
   initialInStockOnly: boolean
   initialSort: GridSortOption
-  /** Ana koleksiyon "Tümü" — Kozmetik/Goldylium hariç */
   excludeGoldyliumFromCatalog?: boolean
-  /** Alt kategori ağacı kökü (ör. /goldylium) */
   categoryTreeRootSlug?: string | null
-  /**
-   * honey: bal kategorileri, kozmetik çipi yok
-   * perfume: yalnızca parfüm / kozmetik alt kategorileri
-   */
   catalogScope?: 'honey' | 'perfume'
-  /** Yalnızca ana /koleksiyon — kategori sayfalarında katalog geneli toplam yanıltır */
   showStockFilterCountLine?: boolean
 }
+
+type FilterSnapshot = { inStockOnly: boolean; sortBy: SortOption }
 
 export default function CategoryPageClient({
   initialProducts,
@@ -64,19 +59,18 @@ export default function CategoryPageClient({
     return () => mq.removeEventListener('change', check)
   }, [])
 
-
   const [filters, setFilters] = useState<FilterState>(() => ({
     inStockOnly: initialInStockOnly,
   }))
-
   const [sortBy, setSortBy] = useState<SortOption>(() => initialSort)
+  const [undoSnapshot, setUndoSnapshot] = useState<FilterSnapshot | null>(null)
 
   useEffect(() => {
     setFilters({ inStockOnly: initialInStockOnly })
     setSortBy(initialSort)
+    setUndoSnapshot(null)
   }, [initialInStockOnly, initialSort])
 
-  // URL ?stock=&sort= sunucuda ISR'i dinamik yapmaz; ilk paint sonrası okunur.
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search)
     const stock = sp.get('stock')
@@ -109,6 +103,33 @@ export default function CategoryPageClient({
     setResultCount(n)
   }, [])
 
+  const pushUndoSnapshot = useCallback(() => {
+    setUndoSnapshot({ inStockOnly: filters.inStockOnly, sortBy })
+  }, [filters.inStockOnly, sortBy])
+
+  const handleFiltersChange = useCallback(
+    (next: FilterState) => {
+      if (next.inStockOnly !== filters.inStockOnly) pushUndoSnapshot()
+      setFilters(next)
+    },
+    [filters.inStockOnly, pushUndoSnapshot]
+  )
+
+  const handleSortChange = useCallback(
+    (next: SortOption) => {
+      if (next !== sortBy) pushUndoSnapshot()
+      setSortBy(next)
+    },
+    [pushUndoSnapshot, sortBy]
+  )
+
+  const handleUndoLastFilter = useCallback(() => {
+    if (!undoSnapshot) return
+    setFilters({ inStockOnly: undoSnapshot.inStockOnly })
+    setSortBy(undoSnapshot.sortBy)
+    setUndoSnapshot(null)
+  }, [undoSnapshot])
+
   const scope = catalogScope ?? (excludeGoldyliumFromCatalog ? 'honey' : undefined)
   const filterCategories =
     scope === 'perfume'
@@ -124,58 +145,50 @@ export default function CategoryPageClient({
 
   return (
     <div className="w-full bg-surface">
-      {/*
-        Stitch koleksiyon: tam genişlik çip şeridi + sağda sıralama,
-        altında hairline; ardından tam genişlik lookbook ızgarası.
-        (Eski sol sidebar düzeni Editorial Minimal'de yok.)
-      */}
       <div className="border-b border-hairline-light">
-        {/*
-          Çipler ve kontroller AYNI satırı paylaşmaz: kategori sayısı
-          arttığında şerit kontrollerin altına giriyordu. Çipler tam
-          genişlikte kayar, kontroller altında sağa hizalanır.
-        */}
         <div className="ed-section-inner flex flex-col gap-space-sm py-space-sm">
-          <div className="min-w-0 flex flex-col gap-space-xs">
-            <CategoryFilters
-              categories={filterCategories}
-              activeCategorySlug={activeCategorySlug}
-              totalProducts={totalAllProducts}
-              filters={filters}
-              onFiltersChange={setFilters}
-              resultCount={resultCount}
-              allHref={allHref}
-              allSelected={allSelected}
-            />
-            {showStockFilterCountLine &&
-            filters.inStockOnly &&
-            resultCount < totalAllProducts ? (
-              <p className="font-editorial-caption text-editorial-caption text-on-surface-variant">
-                {formatStockFilterVisibilityLine(totalAllProducts, resultCount)}
-              </p>
-            ) : null}
-          </div>
-
-          {/* Kontroller: stok filtresi + sıralama (kategoriler navigasyondur, şeritte kalır) */}
-          <CatalogFilterSortBar
-            filters={filters}
-            onFiltersChange={setFilters}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            filterPanel={
-              <CatalogFilterPanel
+          <div className="flex flex-col gap-space-sm min-[90rem]:flex-row min-[90rem]:flex-nowrap min-[90rem]:items-center min-[90rem]:gap-space-md">
+            <div className="min-w-0 flex min-w-0 flex-1 flex-col gap-space-xs">
+              <CategoryFilters
                 categories={filterCategories}
                 activeCategorySlug={activeCategorySlug}
                 totalProducts={totalAllProducts}
+                filters={filters}
+                onFiltersChange={handleFiltersChange}
+                resultCount={resultCount}
                 allHref={allHref}
                 allSelected={allSelected}
               />
-            }
-          />
+              {showStockFilterCountLine &&
+              filters.inStockOnly &&
+              resultCount < totalAllProducts ? (
+                <p className="font-editorial-caption text-editorial-caption text-on-surface-variant">
+                  {formatStockFilterVisibilityLine(totalAllProducts, resultCount)}
+                </p>
+              ) : null}
+            </div>
+
+            <CatalogFilterSortBar
+              className="w-full shrink-0 min-[90rem]:w-auto min-[90rem]:max-w-[28rem]"
+              filters={filters}
+              onFiltersChange={handleFiltersChange}
+              sortBy={sortBy}
+              onSortChange={handleSortChange}
+              filterPanel={
+                <CatalogFilterPanel
+                  categories={filterCategories}
+                  activeCategorySlug={activeCategorySlug}
+                  totalProducts={totalAllProducts}
+                  allHref={allHref}
+                  allSelected={allSelected}
+                />
+              }
+            />
+          </div>
         </div>
       </div>
 
-      <div className="pt-space-lg">
+      <div className="brand-ui pt-space-lg">
         <ProductGrid
           key={pathname}
           initialProducts={initialProducts}
@@ -187,6 +200,7 @@ export default function CategoryPageClient({
           sortBy={sortBy}
           isMobile={isMobile}
           onTotalChange={handleTotalChange}
+          onUndoLastFilter={undoSnapshot ? handleUndoLastFilter : undefined}
         />
       </div>
     </div>

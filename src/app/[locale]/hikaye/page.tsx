@@ -48,11 +48,11 @@ export default function HikayemizPage() {
         Elimizdeki akredite laboratuvar raporlarını (Nanolab Akademi, TÜRKAK AB-0876-T; çiçek,
         kestane ve çam balı; 2021) PDF olarak yayımlıyoruz. Bunlar besin değeri raporlarıdır.
         Yayımlanan belgeler{' '}
-        <Link href="/analizler" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/analizler" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           analizler
         </Link>
         {' '}sayfasında, yöntem{' '}
-        <Link href="/bilim-yaklasimimiz" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/bilim-yaklasimimiz" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           bilim yaklaşımımız
         </Link>
         {' '}sayfasındadır.
@@ -70,7 +70,7 @@ export default function HikayemizPage() {
       </P>
       <P>
         Coğrafyanın kendisi için{' '}
-        <Link href="/saitabat-koyu" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/saitabat-koyu" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           Saitabat Köyü
         </Link>
         {' '}sayfasına geçebilir; güncel ürünler için koleksiyonu açabilirsiniz.

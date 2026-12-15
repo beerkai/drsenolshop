@@ -15,8 +15,9 @@ import { Link } from '@/i18n/navigation'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
+import ProductDetailMobile from '@/components/product/ProductDetailMobile'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
-import { productHeroBlurb } from '@/lib/product-description'
+import type { ShippingConfig } from '@/lib/site-settings'
 import { stockScarcityLabel } from '@/lib/campaign'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import { getOptimizedImageUrl } from '@/lib/images'
@@ -36,12 +37,14 @@ interface ProductDetailClientProps {
   /** Künye şeridi — ileride CMS/ürün alanından */
   provenanceLine?: string
   batchLabel?: string
+  shippingConfig?: ShippingConfig
 }
 
 export default function ProductDetailClient({
   product,
   provenanceLine = "1985'ten beri • Saitabat Köyü / Bursa",
   batchLabel,
+  shippingConfig,
 }: ProductDetailClientProps) {
   const { dispatch, openCart } = useCart()
   const labels = useProductLabels()
@@ -61,9 +64,7 @@ export default function ProductDetailClient({
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(defaultVar?.id ?? null)
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
-  const [stickyBarVisible, setStickyBarVisible] = useState(false)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
-  const purchaseCtaRef = useRef<HTMLDivElement>(null)
   const thumbStripRef = useRef<HTMLDivElement>(null)
 
   const selectedVariant = variants.find((v) => v.id === selectedVariantId) ?? defaultVar ?? null
@@ -81,6 +82,13 @@ export default function ProductDetailClient({
       : priceData?.campaignLabel
         ? `${labels.addToCart} · %${priceData.discount}`
         : labels.addToCart
+  const mobileCtaLabel = !inStock
+    ? labels.outOfStock
+    : added
+      ? labels.addedToCart
+      : priceData?.campaignLabel
+        ? `${labels.addToCartShort} · %${priceData.discount}`
+        : labels.addToCartShort
   const maxQty = inStock ? customerOrderCap(stock) : 1
 
   const images = useMemo(
@@ -88,7 +96,9 @@ export default function ProductDetailClient({
     [product, selectedVariant]
   )
   const categoryName = product.category?.name ?? 'Koleksiyon'
-  const heroBlurb = productHeroBlurb(product)
+  const categorySlug = product.category?.slug ?? null
+  const provenanceEyebrow =
+    product.origin_location?.trim().toUpperCase() || 'SAİTABAT / BURSA'
 
   useEffect(() => {
     setActiveImageIndex(0)
@@ -116,39 +126,6 @@ export default function ProductDetailClient({
   function goNextImage() {
     setActiveImageIndex((i) => (i >= imageCount - 1 ? 0 : i + 1))
   }
-
-  // Mobil: satın alma bloğu ekrandan çıkınca alt sticky bar
-  useEffect(() => {
-    const el = purchaseCtaRef.current
-    if (!el) return
-
-    const desktop = window.matchMedia('(min-width: 64rem)')
-    const syncDesktop = () => {
-      if (desktop.matches) setStickyBarVisible(false)
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (desktop.matches) return
-        if (entry.isIntersecting) {
-          setStickyBarVisible(false)
-          return
-        }
-        // Yalnızca satın alma bloğu yukarı kaybolduysa (aşağı inildi) sticky aç
-        setStickyBarVisible(entry.boundingClientRect.top < 0)
-      },
-      { threshold: 0 }
-    )
-
-    observer.observe(el)
-    desktop.addEventListener('change', syncDesktop)
-    syncDesktop()
-
-    return () => {
-      observer.disconnect()
-      desktop.removeEventListener('change', syncDesktop)
-    }
-  }, [product.id])
 
   function handleAddToCart() {
     if (!inStock) return
@@ -216,11 +193,11 @@ export default function ProductDetailClient({
             right: 0.625rem;
             z-index: 2;
             padding: 0.25rem 0.5rem;
-            font-family: var(--font-mono);
+            font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
             font-size: 10px;
             letter-spacing: 0.08em;
-            background: color-mix(in srgb, var(--color-charcoal-pure) 75%, transparent);
-            color: var(--color-surface-container-lowest);
+            background: #1c392d;
+            color: #fdfbf6;
           }
           .product-detail-root .pdc-gallery-thumbs {
             display: flex;
@@ -257,25 +234,6 @@ export default function ProductDetailClient({
           .product-detail-root .pdc-gallery-thumb:focus-visible {
             outline: 2px solid var(--color-honey-amber);
             outline-offset: 2px;
-          }
-          .product-detail-root .pdc-sticky-mobile {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: calc(var(--editorial-mobile-nav-height) + env(safe-area-inset-bottom, 0px));
-            z-index: 45;
-            border-top: 1px solid var(--color-hairline-light);
-            background: color-mix(in srgb, var(--color-surface) 97%, transparent);
-            backdrop-filter: blur(12px);
-            padding: 10px var(--spacing-margin);
-            box-shadow: 0 -8px 24px rgba(10, 9, 8, 0.06);
-            transform: translateY(110%);
-            pointer-events: none;
-            transition: transform 0.28s ease;
-          }
-            .product-detail-root .pdc-sticky-mobile.is-visible {
-            transform: translateY(0);
-            pointer-events: auto;
           }
           .product-detail-root .pdc-purchase-row {
             display: flex;
@@ -339,41 +297,27 @@ export default function ProductDetailClient({
             background: var(--color-surface-container);
             color: var(--color-on-surface-variant);
           }
-          .product-detail-root .pdc-sticky-add-btn {
-            display: flex;
-            min-height: 2.75rem;
-            min-width: 8.5rem;
-            flex-shrink: 0;
-            align-items: center;
-            justify-content: center;
-            padding: 0.625rem 1rem;
-            font-family: var(--font-nav-caps);
-            font-size: 0.6875rem;
-            font-weight: 500;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            transition: background-color 0.2s ease, color 0.2s ease;
-          }
-          .product-detail-root .pdc-sticky-add-btn.is-in-stock {
-            background: var(--color-charcoal-pure);
-            color: var(--color-surface-container-lowest);
-          }
-          .product-detail-root .pdc-sticky-add-btn.is-disabled {
-            cursor: not-allowed;
-            background: var(--color-surface-container);
-            color: var(--color-on-surface-variant);
-          }
           @media (min-width: 64rem) {
             .product-detail-root .pdc-gallery {
               max-width: none;
               align-items: stretch;
             }
-            .product-detail-root .pdc-sticky-mobile {
-              display: none;
+            /* Satın alma kutusu mobil brand-ui ağacında; lg'de v2 token'ları. */
+            .product-detail-root .pdp-buy {
+              --color-surface-container-lowest: #ffffff;
+              --color-surface-container-low: #f4f4f2;
+              --color-surface-container: #eeeeec;
+              --font-headline-lg: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+              --text-headline-lg: clamp(1.625rem, 1.1rem + 2vw, 2.25rem);
+              --text-headline-lg--line-height: clamp(2.125rem, 1.5rem + 2.2vw, 2.75rem);
+              --text-headline-lg--letter-spacing: -0.02em;
+              --text-headline-lg--font-weight: 300;
             }
           }
         `}</style>
 
+
+      <div className="hidden lg:block">
       {/* ── Breadcrumb / durum şeridi ─────────────────────────── */}
       <div className="w-full border-b border-hairline-light bg-surface-container-low">
         <div className="ed-section-inner flex items-center justify-between gap-space-md py-space-sm font-editorial-caption text-editorial-caption uppercase tracking-[0.14em] text-on-surface-variant">
@@ -398,17 +342,191 @@ export default function ProductDetailClient({
         </div>
       </div>
 
-      {/* ── Ana tuval ─────────────────────────────────────────── */}
-      <div
-        className={`ed-section-inner py-space-lg lg:py-space-xl lg:pb-space-xl ${
-          stickyBarVisible
-            ? 'pb-[calc(var(--editorial-mobile-nav-height)+4.5rem+env(safe-area-inset-bottom,0px))]'
-            : 'pb-[calc(var(--editorial-mobile-nav-height)+1rem+env(safe-area-inset-bottom,0px))]'
-        }`}
-      >
-        {/* Mobilde flex kolon: galeri → fiyat paneli; lg grid */}
-        <div className="flex flex-col items-stretch gap-space-lg lg:grid lg:grid-cols-12 lg:gap-space-xl">
-          <div className="lg:col-span-7">
+      </div>
+
+      {/* Tek h1 her genişlikte görünür; lg'de sağ sütun, altında mobil akış. */}
+      <div className="max-lg:contents ed-section-inner lg:grid lg:grid-cols-12 lg:items-start lg:gap-space-xl lg:py-space-xl lg:pb-space-xl">
+      <ProductDetailMobile
+        product={product}
+        images={images}
+        categoryName={categoryName}
+        categorySlug={categorySlug}
+        provenanceEyebrow={provenanceEyebrow}
+        scarcity={scarcity}
+        limitedNote={limitedNote}
+        orderedVariants={orderedVariants}
+        selectedVariant={selectedVariant}
+        currentPrice={currentPrice}
+        priceData={priceData}
+        inStock={inStock}
+        maxQty={maxQty}
+        ctaLabel={mobileCtaLabel}
+        labels={labels}
+        shippingConfig={shippingConfig}
+        handlers={{
+          selectedVariantId,
+          onSelectVariant: setSelectedVariantId,
+          quantity,
+          onQuantityChange: setQuantity,
+          activeImageIndex,
+          onActiveImageIndexChange: setActiveImageIndex,
+          onAddToCart: handleAddToCart,
+        }}
+        title={
+          <div className="pdp-buy max-lg:contents lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:min-w-0 lg:self-start lg:sticky lg:top-[calc(var(--header-h,var(--editorial-header-stack))+0.75rem)]">
+            <div className="max-lg:contents lg:flex lg:flex-col lg:gap-space-md lg:border lg:border-hairline-light lg:bg-surface-container-lowest lg:p-space-xl">
+              <div className="hidden items-center justify-between gap-space-sm lg:flex">
+                <span className="ed-caption-truncate font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-on-surface-variant">
+                  {provenanceLine}
+                </span>
+                {product.badge ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 bg-surface-container px-2 py-0.5 font-label-spec text-[10px] uppercase text-charcoal-pure">
+                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-honey-amber" />
+                    {product.badge}
+                  </span>
+                ) : null}
+              </div>
+
+              <h1 className="m-0 font-headline-lg text-headline-lg leading-tight text-primary lg:text-charcoal-pure">
+                {product.name}
+              </h1>
+
+              <div className="hidden lg:flex lg:flex-col lg:gap-space-md">
+              <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">
+                <ProductPriceRow
+                  price={
+                    currentPrice > 0
+                      ? {
+                          current: currentPrice,
+                          original:
+                            priceData?.original && priceData.original > priceData.current
+                              ? priceData.original
+                              : null,
+                          discount: priceData?.discount ?? 0,
+                          campaignLabel: priceData?.campaignLabel ?? null,
+                        }
+                      : null
+                  }
+                  size="card"
+                  isSetBundle={priceData?.isSetBundle}
+                  separatePurchaseTotal={priceData?.separatePurchaseTotal}
+                />
+                <span className="font-editorial-caption text-editorial-caption uppercase text-on-surface-variant">
+                  KDV Dahil
+                </span>
+              </div>
+
+              {scarcity ? (
+                <p className="font-label-spec text-[11px] uppercase tracking-[0.12em] text-on-surface">
+                  {scarcity}
+                </p>
+              ) : null}
+              {limitedNote ? (
+                <p className="font-body-sm text-body-sm text-on-surface-variant">{limitedNote}</p>
+              ) : null}
+
+              {/* Varyant seçimi */}
+              {variants.length > 1 ? (
+                <div className="flex flex-col gap-space-xs pt-space-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="font-nav-caps text-nav-caps uppercase tracking-widest text-on-surface">
+                      {labels.variantHeading}
+                    </span>
+                    <span className="font-label-spec text-[11px] text-on-surface-variant">
+                      {selectedVariant
+                        ? labels.variantSelected
+                        : labels.variantNote.trim() || null}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-space-xs">
+                    {orderedVariants.map((v) => {
+                      const active = v.id === selectedVariant?.id
+                      const vStock = getVariantStock(v)
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedVariantId(v.id)
+                            setQuantity(1)
+                          }}
+                          disabled={vStock <= 0}
+                          aria-pressed={active}
+                          className={`flex flex-col items-center p-space-sm text-center transition-colors ${
+                            active
+                              ? 'bg-charcoal-pure text-surface-container-lowest'
+                              : 'bg-surface-container-low text-on-surface hover:bg-surface-container'
+                          } ${vStock <= 0 ? 'cursor-not-allowed opacity-40' : ''}`}
+                        >
+                          <span className="font-headline-sm text-headline-sm">
+                            {getVariantDisplayLabel(v)}
+                          </span>
+                          <span
+                            className={`font-label-spec text-[10px] ${
+                              active ? 'text-on-primary' : 'text-on-surface-variant'
+                            }`}
+                          >
+                            {vStock > 0
+                              ? active
+                                ? labels.variantSelected
+                                : labels.variantAvailable
+                              : labels.outOfStock}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="pdc-purchase-row">
+                <div className="pdc-qty-row">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="Adedi azalt"
+                    className="p-1 text-on-surface transition-colors hover:text-honey-amber"
+                  >
+                    −
+                  </button>
+                  <span className="font-price-tag text-price-tag text-on-surface">{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                    disabled={!inStock || quantity >= maxQty}
+                    aria-label="Adedi artır"
+                    className="p-1 text-on-surface transition-colors hover:text-honey-amber disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  disabled={!inStock}
+                  className={`pdc-add-to-cart-btn ${inStock ? 'is-in-stock' : 'is-disabled'}`}
+                >
+                  {ctaLabel}
+                </button>
+              </div>
+
+              <a
+                href={SITE_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant underline decoration-honey-amber underline-offset-4"
+              >
+                WhatsApp ile sorun
+              </a>
+              </div>
+            </div>
+          </div>
+        }
+      />
+
+          <div className="hidden lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:block lg:min-w-0">
             {images.length > 0 ? (
               <>
                 <div className="pdc-gallery" aria-label="Ürün görselleri">
@@ -489,220 +607,6 @@ export default function ProductDetailClient({
               <div className="aspect-[4/5] w-full border border-hairline-light bg-surface-container-low" />
             )}
           </div>
-
-          <div className="flex flex-col gap-space-lg lg:col-span-5 lg:sticky lg:top-[calc(var(--editorial-header-stack)+0.75rem)]">
-            <div className="flex flex-col gap-space-md border border-hairline-light bg-surface-container-lowest p-space-lg lg:p-space-xl">
-              <div className="flex items-center justify-between gap-space-sm">
-                <span className="ed-caption-truncate font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-on-surface-variant">
-                  {provenanceLine}
-                </span>
-                {product.badge ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 bg-surface-container px-2 py-0.5 font-label-spec text-[10px] uppercase text-charcoal-pure">
-                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-honey-amber" />
-                    {product.badge}
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="flex flex-col gap-space-xs">
-                <h1 className="font-headline-lg text-headline-lg leading-tight text-charcoal-pure">
-                  {product.name}
-                </h1>
-                {heroBlurb ? (
-                  <p className="font-body-md text-body-md text-on-surface-variant">
-                    {heroBlurb}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">
-                <ProductPriceRow
-                  price={
-                    currentPrice > 0
-                      ? {
-                          current: currentPrice,
-                          original:
-                            priceData?.original && priceData.original > priceData.current
-                              ? priceData.original
-                              : null,
-                          discount: priceData?.discount ?? 0,
-                          campaignLabel: priceData?.campaignLabel ?? null,
-                        }
-                      : null
-                  }
-                  size="card"
-                  isSetBundle={priceData?.isSetBundle}
-                  separatePurchaseTotal={priceData?.separatePurchaseTotal}
-                />
-                <span className="font-editorial-caption text-editorial-caption uppercase text-on-surface-variant">
-                  KDV Dahil
-                </span>
-              </div>
-
-              {scarcity ? (
-                <p className="font-label-spec text-[11px] uppercase tracking-[0.12em] text-on-surface">
-                  {scarcity}
-                </p>
-              ) : null}
-              {limitedNote ? (
-                <p className="font-body-sm text-body-sm text-on-surface-variant">{limitedNote}</p>
-              ) : null}
-
-              {/* Varyant seçimi */}
-              {variants.length > 1 ? (
-                <div className="flex flex-col gap-space-xs pt-space-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-nav-caps text-nav-caps uppercase tracking-widest text-on-surface">
-                      {labels.variantHeading}
-                    </span>
-                    <span className="font-label-spec text-[11px] text-on-surface-variant">
-                      {selectedVariant ? labels.variantSelected : labels.variantNote}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-space-xs">
-                    {orderedVariants.map((v) => {
-                      const active = v.id === selectedVariant?.id
-                      const vStock = getVariantStock(v)
-                      return (
-                        <button
-                          key={v.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedVariantId(v.id)
-                            setQuantity(1)
-                          }}
-                          disabled={vStock <= 0}
-                          aria-pressed={active}
-                          className={`flex flex-col items-center p-space-sm text-center transition-colors ${
-                            active
-                              ? 'bg-charcoal-pure text-surface-container-lowest'
-                              : 'bg-surface-container-low text-on-surface hover:bg-surface-container'
-                          } ${vStock <= 0 ? 'cursor-not-allowed opacity-40' : ''}`}
-                        >
-                          <span className="font-headline-sm text-headline-sm">
-                            {getVariantDisplayLabel(v)}
-                          </span>
-                          <span
-                            className={`font-label-spec text-[10px] ${
-                              active ? 'text-honey-amber' : 'text-on-surface-variant'
-                            }`}
-                          >
-                            {vStock > 0
-                              ? active
-                                ? labels.variantSelected
-                                : labels.variantAvailable
-                              : labels.outOfStock}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              ) : null}
-
-              <div ref={purchaseCtaRef} className="pdc-purchase-row">
-                <div className="pdc-qty-row">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    aria-label="Adedi azalt"
-                    className="p-1 text-on-surface transition-colors hover:text-honey-amber"
-                  >
-                    −
-                  </button>
-                  <span className="font-price-tag text-price-tag text-on-surface">{quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
-                    disabled={!inStock || quantity >= maxQty}
-                    aria-label="Adedi artır"
-                    className="p-1 text-on-surface transition-colors hover:text-honey-amber disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    +
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  disabled={!inStock}
-                  className={`pdc-add-to-cart-btn ${inStock ? 'is-in-stock' : 'is-disabled'}`}
-                >
-                  {ctaLabel}
-                </button>
-              </div>
-
-              <a
-                href={SITE_WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant underline decoration-honey-amber underline-offset-4"
-              >
-                WhatsApp ile sorun
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobil: sayfa kaydırılırken sepete ekle — alt menünün üstünde */}
-      <div
-        className={`pdc-sticky-mobile lg:hidden ${stickyBarVisible ? 'is-visible' : ''}`}
-        role="region"
-        aria-label="Hızlı satın alma"
-        aria-hidden={!stickyBarVisible}
-      >
-        <div className="mx-auto flex max-w-lg items-center gap-space-sm">
-          <div className="flex h-10 w-[7.5rem] shrink-0 items-center justify-between bg-surface-container-low px-2">
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              aria-label="Adedi azalt"
-              className="p-1 text-on-surface"
-            >
-              −
-            </button>
-            <span className="font-price-tag text-sm text-on-surface">{quantity}</span>
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
-              disabled={!inStock || quantity >= maxQty}
-              aria-label="Adedi artır"
-              className="p-1 text-on-surface disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              +
-            </button>
-          </div>
-          <div className="ed-min-w-0 flex-1">
-            <ProductPriceRow
-              price={
-                currentPrice > 0
-                  ? {
-                      current: currentPrice,
-                      original:
-                        priceData?.original && priceData.original > priceData.current
-                          ? priceData.original
-                          : null,
-                      discount: priceData?.discount ?? 0,
-                      campaignLabel: priceData?.campaignLabel ?? null,
-                    }
-                  : null
-              }
-              size="inline"
-              isSetBundle={priceData?.isSetBundle}
-              separatePurchaseTotal={priceData?.separatePurchaseTotal}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!inStock}
-            className={`pdc-sticky-add-btn ${inStock ? 'is-in-stock' : 'is-disabled'}`}
-          >
-            {ctaLabel}
-          </button>
-        </div>
       </div>
     </div>
   )
