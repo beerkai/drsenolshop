@@ -1,5 +1,6 @@
 export { default as Accordion } from './Accordion'
 export { default as Button } from './Button'
+export { default as CartDrawer } from './CartDrawer'
 export { default as Container } from './Container'
 export { default as FreeShippingProgress } from './FreeShippingProgress'
 export { default as PriceBreakdown } from './PriceBreakdown'

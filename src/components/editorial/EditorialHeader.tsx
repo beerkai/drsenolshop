@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Search, User, ShoppingBag } from 'lucide-react'
-import { useCart } from '@/lib/cart-context'
+import { CART_TRIGGER_ID, useCart } from '@/lib/cart-context'
 import EditorialSearchOverlay from '@/components/editorial/EditorialSearchOverlay'
 import EditorialWordmark from '@/components/editorial/EditorialWordmark'
 import CampaignBanner from '@/components/editorial/CampaignBanner'
@@ -14,7 +14,7 @@ import type { EditorialHeaderContent } from '@/types/editorial-home'
 
 export default function EditorialHeader({ content }: { content: EditorialHeaderContent }) {
   const pathname = usePathname()
-  const { itemCount, openCart } = useCart()
+  const { itemCount, openCart, isOpen } = useCart()
   const [searchOpen, setSearchOpen] = useState(false)
 
   return (
@@ -112,8 +112,11 @@ export default function EditorialHeader({ content }: { content: EditorialHeaderC
           </Link>
 
           <button
+            id={CART_TRIGGER_ID}
             type="button"
             onClick={openCart}
+            aria-expanded={isOpen}
+            aria-haspopup="dialog"
             className="flex items-center gap-space-xs text-on-surface-variant transition-colors hover:text-on-surface"
           >
             <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
