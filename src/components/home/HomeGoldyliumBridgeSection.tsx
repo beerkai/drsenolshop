@@ -32,7 +32,7 @@ export default function HomeGoldyliumBridgeSection({ copy }: Props) {
           <div className="relative aspect-[5/4] w-full overflow-hidden radius-brand-lg bg-surface-container lg:col-span-5">
             <Image
               src={GOLDYLIUM_IMAGE_SRC}
-              alt=""
+              alt={copy.title}
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-contain p-8"
