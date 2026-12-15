@@ -26,7 +26,7 @@ export default function UyelikSozlesmesiPage() {
       <H2>Sözleşmenin tarafları</H2>
       <P>
         İşbu Üyelik Sözleşmesi (&ldquo;Sözleşme&rdquo;), <strong style={{ color: 'var(--color-on-surface)' }}>{co.legal_name}</strong> (&ldquo;{co.trade_name}&rdquo;)
-        ile <a href={co.website} style={{ color: 'var(--color-honey-amber)' }}>{co.website}</a> sitesine üye olan gerçek/tüzel kişi (&ldquo;Üye&rdquo;) arasında
+        ile <a href={co.website} style={{ color: 'var(--color-honey-amber-text)' }}>{co.website}</a> sitesine üye olan gerçek/tüzel kişi (&ldquo;Üye&rdquo;) arasında
         elektronik ortamda akdedilir. Üye, hesap oluşturma işlemini tamamlayarak bu sözleşmenin tüm hükümlerini okuyup kabul ettiğini
         beyan eder.
       </P>
@@ -68,7 +68,7 @@ export default function UyelikSozlesmesiPage() {
       <H2>Üyeliğin sona ermesi</H2>
       <P>
         Üye dilediği zaman hesap sayfasından veya{' '}
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">{co.email}</a> üzerinden hesabının silinmesini talep edebilir.
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">{co.email}</a> üzerinden hesabının silinmesini talep edebilir.
         Şirket, sözleşme hükümlerine aykırılık halinde üyeliği önceden bildirim yaparak veya işin niteliği gereği bildirimsiz olarak
         askıya alma / sonlandırma hakkını saklı tutar.
       </P>

@@ -30,7 +30,7 @@ export default async function PaytrOdemePage({ params }: { params: SP }) {
       <Header />
       <main style={{ background: 'var(--color-surface)', minHeight: '70vh', padding: '40px 16px' }}>
         <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 14px' }}>
+          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 14px' }}>
             Sipariş {order.order_number} · Kart ile Ödeme
           </p>
           <h1 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: 'clamp(28px, 4.5vw, 44px)', fontWeight: 500, margin: '0 0 32px', lineHeight: 1.1 }}>
@@ -72,7 +72,7 @@ function AlreadyPaidNotice({ orderNumber }: { orderNumber: string }) {
       </p>
       <p style={{ margin: 0, lineHeight: 1.7 }}>
         Bu siparişin ödemesi tamamlanmış. Sipariş detayı için{' '}
-        <Link href={`/siparis/${orderNumber}`} style={{ color: 'var(--color-honey-amber)' }}>buraya tıklayın</Link>.
+        <Link href={`/siparis/${orderNumber}`} style={{ color: 'var(--color-honey-amber-text)' }}>buraya tıklayın</Link>.
       </p>
     </div>
   )

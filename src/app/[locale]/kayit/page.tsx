@@ -33,7 +33,7 @@ export default async function KayitPage({ searchParams }: { searchParams: SP }) 
       <RegisterForm next={next} />
 
       <div className="static-meta mt-space-lg border-t border-hairline-light pt-space-lg text-center">
-        <span className="text-outline">Zaten hesabınız var mı? </span>
+        <span className="text-on-surface-variant">Zaten hesabınız var mı? </span>
         <Link
           href={`/giris${next !== '/hesabim' ? `?next=${encodeURIComponent(next)}` : ''}`}
           className="static-btn-ghost no-underline"

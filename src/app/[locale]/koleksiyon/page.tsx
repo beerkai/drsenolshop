@@ -42,7 +42,7 @@ export default async function KoleksiyonPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen w-full bg-surface">
+      <main className="brand-ui min-h-screen w-full bg-surface">
         <CategoryHero
           title="Tüm"
           titleAccent="Koleksiyon"

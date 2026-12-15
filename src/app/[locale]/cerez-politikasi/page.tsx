@@ -76,7 +76,7 @@ export default function CerezPolitikasiPage() {
       />
 
       <InfoBox title="Sorularınız için">
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">{co.email}</a>
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">{co.email}</a>
       </InfoBox>
     </StaticPageLayout>
   )

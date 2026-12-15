@@ -65,11 +65,11 @@ export default function SaitabatKoyuPage() {
 
       <P>
         Bu topraklardan çıkan balları{' '}
-        <Link href="/koleksiyon" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/koleksiyon" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           koleksiyonda
         </Link>
         ; yayımlanan laboratuvar raporlarını{' '}
-        <Link href="/analizler" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
+        <Link href="/analizler" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           analiz raporlarında
         </Link>
         {' '}inceleyebilirsiniz.

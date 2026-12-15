@@ -8,10 +8,10 @@ import {
   formatPrice,
   getProductImages,
   getProductStartingPrice,
-  getVariantDisplayLabel,
   getVariantPrice,
 } from '@/types'
 import { getOptimizedImageUrl } from '@/lib/images'
+import { getProductCardMetaLine } from '@/lib/product-card-present'
 import type { ProductCardTone } from '@/components/brand-ui/types'
 
 export type HomeProductCardModel = {
@@ -43,12 +43,7 @@ export function toHomeProductCardModel(
     : getProductStartingPrice(product)
   if (!quote || quote.current <= 0) return null
 
-  const sizeLabel =
-    variant != null
-      ? getVariantDisplayLabel(variant)
-      : product.variants?.[0]
-        ? getVariantDisplayLabel(product.variants[0])
-        : ''
+  const sizeLabel = getProductCardMetaLine(product, '')
 
   const hasDiscount =
     quote.original !== null && quote.original > quote.current && quote.discount > 0

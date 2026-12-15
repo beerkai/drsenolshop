@@ -65,7 +65,7 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
 
         <div
           data-storefront-toolbar
-          className="mx-auto grid h-14 max-w-[1440px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 border-b border-[var(--brand-color-outline)] px-[var(--brand-container-padding)] lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr] lg:gap-x-2"
+          className="relative mx-auto grid h-14 max-w-[1440px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 border-b border-[var(--brand-color-outline)] px-[var(--brand-container-padding)] lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr] lg:gap-x-2"
         >
           {/* Mobil: hamburger · Masaüstü: logo */}
           <div className="flex min-w-0 items-center justify-start">
@@ -90,11 +90,11 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
             </Link>
           </div>
 
-          {/* Mobil: ortada logo · Masaüstü: menü */}
+          {/* Mobil logo viewport ortasında (sütun genişliğinden bağımsız). Masaüstü: menü. */}
           <div className="flex min-w-0 items-center justify-center overflow-hidden px-0.5">
             <Link
               href="/"
-              className="flex min-w-0 max-w-full justify-center lg:hidden"
+              className="absolute left-1/2 top-1/2 z-10 flex min-w-0 max-w-[calc(100%-8.75rem)] -translate-x-1/2 -translate-y-1/2 justify-center lg:hidden"
               aria-label="Dr. Şenol — anasayfa"
               data-header-zone="logo"
             >
@@ -110,7 +110,10 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
           >
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                setMenuOpen(false)
+                setSearchOpen(true)
+              }}
               className="flex h-10 w-10 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface lg:h-auto lg:w-auto lg:gap-1.5"
               aria-label={content.searchLabel}
               data-header-control="search"

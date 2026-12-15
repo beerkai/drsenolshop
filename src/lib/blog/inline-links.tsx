@@ -15,7 +15,7 @@ export function BlogParagraph({ text }: { text: string }) {
       <Link
         key={key++}
         href={match[2]}
-        style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}
+        style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}
       >
         {match[1]}
       </Link>

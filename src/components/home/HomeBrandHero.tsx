@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import { preload } from 'react-dom'
 import { ArrowRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { Container } from '@/components/brand-ui'
@@ -13,8 +12,6 @@ type Props = {
 }
 
 export default function HomeBrandHero({ copy }: Props) {
-  preload(HERO_IMAGE_SRC, { as: 'image', fetchPriority: 'high' })
-
   return (
     <section className="w-full bg-surface" aria-labelledby="home-hero-title">
       <Container className="pb-10 pt-6 lg:pb-16 lg:pt-10">
@@ -57,7 +54,7 @@ export default function HomeBrandHero({ copy }: Props) {
               />
               <Link
                 href={FEATURED_PRODUCT_HREF}
-                className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1.5 font-body-sm text-[0.8125rem] text-on-primary backdrop-blur-sm"
+                className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 font-body-sm text-[0.8125rem] text-on-primary shadow-brand-floating"
               >
                 <span>{copy.featuredTag}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />

@@ -38,14 +38,14 @@ export default function ResetForm() {
       <div
         style={{
           padding: '16px',
-          border: '1px solid var(--color-honey-amber)',
-          backgroundColor: 'var(--color-hairline-light)',
-          color: '#E5DDC8',
+          border: '1px solid var(--color-outline)',
+          backgroundColor: 'var(--color-surface-container-low)',
+          color: 'var(--color-on-surface)',
           fontSize: '14px',
           lineHeight: 1.7,
         }}
       >
-        <p style={{ margin: 0, fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--color-honey-amber)', marginBottom: '10px' }}>
+        <p style={{ margin: 0, fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--color-honey-amber-text)', marginBottom: '10px' }}>
           ✓ Gönderildi
         </p>
         <p style={{ margin: 0 }}>
@@ -109,8 +109,8 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '13px 14px',
-  backgroundColor: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
+  backgroundColor: 'var(--color-surface-container-lowest)',
+  border: '1px solid var(--color-outline)',
   color: 'var(--color-on-surface)',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '14px',

@@ -36,7 +36,7 @@ function StaticLines({
   const parts = desktop.split('·').map((p) => p.trim())
   const desktopNode =
     parts.length >= 2 ? (
-      <span className="mx-auto hidden max-w-full text-center sm:inline">
+      <span className="mx-auto hidden max-w-full text-center lg:inline">
         {parts.map((part, i) => (
           <span key={part}>
             {i > 0 ? (
@@ -49,12 +49,12 @@ function StaticLines({
         ))}
       </span>
     ) : (
-      <span className="mx-auto hidden max-w-full text-center sm:inline">{desktop}</span>
+      <span className="mx-auto hidden max-w-full text-center lg:inline">{desktop}</span>
     )
 
   return (
     <p className="m-0 font-body-sm text-[0.6875rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] sm:text-[0.8125rem]">
-      <span className="mx-auto block max-w-full px-0.5 text-center leading-snug sm:hidden">{mobile}</span>
+      <span className="mx-auto block max-w-full px-0.5 text-center leading-snug lg:hidden">{mobile}</span>
       {desktopNode}
     </p>
   )
@@ -178,8 +178,8 @@ export default function CampaignBarCountdown({
 
   return (
     <div className="mx-auto w-full max-w-[min(100%,44rem)] font-[family-name:var(--font-dm-sans)] tracking-normal">
-      <p className="m-0 px-0.5 text-center text-[0.6875rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] sm:hidden">
-        <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
+      <p className="m-0 px-0.5 text-center text-[clamp(0.625rem,2.7vw,0.6875rem)] font-normal leading-none text-[var(--brand-color-announcement-text)] lg:hidden">
+        <span className="inline-flex max-w-full flex-nowrap items-center justify-center gap-x-1 whitespace-nowrap">
           <span>{locale === 'tr' ? offerMobileTr : offerMobileEn}</span>
           <span className="text-[var(--brand-color-footer-accent)]" aria-hidden>
             ·
@@ -189,7 +189,7 @@ export default function CampaignBarCountdown({
         </span>
       </p>
 
-      <p className="m-0 hidden text-center text-[0.8125rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] sm:block">
+      <p className="m-0 hidden text-center text-[0.8125rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] lg:block">
         <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-y-0.5 px-1">
           <span>{locale === 'tr' ? offerTr : offerEn}</span>
           {sep}

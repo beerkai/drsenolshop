@@ -37,7 +37,7 @@ body:has(.checkout-route) {
   font-family: var(--font-body-md);
   font-size: 13px;
   font-weight: 600;
-  color: var(--ck-honey);
+  color: var(--ck-honey-deep);
   margin: 0 0 12px;
   letter-spacing: normal;
 }

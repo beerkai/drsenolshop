@@ -119,7 +119,7 @@ export default function EditorialSearchOverlay({
   const showNoResult = !showEmpty && !loading && results.length === 0
 
   return (
-    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Ürün arama">
+    <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Ürün arama">
       <button
         type="button"
         aria-label="Aramayı kapat"

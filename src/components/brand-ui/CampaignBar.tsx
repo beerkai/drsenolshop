@@ -31,8 +31,8 @@ function DesktopBar({ text }: { text: string }) {
 function StaticCampaignBar({ mobile, desktop }: { mobile: string; desktop: string }) {
   return (
     <p className="m-0 font-body-sm text-[0.6875rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] sm:text-[0.8125rem]">
-      <span className="mx-auto block max-w-full px-0.5 text-center leading-snug sm:hidden">{mobile}</span>
-      <span className="mx-auto hidden max-w-full text-center sm:inline">
+      <span className="mx-auto block max-w-full px-0.5 text-center leading-snug lg:hidden">{mobile}</span>
+      <span className="mx-auto hidden max-w-full text-center lg:inline">
         <DesktopBar text={desktop} />
       </span>
     </p>

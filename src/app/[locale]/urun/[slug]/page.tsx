@@ -116,7 +116,7 @@ export default async function UrunPage({ params }: Props) {
           <section className="w-full border-t border-hairline-light bg-surface-container-low ed-section-y">
             <div className="ed-section-inner">
               <div className="mx-auto max-w-[760px]">
-                <p className="mb-space-lg font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber">
+                <p className="mb-space-lg font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber-text">
                   Ürün Hakkında
                 </p>
 
@@ -131,7 +131,7 @@ export default async function UrunPage({ params }: Props) {
                     {product.certifications.map((cert, i) => (
                       <span
                         key={i}
-                        className="border border-hairline-light px-2.5 py-1 font-label-spec text-label-spec uppercase tracking-[0.12em] text-honey-amber"
+                        className="border border-hairline-light px-2.5 py-1 font-label-spec text-label-spec uppercase tracking-[0.12em] text-honey-amber-text"
                       >
                         {cert}
                       </span>
@@ -168,7 +168,7 @@ export default async function UrunPage({ params }: Props) {
             <div className="ed-section-inner">
               <div className="ed-section-head">
                 <div>
-                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
+                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber-text">
                     Blog
                   </span>
                   <h2 className="font-headline-lg text-headline-lg font-light text-on-surface">
@@ -197,7 +197,7 @@ export default async function UrunPage({ params }: Props) {
             <div className="ed-section-inner">
               <div className="ed-section-head">
                 <div>
-                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
+                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber-text">
                     Aynı Aileden
                   </span>
                   <h2 className="font-headline-lg text-headline-lg font-light text-on-surface">

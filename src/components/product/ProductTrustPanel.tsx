@@ -30,7 +30,7 @@ export default function ProductTrustPanel({
       className={`w-full border-t border-hairline-light bg-surface-container-low ed-section-y-sm ${className}`}
     >
       <div className="ed-section-inner">
-        <p className="mb-space-md font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
+        <p className="mb-space-md font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber-text">
           Satın almadan önce
         </p>
         <ul className="grid grid-cols-1 gap-px bg-hairline-light sm:grid-cols-2 lg:grid-cols-4">

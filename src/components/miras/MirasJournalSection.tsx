@@ -92,7 +92,7 @@ export default function MirasJournalSection() {
                   fontSize: '11px',
                   letterSpacing: '0.16em',
                   textTransform: 'uppercase',
-                  color: 'var(--color-honey-amber)',
+                  color: 'var(--color-honey-amber-text)',
                   margin: 0,
                 }}
               >
@@ -145,7 +145,7 @@ export default function MirasJournalSection() {
                       fontSize: '10px',
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: 'var(--color-honey-amber)',
+                      color: 'var(--color-honey-amber-text)',
                     }}
                   >
                     {post.category}

@@ -193,11 +193,11 @@ export default function ProductDetailClient({
             right: 0.625rem;
             z-index: 2;
             padding: 0.25rem 0.5rem;
-            font-family: var(--font-mono);
+            font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
             font-size: 10px;
             letter-spacing: 0.08em;
-            background: color-mix(in srgb, var(--color-charcoal-pure) 75%, transparent);
-            color: var(--color-surface-container-lowest);
+            background: #1c392d;
+            color: #fdfbf6;
           }
           .product-detail-root .pdc-gallery-thumbs {
             display: flex;
@@ -458,12 +458,9 @@ export default function ProductDetailClient({
                 ) : null}
               </div>
 
-              <div className="flex flex-col gap-space-xs">
-                <h1 className="font-headline-lg text-headline-lg leading-tight text-charcoal-pure">
-                  {product.name}
-                </h1>
-                <p className="font-body-sm text-body-sm text-on-surface-variant">{categoryName}</p>
-              </div>
+              <h1 className="font-headline-lg text-headline-lg leading-tight text-charcoal-pure">
+                {product.name}
+              </h1>
 
               <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">
                 <ProductPriceRow
@@ -537,7 +534,7 @@ export default function ProductDetailClient({
                           </span>
                           <span
                             className={`font-label-spec text-[10px] ${
-                              active ? 'text-honey-amber' : 'text-on-surface-variant'
+                              active ? 'text-on-primary' : 'text-on-surface-variant'
                             }`}
                           >
                             {vStock > 0

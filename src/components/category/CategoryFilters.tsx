@@ -44,7 +44,7 @@ export default function CategoryFilters({
 }: CategoryFiltersProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(true)
 
   const activeParent = categories.find(
     (c) => c.slug === activeCategorySlug || (c.children ?? []).some((ch) => ch.slug === activeCategorySlug)
@@ -69,6 +69,12 @@ export default function CategoryFilters({
 
   return (
     <div className="min-w-0">
+      <style>{`
+        .cat-chip-scroller {
+          scroll-padding-inline: 0.5rem;
+          mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 14px), transparent);
+        }
+      `}</style>
       <div className="flex items-stretch gap-1">
         <button
           type="button"
@@ -86,7 +92,7 @@ export default function CategoryFilters({
             if (node) requestAnimationFrame(refreshScrollHints)
           }}
           onScroll={refreshScrollHints}
-          className="scrollbar-none flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5"
+          className="cat-chip-scroller scrollbar-none flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5"
         >
           <Link
             href={allHref}

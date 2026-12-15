@@ -50,9 +50,9 @@ export default function CatalogFilterSortBar({
         }
         .catalog-toolbar__btn {
           display: inline-flex;
-          min-height: 2.5rem;
+          min-height: 2.75rem;
           width: auto;
-          min-width: 5.5rem;
+          min-width: 0;
           align-items: center;
           justify-content: center;
           gap: 0.375rem;
@@ -60,8 +60,9 @@ export default function CatalogFilterSortBar({
           font-family: var(--font-nav-caps);
           font-size: 0.6875rem;
           font-weight: 500;
-          letter-spacing: 0.12em;
+          letter-spacing: 0.08em;
           text-transform: uppercase;
+          white-space: nowrap;
           transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .catalog-toolbar__btn--filter {
@@ -122,6 +123,9 @@ export default function CatalogFilterSortBar({
           .catalog-toolbar__sort {
             width: 100%;
             max-width: none;
+            min-height: 2.75rem;
+            display: flex;
+            align-items: center;
           }
           .catalog-toolbar__btn {
             width: 100%;
@@ -144,6 +148,7 @@ export default function CatalogFilterSortBar({
         <button
           type="button"
           aria-pressed={filters.inStockOnly}
+          aria-label="Yalnızca stoktakiler"
           onClick={() =>
             onFiltersChange({
               ...filters,
@@ -152,16 +157,12 @@ export default function CatalogFilterSortBar({
           }
           className={`catalog-toolbar__btn catalog-toolbar__btn--stock ${filters.inStockOnly ? 'is-on' : ''}`}
         >
+          Stokta
           {filters.inStockOnly ? (
-            <>
-              Yalnızca stoktakiler
-              <span aria-hidden style={{ marginLeft: '0.25rem', opacity: 0.8 }}>
-                ×
-              </span>
-            </>
-          ) : (
-            'Yalnızca stoktakiler'
-          )}
+            <span aria-hidden style={{ marginLeft: '0.15rem', opacity: 0.8 }}>
+              ×
+            </span>
+          ) : null}
         </button>
       </div>
 

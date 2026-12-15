@@ -30,11 +30,11 @@ export default function Error({
         </p>
 
         {error.message ? (
-          <p className="mt-4 font-body-sm text-body-sm text-outline">{error.message}</p>
+          <p className="mt-4 font-body-sm text-body-sm text-on-surface-variant">{error.message}</p>
         ) : null}
 
         {error.digest ? (
-          <p className="mt-2 font-body-sm text-body-sm text-outline">Referans: {error.digest}</p>
+          <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">Referans: {error.digest}</p>
         ) : null}
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

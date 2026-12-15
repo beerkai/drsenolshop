@@ -38,7 +38,7 @@ export default function MesafeliSatisSozlesmesiPage() {
       <Eyebrow>Madde 2</Eyebrow>
       <H2>Konu</H2>
       <P>
-        İşbu Sözleşme&apos;nin konusu, Alıcı&apos;nın Satıcı&apos;ya ait <a href={co.website} style={{ color: 'var(--color-honey-amber)' }}>{co.website}</a>{' '}
+        İşbu Sözleşme&apos;nin konusu, Alıcı&apos;nın Satıcı&apos;ya ait <a href={co.website} style={{ color: 'var(--color-honey-amber-text)' }}>{co.website}</a>{' '}
         internet sitesinden elektronik ortamda siparişini yaptığı, aşağıda nitelikleri ve satış fiyatı belirtilen ürünün(lerin) satışı ve
         teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince
         tarafların hak ve yükümlülüklerinin saptanmasıdır.
@@ -70,7 +70,7 @@ export default function MesafeliSatisSozlesmesiPage() {
         Alıcı, sözleşme konusu ürünü kendisine veya gösterdiği adresteki kişi/kuruluşa teslim tarihinden itibaren{' '}
         <strong style={{ color: 'var(--color-on-surface)' }}>14 (on dört) gün</strong> içerisinde, Satıcı&apos;ya bildirmek şartıyla hiçbir hukuki ve cezai
         sorumluluk üstlenmeksizin ve hiçbir gerekçe göstermeksizin sözleşmeden cayma hakkına sahiptir. Cayma hakkı bildirimi yazılı olarak{' '}
-        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber)' }} lang="en">{co.email}</a> adresine yapılabilir.
+        <a href={`mailto:${co.email}`} style={{ color: 'var(--color-honey-amber-text)' }} lang="en">{co.email}</a> adresine yapılabilir.
       </P>
       <P>
         Cayma hakkının kullanılması halinde Satıcı, cayma bildiriminin kendisine ulaştığı tarihten itibaren 14 gün içinde tüm ödemeleri,

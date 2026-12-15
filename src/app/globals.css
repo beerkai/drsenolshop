@@ -117,7 +117,8 @@
   --editorial-header-stack: 6.875rem;
   --editorial-header-stack-mobile: 6.25rem;
   --header-h: var(--editorial-header-stack-mobile);
-  --editorial-mobile-nav-height: 4rem;
+  /* Alt sekme çubuğu yok; ürün yapışkan çubuğu kendi payını bırakır. */
+  --editorial-mobile-nav-height: 0px;
 
   /*
    * Tipografi — vitrin: DM Sans (gövde, spec, fiyat); display başlık Source Serif (brand-ui).
@@ -261,8 +262,8 @@
   color: var(--color-cream-muted);
 }
 .ed-price-badge {
-  color: var(--color-charcoal-pure);
-  background-color: var(--color-honey-amber);
+  color: var(--brand-color-discount-badge-text, #3d3428);
+  background-color: var(--brand-color-discount-badge-bg, #fffaf0);
 }
 
 /* Honey text: deeper amber on light surfaces (AA). Bright #D9A342 stays on fills, badges, and dark backgrounds. */
@@ -1194,16 +1195,16 @@ a {
    :focus-visible — yalnız klavye gezgini halkayı görür, fare tıklamada görünmez. */
 .auth-input:focus-visible,
 .ck-input:focus-visible {
-  border-color: #C9A961 !important;
+  border-color: #1c392d !important;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.18);
+  box-shadow: 0 0 0 3px rgb(28 57 45 / 0.18);
 }
 
 /* Auth ekranındaki yardımcı tuşlar (göster/gizle, link tuşları) için halka */
 .auth-input-toggle:focus-visible,
 .auth-link:focus-visible,
 .auth-submit:focus-visible {
-  outline: 2px solid #C9A961;
+  outline: 2px solid #1c392d;
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -1222,8 +1223,8 @@ a {
 }
 
 .ed-text-action:hover {
-  color: var(--color-honey-amber);
-  text-decoration-color: var(--color-honey-amber);
+  color: var(--color-honey-amber-text);
+  text-decoration-color: var(--color-honey-amber-text);
 }
 
 /* ── Yükleniyor iskeleti — PDF vitrin (yumuşak köşe, sıcak panel tonu) ── */

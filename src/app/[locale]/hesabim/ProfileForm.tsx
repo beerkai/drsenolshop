@@ -148,8 +148,8 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '13px 14px',
-  backgroundColor: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
+  backgroundColor: 'var(--color-surface-container-lowest)',
+  border: '1px solid var(--color-outline)',
   color: 'var(--color-on-surface)',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '14px',

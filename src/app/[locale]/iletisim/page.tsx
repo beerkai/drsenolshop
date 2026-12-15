@@ -68,7 +68,7 @@ export default function IletisimPage() {
             {SITE_WHATSAPP_DISPLAY}
           </a>
           <br />
-          <span style={{ fontSize: '12px', color: 'var(--color-outline)' }}>WhatsApp ile yazın</span>
+          <span style={{ fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>WhatsApp ile yazın</span>
         </InfoBox>
 
         <InfoBox title="E-posta">

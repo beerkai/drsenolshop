@@ -244,7 +244,7 @@ export default function ProductDetailMobile({
 
   return (
     <div
-      className="pdm-root brand-ui pb-[calc(var(--editorial-mobile-nav-height,0px)+0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
+      className="pdm-root brand-ui pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
       data-brand-preview="drsenol"
     >
       <style>{`
@@ -273,7 +273,7 @@ export default function ProductDetailMobile({
           position: fixed;
           left: 0;
           right: 0;
-          bottom: calc(var(--editorial-mobile-nav-height, 0px) + env(safe-area-inset-bottom, 0px));
+          bottom: env(safe-area-inset-bottom, 0px);
           z-index: 45;
           transform: translateY(110%);
           pointer-events: none;
@@ -304,29 +304,15 @@ export default function ProductDetailMobile({
         }
       `}</style>
 
-      <nav
-        className="mb-2 flex min-w-0 items-center gap-1.5 px-responsive font-body-sm text-body-sm text-on-surface-variant"
-        aria-label="Ürün konumu"
-      >
+      <nav className="mb-1 flex min-w-0 items-center px-responsive" aria-label="Ürün konumu">
         <Link
           href={backHref}
-          className="inline-flex shrink-0 items-center gap-1 text-on-surface"
+          className="inline-flex h-10 items-center gap-1.5 text-on-surface"
+          aria-label={`${categoryName} kategorisine dön`}
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-          <span className="sr-only">Geri</span>
+          <span className="font-body-sm text-body-sm">Geri</span>
         </Link>
-        <span aria-hidden className="shrink-0 text-on-surface-variant">
-          /
-        </span>
-        <Link href={backHref} className="max-w-[38%] shrink-0 truncate hover:text-on-surface">
-          {categoryName}
-        </Link>
-        <span aria-hidden className="shrink-0">
-          /
-        </span>
-        <span className="pdm-breadcrumb-name min-w-0 flex-1 font-medium text-on-surface">
-          {product.name}
-        </span>
       </nav>
 
       <div className="px-responsive flex flex-col gap-2.5 pb-3">
@@ -376,7 +362,7 @@ export default function ProductDetailMobile({
         ) : null}
 
         <div className="flex flex-col gap-1.5">
-          <p className="font-nav-caps text-editorial-caption uppercase tracking-[0.14em] text-accent">
+          <p className="font-nav-caps text-editorial-caption uppercase tracking-[0.14em] text-accent-eyebrow">
             <span className="mr-2 inline-block h-px w-5 align-middle bg-accent" aria-hidden />
             {provenanceEyebrow}
           </p>
@@ -385,19 +371,23 @@ export default function ProductDetailMobile({
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <ProductPriceRow
-            price={pricePayload}
-            size="card"
-            layout="productDetail"
-            unitPricePer100g={unitPer100}
-            showDiscountBadge={false}
-            isSetBundle={priceData?.isSetBundle}
-            separatePurchaseTotal={priceData?.separatePurchaseTotal}
-          />
-          <span className="font-editorial-caption text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">
-            KDV dahil
-          </span>
+        <div className="flex w-full flex-col gap-1">
+          <div className="flex items-start justify-between gap-3">
+            <ProductPriceRow
+              price={pricePayload}
+              size="card"
+              layout="stack"
+              showDiscountBadge={false}
+              isSetBundle={priceData?.isSetBundle}
+              separatePurchaseTotal={priceData?.separatePurchaseTotal}
+            />
+            <span className="shrink-0 pt-0.5 font-editorial-caption text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">
+              KDV dahil
+            </span>
+          </div>
+          {unitPer100 ? (
+            <p className="m-0 font-body-sm text-body-sm tabular-nums text-on-surface-variant">{unitPer100}</p>
+          ) : null}
         </div>
 
         {sizeOptions.length > 1 && selectedVariantId ? (

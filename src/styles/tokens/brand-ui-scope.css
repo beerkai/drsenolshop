@@ -157,16 +157,17 @@
   background-color: var(--brand-color-surface-hero-panel);
 }
 
-.brand-ui .bg-footer-brand {
+/* Footer sayfa kökünün dışında da durur; .brand-ui sarmalayıcısına bağlı değil. */
+.bg-footer-brand {
   background-color: var(--brand-color-footer-bg);
   color: var(--brand-color-footer-text);
 }
 
-.brand-ui .text-footer-muted {
+.bg-footer-brand .text-footer-muted {
   color: var(--brand-color-footer-muted);
 }
 
-.brand-ui .text-footer-accent {
+.bg-footer-brand .text-footer-accent {
   color: var(--brand-color-footer-accent);
 }
 

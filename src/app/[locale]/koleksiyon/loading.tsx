@@ -23,7 +23,7 @@ export default function KoleksiyonLoading() {
   return (
     <>
       <Header />
-      <main className="min-h-[70vh] bg-surface">
+      <main className="brand-ui min-h-[70vh] bg-surface">
         <div className="px-margin mx-auto max-w-[1440px] pb-16 pt-12">
           <div className="mb-10">
             <SkeletonBox width={120} height={12} style={{ marginBottom: '14px' }} />

@@ -6,7 +6,7 @@ export default function UrunLoading() {
   return (
     <>
       <Header />
-      <main>
+      <main className="brand-ui">
         {/* Breadcrumb */}
         <div className="border-b border-hairline-light bg-surface">
           <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '14px', paddingBottom: '14px' }}>

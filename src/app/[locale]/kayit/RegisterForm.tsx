@@ -150,7 +150,7 @@ export default function RegisterForm({ next }: { next: string }) {
         {!loading && <span style={{ fontFamily: 'var(--font-label-spec)', opacity: 0.7 }}>→</span>}
       </button>
 
-      <p style={{ fontSize: '11px', color: 'var(--color-outline)', lineHeight: 1.6, margin: '16px 0 0', textAlign: 'center' }}>
+      <p style={{ fontSize: '11px', color: 'var(--color-on-surface-variant)', lineHeight: 1.6, margin: '16px 0 0', textAlign: 'center' }}>
         Hesap oluşturarak{' '}
         <Link href="/uyelik-sozlesmesi" target="_blank" rel="noopener" className="auth-link" style={{ color: 'var(--color-on-surface-variant)', textDecoration: 'underline' }}>
           Üyelik Sözleşmesi
@@ -192,8 +192,8 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '13px 14px',
-  backgroundColor: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
+  backgroundColor: 'var(--color-surface-container-lowest)',
+  border: '1px solid var(--color-outline)',
   color: 'var(--color-on-surface)',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '14px',
@@ -222,7 +222,7 @@ const hintStyle: React.CSSProperties = {
   fontFamily: 'var(--font-label-spec)',
   fontSize: '10px',
   letterSpacing: '0.1em',
-  color: 'var(--color-outline)',
+  color: 'var(--color-on-surface-variant)',
   margin: '6px 0 0',
 }
 

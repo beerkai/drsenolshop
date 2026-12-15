@@ -20,7 +20,7 @@ export default function KategoriLoading() {
   return (
     <>
       <Header />
-      <main className="min-h-[70vh] bg-surface">
+      <main className="brand-ui min-h-[70vh] bg-surface">
         <section className="px-margin mx-auto max-w-[1200px] pb-10 pt-[clamp(3rem,8vw,6rem)] text-center">
           <SkeletonBox width={140} height={11} style={{ margin: '0 auto 20px' }} />
           <SkeletonBox

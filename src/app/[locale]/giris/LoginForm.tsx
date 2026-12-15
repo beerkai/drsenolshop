@@ -126,7 +126,7 @@ export default function LoginForm({ next }: { next: string }) {
 
       {resendSent && (
         <div role="status" style={infoBoxStyle}>
-          <span aria-hidden style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', flexShrink: 0, color: 'var(--color-honey-amber)' }}>✓</span>
+          <span aria-hidden style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', flexShrink: 0, color: 'var(--color-honey-amber-text)' }}>✓</span>
           <span><strong style={{ color: 'var(--color-on-surface)' }}>{email}</strong> adresine yeni onay linki gönderildi. Gelen kutunuzu kontrol edin.</span>
         </div>
       )}
@@ -170,8 +170,8 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '13px 14px',
-  backgroundColor: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
+  backgroundColor: 'var(--color-surface-container-lowest)',
+  border: '1px solid var(--color-outline)',
   color: 'var(--color-on-surface)',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '14px',
@@ -187,7 +187,7 @@ const togglePwStyle: React.CSSProperties = {
   transform: 'translateY(-50%)',
   background: 'transparent',
   border: 'none',
-  color: 'var(--color-on-surface-variant)',
+  color: 'var(--color-on-surface)',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '10px',
   letterSpacing: '0.15em',
@@ -212,8 +212,8 @@ const altBtnStyle: React.CSSProperties = {
   width: '100%',
   padding: '14px',
   backgroundColor: 'transparent',
-  border: '1px solid var(--color-honey-amber)',
-  color: 'var(--color-honey-amber)',
+  border: '1px solid var(--color-primary)',
+  color: 'var(--color-honey-amber-text)',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '12px',
   letterSpacing: '0.22em',
