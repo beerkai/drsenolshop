@@ -1,4 +1,7 @@
 import type { MirasJournalPost } from './types'
+import { GOLDYLIUM_EXIT_REDIRECT_PATH } from '@/lib/goldylium-storefront-exit'
+
+const goldyliumExitHref = GOLDYLIUM_EXIT_REDIRECT_PATH
 
 /** Yayındaki SEO blog yazıları (Aralık 2026) */
 export const SEO_BLOG_POSTS: MirasJournalPost[] = [
@@ -332,14 +335,14 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
     sections: [
       {
         paragraphs: [
-          'Yılbaşı hediyesinde ikisi bir arada düşünülür: sofraya giden bir lezzet ve kutuda kalacak bir koku. Dr. Şenol Shop\'ta bal ve Superblend ürünleri Saitabat hasadından, Goldylium çizgisi ise ayrı bir kozmetik koleksiyonu olarak [[Goldylium sayfasında|/goldylium]] sunulur. Bu rehber, birlikte paketleme fikirleri verir; parfümün kalıcılık veya "şifa" iddiası yapmaz.',
+          `Yılbaşı hediyesinde ikisi bir arada düşünülür: sofraya giden bir lezzet ve kutuda kalacak bir koku. Dr. Şenol Shop'ta bal ve Superblend ürünleri Saitabat hasadından gelir; Goldylium parfümleri ayrı bir marka sitesine taşınırken geçici olarak [[Signature koleksiyonu|${goldyliumExitHref}]] üzerinden yönlendirilir. Bu rehber, birlikte paketleme fikirleri verir; parfümün kalıcılık veya "şifa" iddiası yapmaz.`,
         ],
       },
       {
         heading: 'Koku ailesi nasıl seçilir?',
         paragraphs: [
-          'Hafif ve çiçeksi çizgiyi sevenlere narenciye veya floral notalar; daha sıcak amber-vanilya tarafını sevenlere oriental kokular önerilebilir. [[Sands of Fire erkek parfümü|/urun/sands-of-fire-erkek-parfumu-50-ml]] ürün sayfasındaki nota piramidine bakarak hediye alacağınız kişinin gündelik stiline uyup uymadığını kontrol edin.',
-          'Bilmiyorsanız küçük hacim veya discovery set tarzı seçenekler (stokta varsa) daha güvenlidir. Mağaza stoklarını [[Goldylium kataloğu|/goldylium]] üzerinden güncel olarak görürsünüz.',
+          `Hafif ve çiçeksi çizgiyi sevenlere narenciye veya floral notalar; daha sıcak amber-vanilya tarafını sevenlere oriental kokular önerilebilir. Nota piramidi örnekleri için geçici yönlendirme: [[Signature koleksiyonu|${goldyliumExitHref}]].`,
+          `Bilmiyorsanız küçük hacim veya discovery set tarzı seçenekler (stokta varsa) daha güvenlidir. Parfüm vitrini drsenol.shop'tan kaldırıldı; güncel yönlendirme [[Signature koleksiyonu|${goldyliumExitHref}]].`,
         ],
         image: {
           src: '/blog/goldylium-yilbasi-hediye-rehberi/inline-koku-ailesi-malzemeler_1600x1067.webp',
