@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import GoldyliumChrome from './GoldyliumChrome'
+import { goldyliumPhotoStyle } from '@/lib/goldylium-photo-tuning'
 import { GOLDYLIUM_PERFUME_PRODUCT_SLUGS } from '@/lib/goldylium-storefront-exit'
 
 const HERO = 'flame-petal-kadin-parfumu-50-ml'
@@ -13,8 +14,12 @@ export default function GoldyliumFramingPreview() {
           <p className="goldylium-hero__eyebrow">━━　ÖNİZLEME</p>
           <h1 className="goldylium-hero__title">Şişe çerçeveleme</h1>
         </article>
-        <div className="goldylium-hero__visual-wrap" data-testid="hero-framing">
-          <div className="goldylium-hero__visual block">
+        <div
+          className="goldylium-hero__visual-wrap"
+          data-testid="hero-framing"
+          style={goldyliumPhotoStyle(HERO, 'square')}
+        >
+          <div className="goldylium-hero__visual block gl-photo-layout-square">
             <Image
               src={`/thumbs/${HERO}/0.webp`}
               alt=""
@@ -30,7 +35,11 @@ export default function GoldyliumFramingPreview() {
       </section>
 
       <section style={{ padding: '2rem 1.5rem', maxWidth: '36rem', margin: '0 auto' }}>
-        <div className="goldylium-product__media" data-testid="product-framing">
+        <div
+          className="goldylium-product__media gl-photo-layout-square"
+          data-testid="product-framing"
+          style={goldyliumPhotoStyle(HERO, 'square')}
+        >
           <Image
             src={`/thumbs/${HERO}/0.webp`}
             alt=""
@@ -44,15 +53,15 @@ export default function GoldyliumFramingPreview() {
       <section className="goldylium-collection">
         <div className="goldylium-grid">
           {GOLDYLIUM_PERFUME_PRODUCT_SLUGS.map((slug) => (
-            <article key={slug} data-testid={`card-framing-${slug}`}>
+            <article
+              key={slug}
+              className="gl-photo-layout-card45"
+              data-testid={`card-framing-${slug}`}
+              data-perfume-slug={slug}
+              style={goldyliumPhotoStyle(slug, 'card45')}
+            >
               <div className={`relative overflow-hidden radius-brand-lg surface-card-sand aspect-[4/5]`}>
-                <Image
-                  src={`/thumbs/${slug}/0.webp`}
-                  alt=""
-                  fill
-                  sizes="280px"
-                  className="object-contain p-6"
-                />
+                <Image src={`/thumbs/${slug}/0.webp`} alt="" fill sizes="280px" />
               </div>
               <p style={{ fontSize: '11px', marginTop: '4px', color: '#305579' }}>{slug}</p>
             </article>

@@ -20,6 +20,7 @@ import { getProductFragranceFamily, perfumeDisplayName } from '@/lib/goldylium-p
 import Button from '@/components/brand-ui/Button'
 import QuantityStepper from '@/components/brand-ui/QuantityStepper'
 import TrustStrip from '@/components/brand-ui/TrustStrip'
+import { goldyliumPhotoStyle } from '@/lib/goldylium-photo-tuning'
 import './goldylium-product.css'
 
 export default function GoldyliumProductDetail({ product }: { product: ProductWithRelations }) {
@@ -58,7 +59,11 @@ export default function GoldyliumProductDetail({ product }: { product: ProductWi
 
   return (
     <div className="goldylium-product">
-      <div className="goldylium-product__media">
+      <div
+        className="goldylium-product__media gl-photo-layout-square"
+        data-perfume-slug={product.slug}
+        style={goldyliumPhotoStyle(product.slug, 'square')}
+      >
         <Image
           src={images[0] ?? getProductImage(product) ?? '/thumbs/flame-petal-kadin-parfumu-50-ml/0.webp'}
           alt={product.name}

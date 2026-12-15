@@ -11,6 +11,7 @@ import {
 } from '@/lib/goldylium-perfume-meta'
 import { getProductImage } from '@/types'
 import Button from '@/components/brand-ui/Button'
+import { goldyliumPhotoStyle } from '@/lib/goldylium-photo-tuning'
 import './goldylium-home.css'
 
 const HERO_SLUG = 'flame-petal-kadin-parfumu-50-ml'
@@ -67,10 +68,14 @@ export default async function GoldyliumHomePage() {
           ) : null}
         </article>
         {heroProduct && heroImage ? (
-          <div className="goldylium-hero__visual-wrap" data-hero-product={heroProduct.slug}>
+          <div
+            className="goldylium-hero__visual-wrap"
+            data-hero-product={heroProduct.slug}
+            style={goldyliumPhotoStyle(heroProduct.slug, 'square')}
+          >
             <Link
               href={`/urun/${heroProduct.slug}`}
-              className="goldylium-hero__visual block"
+              className="goldylium-hero__visual block gl-photo-layout-square"
               aria-label={`${heroName} ürün sayfası`}
             >
               <Image src={heroImage} alt="" fill sizes="(max-width: 768px) 100vw, 54vw" priority />

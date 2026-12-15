@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ProductCard from '@/components/ProductCard'
+import { goldyliumPhotoStyle } from '@/lib/goldylium-photo-tuning'
 import type { ProductWithRelations } from '@/types'
 import type { SortOption } from './SortDropdown'
 import { useProductLabels } from '@/lib/product-labels-context'
@@ -23,6 +24,8 @@ interface ProductGridProps {
   sortBy: SortOption
   isMobile?: boolean
   onTotalChange?: (total: number) => void
+  /** Goldylium parfüm koleksiyonu — şişe kadraj CSS değişkenleri */
+  goldyliumPerfumePhotos?: boolean
 }
 
 const PAGE_SIZE = 12
@@ -36,6 +39,7 @@ export default function ProductGrid({
   inStockOnly,
   sortBy,
   onTotalChange,
+  goldyliumPerfumePhotos = false,
 }: ProductGridProps) {
   const labels = useProductLabels()
   const [products, setProducts] = useState(initialProducts)
@@ -139,9 +143,21 @@ export default function ProductGrid({
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((product, i) => (
-            <ProductCard key={product.id} product={product} priority={i < 2} />
-          ))}
+          {products.map((product, i) => {
+            if (!goldyliumPerfumePhotos) {
+              return <ProductCard key={product.id} product={product} priority={i < 2} />
+            }
+            return (
+              <div
+                key={product.id}
+                className="gl-photo-layout-card34"
+                data-perfume-slug={product.slug}
+                style={goldyliumPhotoStyle(product.slug, 'card34')}
+              >
+                <ProductCard product={product} priority={i < 2} />
+              </div>
+            )
+          })}
         </div>
       )}
 

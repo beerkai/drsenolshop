@@ -17,6 +17,7 @@ import {
   type GoldyliumFragranceFamily,
 } from '@/lib/goldylium-perfume-meta'
 import BrandProductCard from '@/components/brand-ui/ProductCard'
+import { goldyliumPhotoStyle } from '@/lib/goldylium-photo-tuning'
 import { useCart } from '@/lib/cart-context'
 import './goldylium-home.css'
 
@@ -82,7 +83,12 @@ export default function GoldyliumHomeCollection({ products }: { products: Produc
           const familyLabel = getProductFragranceFamily(product)
           const slug = product.slug
           return (
-            <article key={product.id}>
+            <article
+              key={product.id}
+              className="gl-photo-layout-card45"
+              data-perfume-slug={slug}
+              style={goldyliumPhotoStyle(slug, 'card45')}
+            >
               <BrandProductCard
                 name={perfumeDisplayName(product)}
                 tasteNote={familyLabel}
