@@ -59,17 +59,39 @@
 
 .goldylium-cart-btn {
   justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   font-size: var(--brand-text-sm);
   color: var(--brand-color-on-surface);
   min-height: 2.75rem;
+  min-width: 2.75rem;
   padding: 0 0.65rem;
   border-radius: var(--brand-radius-pill);
   border: 1px solid var(--brand-color-outline);
   background: transparent;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
+}
+
+.goldylium-cart-btn__compact {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@media (max-width: 390px) {
+  .goldylium-cart-btn__full {
+    display: none;
+  }
+  .goldylium-cart-btn__compact {
+    display: inline-flex;
+  }
 }
 
 .goldylium-cart-btn:hover {
@@ -85,25 +107,32 @@
   }
 }
 
-/* Kart görselleri — beyaz PNG zemini karta kaynaştır */
+/* Kart görselleri — düz #FAFBF9 kap, ince altın kenar, gölge yok */
 .goldylium-chrome .surface-card-sage,
 .goldylium-chrome .surface-card-lavender,
 .goldylium-chrome .surface-card-sand,
-.goldylium-chrome .surface-card-honey {
-  background-color: #fafbf9;
-  box-shadow: none;
-  border: none;
+.goldylium-chrome .surface-card-honey,
+.goldylium-chrome article [class*='aspect-'] {
+  background-color: #fafbf9 !important;
+  box-shadow: none !important;
+  border: 1px solid #cfb17c;
+}
+
+.goldylium-chrome article [class*='aspect-'] > span {
+  background: #fafbf9 !important;
 }
 
 .goldylium-chrome article [class*='aspect-'] img {
   mix-blend-mode: multiply;
+  background-color: #fafbf9 !important;
   padding: 0.85rem 0.65rem 1.25rem !important;
-  filter: drop-shadow(0 10px 18px rgba(12, 32, 57, 0.08));
+  filter: none;
 }
 
 .goldylium-chrome article .shadow-brand-floating {
-  border: 1px solid var(--brand-color-outline);
-  background: #ffffff;
+  border: 1px solid #30557966;
+  background: #fafbf9;
+  box-shadow: none;
 }
 
 .goldylium-footer {
@@ -117,7 +146,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem 1.75rem;
-  border-top: 1px solid #cfb17c;
+  border-top: 1px solid #cfb17c !important;
   margin-top: clamp(2rem, 5vw, 4rem);
 }
 

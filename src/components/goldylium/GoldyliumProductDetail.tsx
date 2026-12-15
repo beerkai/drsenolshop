@@ -58,13 +58,13 @@ export default function GoldyliumProductDetail({ product }: { product: ProductWi
 
   return (
     <div className="goldylium-product">
-      <div className="goldylium-product__media surface-card-sand">
+      <div className="goldylium-product__media">
         <Image
           src={images[0] ?? getProductImage(product) ?? '/thumbs/flame-petal-kadin-parfumu-50-ml/0.webp'}
           alt={product.name}
           fill
           sizes="(max-width: 768px) 100vw, 480px"
-          className="object-contain p-8"
+          className="goldylium-product__media-img"
           priority
         />
       </div>

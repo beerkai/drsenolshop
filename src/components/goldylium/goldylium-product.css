@@ -11,14 +11,20 @@
   min-height: 20rem;
   border-radius: var(--brand-radius-xl);
   overflow: hidden;
-  background: linear-gradient(165deg, #fafbf9, #eaf0f5);
+  background: #eaf0f5;
+  border: 1px solid #cfb17c;
+  box-shadow: none;
 }
 
-.goldylium-product__media img {
+.goldylium-product__media > span {
+  background: #eaf0f5 !important;
+}
+
+.goldylium-product__media-img {
+  object-fit: contain;
+  padding: 8%;
+  background-color: #eaf0f5 !important;
   mix-blend-mode: multiply;
-  object-fit: contain !important;
-  padding: 6%;
-  filter: drop-shadow(0 20px 28px rgba(12, 32, 57, 0.12));
 }
 
 .goldylium-product__crumb {

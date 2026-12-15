@@ -44,24 +44,20 @@
   min-height: clamp(18rem, 37vw, 28rem);
   position: relative;
   overflow: hidden;
-  background: linear-gradient(165deg, #f4f7fa 0%, #eaf0f5 45%, #e2ebf2 100%);
+  background: #eaf0f5;
 }
 
-.goldylium-hero__visual::before {
-  content: '';
-  position: absolute;
-  inset: 12% 18% 18%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(207, 177, 124, 0.18), transparent 70%);
-  pointer-events: none;
+/* next/image span — img ile aynı düz zemin (multiply için) */
+.goldylium-hero__visual > span {
+  background: #eaf0f5 !important;
 }
 
 .goldylium-hero__visual img {
   object-fit: contain;
   object-position: center 58%;
   padding: 6% 10% 12%;
+  background-color: #eaf0f5 !important;
   mix-blend-mode: multiply;
-  filter: drop-shadow(0 28px 36px rgba(12, 32, 57, 0.14));
 }
 
 .goldylium-hero__caption {
@@ -75,7 +71,7 @@
 
 .goldylium-collection {
   padding: clamp(2.75rem, 6vw, 4.5rem) clamp(1.25rem, 6vw, 3rem);
-  border-top: 1px solid #cfb17c44;
+  border-top: none;
 }
 
 .goldylium-collection__eyebrow {

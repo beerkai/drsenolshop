@@ -1,5 +1,6 @@
 'use client'
 
+import { ShoppingBag } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
 
@@ -21,8 +22,17 @@ export default function GoldyliumHeader() {
           <Link href="/koleksiyon">Parfümler</Link>
           <Link href="/iletisim">İletişim</Link>
         </div>
-        <button type="button" className="goldylium-cart-btn" onClick={openCart}>
-          Sepet ({itemCount})
+        <button
+          type="button"
+          className="goldylium-cart-btn"
+          onClick={openCart}
+          aria-label={`Sepet, ${itemCount} ürün`}
+        >
+          <span className="goldylium-cart-btn__full">Sepet ({itemCount})</span>
+          <span className="goldylium-cart-btn__compact" aria-hidden>
+            <ShoppingBag strokeWidth={1.5} size={18} />
+            <span>{itemCount}</span>
+          </span>
         </button>
       </nav>
     </header>
