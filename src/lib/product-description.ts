@@ -47,7 +47,14 @@ export function productDescriptionParagraphs(htmlOrText: string): string[] {
   return [plain]
 }
 
-/** Kart / detay üstü kısa metin — short_desc bozuksa (Dr. Şenol eksik) long_desc paragrafına düş */
+/** Vitrin kartları (T8) — ürün detay ilk ekranda short_desc gösterilmez (canlı metinler uzun/iddaylı) */
+export function productDetailShortDesc(product: { short_desc: string | null }): string | null {
+  const short = product.short_desc?.trim() ?? ''
+  if (short.length < 2) return null
+  return stripHtml(short)
+}
+
+/** Kart / koleksiyon — short_desc bozuksa long_desc paragrafına düşer */
 export function productHeroBlurb(product: {
   short_desc: string | null
   description?: string | null

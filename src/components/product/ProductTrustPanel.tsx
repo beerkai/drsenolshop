@@ -13,14 +13,22 @@ interface Props {
   labReportUrl: string | null
   limitedBatchLabel: string | null
   originLocation: string | null
+  className?: string
 }
 
-export default function ProductTrustPanel({ labReportUrl, limitedBatchLabel, originLocation }: Props) {
+export default function ProductTrustPanel({
+  labReportUrl,
+  limitedBatchLabel,
+  originLocation,
+  className = '',
+}: Props) {
   const note = limitedBatchLabel?.trim() || null
   const origin = originLocation?.trim() || null
 
   return (
-    <section className="w-full border-t border-hairline-light bg-surface-container-low ed-section-y-sm">
+    <section
+      className={`w-full border-t border-hairline-light bg-surface-container-low ed-section-y-sm ${className}`}
+    >
       <div className="ed-section-inner">
         <p className="mb-space-md font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
           Satın almadan önce

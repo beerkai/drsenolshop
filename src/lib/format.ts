@@ -48,3 +48,14 @@ export function parseGramToken(token: string): number | null {
   const n = Math.round(Number(normalized))
   return Number.isFinite(n) && n > 0 ? n : null
 }
+
+/** Ürün detay — birim fiyat satırı (ör. 478,87 TL / 100 g) */
+export function formatPricePer100g(totalPrice: number, grams: number): string | null {
+  if (!(grams > 0) || !(totalPrice > 0)) return null
+  const per100 = (totalPrice / grams) * 100
+  const formatted = new Intl.NumberFormat('tr-TR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(per100)
+  return `${formatted} TL / 100 g`
+}

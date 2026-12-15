@@ -17,6 +17,7 @@ import { productLd, breadcrumbLd, toJsonLdScript } from '@/lib/jsonld'
 import { getApprovedReviews, getReviewStats } from '@/lib/reviews'
 import ProductReviews from '@/components/product/ProductReviews'
 import ProductTrustPanel from '@/components/product/ProductTrustPanel'
+import { getShippingConfigCached } from '@/lib/site-settings'
 import { withCanonical } from '@/lib/seo'
 import { blogPostsForProduct } from '@/lib/blog/product-mentions'
 import { Link } from '@/i18n/navigation'
@@ -62,12 +63,13 @@ export default async function UrunPage({ params }: Props) {
   const description = getProductDescription(product)
   const descriptionParagraphs = productDescriptionParagraphs(description)
 
-  const [related, reviews, stats] = await Promise.all([
+  const [related, reviews, stats, shippingConfig] = await Promise.all([
     product.category?.slug
       ? getProductsByCategory(product.category.slug, { limit: 4 })
       : Promise.resolve([]),
     getApprovedReviews(product.id, 20),
     getReviewStats(product.id),
+    getShippingConfigCached(),
   ])
   const relatedProducts = related.filter((p) => p.id !== product.id).slice(0, 3)
   const relatedPosts = blogPostsForProduct(product.slug)
@@ -101,9 +103,10 @@ export default async function UrunPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: toJsonLdScript([productSchema, breadcrumbLd(breadcrumbs)]) }}
       />
       <main className="min-h-screen w-full bg-surface">
-        <ProductDetailClient product={product} />
+        <ProductDetailClient product={product} shippingConfig={shippingConfig} />
 
         <ProductTrustPanel
+          className="hidden lg:block"
           labReportUrl={product.lab_report_url}
           limitedBatchLabel={product.limited_batch_label}
           originLocation={product.origin_location}

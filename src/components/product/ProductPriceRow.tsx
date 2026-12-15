@@ -17,6 +17,10 @@ interface ProductPriceRowProps {
   separatePurchaseTotal?: number | null
   /** Koyu kart zemini — fiyat kemik, eski fiyat soluk krem */
   tone?: 'light' | 'dark'
+  /** Gramajlı ürünlerde sağda birim fiyat */
+  unitPricePer100g?: string | null
+  /** Kart düzeni: fiyat satırı + birim fiyat aynı hizada */
+  layout?: 'stack' | 'productDetail'
 }
 
 export default function ProductPriceRow({
@@ -27,6 +31,8 @@ export default function ProductPriceRow({
   isSetBundle = false,
   separatePurchaseTotal = null,
   tone = 'light',
+  unitPricePer100g = null,
+  layout = 'stack',
 }: ProductPriceRowProps) {
   if (!price || price.current <= 0) {
     if (!placeholder) return null
@@ -57,29 +63,50 @@ export default function ProductPriceRow({
         ? price.original
         : null
 
+  const priceLine = (
+    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
+      {price.original && price.original > price.current ? (
+        <span className={originalClass}>{formatPrice(price.original)}</span>
+      ) : null}
+      <span className={currentClass}>{formatPrice(price.current)}</span>
+      {showDiscountBadge && isSetBundle && hasDiscount ? (
+        <span className={`${badgeClass} px-1.5 py-0.5`}>{`-%${price.discount}`}</span>
+      ) : null}
+      {showDiscountBadge && hasDiscount && !isSetBundle ? (
+        <span className={`${badgeClass} px-1.5 py-0.5`}>-%{price.discount}</span>
+      ) : null}
+    </div>
+  )
+
   return (
     <div className="flex flex-col gap-0.5" suppressHydrationWarning>
       {price.campaignLabel ? (
-        <span className={`ed-price${onDark ? ' ed-price--on-dark' : ''} font-label-spec text-[10px] uppercase tracking-[0.12em]`}>
+        <span
+          className={`ed-price${onDark ? ' ed-price--on-dark' : ''} font-label-spec text-[10px] uppercase tracking-[0.12em]`}
+        >
           {price.campaignLabel}
         </span>
       ) : null}
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
-        {price.original && price.original > price.current ? (
-          <span className={originalClass}>{formatPrice(price.original)}</span>
-        ) : null}
-        <span className={currentClass}>{formatPrice(price.current)}</span>
-        {showDiscountBadge && isSetBundle && hasDiscount ? (
-          <span className={`${badgeClass} px-1.5 py-0.5`}>{`-%${price.discount}`}</span>
-        ) : null}
-        {showDiscountBadge && hasDiscount && !isSetBundle ? (
-          <span className={`${badgeClass} px-1.5 py-0.5`}>
-            -%{price.discount}
-          </span>
-        ) : null}
-      </div>
+      {layout === 'productDetail' ? (
+        <div className="flex w-full items-end justify-between gap-3">
+          {priceLine}
+          {unitPricePer100g ? (
+            <span className="shrink-0 text-right font-body-sm text-body-sm text-on-surface-variant tabular-nums">
+              {unitPricePer100g}
+            </span>
+          ) : null}
+        </div>
+      ) : (
+        priceLine
+      )}
       {isSetBundle && separateTotal ? (
-        <span className={onDark ? 'ed-price-compare ed-price-compare--on-dark font-body-sm text-body-sm' : 'font-body-sm text-body-sm text-on-surface-variant'}>
+        <span
+          className={
+            onDark
+              ? 'ed-price-compare ed-price-compare--on-dark font-body-sm text-body-sm'
+              : 'font-body-sm text-body-sm text-on-surface-variant'
+          }
+        >
           Ayrı ayrı alsanız {formatPrice(separateTotal)}
         </span>
       ) : null}
