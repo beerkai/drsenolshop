@@ -14,9 +14,10 @@ export default function FavorilerClient() {
   const [loading, setLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
 
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
-  // localStorage'daki productId'lerden gerçek ürün bilgilerini çek
   useEffect(() => {
     if (!mounted) return
     if (items.length === 0) {
@@ -29,7 +30,6 @@ export default function FavorilerClient() {
     setLoading(true)
     ;(async () => {
       try {
-        // ID'leri tek tek değil, bulk olarak çekelim
         const res = await fetch('/api/products/by-ids', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -44,7 +44,7 @@ export default function FavorilerClient() {
         }
         setProducts(map)
       } catch {
-        // fallback: yine de görsel + isim localStorage'tan göster
+        /* localStorage yedek */
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -55,11 +55,10 @@ export default function FavorilerClient() {
     }
   }, [mounted, items])
 
-  // SSR'da items boş — hydration mismatch'i önlemek için mounted check
   if (!mounted) {
     return (
-      <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '64px', paddingBottom: '96px' }}>
-        <div style={{ height: '60vh' }} />
+      <div className="px-margin mx-auto max-w-[1200px] pb-24 pt-16">
+        <div className="h-[60vh]" />
       </div>
     )
   }
@@ -67,73 +66,53 @@ export default function FavorilerClient() {
   const isEmpty = items.length === 0
 
   return (
-    <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: 'clamp(48px, 8vw, 80px)', paddingBottom: 'clamp(60px, 10vw, 96px)' }}>
-      {/* Hero */}
-      <div style={{ textAlign: 'center', marginBottom: 'clamp(32px, 6vw, 56px)' }}>
-        <p className="font-label-spec" style={{ fontSize: 'clamp(10px, 2vw, 11px)', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 20px' }}>
+    <div className="px-margin mx-auto max-w-[1200px] pb-[clamp(60px,10vw,96px)] pt-[clamp(48px,8vw,80px)]">
+      <div className="mb-[clamp(32px,6vw,56px)] text-center">
+        <p className="mb-5 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber-text">
           Favorilerim
         </p>
-        <div style={{ width: '60px', height: '1px', backgroundColor: 'var(--color-charcoal-pure)', margin: '0 auto 32px' }} />
-        <h1 className="font-headline-lg" style={{ color: 'var(--color-on-surface)', fontSize: 'clamp(32px, 6vw, 56px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.015em', margin: 0 }}>
+        <div className="mx-auto mb-8 h-px w-[60px] bg-primary" />
+        <h1 className="font-headline-lg text-headline-lg font-medium tracking-[-0.015em] text-on-surface">
           {isEmpty ? (
-            <>Henüz <span style={{ fontStyle: 'italic', fontWeight: 300, color: 'var(--color-on-surface-variant)' }}>favori yok.</span></>
+            <>
+              Henüz{' '}
+              <span className="font-light italic text-on-surface-variant">favori yok.</span>
+            </>
           ) : (
             <>
               {items.length}{' '}
-              <span style={{ fontStyle: 'italic', fontWeight: 300, color: 'var(--color-on-surface-variant)' }}>
+              <span className="font-light italic text-on-surface-variant">
                 {items.length === 1 ? 'favori ürün.' : 'favori ürün.'}
               </span>
             </>
           )}
         </h1>
-        {!isEmpty && (
-          <p style={{ color: 'var(--color-on-surface-variant)', fontSize: 'clamp(14px, 2.5vw, 16px)', lineHeight: 1.7, marginTop: '20px', maxWidth: '440px', margin: '20px auto 0' }}>
+        {!isEmpty ? (
+          <p className="mx-auto mt-5 max-w-[440px] font-body-md text-body-md leading-relaxed text-on-surface-variant">
             Beğendiğin ürünler bu tarayıcıda kayıtlı. Hesap oluşturmadan da çalışır.
           </p>
-        )}
+        ) : null}
       </div>
 
       {isEmpty ? (
-        <div style={{ textAlign: 'center', padding: '48px 24px' }}>
-          <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '15px', lineHeight: 1.7, marginBottom: '32px', maxWidth: '420px', margin: '0 auto 32px' }}>
-            Ürün kartlarındaki <span style={{ color: 'var(--color-honey-amber)' }}>♡</span> ikonuna tıklayarak ürünleri favorilere ekleyebilirsin.
+        <div className="px-6 py-12 text-center">
+          <p className="mx-auto mb-8 max-w-[420px] font-body-md text-body-md leading-relaxed text-on-surface-variant">
+            Ürün kartlarındaki <span className="text-honey-amber-text">♡</span> ikonuna tıklayarak ürünleri
+            favorilere ekleyebilirsin.
             <br />
             Daha sonra buradan kolayca dönersin.
           </p>
           <Link
             href="/koleksiyon"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: 'clamp(14px, 3vw, 16px) clamp(22px, 5vw, 32px)',
-              backgroundColor: 'var(--color-charcoal-pure)',
-              color: 'var(--color-surface)',
-              fontFamily: 'var(--font-label-spec)',
-              fontSize: '11px',
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-              textDecoration: 'none',
-              minHeight: '44px',
-            }}
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-brand-pill bg-primary px-8 py-4 font-nav-caps text-nav-caps uppercase tracking-[0.18em] text-on-primary no-underline"
           >
             Koleksiyonu Keşfet →
           </Link>
         </div>
       ) : (
         <>
-          {/* Üst toolbar */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '20px',
-              flexWrap: 'wrap',
-              gap: '12px',
-            }}
-          >
-            <p className="font-label-spec" style={{ fontSize: '10px', letterSpacing: '0.15em', color: '#9B9285', textTransform: 'uppercase', margin: 0 }}>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 font-body-sm text-body-sm text-on-surface-variant">
               {items.length} ürün · tarayıcında saklanır
             </p>
             <button
@@ -141,37 +120,14 @@ export default function FavorilerClient() {
               onClick={() => {
                 if (confirm('Tüm favoriler temizlensin mi?')) dispatch({ type: 'CLEAR' })
               }}
-              style={{
-                background: 'transparent',
-                border: '1px solid var(--color-hairline-light)',
-                color: '#9B9285',
-                fontFamily: 'var(--font-label-spec)',
-                fontSize: '10px',
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
-                padding: '8px 14px',
-                cursor: 'pointer',
-              }}
+              className="rounded-brand-pill border border-outline bg-transparent px-3.5 py-2 font-nav-caps text-[10px] uppercase tracking-[0.14em] text-on-surface-variant"
             >
               Temizle
             </button>
           </div>
 
-          {/* Grid */}
-          <div
-            className="favoriler-grid"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-              gap: '1px',
-              background: 'var(--color-hairline-light)',
-              border: '1px solid var(--color-hairline-light)',
-            }}
-          >
+          <div className="favoriler-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
             <style>{`
-              @media (max-width: 640px) {
-                .favoriler-grid { grid-template-columns: repeat(2, 1fr) !important; }
-              }
               @media (max-width: 400px) {
                 .favoriler-grid { grid-template-columns: 1fr !important; }
               }
@@ -186,11 +142,7 @@ export default function FavorilerClient() {
                   key={item.productId}
                   slug={item.slug}
                   name={product?.name ?? item.name}
-                  image={
-                    product
-                      ? (getProductImage(product) ?? item.image)
-                      : item.image
-                  }
+                  image={product ? getProductImage(product) ?? item.image : item.image}
                   category={product?.category?.name ?? null}
                   priceText={priceData ? formatPrice(priceData.current) : null}
                   originalPriceText={priceData?.original ? formatPrice(priceData.original) : null}
@@ -232,28 +184,12 @@ function FavCard({
   onRemove: () => void
 }) {
   return (
-    <div style={{ background: 'var(--color-surface)', position: 'relative' }}>
-      {/* Üst sağ — kaldır */}
+    <div className="surface-card-honey relative overflow-hidden radius-brand-lg border border-outline">
       <button
         type="button"
         onClick={onRemove}
         aria-label="Favorilerden çıkar"
-        style={{
-          position: 'absolute',
-          top: '12px',
-          right: '12px',
-          zIndex: 3,
-          width: '32px',
-          height: '32px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'rgba(10,9,8,0.6)',
-          border: '1px solid var(--color-hairline-light)',
-          color: 'var(--color-honey-amber)',
-          cursor: 'pointer',
-          backdropFilter: 'blur(4px)',
-        }}
+        className="absolute right-3 top-3 z-[3] inline-flex h-8 w-8 items-center justify-center rounded-full border border-outline bg-primary/80 text-honey-amber backdrop-blur-sm"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -262,69 +198,55 @@ function FavCard({
 
       <Link
         href={`/urun/${slug}`}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          color: 'inherit',
-          textDecoration: 'none',
-          opacity: removed ? 0.5 : 1,
-        }}
+        className={`flex flex-col text-inherit no-underline ${removed ? 'opacity-50' : ''}`}
       >
-        {/* Görsel */}
-        <div style={{ position: 'relative', aspectRatio: '4 / 5', background: 'var(--color-surface-container-low)', overflow: 'hidden' }}>
+        <div className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
           {image ? (
             <Image
               src={getImageUrl(image)}
               alt={name}
               fill
               sizes="(max-width: 400px) 100vw, (max-width: 1024px) 50vw, 380px"
-              style={{ objectFit: 'cover' }}
+              className="object-cover"
             />
           ) : (
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <p style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-outline)', fontStyle: 'italic', fontSize: '14px', margin: 0 }}>
-                {name}
-              </p>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <p className="m-0 font-headline-sm text-headline-sm italic text-outline">{name}</p>
             </div>
           )}
-          {removed && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(10,9,8,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span className="font-label-spec" style={{ fontSize: '10px', letterSpacing: '0.25em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>
+          {removed ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-primary/70">
+              <span className="font-nav-caps text-[10px] uppercase tracking-[0.18em] text-on-primary">
                 Bulunamadı
               </span>
             </div>
-          )}
-          {!removed && !inStock && (
-            <span style={{ position: 'absolute', top: '14px', left: '14px', fontFamily: 'var(--font-label-spec)', fontSize: '9px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', background: 'rgba(10,9,8,0.85)', padding: '5px 9px', textTransform: 'uppercase', border: '1px solid var(--color-hairline-light)' }}>
+          ) : null}
+          {!removed && !inStock ? (
+            <span className="absolute left-3.5 top-3.5 rounded-brand-lg border border-outline bg-primary/90 px-2 py-1 font-nav-caps text-[9px] uppercase tracking-[0.16em] text-on-primary">
               Stokta Yok
             </span>
-          )}
+          ) : null}
         </div>
 
-        {/* İçerik */}
-        <div style={{ padding: '22px 22px 18px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
-          {category && (
-            <p className="font-label-spec" style={{ fontSize: '9px', letterSpacing: '0.25em', color: 'var(--color-outline)', textTransform: 'uppercase', margin: 0 }}>
-              {category}
-            </p>
-          )}
-          <h3 className="font-headline-lg" style={{ color: 'var(--color-on-surface)', fontSize: '20px', fontWeight: 500, lineHeight: 1.25, letterSpacing: '-0.005em', margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+        <div className="flex flex-col gap-2.5 p-5 pb-[18px]">
+          {category ? (
+            <p className="m-0 font-nav-caps text-[10px] uppercase tracking-[0.18em] text-outline">{category}</p>
+          ) : null}
+          <h3 className="line-clamp-2 font-headline-md text-headline-md font-medium leading-snug tracking-[-0.005em] text-on-surface">
             {name}
           </h3>
           {loading ? (
-            <p className="font-label-spec" style={{ color: 'var(--color-outline)', fontSize: '11px', letterSpacing: '0.15em' }}>
-              Yükleniyor…
-            </p>
+            <p className="font-body-sm text-body-sm text-outline">Yükleniyor…</p>
           ) : priceText ? (
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginTop: '4px' }}>
-              <span className="ed-price font-headline-lg" style={{ color: inStock ? 'var(--color-on-surface)' : 'var(--color-text-muted)', fontSize: '22px', fontWeight: 500 }}>
+            <div className="mt-1 flex items-baseline gap-2.5">
+              <span
+                className={`ed-price font-headline-md text-headline-md font-medium ${inStock ? 'text-on-surface' : 'text-on-surface-variant'}`}
+              >
                 {priceText}
               </span>
-              {originalPriceText && (
-                <span className="ed-price-compare font-label-spec" style={{ fontSize: '11px', textDecoration: 'line-through' }}>
-                  {originalPriceText}
-                </span>
-              )}
+              {originalPriceText ? (
+                <span className="ed-price-compare font-body-sm text-body-sm line-through">{originalPriceText}</span>
+              ) : null}
             </div>
           ) : null}
         </div>

@@ -13,7 +13,7 @@ export default function FavorilerPage() {
   return (
     <>
       <Header />
-      <main style={{ background: 'var(--color-surface)', minHeight: '70vh' }}>
+      <main className="brand-ui min-h-[70vh] bg-surface">
         <FavorilerClient />
       </main>
       <Footer />

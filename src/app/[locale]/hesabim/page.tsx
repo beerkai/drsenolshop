@@ -94,7 +94,7 @@ export default async function HesabimPage() {
   return (
     <>
       <Header />
-      <main style={{ background: 'var(--color-surface)', minHeight: '70vh' }}>
+      <main className="brand-ui min-h-[70vh] bg-surface">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"

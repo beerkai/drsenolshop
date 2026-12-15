@@ -42,7 +42,6 @@ export default function DeleteAccountSection() {
         setLoading(false)
         return
       }
-      // Başarılı — anasayfaya yönlendir
       router.push('/?account_deleted=1')
       router.refresh()
     } catch {
@@ -51,20 +50,32 @@ export default function DeleteAccountSection() {
     }
   }
 
+  const dangerBorder = 'color-mix(in srgb, var(--color-alert-soft) 45%, var(--color-outline))'
+  const dangerBg = 'color-mix(in srgb, var(--color-alert-soft) 8%, var(--color-surface-container-low))'
+
   if (!open) {
     return (
-      <div style={{ padding: 'clamp(20px, 4vw, 28px)', border: '1px solid rgba(209,123,106,0.25)', backgroundColor: 'rgba(209,123,106,0.04)' }}>
-        <h3 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '20px', fontWeight: 500, margin: '0 0 8px' }}>
+      <div
+        className="radius-brand-lg p-[clamp(20px,4vw,28px)]"
+        style={{ border: `1px solid ${dangerBorder}`, backgroundColor: dangerBg }}
+      >
+        <h3 className="font-headline-md text-headline-md font-medium text-on-surface">
           Hesabımı sil
         </h3>
-        <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '13px', lineHeight: 1.7, margin: '0 0 18px' }}>
-          Hesabınızı silmek geri alınamaz. Önceki siparişleriniz <strong>10 yıl boyunca</strong> yasal yükümlülük gereği
-          saklanır ancak kişisel bilgileriniz <strong>anonimleştirilir</strong>. Bülten aboneliğiniz iptal edilir.
+        <p className="mt-2 font-body-md text-body-md leading-relaxed text-on-surface-variant">
+          Hesabınızı silmek geri alınamaz. Önceki siparişleriniz <strong>10 yıl boyunca</strong> yasal yükümlülük
+          gereği saklanır ancak kişisel bilgileriniz <strong>anonimleştirilir</strong>. Bülten aboneliğiniz iptal
+          edilir.
         </p>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          style={dangerBtn}
+          className="auth-submit mt-[18px] inline-flex min-h-11 items-center rounded-brand-pill border px-[22px] py-3 font-nav-caps text-nav-caps uppercase tracking-[0.16em] transition-colors"
+          style={{
+            borderColor: 'var(--color-alert-soft)',
+            color: 'var(--color-alert-soft)',
+            backgroundColor: 'transparent',
+          }}
         >
           Hesabımı silme talebini başlat
         </button>
@@ -73,62 +84,77 @@ export default function DeleteAccountSection() {
   }
 
   return (
-    <div style={{ padding: 'clamp(20px, 4vw, 28px)', border: '1px solid var(--color-error)', backgroundColor: 'rgba(209,123,106,0.06)' }}>
-      <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.28em', color: 'var(--color-error)', textTransform: 'uppercase', margin: '0 0 12px' }}>
-        Son Onay
+    <div
+      role="dialog"
+      aria-labelledby="delete-account-title"
+      className="radius-brand-lg p-[clamp(20px,4vw,28px)]"
+      style={{ border: `1px solid ${dangerBorder}`, backgroundColor: dangerBg }}
+    >
+      <p
+        className="mb-3 font-nav-caps text-nav-caps uppercase tracking-[0.2em]"
+        style={{ color: 'var(--color-alert-soft)' }}
+      >
+        Son onay
       </p>
-      <h3 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '22px', fontWeight: 500, margin: '0 0 12px' }}>
+      <h3 id="delete-account-title" className="font-headline-md text-headline-md font-medium text-on-surface">
         Bu işlem geri alınamaz.
       </h3>
-      <p style={{ color: '#D4CFC2', fontSize: '13px', lineHeight: 1.7, margin: '0 0 20px' }}>
-        Devam etmek için <strong style={{ color: 'var(--color-on-surface)' }}>şifrenizi</strong> ve onay metnini girin.
+      <p className="mt-3 font-body-md text-body-md leading-relaxed text-on-surface-variant">
+        Devam etmek için <strong className="text-on-surface">şifrenizi</strong> ve onay metnini girin.
       </p>
 
-      <div style={{ marginBottom: '14px' }}>
-        <label style={labelStyle}>Şifreniz</label>
+      <div className="mb-3.5 mt-5">
+        <label className="mb-2 block font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface-variant">
+          Şifreniz
+        </label>
         <input
-          className="auth-input"
+          className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-3.5 py-3 font-body-md text-body-md text-on-surface outline-none"
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          style={inputStyle}
         />
       </div>
 
-      <div style={{ marginBottom: '14px' }}>
-        <label style={labelStyle}>
-          Onay için <code style={{ background: 'var(--color-hairline-light)', padding: '1px 6px', fontFamily: 'var(--font-label-spec)' }}>{CONFIRM_TEXT}</code> yazın
+      <div className="mb-3.5">
+        <label className="mb-2 block font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface-variant">
+          Onay için{' '}
+          <code className="rounded-brand-lg bg-surface-container-low px-1.5 py-0.5 font-body-sm text-body-sm text-on-surface">
+            {CONFIRM_TEXT}
+          </code>{' '}
+          yazın
         </label>
         <input
-          className="auth-input"
+          className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-3.5 py-3 font-body-md text-body-md text-on-surface outline-none"
           type="text"
           autoComplete="off"
           autoCapitalize="characters"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           placeholder={CONFIRM_TEXT}
-          style={inputStyle}
         />
       </div>
 
-      {error && (
-        <div role="alert" style={errBox}>
-          <span aria-hidden style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', flexShrink: 0 }}>✕</span>
-          <span>{error}</span>
+      {error ? (
+        <div
+          role="alert"
+          className="mb-3.5 rounded-brand-lg border px-3 py-2.5 font-body-md text-body-md text-on-surface"
+          style={{
+            borderColor: 'var(--color-alert-soft)',
+            backgroundColor: 'color-mix(in srgb, var(--color-alert-soft) 12%, var(--color-surface))',
+          }}
+        >
+          {error}
         </div>
-      )}
+      ) : null}
 
-      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={handleDelete}
           disabled={loading || !password || confirm !== CONFIRM_TEXT}
-          style={{
-            ...dangerBtn,
-            opacity: loading || !password || confirm !== CONFIRM_TEXT ? 0.5 : 1,
-            cursor: loading || !password || confirm !== CONFIRM_TEXT ? 'not-allowed' : 'pointer',
-          }}
+          className="auth-submit inline-flex min-h-11 items-center rounded-brand-pill px-[22px] py-3 font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-on-primary transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+          style={{ backgroundColor: 'var(--color-alert-soft)', border: '1px solid var(--color-alert-soft)' }}
         >
           {loading ? 'Siliniyor…' : 'Evet, hesabımı sil'}
         </button>
@@ -136,72 +162,11 @@ export default function DeleteAccountSection() {
           type="button"
           onClick={close}
           disabled={loading}
-          style={cancelBtn}
+          className="inline-flex min-h-11 items-center rounded-brand-pill border border-outline bg-transparent px-[22px] py-3 font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-on-surface-variant"
         >
           Vazgeç
         </button>
       </div>
     </div>
   )
-}
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '10px',
-  letterSpacing: '0.22em',
-  textTransform: 'uppercase',
-  color: 'var(--color-on-surface-variant)',
-  marginBottom: '8px',
-}
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '13px 14px',
-  backgroundColor: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
-  color: 'var(--color-on-surface)',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '14px',
-  outline: 'none',
-}
-
-const dangerBtn: React.CSSProperties = {
-  padding: '13px 22px',
-  backgroundColor: 'transparent',
-  border: '1px solid var(--color-error)',
-  color: 'var(--color-error)',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '11px',
-  letterSpacing: '0.22em',
-  textTransform: 'uppercase',
-  fontWeight: 500,
-  minHeight: '44px',
-  cursor: 'pointer',
-  transition: 'all 0.15s',
-}
-
-const cancelBtn: React.CSSProperties = {
-  padding: '13px 22px',
-  backgroundColor: 'transparent',
-  border: '1px solid rgba(244,240,232,0.25)',
-  color: 'var(--color-on-surface-variant)',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '11px',
-  letterSpacing: '0.22em',
-  textTransform: 'uppercase',
-  minHeight: '44px',
-  cursor: 'pointer',
-}
-
-const errBox: React.CSSProperties = {
-  padding: '10px 12px',
-  border: '1px solid var(--color-error)',
-  backgroundColor: 'rgba(209,123,106,0.1)',
-  color: 'var(--color-on-surface)',
-  fontSize: '13px',
-  marginBottom: '14px',
-  display: 'flex',
-  gap: '10px',
-  alignItems: 'flex-start',
 }

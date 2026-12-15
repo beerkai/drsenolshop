@@ -101,3 +101,17 @@
 .brand-ui .shadow-brand-floating {
   box-shadow: var(--brand-shadow-floating);
 }
+
+/* Auth / mağaza formları — PDF teması odak halkası (koyu orman yeşili) */
+.brand-ui .auth-input:focus-visible,
+.brand-ui .ck-input:focus-visible {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.brand-ui .auth-input-toggle:focus-visible,
+.brand-ui .auth-link:focus-visible,
+.brand-ui .auth-submit:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
