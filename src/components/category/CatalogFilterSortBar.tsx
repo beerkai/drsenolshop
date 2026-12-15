@@ -133,10 +133,24 @@ export default function CatalogFilterSortBar({
         <button
           type="button"
           aria-pressed={filters.inStockOnly}
-          onClick={() => onFiltersChange({ ...filters, inStockOnly: !filters.inStockOnly })}
+          onClick={() =>
+            onFiltersChange({
+              ...filters,
+              inStockOnly: filters.inStockOnly ? false : true,
+            })
+          }
           className={`catalog-toolbar__btn catalog-toolbar__btn--stock ${filters.inStockOnly ? 'is-on' : ''}`}
         >
-          {filters.inStockOnly ? 'Stokta ✓' : 'Stokta'}
+          {filters.inStockOnly ? (
+            <>
+              Yalnızca stoktakiler
+              <span aria-hidden style={{ marginLeft: '0.25rem', opacity: 0.8 }}>
+                ×
+              </span>
+            </>
+          ) : (
+            'Yalnızca stoktakiler'
+          )}
         </button>
       </div>
 

@@ -21,7 +21,7 @@ export const defaultHomeCuratedSettings: HomeCuratedSettings = {
     title: 'Signature Series',
     description: '',
     viewAllHref: '/kategori/signature',
-    viewAllLabel: 'View collection',
+    viewAllLabel: 'Koleksiyonu gör',
     categorySlug: 'signature',
     limit: 8,
     orderBy: 'popular',

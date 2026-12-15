@@ -48,7 +48,7 @@ export default async function KoleksiyonPage() {
           titleAccent="Koleksiyon"
           titleAccentLang="tr"
           description="Bilimin titizliği, doğanın saflığıyla buluşan tüm ürünlerimiz."
-          totalProducts={total}
+          totalProducts={totalAllProducts}
         />
         <Suspense fallback={<div className="min-h-[400px] bg-surface" aria-hidden />}>
           <CategoryPageClient
@@ -61,6 +61,7 @@ export default async function KoleksiyonPage() {
             initialSort={sortBy}
             excludeGoldyliumFromCatalog
             catalogScope="honey"
+            showStockFilterCountLine
           />
         </Suspense>
       </main>

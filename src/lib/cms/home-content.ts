@@ -123,6 +123,7 @@ function restoreEditorialImageDefaults(content: HomeContent): HomeContent {
       image: {
         ...content.hero.image,
         src: pickEditorialImageSrc(content.hero.image.src, d.hero.image.src),
+        alt: content.hero.image.alt?.trim() ? content.hero.image.alt : d.hero.image.alt,
       },
       ...(content.hero.imageMobile || d.hero.imageMobile
         ? {
@@ -132,6 +133,10 @@ function restoreEditorialImageDefaults(content: HomeContent): HomeContent {
                 content.hero.imageMobile?.src,
                 d.hero.imageMobile?.src ?? d.hero.image.src,
               ),
+              alt:
+                content.hero.imageMobile?.alt?.trim() ||
+                d.hero.imageMobile?.alt ||
+                d.hero.image.alt,
             },
           }
         : {}),
@@ -197,6 +202,16 @@ function asArray<T>(value: unknown, fallback: T[]): T[] {
 }
 
 const LEGACY_SCARCITY_NOTES = new Set(['Sınırlı Dolum', 'Limited Batch'])
+const LEGACY_SIGNATURE_VIEW_ALL_EN = new Set(['View collection', 'View Collection'])
+
+function sanitizeCuratedForTr(curated: HomeCuratedSettings): HomeCuratedSettings {
+  const viewAllLabel = curated.signature.viewAllLabel?.trim() ?? ''
+  if (!LEGACY_SIGNATURE_VIEW_ALL_EN.has(viewAllLabel)) return curated
+  return {
+    ...curated,
+    signature: { ...curated.signature, viewAllLabel: 'Koleksiyonu gör' },
+  }
+}
 
 /** Eski varsayılan "sınırlı dolum" her üründe kıtlık iddiasıydı. Gerçek not ürün alanındadır. */
 function sanitizeProductLabels(labels: ProductLabels): ProductLabels {
@@ -328,7 +343,10 @@ export const getHomeContent = cache(async function getHomeContent(): Promise<Hom
     getSiteSetting<Partial<HomeContent>>(HOME_CONTENT_KEY),
     getLocale(),
   ])
-  const merged = merge(stored)
+  let merged = merge(stored)
+  if (locale !== 'en') {
+    merged = { ...merged, curated: sanitizeCuratedForTr(merged.curated) }
+  }
   return locale === 'en' ? applyEnglishOverrides(merged) : merged
 })
 

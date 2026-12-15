@@ -16,7 +16,7 @@ import {
   findDefaultVariant,
   getProductImages,
   getProductStartingPrice,
-  getVariantLabel,
+  getVariantDisplayLabel,
   getVariantStock,
   variantSizeGrams,
 } from '@/types'
@@ -55,7 +55,8 @@ export default function ProductCard({
   const showcase = findDefaultVariant(product.variants ?? [])
   const showcaseGrams = showcase ? variantSizeGrams(showcase) : null
   const hasSizeChoice = (product.variants ?? []).filter((v) => v.is_active !== false).length > 1
-  const sizeLabel = hasSizeChoice && showcase && showcaseGrams ? getVariantLabel(showcase) : null
+  const sizeLabel =
+    hasSizeChoice && showcase && showcaseGrams ? getVariantDisplayLabel(showcase) : null
   const category = categoryOverride ?? product.category?.name ?? 'Koleksiyon'
   const inStock = isInStock(product)
   const showcaseStock = showcase ? getVariantStock(showcase) : (product.stock_quantity ?? 0)

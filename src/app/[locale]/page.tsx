@@ -11,6 +11,7 @@ import HomeGoldyliumCatalogTeaser from '@/components/editorial/HomeGoldyliumCata
 import InstagramCommunitySection from '@/components/editorial/InstagramCommunitySection'
 import HomeValuesTicker from '@/components/editorial/HomeValuesTicker'
 import { getHomeContent } from '@/lib/cms/home-content'
+import { withInformativeHeroAlts } from '@/lib/hero-image-alt'
 import { applyHomeHeroBannerSlots } from '@/lib/seasonal-banners'
 import { getInstagramFeedPosts } from '@/lib/instagram/feed'
 import { getHomeHtmlBlocks } from '@/lib/cms/home-html-blocks'
@@ -37,7 +38,7 @@ export default async function HomePage() {
     getInstagramFeedPosts(),
   ])
 
-  const heroWithBanners = applyHomeHeroBannerSlots(hero)
+  const heroWithBanners = withInformativeHeroAlts(applyHomeHeroBannerSlots(hero))
 
   return (
     <>
