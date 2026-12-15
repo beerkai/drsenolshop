@@ -4,10 +4,16 @@
 
 'use client'
 
-import { Link } from '@/i18n/navigation'
+import { useRef, useState } from 'react'
 import BrandProductCard from '@/components/brand-ui/ProductCard'
+import QuickAddVariantSheet from '@/components/category/QuickAddVariantSheet'
 import { getOptimizedImageUrl } from '@/lib/images'
 import { getProductCardMetaLine, getProductCardTone } from '@/lib/product-card-present'
+import {
+  inStockVariants,
+  needsVariantPickerBeforeQuickAdd,
+} from '@/lib/quick-add-variants'
+import { isLikelyEnglish } from '@/lib/text-lang'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
@@ -42,6 +48,8 @@ export default function ProductCard({
 }: ProductCardProps) {
   const labels = useProductLabels()
   const { dispatch, openCart } = useCart()
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const addLockRef = useRef(false)
 
   const images = getProductImages(product)
   const primary =
@@ -54,6 +62,8 @@ export default function ProductCard({
   const canQuickAdd = inStock && showcaseStock > 0
   const tone = getProductCardTone(product)
   const metaLine = getProductCardMetaLine(product, categoryOverride)
+  const variantPicker = needsVariantPickerBeforeQuickAdd(product)
+  const stockedVariants = inStockVariants(product)
 
   const hasDiscount =
     priceQuote &&
@@ -78,10 +88,13 @@ export default function ProductCard({
   const bundleTagline =
     bundleCopy.bundleTagline && !bundleCopy.savingsLine ? bundleCopy.bundleTagline : undefined
 
-  function handleAddToCart() {
-    if (!canQuickAdd || !showcase) return
-    const maxQty = customerOrderCap(showcaseStock)
-    const priceData = getVariantPrice(showcase, Date.now(), product.slug)
+  function addVariantToCart(variant = showcase) {
+    if (!variant || addLockRef.current) return
+    const stock = getVariantStock(variant)
+    if (stock <= 0) return
+    addLockRef.current = true
+    const maxQty = customerOrderCap(stock)
+    const priceData = getVariantPrice(variant, Date.now(), product.slug)
     const currentPrice = priceData.current
 
     dispatch({
@@ -89,21 +102,34 @@ export default function ProductCard({
       quantity: 1,
       item: {
         productId: product.id,
-        variantId: showcase.id,
+        variantId: variant.id,
         name: product.name,
         slug: product.slug,
         image: getProductImage(product),
         price: currentPrice,
-        variantLabel: getVariantLabel(showcase),
+        variantLabel: getVariantLabel(variant),
         maxQuantity: maxQty,
       },
     })
     openCart()
+    window.setTimeout(() => {
+      addLockRef.current = false
+    }, 400)
+  }
+
+  function handleQuickAddClick() {
+    if (!canQuickAdd) return
+    if (variantPicker) {
+      setPickerOpen(true)
+      return
+    }
+    addVariantToCart()
   }
 
   const card = (
     <BrandProductCard
       name={product.name}
+      nameLang={isLikelyEnglish(product.name) ? 'en' : 'tr'}
       metaLine={metaLine || undefined}
       price={price}
       compareAtPrice={compareAtPrice}
@@ -119,7 +145,9 @@ export default function ProductCard({
       canQuickAdd={canQuickAdd}
       imagePriority={priority}
       presentation={variant}
-      onAdd={handleAddToCart}
+      productHref={`/urun/${product.slug}`}
+      addButtonLabel={`${product.name} sepete ekle`}
+      onAdd={handleQuickAddClick}
     />
   )
 
@@ -131,14 +159,18 @@ export default function ProductCard({
     )
 
   return (
-    <Link
-      href={`/urun/${product.slug}`}
-      className={`brand-ui block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-        inStock ? '' : 'opacity-90'
-      }`}
-      aria-label={product.name}
-    >
+    <div className={`brand-ui min-w-0 ${inStock ? '' : 'opacity-90'}`}>
       {shell}
-    </Link>
+      <QuickAddVariantSheet
+        open={pickerOpen}
+        product={product}
+        variants={stockedVariants}
+        onClose={() => setPickerOpen(false)}
+        onConfirm={(v) => {
+          setPickerOpen(false)
+          addVariantToCart(v)
+        }}
+      />
+    </div>
   )
 }

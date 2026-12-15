@@ -26,6 +26,7 @@ import type { ShippingConfig } from '@/lib/site-settings'
 import { stockScarcityLabel } from '@/lib/campaign'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import { getOptimizedImageUrl } from '@/lib/images'
+import { getProductPageHeading } from '@/lib/product-page-heading'
 import {
   findDefaultVariant,
   getProductImage,
@@ -113,6 +114,10 @@ export default function ProductDetailClient({
 
   const categoryName = product.category?.name ?? 'Koleksiyon'
   const categorySlug = product.category?.slug ?? null
+  const pageHeading = useMemo(
+    () => getProductPageHeading(product, selectedVariant),
+    [product, selectedVariant]
+  )
   const provenanceEyebrow =
     product.origin_location?.trim().toUpperCase() || 'SAİTABAT / BURSA'
 
@@ -404,9 +409,19 @@ export default function ProductDetailClient({
                 ) : null}
               </div>
 
-              <h1 className="m-0 font-headline-lg text-headline-lg leading-tight text-primary lg:text-charcoal-pure">
-                {product.name}
-              </h1>
+              <div className="flex flex-col gap-1">
+                <h1
+                  lang={pageHeading.titleLang}
+                  className="m-0 font-headline-lg text-headline-lg leading-tight text-primary lg:text-charcoal-pure"
+                >
+                  {pageHeading.title}
+                </h1>
+                {pageHeading.subtitle ? (
+                  <p className="m-0 font-body-sm text-body-sm text-on-surface-variant">
+                    {pageHeading.subtitle}
+                  </p>
+                ) : null}
+              </div>
 
               <div className="hidden lg:flex lg:flex-col lg:gap-space-md">
               <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">

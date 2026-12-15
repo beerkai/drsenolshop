@@ -67,3 +67,17 @@ export function formatStockFilterVisibilityLine(catalogTotal: number, visibleCou
   const suffix = turkishAccusativeSuffixAfterNumber(visibleCount)
   return `${catalogTotal} üründen ${visibleCount}${suffix} gösteriliyor`
 }
+
+/** Stok özeti: "10 üründen 9'u stokta" */
+export function formatInStockSummaryLine(totalInScope: number, inStockCount: number): string {
+  if (totalInScope <= 0 || inStockCount >= totalInScope) {
+    return `${totalInScope} ürün`
+  }
+  const suffix = turkishAccusativeSuffixAfterNumber(inStockCount)
+  return `${totalInScope} üründen ${inStockCount}${suffix} stokta`
+}
+
+/** Filtre sonrası kısa sayım: "9 / 10 ürün" */
+export function formatFilteredProductFraction(visibleCount: number, totalInScope: number): string {
+  return `${visibleCount} / ${totalInScope} ürün`
+}

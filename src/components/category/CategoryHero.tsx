@@ -3,7 +3,6 @@
 // ═══════════════════════════════════════════════════════════════
 
 import ResponsiveBanner from '@/components/editorial/ResponsiveBanner'
-import { collectionHeroEyebrow } from '@/lib/saitabat-provenance'
 import { getCategoryBannerAsset } from '@/lib/seasonal-banners'
 
 interface CategoryHeroProps {
@@ -26,7 +25,7 @@ export default function CategoryHero({
   titleLang,
   description,
   totalProducts,
-  eyebrow = collectionHeroEyebrow(),
+  eyebrow,
   statusNote,
   categorySlug,
 }: CategoryHeroProps) {
@@ -95,7 +94,7 @@ function CategoryHeroCopy({
   titleLang?: 'tr' | 'en'
   description?: string
   totalProducts: number
-  eyebrow: string
+  eyebrow?: string
   statusNote?: string
   onBanner: boolean
 }) {
@@ -110,16 +109,18 @@ function CategoryHeroCopy({
       <div className="ed-section-inner w-full">
         <div className="flex flex-col justify-between gap-space-lg md:flex-row md:items-end">
           <div className="ed-min-w-0 flex max-w-2xl flex-col gap-space-sm">
-            <div className="flex items-center gap-2">
-              <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 bg-honey-amber" />
-              <p
-                className={`font-editorial-caption text-editorial-caption uppercase tracking-[0.2em] ${
-                  textOnDark ? 'text-surface-container-highest' : 'text-on-surface-variant'
-                }`}
-              >
-                {eyebrow}
-              </p>
-            </div>
+            {eyebrow ? (
+              <div className="flex items-center gap-2">
+                <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 bg-honey-amber" />
+                <p
+                  className={`font-editorial-caption text-editorial-caption uppercase tracking-[0.2em] ${
+                    textOnDark ? 'text-surface-container-highest' : 'text-on-surface-variant'
+                  }`}
+                >
+                  {eyebrow}
+                </p>
+              </div>
+            ) : null}
 
             <h1
               lang={titleLang}

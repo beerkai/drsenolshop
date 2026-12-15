@@ -1,20 +1,36 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from '@/i18n/navigation'
+import {
+  COOKIE_CONSENT_STORAGE_KEY,
+  writeCookieConsent,
+} from '@/lib/cookie-consent-storage'
 
 // ═══════════════════════════════════════════════════════════════
 // Çerez onay bandı — PDF palet (krem zemin, koyu yeşil CTA)
 // ═══════════════════════════════════════════════════════════════
 
-const STORAGE_KEY = 'cookie-consent'
+const FOCUSABLE =
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+
+function storefrontOverlayOpen(): boolean {
+  if (typeof document === 'undefined') return false
+  if (document.querySelector('[data-storefront-overlay="open"]')) return true
+  const host = document.querySelector('[data-brand-preview="drsenol"]')
+  if (!host) return false
+  return Boolean(host.querySelector(':scope > .fixed.inset-0'))
+}
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false)
+  const [overlayOpen, setOverlayOpen] = useState(false)
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     try {
-      const v = window.localStorage.getItem(STORAGE_KEY)
+      const v = window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)
       if (!v) setVisible(true)
     } catch {
       // localStorage erişimi kısıtlıysa sessizce göstermeyiz
@@ -23,27 +39,65 @@ export default function CookieConsent() {
 
   useEffect(() => {
     const root = document.documentElement
-    if (visible) root.dataset.cookieBanner = '1'
+    if (visible && !overlayOpen) root.dataset.cookieBanner = '1'
     else delete root.dataset.cookieBanner
     return () => {
       delete root.dataset.cookieBanner
     }
-  }, [visible])
+  }, [visible, overlayOpen])
+
+  useEffect(() => {
+    const syncOverlay = () => setOverlayOpen(storefrontOverlayOpen())
+    syncOverlay()
+    const obs = new MutationObserver(syncOverlay)
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true })
+    return () => obs.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!visible || overlayOpen) return
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const banner = bannerRef.current
+    if (!banner) return
+
+    const focusables = () =>
+      [...banner.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.hasAttribute('disabled'))
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const items = focusables()
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    window.addEventListener('keydown', onKey)
+    const acceptBtn = banner.querySelector<HTMLButtonElement>('.cookie-btn-primary')
+    acceptBtn?.focus()
+
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      triggerRef.current?.focus({ preventScroll: true })
+    }
+  }, [visible, overlayOpen])
 
   function accept() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, 'accepted')
-    } catch {}
+    writeCookieConsent('accepted')
     setVisible(false)
   }
   function reject() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, 'rejected')
-    } catch {}
+    writeCookieConsent('rejected')
     setVisible(false)
   }
 
-  if (!visible) return null
+  if (!visible || overlayOpen) return null
 
   return (
     <>
@@ -51,31 +105,31 @@ export default function CookieConsent() {
         .cookie-banner {
           position: fixed;
           z-index: 55;
-          right: 10px;
-          left: 10px;
-          bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+          right: max(8px, env(safe-area-inset-right, 0px));
+          left: max(8px, env(safe-area-inset-left, 0px));
+          bottom: calc(env(safe-area-inset-bottom, 0px) + max(8px, var(--cookie-banner-lift, 0px)));
           width: auto;
-          max-width: 400px;
+          max-width: min(400px, calc(100% - 16px));
           margin-left: auto;
           background: var(--color-surface);
           border: 1px solid var(--color-outline);
           border-radius: var(--brand-radius-lg, 0.75rem);
           box-shadow: var(--brand-shadow-md, 0 4px 12px rgb(0 0 0 / 0.06));
-          padding: 10px 12px;
+          padding: 8px 10px;
         }
         .cookie-kicker {
-          margin: 0 0 4px;
+          margin: 0 0 2px;
           font-family: var(--font-nav-caps);
-          font-size: 10px;
-          letter-spacing: 0.14em;
+          font-size: 9px;
+          letter-spacing: 0.12em;
           text-transform: uppercase;
           color: var(--color-honey-amber-text);
         }
         .cookie-copy {
           margin: 0;
           font-family: var(--font-body-sm);
-          font-size: 12px;
-          line-height: 1.4;
+          font-size: 11px;
+          line-height: 1.35;
           color: var(--color-on-surface-variant);
         }
         .cookie-copy a {
@@ -89,13 +143,13 @@ export default function CookieConsent() {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 6px;
-          margin-top: 8px;
+          margin-top: 6px;
         }
         .cookie-btn {
-          min-height: 34px;
-          padding: 6px 10px;
+          min-height: 2.75rem;
+          padding: 6px 8px;
           font-family: var(--font-nav-caps);
-          font-size: 10px;
+          font-size: 9px;
           letter-spacing: 0.1em;
           text-transform: uppercase;
           cursor: pointer;
@@ -127,11 +181,15 @@ export default function CookieConsent() {
           .cookie-banner {
             right: 24px;
             left: auto;
-            bottom: 24px;
+            bottom: calc(24px + var(--cookie-banner-lift, 0px));
             width: 340px;
             padding: 12px 14px;
           }
           .cookie-copy { font-size: 13px; }
+          .cookie-kicker { font-size: 10px; }
+        }
+        @media (max-width: 24.375rem) {
+          .cookie-copy { font-size: 10px; }
         }
         @media (prefers-reduced-motion: no-preference) {
           .cookie-banner { animation: cookie-in 0.22s ease; }
@@ -143,14 +201,16 @@ export default function CookieConsent() {
       `}</style>
 
       <div
+        ref={bannerRef}
         className="brand-ui cookie-banner"
-        role="region"
+        role="dialog"
+        aria-modal="false"
         aria-live="polite"
         aria-label="Çerez tercihi"
       >
         <p className="cookie-kicker">Çerez tercihi</p>
         <p className="cookie-copy">
-          Sitenin çalışması için zorunlu çerezler kullanıyoruz.{' '}
+          Zorunlu çerezler siteyi çalıştırır. İsteğe bağlı analiz yalnızca kabul ederseniz başlar.{' '}
           <Link href="/cerez-politikasi">Çerez politikası</Link>
           {' · '}
           <Link href="/gizlilik-politikasi">Gizlilik</Link>
