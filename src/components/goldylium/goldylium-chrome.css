@@ -116,15 +116,21 @@
   background-color: var(--gl-photo-bg) !important;
   box-shadow: none !important;
   border: 1px solid #cfb17c;
+  overflow: hidden !important;
 }
 
 .goldylium-chrome article [class*='aspect-'] > span {
   background: var(--gl-photo-bg) !important;
+  overflow: hidden !important;
 }
 
 .goldylium-chrome article [class*='aspect-'] img {
+  object-fit: cover !important;
+  object-position: center 58% !important;
   background-color: var(--gl-photo-bg) !important;
-  padding: 0.85rem 0.65rem 1.25rem !important;
+  padding: 0 !important;
+  transform: scale(1.72);
+  transform-origin: center 58%;
 }
 
 .goldylium-chrome article .shadow-brand-floating {

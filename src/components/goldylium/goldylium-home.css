@@ -46,18 +46,29 @@
   position: relative;
   overflow: hidden;
   background: var(--gl-photo-bg);
-  box-shadow: inset 0 0 0 1px #cfb17c66;
+  box-shadow: inset 0 0 0 1px #cfb17c;
 }
 
 .goldylium-hero__visual > span {
   background: var(--gl-photo-bg) !important;
+  overflow: hidden !important;
 }
 
 .goldylium-hero__visual img {
-  object-fit: contain;
+  object-fit: cover !important;
   object-position: center 58%;
-  padding: 6% 10% 12%;
+  padding: 0 !important;
   background-color: var(--gl-photo-bg) !important;
+  transform: scale(1.72);
+  transform-origin: center 58%;
+}
+
+@media (max-width: 48rem) {
+  .goldylium-hero__visual {
+    min-height: clamp(13.5rem, 36vw, 16.5rem);
+    margin-inline: clamp(1rem, 4vw, 1.25rem);
+    border-radius: var(--brand-radius-lg);
+  }
 }
 
 .goldylium-hero__caption {
@@ -127,9 +138,19 @@
   .goldylium-hero {
     flex-wrap: nowrap;
   }
-  .goldylium-hero__visual {
-    max-width: 54%;
+
+  .goldylium-hero__copy {
+    flex: 0 1 36rem;
   }
+
+  .goldylium-hero__visual {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    min-height: clamp(22rem, 32vw, 30rem);
+    margin-right: 0;
+  }
+
   .goldylium-grid {
     grid-template-columns: repeat(4, 1fr);
   }
