@@ -1,0 +1,80 @@
+.goldylium-product {
+  display: grid;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 6vw, 2.5rem);
+  max-width: var(--brand-container-max);
+  margin: 0 auto;
+}
+
+.goldylium-product__media {
+  position: relative;
+  min-height: 20rem;
+  border-radius: var(--brand-radius-xl);
+  overflow: hidden;
+}
+
+.goldylium-product__crumb {
+  font-size: var(--brand-text-sm);
+  color: var(--brand-color-on-surface-muted);
+}
+
+.goldylium-product__crumb a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.goldylium-product__title {
+  font-family: var(--brand-font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  margin: 0.5rem 0;
+  line-height: 1.1;
+}
+
+.goldylium-product__meta {
+  color: var(--brand-color-on-surface-muted);
+  font-size: var(--brand-text-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.goldylium-product__price {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1rem 0;
+}
+
+.goldylium-product__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.goldylium-product__variants button {
+  border-radius: var(--brand-radius-pill);
+  border: 1px solid var(--brand-color-outline);
+  padding: 0.4rem 0.85rem;
+  min-height: 2.75rem;
+  font-size: var(--brand-text-sm);
+}
+
+.goldylium-product__variants button[aria-pressed='true'] {
+  background: var(--brand-color-primary);
+  color: var(--brand-color-on-primary);
+  border-color: var(--brand-color-primary);
+}
+
+.goldylium-product__qty {
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 56rem) {
+  .goldylium-product {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .goldylium-product__panel {
+    position: sticky;
+    top: 1.5rem;
+  }
+}

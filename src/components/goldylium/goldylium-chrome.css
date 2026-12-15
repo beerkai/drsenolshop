@@ -1,0 +1,132 @@
+/* Goldylium vitrin — prototip paletine yakın, brand-ui token eşlemesi */
+.goldylium-chrome {
+  min-height: 100dvh;
+  background: var(--brand-color-background);
+  color: var(--brand-color-on-surface);
+  font-family: var(--brand-font-ui);
+}
+
+.goldylium-topbar {
+  background: var(--brand-color-announcement-bg);
+  color: var(--brand-color-announcement-text);
+  text-align: center;
+  padding: 0.625rem clamp(1rem, 4vw, 1.5rem);
+  font-size: var(--brand-text-sm);
+  letter-spacing: 0.04em;
+}
+
+.goldylium-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0 clamp(1rem, 6vw, 2rem);
+  border-bottom: 1px solid var(--brand-color-outline);
+  background: var(--brand-color-surface-elevated);
+}
+
+.goldylium-logo {
+  font-family: var(--brand-font-display);
+  font-size: clamp(1.35rem, 3vw, 1.65rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--brand-color-on-surface);
+}
+
+.goldylium-nav-links {
+  display: none;
+  align-items: center;
+  gap: 1.25rem;
+  font-size: var(--brand-text-sm);
+}
+
+.goldylium-nav-links a,
+.goldylium-nav-links button {
+  color: var(--brand-color-on-surface-muted);
+  transition: opacity 0.15s ease;
+}
+
+.goldylium-nav-links a:hover,
+.goldylium-nav-links button:hover {
+  opacity: 0.76;
+}
+
+.goldylium-cart-btn {
+  font-size: var(--brand-text-sm);
+  color: var(--brand-color-on-surface);
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .goldylium-nav {
+    min-height: 5rem;
+  }
+  .goldylium-nav-links {
+    display: flex;
+  }
+}
+
+.goldylium-subnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.35rem clamp(0.5rem, 4vw, 1.5rem);
+  border-bottom: 1px solid var(--brand-color-outline);
+  font-size: var(--brand-text-sm);
+  color: var(--brand-color-on-surface-muted);
+}
+
+.goldylium-subnav a,
+.goldylium-subnav button {
+  min-height: 2.75rem;
+  padding: 0 0.35rem;
+}
+
+.goldylium-footer {
+  background: var(--brand-color-primary);
+  color: var(--brand-color-on-primary);
+  text-align: center;
+  padding: 1.25rem clamp(1rem, 4vw, 1.5rem);
+  font-size: var(--brand-text-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.goldylium-footer a,
+.goldylium-footer button {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.goldylium-main {
+  flex: 1;
+}
+
+.goldylium-static {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 1.5rem);
+}
+
+.goldylium-static h1 {
+  font-family: var(--brand-font-display);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 400;
+  margin: 0 0 1rem;
+  line-height: 1.1;
+}
+
+.goldylium-static p {
+  line-height: 1.65;
+  color: var(--brand-color-on-surface-muted);
+}

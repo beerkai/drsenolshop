@@ -29,6 +29,7 @@ import {
 } from '@/lib/shipping-policy'
 import { normalizeLegacyCopy } from './legacy-copy'
 import { isGoldyliumStorefrontHref } from '@/lib/goldylium-storefront-exit'
+import { isDrSenolStorefront } from '@/lib/brand/storefront'
 
 export { defaultProductLabels, type ProductLabels } from './product-labels'
 
@@ -374,7 +375,7 @@ export const getHomeContent = cache(async function getHomeContent(): Promise<Hom
     merged = { ...merged, curated: sanitizeCuratedForTr(merged.curated) }
   }
   const localized = locale === 'en' ? applyEnglishOverrides(merged) : merged
-  return stripGoldyliumFromStorefrontNav(localized)
+  return isDrSenolStorefront() ? stripGoldyliumFromStorefrontNav(localized) : localized
 })
 
 /** Yalnızca ürün etiketlerini getirir (katalog sayfaları için hafif okuma) */

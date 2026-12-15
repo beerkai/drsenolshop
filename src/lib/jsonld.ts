@@ -15,10 +15,10 @@ import {
   isProductInStock,
 } from '@/types'
 import { getCampaignConfig, isCampaignActive } from './campaign'
+import { getBrand } from './brand/get-brand'
+import { getBrandConfig } from './brand/config'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
-
-const SITE_URL = getSiteUrl()
 
 function stripHtml(html: string | null | undefined): string {
   if (!html) return ''
@@ -35,15 +35,18 @@ function stripHtml(html: string | null | undefined): string {
 }
 
 export function organizationLd(): Record<string, unknown> {
+  const siteUrl = getSiteUrl()
   const co = getLegalCompany()
+  const goldylium = getBrand() === 'goldylium'
+  const brandName = goldylium ? getBrandConfig('goldylium').displayName : co.trade_name
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    '@id': `${SITE_URL}#organization`,
-    name: co.trade_name,
+    '@id': `${siteUrl}#organization`,
+    name: brandName,
     legalName: co.legal_name,
-    url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
+    url: siteUrl,
+    logo: `${siteUrl}/icon.svg`,
     email: co.email,
     ...(co.phone ? { telephone: co.phone } : {}),
     address: {
@@ -52,22 +55,23 @@ export function organizationLd(): Record<string, unknown> {
       addressLocality: 'Bursa',
       addressCountry: 'TR',
     },
-    sameAs: [
-      'https://instagram.com/drsenol.shop',
-      'https://youtube.com/@drsenol',
-    ],
+    sameAs: goldylium
+      ? []
+      : ['https://instagram.com/drsenol.shop', 'https://youtube.com/@drsenol'],
   }
 }
 
 export function websiteLd(): Record<string, unknown> {
+  const siteUrl = getSiteUrl()
+  const goldylium = getBrand() === 'goldylium'
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': `${SITE_URL}#website`,
-    url: SITE_URL,
-    name: 'Dr. Şenol — The Honey Scientist',
+    '@id': `${siteUrl}#website`,
+    url: siteUrl,
+    name: goldylium ? 'Goldylium' : 'Dr. Şenol — The Honey Scientist',
     inLanguage: 'tr-TR',
-    publisher: { '@id': `${SITE_URL}#organization` },
+    publisher: { '@id': `${siteUrl}#organization` },
   }
 }
 
@@ -80,14 +84,14 @@ function offerLd(
   const priceValidUntil = campaign ? campaign.endsAt.slice(0, 10) : undefined
   return {
     '@type': 'Offer',
-    url: `${SITE_URL}/urun/${product.slug}`,
+    url: `${getSiteUrl()}/urun/${product.slug}`,
     priceCurrency: 'TRY',
     price: current.toFixed(2),
     ...(priceValidUntil ? { priceValidUntil } : {}),
     availability: inStock
       ? 'https://schema.org/InStock'
       : 'https://schema.org/OutOfStock',
-    seller: { '@id': `${SITE_URL}#organization` },
+    seller: { '@id': `${getSiteUrl()}#organization` },
     itemCondition: 'https://schema.org/NewCondition',
   }
 }
@@ -97,7 +101,7 @@ export function productLd(product: ProductWithRelations): Record<string, unknown
   const description = stripHtml(getProductDescription(product) || product.short_desc)
   const price = getProductStartingPrice(product)
   const inStock = isProductInStock(product)
-  const url = `${SITE_URL}/urun/${product.slug}`
+  const url = `${getSiteUrl()}/urun/${product.slug}`
 
   const variantOffers = (product.variants ?? [])
     .filter((variant) => variant.is_active !== false)
@@ -148,7 +152,7 @@ export function breadcrumbLd(items: BreadcrumbItem[]): Record<string, unknown> {
       '@type': 'ListItem',
       position: i + 1,
       name: it.label,
-      ...(it.href ? { item: it.href.startsWith('http') ? it.href : `${SITE_URL}${it.href}` } : {}),
+      ...(it.href ? { item: it.href.startsWith('http') ? it.href : `${getSiteUrl()}${it.href}` } : {}),
     })),
   }
 }
@@ -161,9 +165,9 @@ export function blogPostingLd(input: {
   coverImage?: string
   articleSection?: string
 }): Record<string, unknown> {
-  const pageUrl = `${SITE_URL}/blog/${input.slug}`
+  const pageUrl = `${getSiteUrl()}/blog/${input.slug}`
   const image = input.coverImage
-    ? [input.coverImage.startsWith('http') ? input.coverImage : `${SITE_URL}${input.coverImage}`]
+    ? [input.coverImage.startsWith('http') ? input.coverImage : `${getSiteUrl()}${input.coverImage}`]
     : undefined
   return {
     '@context': 'https://schema.org',
@@ -172,12 +176,12 @@ export function blogPostingLd(input: {
     description: input.description.slice(0, 5000),
     datePublished: input.publishedAt,
     dateModified: input.publishedAt,
-    author: { '@type': 'Organization', name: 'Dr. Şenol', '@id': `${SITE_URL}#organization` },
+    author: { '@type': 'Organization', name: 'Dr. Şenol', '@id': `${getSiteUrl()}#organization` },
     publisher: {
       '@type': 'Organization',
       name: 'Dr. Şenol',
-      '@id': `${SITE_URL}#organization`,
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.svg` },
+      '@id': `${getSiteUrl()}#organization`,
+      logo: { '@type': 'ImageObject', url: `${getSiteUrl()}/icon.svg` },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
     inLanguage: 'tr-TR',

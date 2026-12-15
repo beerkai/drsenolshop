@@ -163,6 +163,7 @@ export default function CheckoutClient({
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const paymentsAvailable = paytrEnabled || bankTransferEnabled
 
   useEffect(() => {
     let cancelled = false
@@ -550,6 +551,23 @@ export default function CheckoutClient({
                 desc="Sipariş oluşturulduktan sonra banka bilgileri e-posta ile size iletilir. Ödemeniz onaylandıktan sonra kargoya verilir."
               />
             )}
+
+            {!paymentsAvailable && (
+              <p
+                role="status"
+                style={{
+                  padding: '14px 16px',
+                  border: '1px solid var(--color-hairline-light)',
+                  backgroundColor: 'var(--color-surface-container-low)',
+                  color: 'var(--color-on-surface)',
+                  fontSize: '14px',
+                  lineHeight: 1.55,
+                  margin: 0,
+                }}
+              >
+                Online ödeme yakında. Şu an sipariş oluşturma kapalıdır.
+              </p>
+            )}
           </section>
 
           {/* Mesafeli satış sözleşmesi onayı (tüketici hakkı bildirimi) */}
@@ -571,7 +589,7 @@ export default function CheckoutClient({
             </div>
           )}
 
-          <button type="submit" disabled={submitting}
+          <button type="submit" disabled={submitting || !paymentsAvailable}
             style={{
               width: '100%',
               padding: '20px',

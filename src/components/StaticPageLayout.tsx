@@ -10,6 +10,8 @@ import type { ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import GoldyliumChrome from '@/components/goldylium/GoldyliumChrome'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 import { breadcrumbLd, toJsonLdScript } from '@/lib/jsonld'
 
 export interface StaticBreadcrumbItem {
@@ -43,6 +45,24 @@ export default function StaticPageLayout({
   const crumbItems = breadcrumbs?.length
     ? [{ label: 'Anasayfa', href: '/' }, ...breadcrumbs]
     : null
+
+  if (isGoldyliumStorefront()) {
+    return (
+      <GoldyliumChrome showSubnav={false}>
+        <article className="brand-ui goldylium-static" data-brand-preview="goldylium">
+          <p style={{ fontSize: 'var(--brand-text-xs)', letterSpacing: '0.16em', color: '#80612f' }}>
+            {eyebrow}
+          </p>
+          <h1>
+            {title}
+            {titleAccent ? ` ${titleAccent}` : null}
+          </h1>
+          {intro ? <p>{intro}</p> : null}
+          {children}
+        </article>
+      </GoldyliumChrome>
+    )
+  }
 
   return (
     <>

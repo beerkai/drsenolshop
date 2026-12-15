@@ -6,8 +6,13 @@
 // ─ Domain değişirse sadece env değiştir
 // ═══════════════════════════════════════════════════════════════
 
+import { getBrand } from '@/lib/brand/get-brand'
+
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://drsenol.shop').replace(/\/$/, '')
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  if (explicit) return explicit.replace(/\/$/, '')
+  if (getBrand() === 'goldylium') return 'https://goldylium.com'
+  return 'https://drsenol.shop'
 }
 
 const DEFAULT_ADMIN_ORIGIN = 'https://lab.drsenol.shop'

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentCustomer } from '@/lib/customer-auth'
 import { getSupabaseServer } from '@/lib/supabase-server'
 import { getBrand } from '@/lib/brand'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 import { isPaytrConfigured } from '@/lib/paytr'
 import { getBankInfoCached } from '@/lib/site-settings'
 import type { Order } from '@/types'
@@ -55,6 +56,6 @@ export async function GET() {
   return NextResponse.json({
     prefill,
     paytrEnabled: isPaytrConfigured(getBrand()),
-    bankTransferEnabled: bankInfo.enabled,
+    bankTransferEnabled: isGoldyliumStorefront() ? false : bankInfo.enabled,
   })
 }

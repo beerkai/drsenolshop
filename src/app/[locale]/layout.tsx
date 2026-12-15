@@ -15,6 +15,9 @@ import { getSiteUrl } from '@/lib/site-url';
 import { routing } from '@/i18n/routing';
 import { getCampaignConfig, isCampaignActive } from '@/lib/campaign';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import { getBrand } from '@/lib/brand';
+import { isGoldyliumStorefront } from '@/lib/brand/storefront';
+import { goldyliumCormorant } from '@/lib/fonts/goldylium-fonts';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -63,6 +66,33 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const ogLocale = locale === 'en' ? 'en_US' : 'tr_TR';
+  const icons = {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  } as const;
+
+  if (isGoldyliumStorefront()) {
+    return withSocialSharing({
+      title: {
+        default: 'Goldylium — Parfüm seçkisi',
+        template: '%s · Goldylium',
+      },
+      description: 'Goldylium parfüm koleksiyonu — kadın, erkek ve unisex kokular.',
+      metadataBase: new URL(getSiteUrl()),
+      openGraph: {
+        type: 'website',
+        locale: ogLocale,
+        siteName: 'Goldylium',
+        images: defaultOgImages(),
+      },
+      icons,
+    });
+  }
+
   return withSocialSharing({
     title: {
       default: 'Dr. Şenol — The Honey Scientist',
@@ -73,17 +103,11 @@ export async function generateMetadata({
     metadataBase: new URL(getSiteUrl()),
     openGraph: {
       type: 'website',
-      locale: locale === 'en' ? 'en_US' : 'tr_TR',
+      locale: ogLocale,
       siteName: 'Dr. Şenol',
       images: defaultOgImages(),
     },
-    icons: {
-      icon: [
-        { url: '/icon.svg', type: 'image/svg+xml' },
-        { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
-      ],
-      apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
-    },
+    icons,
   });
 }
 
@@ -104,12 +128,21 @@ export default async function LocaleLayout({
   // Katalog etiketleri tema editöründen gelir; istek başına tek okuma (cache)
   const [{ productLabels }, messages] = await Promise.all([getHomeContent(), getMessages()]);
   const campaignEnd = getCampaignConfig().endsAt;
+  const brand = getBrand();
+  const fontVariables = [
+    inter.variable,
+    dmSans.variable,
+    jetbrainsMono.variable,
+    sourceSerif4.variable,
+    ...(brand === 'goldylium' ? [goldyliumCormorant.variable] : []),
+  ].join(' ');
 
   return (
     <html
       lang={locale}
+      data-brand={brand}
       data-campaign={isCampaignActive() ? '1' : undefined}
-      className={`${inter.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${sourceSerif4.variable}`}
+      className={fontVariables}
     >
       <body>
         <script

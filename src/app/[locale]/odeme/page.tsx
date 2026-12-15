@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import GoldyliumCheckoutPage from '@/components/goldylium/GoldyliumCheckoutPage'
 import CheckoutClient from './CheckoutClient'
 
 export const metadata: Metadata = {
@@ -13,6 +15,10 @@ export const revalidate = 3600
 export const dynamic = 'force-static'
 
 export default function OdemePage() {
+  if (isGoldyliumStorefront()) {
+    return <GoldyliumCheckoutPage />
+  }
+
   return (
     <>
       <Header />

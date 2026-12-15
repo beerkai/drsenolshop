@@ -20,6 +20,11 @@ import ProductTrustPanel from '@/components/product/ProductTrustPanel'
 import { withCanonical } from '@/lib/seo'
 import { blogPostsForProduct } from '@/lib/blog/product-mentions'
 import { Link } from '@/i18n/navigation'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import { isGoldyliumPerfumeProductSlug } from '@/lib/goldylium-storefront-exit'
+import { isGoldyliumCatalogSlug } from '@/lib/catalog-scope'
+import { getAllCategories } from '@/lib/categories'
+import GoldyliumProductPage from '@/components/goldylium/GoldyliumProductPage'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
@@ -58,6 +63,15 @@ export default async function UrunPage({ params }: Props) {
   const { slug } = await params
   const product = await getProductBySlug(slug)
   if (!product) notFound()
+
+  if (isGoldyliumStorefront()) {
+    const categories = await getAllCategories()
+    const inCatalog =
+      isGoldyliumPerfumeProductSlug(slug) ||
+      (product.category?.slug ? isGoldyliumCatalogSlug(categories, product.category.slug) : false)
+    if (!inCatalog) notFound()
+    return <GoldyliumProductPage product={product} />
+  }
 
   const description = getProductDescription(product)
   const descriptionParagraphs = productDescriptionParagraphs(description)

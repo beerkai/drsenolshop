@@ -12,6 +12,9 @@ import {
 } from '@/lib/catalog-scope'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import GoldyliumCollectionPage from '@/components/goldylium/GoldyliumCollectionPage'
+import { redirect } from 'next/navigation'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
@@ -49,10 +52,21 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     notFound()
   }
 
+  const allCategories = await getCategoryWithProductCount()
+  const inPerfumeEarly = isGoldyliumCatalogSlug(allCategories, slug)
+
+  if (isGoldyliumStorefront()) {
+    if (!inPerfumeEarly) notFound()
+    if (slug === GOLDYLIUM_CATALOG_ROOT_SLUG) {
+      return <GoldyliumCollectionPage />
+    }
+    // Alt kategori: mevcut kategori sayfası yerine koleksiyon + filtre (basit yönlendirme)
+    redirect(`/koleksiyon?category=${slug}`)
+  }
+
   const isEnglishCategory = !/[ğüşıöçĞÜŞİÖÇ]/.test(category.name)
 
-  const allCategories = await getCategoryWithProductCount()
-  const inPerfume = isGoldyliumCatalogSlug(allCategories, slug)
+  const inPerfume = inPerfumeEarly
   const isPerfumeRoot = slug === GOLDYLIUM_CATALOG_ROOT_SLUG
 
   const [{ products, total }, catalogTotal] = await Promise.all([
