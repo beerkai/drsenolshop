@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import AnalysisReportGrid from '@/components/analizler/AnalysisReportGrid'
+import PublishedAnalysisReports from '@/components/analizler/PublishedAnalysisReports'
+import { getLocale } from '@/lib/i18n/locale'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { getAnalysisReports } from '@/lib/analysis-reports'
 import { withCanonical } from '@/lib/seo'
@@ -12,7 +14,7 @@ export const metadata: Metadata = withCanonical('/analizler', {
 })
 
 export default async function AnalizlerPage() {
-  const slots = await getAnalysisReports()
+  const [slots, locale] = await Promise.all([getAnalysisReports(), getLocale()])
   const visible = slots.filter((slot) => slot.published && slot.pdfPath)
 
   return (
@@ -23,7 +25,8 @@ export default async function AnalizlerPage() {
       intro="Yayımladığımız analiz belgeleri burada."
       breadcrumbs={[{ label: 'Analizler' }]}
     >
-      <AnalysisReportGrid slots={visible} />
+      <PublishedAnalysisReports locale={locale} />
+      {visible.length > 0 ? <AnalysisReportGrid slots={visible} /> : null}
     </StaticPageLayout>
   )
 }
