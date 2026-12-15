@@ -13,7 +13,7 @@ export const dynamic = 'force-static'
 
 export const metadata = withCanonical('/koleksiyon', {
   title: 'Koleksiyon',
-  description: 'Ham bal, Superblend karışımları ve Goldylium: tüm ürünler.',
+  description: 'Ham bal ve Superblend karışımları: tüm ürünler.',
 })
 
 export default async function KoleksiyonPage() {

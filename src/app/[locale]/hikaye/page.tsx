@@ -66,8 +66,7 @@ export default function HikayemizPage() {
       <H2>Bal, apiterapi, bakım</H2>
       <P>
         Ürünlerimiz Saitabat&apos;ın mevsimlik hasatlarından gelir: karakovan çam, ham kestane ve
-        ıhlamur, yaban çiçeği ve lavanta. Aynı flora, propolis, polen ve arı sütü hatlarını;
-        Goldylium Apithérapie bakım koleksiyonunu da besler.
+        ıhlamur, yaban çiçeği ve lavanta. Aynı flora, propolis, polen ve arı sütü hatlarını kapsar.
       </P>
       <P>
         Coğrafyanın kendisi için{' '}
