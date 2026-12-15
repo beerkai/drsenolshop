@@ -1,24 +1,26 @@
 // ═══════════════════════════════════════════════════════════════
-// Ürün kartı — Editorial Minimal (Stitch koleksiyon lookbook)
+// Ürün kartı — brand-ui sunumu + sepet / ürün linki
 // ═══════════════════════════════════════════════════════════════
 
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
+import BrandProductCard from '@/components/brand-ui/ProductCard'
 import { getOptimizedImageUrl } from '@/lib/images'
-import type { ProductWithRelations } from '@/types'
+import { getProductCardTone, getProductTasteNote } from '@/lib/product-card-present'
+import { customerOrderCap, useCart } from '@/lib/cart-context'
 import { useProductLabels } from '@/lib/product-labels-context'
-import ProductPriceRow from '@/components/product/ProductPriceRow'
-import { stockScarcityLabel } from '@/lib/campaign'
+import type { ProductWithRelations } from '@/types'
 import {
   findDefaultVariant,
+  formatPrice,
+  getProductImage,
   getProductImages,
   getProductStartingPrice,
   getVariantDisplayLabel,
+  getVariantLabel,
+  getVariantPrice,
   getVariantStock,
-  variantSizeGrams,
 } from '@/types'
 
 interface ProductCardProps {
@@ -39,152 +41,102 @@ function isInStock(product: ProductWithRelations): boolean {
 
 export default function ProductCard({
   product,
-  categoryOverride,
-  specLabel,
-  footnote,
   priority = false,
   variant = 'light',
 }: ProductCardProps) {
   const labels = useProductLabels()
+  const { dispatch, openCart } = useCart()
+
   const images = getProductImages(product)
-  const primary = images[0] ? getOptimizedImageUrl(images[0]) : null
-  const secondary = images[1] ? getOptimizedImageUrl(images[1]) : null
-  // İkinci kare yalnızca masaüstü hover'da. Mobil ilk yüklemede inmez.
-  const [showSecondary, setShowSecondary] = useState(false)
-  const price = getProductStartingPrice(product)
+  const primary =
+    (images[0] ? getOptimizedImageUrl(images[0]) : null) ??
+    (getProductImage(product) ? getOptimizedImageUrl(getProductImage(product)) : null)
+  const priceQuote = getProductStartingPrice(product)
   const showcase = findDefaultVariant(product.variants ?? [])
-  const showcaseGrams = showcase ? variantSizeGrams(showcase) : null
-  const hasSizeChoice = (product.variants ?? []).filter((v) => v.is_active !== false).length > 1
-  const sizeLabel =
-    hasSizeChoice && showcase && showcaseGrams ? getVariantDisplayLabel(showcase) : null
-  const category = categoryOverride ?? product.category?.name ?? 'Koleksiyon'
+  const sizeLabel = showcase ? getVariantDisplayLabel(showcase) : ''
+  const tasteNote = getProductTasteNote(product)
   const inStock = isInStock(product)
-  const showcaseStock = showcase ? getVariantStock(showcase) : (product.stock_quantity ?? 0)
-  const scarcity =
-    showcaseStock > 0 ? stockScarcityLabel(showcaseStock, product.low_stock_threshold) : null
-  const limitedNote = product.limited_batch_label?.trim() || null
-  const isDark = variant === 'dark'
+  const tone = getProductCardTone(product)
 
-  const shellClass = isDark
-    ? 'group relative flex flex-col border border-hairline-subtle/30 bg-charcoal-pure text-surface-container-lowest'
-    : 'group relative flex flex-col border border-hairline-light bg-surface-container-lowest'
+  const hasDiscount =
+    priceQuote &&
+    priceQuote.original !== null &&
+    priceQuote.original > priceQuote.current &&
+    priceQuote.discount > 0
 
-  const imageBg = isDark ? 'bg-primary-container' : 'bg-surface-container-low'
-  const categoryClass = isDark
-    ? 'mb-1 flex items-center justify-between gap-space-sm font-editorial-caption text-editorial-caption uppercase text-honey-amber'
-    : 'mb-1 flex items-center justify-between gap-space-sm font-editorial-caption text-editorial-caption uppercase text-on-surface-variant'
-  const titleClass = isDark
-    ? 'font-body-md text-body-md font-normal leading-snug text-surface-container-lowest'
-    : 'font-body-md text-body-md font-normal leading-snug text-on-surface'
+  const discountLabel = hasDiscount ? `-%${priceQuote.discount}` : undefined
+  const price =
+    priceQuote && priceQuote.current > 0
+      ? formatPrice(priceQuote.current)
+      : labels.variantPricePlaceholder
+  const compareAtPrice =
+    priceQuote?.original && priceQuote.original > priceQuote.current
+      ? formatPrice(priceQuote.original)
+      : undefined
+
+  function handleAddToCart() {
+    if (!inStock) return
+    const selectedVariant = showcase
+    const stock = selectedVariant ? getVariantStock(selectedVariant) : (product.stock_quantity ?? 0)
+    const maxQty = stock > 0 ? customerOrderCap(stock) : 1
+    const priceData = selectedVariant
+      ? getVariantPrice(selectedVariant, Date.now(), product.slug)
+      : null
+    const currentPrice =
+      priceData?.current ??
+      (product.base_price && product.base_price > 0 ? product.base_price : 0)
+
+    dispatch({
+      type: 'ADD',
+      quantity: 1,
+      item: {
+        productId: product.id,
+        variantId: selectedVariant?.id ?? null,
+        name: product.name,
+        slug: product.slug,
+        image: getProductImage(product),
+        price: currentPrice,
+        variantLabel: selectedVariant ? getVariantLabel(selectedVariant) : null,
+        maxQuantity: maxQty,
+      },
+    })
+    openCart()
+  }
+
+  const card = (
+    <BrandProductCard
+      name={product.name}
+      tasteNote={tasteNote}
+      sizeLabel={sizeLabel}
+      price={price}
+      compareAtPrice={compareAtPrice}
+      discountLabel={discountLabel}
+      imageSrc={primary ?? '/icon.svg'}
+      imageAlt={product.name}
+      tone={tone}
+      inStock={inStock}
+      imagePriority={priority}
+      presentation={variant}
+      onAdd={handleAddToCart}
+    />
+  )
+
+  const shell =
+    variant === 'dark' ? (
+      <div className="radius-brand-lg bg-charcoal-pure p-3">{card}</div>
+    ) : (
+      card
+    )
 
   return (
-    <article
-      className={shellClass}
-      onMouseEnter={() => {
-        if (secondary) setShowSecondary(true)
-      }}
+    <Link
+      href={`/urun/${product.slug}`}
+      className={`brand-ui block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        inStock ? '' : 'opacity-80'
+      }`}
+      aria-label={product.name}
     >
-      <Link href={`/urun/${product.slug}`} className="flex flex-1 flex-col">
-        <div className={`relative aspect-[3/4] w-full shrink-0 overflow-hidden ${imageBg}`}>
-          {primary ? (
-            <Image
-              src={primary}
-              alt={product.name}
-              fill
-              priority={priority}
-              sizes="(max-width: 48rem) 50vw, (max-width: 64rem) 33vw, 25vw"
-              className={
-                secondary
-                  ? `object-cover transition-opacity duration-500 ease-out group-hover:opacity-0 ${isDark ? 'opacity-90' : ''}`
-                  : `object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] ${isDark ? 'opacity-90' : ''}`
-              }
-            />
-          ) : null}
-
-          {secondary && showSecondary ? (
-            <Image
-              src={secondary}
-              alt=""
-              aria-hidden
-              fill
-              sizes="(max-width: 48rem) 50vw, (max-width: 64rem) 33vw, 25vw"
-              className="object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
-            />
-          ) : null}
-
-          {product.badge ? (
-            <span
-              className={
-                isDark
-                  ? 'absolute left-2.5 top-2.5 bg-honey-amber px-2 py-0.5 font-nav-caps text-[9px] font-semibold uppercase tracking-widest text-charcoal-pure'
-                  : 'absolute left-2.5 top-2.5 bg-charcoal-pure/85 px-2 py-0.5 font-label-spec text-[10px] uppercase tracking-[0.08em] text-surface'
-              }
-            >
-              {product.badge}
-            </span>
-          ) : null}
-
-          {!inStock ? (
-            <span className="absolute right-2.5 top-2.5 border border-hairline-light bg-surface-container-lowest/90 px-1.5 py-0.5 font-label-spec text-[10px] uppercase tracking-wider text-on-surface">
-              {labels.outOfStock}
-            </span>
-          ) : secondary ? (
-            <span className="absolute right-2.5 top-2.5 bg-surface/90 px-1.5 py-0.5 font-label-spec text-[10px] uppercase tracking-widest text-charcoal-pure opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-              1/2
-            </span>
-          ) : null}
-        </div>
-
-        <div className={`flex flex-1 flex-col justify-between p-3.5 ${isDark ? 'bg-charcoal-pure' : ''}`}>
-          <div className="ed-min-w-0">
-            <div className={categoryClass}>
-              <span className="ed-caption-truncate">{category}</span>
-              {specLabel ? (
-                <span className="shrink-0 font-label-spec text-label-spec text-honey-amber">{specLabel}</span>
-              ) : null}
-            </div>
-            <h3 className={titleClass}>{product.name}</h3>
-            {limitedNote ? (
-              <p className="mt-1 font-editorial-caption text-[11px] leading-snug text-honey-amber">{limitedNote}</p>
-            ) : null}
-            {scarcity ? (
-              <p className="mt-1 font-label-spec text-[10px] uppercase tracking-[0.08em] text-on-surface-variant">
-                {scarcity}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="mt-2 flex items-baseline justify-between gap-space-sm pt-3">
-            <div className="ed-min-w-0">
-              {sizeLabel ? (
-                <p
-                  className={`mb-0.5 font-label-spec text-[10px] uppercase tracking-[0.08em] ${
-                    isDark ? 'text-honey-amber' : 'text-on-surface-variant'
-                  }`}
-                >
-                  {sizeLabel}
-                </p>
-              ) : null}
-              <ProductPriceRow
-                price={price}
-                placeholder={labels.variantPricePlaceholder}
-                isSetBundle={price?.isSetBundle}
-                separatePurchaseTotal={price?.separatePurchaseTotal}
-                tone={isDark ? 'dark' : 'light'}
-              />
-            </div>
-            {footnote ? (
-              <span
-                className={`shrink-0 font-editorial-caption text-editorial-caption uppercase tracking-wider ${
-                  isDark ? 'text-honey-amber' : 'text-on-surface-variant'
-                }`}
-              >
-                {footnote}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      </Link>
-    </article>
+      {shell}
+    </Link>
   )
 }

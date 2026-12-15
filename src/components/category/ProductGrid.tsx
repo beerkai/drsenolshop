@@ -1,10 +1,7 @@
 'use client'
 
 // ═══════════════════════════════════════════════════════════════
-// Ürün ızgarası — Editorial Minimal (Stitch koleksiyon lookbook)
-// ─ Görsel: 2 / md:3 / lg:4 sütun, gap-3 (Stitch: tight 12px)
-// ─ Veri akışı DEĞİŞMEDİ: /api/products + IntersectionObserver ile
-//   sonsuz kaydırma, aynı parametreler ve sayfa boyutu.
+// Ürün ızgarası — sonsuz kaydırma (API parametreleri değişmedi)
 // ═══════════════════════════════════════════════════════════════
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -23,6 +20,7 @@ interface ProductGridProps {
   sortBy: SortOption
   isMobile?: boolean
   onTotalChange?: (total: number) => void
+  onUndoLastFilter?: () => void
 }
 
 const PAGE_SIZE = 12
@@ -36,6 +34,7 @@ export default function ProductGrid({
   inStockOnly,
   sortBy,
   onTotalChange,
+  onUndoLastFilter,
 }: ProductGridProps) {
   const labels = useProductLabels()
   const [products, setProducts] = useState(initialProducts)
@@ -59,7 +58,6 @@ export default function ProductGrid({
     [categorySlug, categoryTreeRootSlug, excludeGoldyliumFromCatalog, inStockOnly, sortBy]
   )
 
-  // Filtre / sıralama değişince baştan yükle
   useEffect(() => {
     let cancelled = false
     setLoading(true)
@@ -123,29 +121,28 @@ export default function ProductGrid({
 
   return (
     <div lang="tr" className="ed-section-inner pb-space-xl">
-      {/* Sonuç sayacı — Stitch: ince, sessiz */}
-      <p className="mb-space-md font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant">
-        {total} ürün gösteriliyor
-      </p>
-
       {products.length === 0 && !loading ? (
-        <div className="border border-hairline-light bg-surface-container-lowest px-space-lg py-space-xl text-center">
-          <p className="font-headline-sm text-headline-sm font-light text-on-surface">
-            {labels.emptyTitle}
-          </p>
-          <p className="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
-            {labels.emptyHint}
-          </p>
+        <div className="radius-brand-lg border border-hairline-light bg-surface-container-lowest px-space-lg py-space-xl text-center">
+          <p className="font-headline-sm text-headline-sm font-light text-on-surface">{labels.emptyTitle}</p>
+          <p className="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">{labels.emptyHint}</p>
+          {onUndoLastFilter ? (
+            <button
+              type="button"
+              onClick={onUndoLastFilter}
+              className="mt-space-md font-nav-caps text-nav-caps uppercase tracking-[0.12em] text-primary underline underline-offset-4 transition-colors hover:text-primary-hover"
+            >
+              Son filtreyi kaldır
+            </button>
+          ) : null}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {products.map((product, i) => (
             <ProductCard key={product.id} product={product} priority={i < 2} />
           ))}
         </div>
       )}
 
-      {/* Sonsuz kaydırma sentinel'i */}
       <div ref={sentinelRef} aria-hidden className="h-px w-full" />
 
       {loading ? (
