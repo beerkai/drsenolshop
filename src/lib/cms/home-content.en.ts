@@ -99,13 +99,19 @@ export const enFooterContent: EditorialFooterContent = {
 
 export const enProductLabels: ProductLabels = {
   addToCart: 'Add to Cart',
+  addToCartShort: 'Add to cart',
   addedToCart: 'Added to Cart ✓',
   outOfStock: 'Sold Out',
   variantPricePlaceholder: 'Varies by option',
-  variantHeading: 'Weight / Size',
-  variantNote: 'Choose one',
+  variantHeading: 'Weight',
+  variantNote: '',
   variantSelected: 'Selected',
   variantAvailable: 'Available',
+  accordionStorageTitle: 'Contents & storage',
+  accordionStorageBody:
+    'Store raw honey at room temperature in a dry place away from direct sunlight, in a tightly sealed glass jar. Do not refrigerate. Crystallization is natural.',
+  accordionShippingTitle: 'Shipping & returns',
+  analysisListLink: 'Published analyses',
   emptyTitle: 'No products match these filters.',
   emptyHint: 'Clear the filters and try again.',
 }

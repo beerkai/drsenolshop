@@ -6,9 +6,13 @@
 // bundle'a sızmasın diye home-content.ts'e bağımlı değildir.
 // ═══════════════════════════════════════════════════════════════
 
+/** Çiçek / kestane / çam — ürün sayfasında yalnızca analizler sayfasına kısa bağlantı */
+export const PRODUCT_ANALYSIS_LINK_SLUGS = new Set(['cicek-bali', 'kestane-bali', 'cam-bali'])
+
 export interface ProductLabels {
   /** Ürün detay birincil buton */
   addToCart: string
+  addToCartShort: string
   addedToCart: string
   /** Kart ve detayda stok dışı rozeti */
   outOfStock: string
@@ -20,6 +24,11 @@ export interface ProductLabels {
   /** Varyant düğmesi durumları */
   variantSelected: string
   variantAvailable: string
+  /** Mobil detay akordeonları */
+  accordionStorageTitle: string
+  accordionStorageBody: string
+  accordionShippingTitle: string
+  analysisListLink: string
   /** Koleksiyon sayfası boş durum */
   emptyTitle: string
   emptyHint: string
@@ -27,13 +36,19 @@ export interface ProductLabels {
 
 export const defaultProductLabels: ProductLabels = {
   addToCart: 'Sepete Ekle',
+  addToCartShort: 'Sepete ekle',
   addedToCart: 'Sepete Eklendi ✓',
   outOfStock: 'Tükendi',
   variantPricePlaceholder: 'Seçeneğe göre',
-  variantHeading: 'Gramaj / Boyut',
-  variantNote: 'Birini seçin',
+  variantHeading: 'Gramaj',
+  variantNote: '',
   variantSelected: 'Seçili',
   variantAvailable: 'Mevcut',
+  accordionStorageTitle: 'İçerik ve saklama',
+  accordionStorageBody:
+    'Ham bal; oda sıcaklığında, doğrudan güneş ışığından uzak ve kuru bir yerde, sıkı kapaklı cam kapta saklanmalıdır. Buzdolabına koymayın. Kristalleşme doğaldır.',
+  accordionShippingTitle: 'Kargo ve iade',
+  analysisListLink: 'Yayımlanan analizler',
   emptyTitle: 'Bu filtrelerle ürün bulunamadı.',
   emptyHint: 'Filtreleri temizleyip tekrar deneyin.',
 }
