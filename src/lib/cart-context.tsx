@@ -1,10 +1,26 @@
 'use client'
 
-import { createContext, useContext, useReducer, useEffect, useState, useRef } from 'react'
+import { createContext, useContext, useReducer, useEffect, useState, useRef, useCallback } from 'react'
 import type { Dispatch } from 'react'
 import { MAX_CUSTOMER_ORDER_QTY } from '@/lib/order-qty'
+import type { CartTotals } from '@/lib/cart-totals'
+import type { CartCampaignSummary } from '@/lib/cart-summary'
 
 export { MAX_CUSTOMER_ORDER_QTY, customerOrderCap } from '@/lib/order-qty'
+
+/** Sepet simgesi — çekmece kapanınca odak buraya döner */
+export const CART_TRIGGER_ID = 'storefront-cart-trigger'
+
+export type CartValidationSnapshot = {
+  totals: CartTotals
+  shipping: {
+    flat_fee: number
+    free_threshold: number
+    cost: number
+    courier_name?: string
+  }
+  campaign: CartCampaignSummary | null
+}
 
 export interface CartItem {
   id: string
@@ -86,6 +102,8 @@ interface CartContextValue {
   closeCart: () => void
   itemCount: number
   subtotal: number
+  validation: CartValidationSnapshot | null
+  validationLoading: boolean
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -94,8 +112,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, dispatch] = useReducer(cartReducer, [])
   const [isOpen, setIsOpen] = useState(false)
   const [hydrated, setHydrated] = useState(false)
+  const [validation, setValidation] = useState<CartValidationSnapshot | null>(null)
+  const [validationLoading, setValidationLoading] = useState(false)
   const itemsRef = useRef(items)
   itemsRef.current = items
+
+  const closeCart = useCallback(() => {
+    setIsOpen(false)
+    requestAnimationFrame(() => {
+      document.getElementById(CART_TRIGGER_ID)?.focus()
+    })
+  }, [])
 
   useEffect(() => {
     try {
@@ -113,8 +140,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Sepet fiyatı sunucudaki satış fiyatıdır (kampanya dahil). localStorage'a güvenilmez.
   const priceSignature = items.map((item) => `${item.productId}:${item.variantId ?? ''}:${item.quantity}`).join('|')
   useEffect(() => {
-    if (!hydrated || !priceSignature) return
+    if (!hydrated) return
+    if (!priceSignature) {
+      setValidation(null)
+      setValidationLoading(false)
+      return
+    }
     const controller = new AbortController()
+    setValidationLoading(true)
     const payload = itemsRef.current.map((item) => ({
       productId: item.productId,
       variantId: item.variantId,
@@ -137,8 +170,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             unitPrice: line.unitPrice,
           })),
         })
+        if (data.totals && data.shipping) {
+          setValidation({
+            totals: data.totals,
+            shipping: data.shipping,
+            campaign: data.campaign ?? null,
+          })
+        }
       })
       .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setValidationLoading(false)
+      })
     return () => controller.abort()
   }, [hydrated, priceSignature])
 
@@ -156,9 +199,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       dispatch,
       isOpen,
       openCart: () => setIsOpen(true),
-      closeCart: () => setIsOpen(false),
+      closeCart,
       itemCount,
       subtotal,
+      validation,
+      validationLoading,
     }}>
       {children}
     </CartContext.Provider>

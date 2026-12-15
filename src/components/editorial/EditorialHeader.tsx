@@ -4,8 +4,8 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Search, User, ShoppingBag } from 'lucide-react'
-import { useCart } from '@/lib/cart-context'
+import { Search, User } from 'lucide-react'
+import CartTriggerButton from '@/components/cart/CartTriggerButton'
 import EditorialSearchOverlay from '@/components/editorial/EditorialSearchOverlay'
 import EditorialWordmark from '@/components/editorial/EditorialWordmark'
 import CampaignBanner from '@/components/editorial/CampaignBanner'
@@ -14,7 +14,6 @@ import type { EditorialHeaderContent } from '@/types/editorial-home'
 
 export default function EditorialHeader({ content }: { content: EditorialHeaderContent }) {
   const pathname = usePathname()
-  const { itemCount, openCart } = useCart()
   const [searchOpen, setSearchOpen] = useState(false)
 
   return (
@@ -111,17 +110,13 @@ export default function EditorialHeader({ content }: { content: EditorialHeaderC
             <span className="hidden font-nav-caps text-nav-caps uppercase xl:inline">{content.accountLabel}</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={openCart}
+          <CartTriggerButton
+            label={
+              <span className="font-nav-caps text-nav-caps uppercase">{content.cartLabel}</span>
+            }
             className="flex items-center gap-space-xs text-on-surface-variant transition-colors hover:text-on-surface"
-          >
-            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
-            <span className="font-nav-caps text-nav-caps uppercase">{content.cartLabel}</span>
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-honey-amber font-label-spec text-[10px] font-semibold leading-none text-charcoal-pure">
-              {itemCount}
-            </span>
-          </button>
+            badgeClassName="inline-flex h-4 w-4 items-center justify-center rounded-full bg-honey-amber font-label-spec text-[10px] font-semibold leading-none text-charcoal-pure"
+          />
 
           <Link
             href="/hesabim"

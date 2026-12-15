@@ -67,3 +67,10 @@ export function calculateTotals(
 function round2(n: number): number {
   return Math.round(n * 100) / 100
 }
+
+export {
+  summarizeCartAmounts,
+  freeShippingProgress,
+  type CartCampaignSummary,
+  type CartSummaryAmounts,
+} from './cart-summary'

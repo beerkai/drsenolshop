@@ -3,20 +3,26 @@ import type { ReactNode } from 'react'
 type FreeShippingProgressProps = {
   /** 0–1 doluluk */
   progress: number
-  message: ReactNode
+  /** Çubuk üstü metin (eşik altı) */
+  message?: ReactNode
+  /** Çubuk altı metin (örn. ücretsiz kargo kazanıldı) */
+  captionBelow?: ReactNode
   className?: string
 }
 
 export default function FreeShippingProgress({
   progress,
   message,
+  captionBelow,
   className = '',
 }: FreeShippingProgressProps) {
   const pct = Math.min(100, Math.max(0, progress * 100))
 
   return (
     <div className={`bg-free-shipping-banner radius-brand-lg px-4 py-3 ${className}`}>
-      <p className="mb-2 font-body-md text-body-md text-on-surface">{message}</p>
+      {message ? (
+        <p className="mb-2 font-body-md text-body-md text-on-surface">{message}</p>
+      ) : null}
       <div
         className="h-1.5 w-full overflow-hidden rounded-full bg-progress-track"
         role="progressbar"
@@ -29,6 +35,9 @@ export default function FreeShippingProgress({
           style={{ width: `${pct}%` }}
         />
       </div>
+      {captionBelow ? (
+        <p className="mt-2 font-body-md text-body-md text-on-surface">{captionBelow}</p>
+      ) : null}
     </div>
   )
 }
