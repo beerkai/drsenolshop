@@ -1,0 +1,52 @@
+/* ═══════════════════════════════════════════════════════════════
+   Brand layer — Goldylium (luxury perfumery)
+   Gece laciverti · Safir · Şampanya altını · Buz mavisi · İnci beyazı
+   Display: Cormorant Garamond — UI: DM Sans (see PR for rationale)
+   ═══════════════════════════════════════════════════════════════ */
+
+html[data-brand='goldylium'],
+.brand-ui[data-brand-preview='goldylium'] {
+  --brand-color-background: #fafbf9;
+  --brand-color-surface: #fafbf9;
+  --brand-color-surface-elevated: #ffffff;
+  --brand-color-surface-muted: #f4f6f8;
+  --brand-color-surface-subtle: #eaf0f5;
+  --brand-color-surface-card-sage: #eaf0f5;
+  --brand-color-surface-card-lavender: #e4ecf3;
+  --brand-color-surface-card-sand: #eef2f6;
+  --brand-color-surface-card-honey: #f2f0ea;
+  --brand-color-surface-progress: #eaf0f5;
+
+  --brand-color-on-surface: #0c2039;
+  --brand-color-on-surface-muted: #305579;
+  --brand-color-on-surface-faint: #5a7694;
+
+  --brand-color-primary: #0c2039;
+  --brand-color-primary-hover: #142d4d;
+  --brand-color-on-primary: #fafbf9;
+
+  /* Secondary — safir mavisi (links, chips, muted CTAs) */
+  --brand-color-secondary: #305579;
+  --brand-color-on-secondary: #fafbf9;
+
+  /* Accent — şampanya altını (eyebrow, highlights, promo) */
+  --brand-color-accent: #cfb17c;
+  --brand-color-accent-muted: #ddc89a;
+  --brand-color-on-accent: #0c2039;
+
+  --brand-color-announcement-bg: #0c2039;
+  --brand-color-announcement-text: #fafbf9;
+
+  --brand-color-outline: #d5dde6;
+  --brand-color-outline-strong: #305579;
+
+  --brand-color-discount-badge-bg: #f2f0ea;
+  --brand-color-discount-badge-text: #0c2039;
+  --brand-color-discount-amount: #305579;
+
+  --brand-color-progress-track: #d5dde6;
+  --brand-color-progress-fill: #0c2039;
+
+  --brand-font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+  --brand-font-ui: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+}

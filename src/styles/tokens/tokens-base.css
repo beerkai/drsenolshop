@@ -1,0 +1,73 @@
+/* ═══════════════════════════════════════════════════════════════
+   Multi-brand design system — base layer (brand-agnostic)
+   Spacing, radii, type scale, shadows, motion
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Spacing scale (4px base) ── */
+  --brand-space-0: 0;
+  --brand-space-1: 0.25rem;
+  --brand-space-2: 0.5rem;
+  --brand-space-3: 0.75rem;
+  --brand-space-4: 1rem;
+  --brand-space-5: 1.25rem;
+  --brand-space-6: 1.5rem;
+  --brand-space-8: 2rem;
+  --brand-space-10: 2.5rem;
+  --brand-space-12: 3rem;
+  --brand-space-16: 4rem;
+  --brand-space-20: 5rem;
+  --brand-space-24: 6rem;
+
+  --brand-container-max: 75rem;
+  --brand-container-padding: clamp(1rem, 4vw, 1.5rem);
+
+  /* ── Radii ── */
+  --brand-radius-sm: 0.375rem;
+  --brand-radius-md: 0.5rem;
+  --brand-radius-lg: 0.75rem;
+  --brand-radius-xl: 1rem;
+  --brand-radius-2xl: 1.25rem;
+  --brand-radius-pill: 9999px;
+
+  /* ── Type scale (fluid where helpful) ── */
+  --brand-text-xs: 0.6875rem;
+  --brand-text-xs--line-height: 1rem;
+  --brand-text-xs--letter-spacing: 0.12em;
+
+  --brand-text-sm: 0.8125rem;
+  --brand-text-sm--line-height: 1.25rem;
+  --brand-text-sm--letter-spacing: 0.01em;
+
+  --brand-text-base: 0.9375rem;
+  --brand-text-base--line-height: 1.5rem;
+  --brand-text-base--letter-spacing: 0.01em;
+
+  --brand-text-lg: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --brand-text-lg--line-height: 1.6;
+
+  --brand-text-xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  --brand-text-xl--line-height: 1.25;
+  --brand-text-xl--letter-spacing: -0.02em;
+
+  --brand-text-2xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --brand-text-2xl--line-height: 1.15;
+  --brand-text-2xl--letter-spacing: -0.025em;
+
+  --brand-text-3xl: clamp(2.125rem, 1.5rem + 2.5vw, 3.25rem);
+  --brand-text-3xl--line-height: 1.1;
+  --brand-text-3xl--letter-spacing: -0.03em;
+
+  /* ── Shadows ── */
+  --brand-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04);
+  --brand-shadow-md: 0 4px 12px rgb(0 0 0 / 0.06);
+  --brand-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.08);
+  --brand-shadow-floating: 0 8px 24px rgb(0 0 0 / 0.1);
+
+  /* ── Motion ── */
+  --brand-duration-fast: 150ms;
+  --brand-duration-normal: 250ms;
+  --brand-duration-slow: 400ms;
+  --brand-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --brand-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}

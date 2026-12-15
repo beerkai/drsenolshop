@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
 
+/* Multi-brand foundation — @import must precede other rules */
+@import "../styles/tokens/tokens-base.css";
+@import "../styles/tokens/tokens-brand-drsenol.css";
+@import "../styles/tokens/tokens-brand-goldylium.css";
+@import "../styles/tokens/brand-ui-scope.css";
+
 /* ═══════════════════════════════════════════════════════════════
    DR. ŞENOL — EDITORIAL MINIMAL (Stitch / Saitabat Minimal Luxury)
    Token kaynağı: design/stitch-export/.../DESIGN.md + code.html
