@@ -80,6 +80,7 @@ export default function CartDrawer() {
     freeThreshold,
     shippingForProgress,
   )
+  const hasFreeShipping = shippingForProgress <= 0 && discountedSubtotal > 0
 
   const breakdownRows: PriceBreakdownRow[] = useMemo(() => {
     const rows: PriceBreakdownRow[] = [
@@ -285,19 +286,22 @@ export default function CartDrawer() {
 
         {items.length > 0 ? (
           <footer className="shrink-0 border-t border-[var(--brand-color-outline)] px-5 py-5">
-            {shippingForProgress > 0 && freeThreshold > 0 ? (
+            {freeThreshold > 0 ? (
               <FreeShippingProgress
                 className="mb-4"
-                progress={progress}
+                progress={hasFreeShipping ? 1 : progress}
                 message={
-                  <>
-                    Ücretsiz kargoya{' '}
-                    <strong className="font-semibold text-on-surface">
-                      {formatPrice(remaining)}
-                    </strong>{' '}
-                    kaldı.
-                  </>
+                  hasFreeShipping ? undefined : (
+                    <>
+                      Ücretsiz kargoya{' '}
+                      <strong className="font-semibold text-on-surface">
+                        {formatPrice(remaining)}
+                      </strong>{' '}
+                      kaldı.
+                    </>
+                  )
                 }
+                captionBelow={hasFreeShipping ? 'Ücretsiz kargo kazandınız.' : undefined}
               />
             ) : null}
 
