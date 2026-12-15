@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      ...buildGoldyliumExitRedirects(),
+      ...(await buildGoldyliumExitRedirects()),
       { source: '/analiz-raporlari', destination: '/analizler', permanent: true },
       { source: '/hikaye/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/sepet', destination: '/', permanent: false },

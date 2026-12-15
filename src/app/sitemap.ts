@@ -2,8 +2,9 @@ import type { MetadataRoute } from 'next'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import { getSiteUrl } from '@/lib/site-url'
 import { listPublishedMirasJournalPosts } from '@/lib/miras-journal'
+import { getGoldyliumCategoryIds } from '@/lib/goldylium-catalog'
 import {
-  isGoldyliumCategorySlug,
+  getGoldyliumCategorySlugSet,
   isGoldyliumPerfumeProductSlug,
 } from '@/lib/goldylium-storefront-exit'
 
@@ -47,13 +48,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const supabase = getSupabase()
 
+  const goldyliumCategorySlugs = await getGoldyliumCategorySlugSet()
+  const goldyliumCategoryIds = new Set(await getGoldyliumCategoryIds())
+
   const [{ data: categories }, { data: products }] = await Promise.all([
     supabase.from('categories').select('slug, updated_at').eq('is_active', true),
-    supabase.from('products').select('slug, updated_at').eq('is_active', true),
+    supabase.from('products').select('slug, updated_at, category_id').eq('is_active', true),
   ])
 
   const categoryRoutes: MetadataRoute.Sitemap = (categories ?? [])
-    .filter((c) => !isGoldyliumCategorySlug(c.slug))
+    .filter((c) => !goldyliumCategorySlugs.has(c.slug))
     .map((c) => ({
       url: `${BASE_URL}/kategori/${c.slug}`,
       lastModified: c.updated_at ? new Date(c.updated_at) : now,
@@ -62,7 +66,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
 
   const productRoutes: MetadataRoute.Sitemap = (products ?? [])
-    .filter((p) => !isGoldyliumPerfumeProductSlug(p.slug))
+    .filter(
+      (p) =>
+        !isGoldyliumPerfumeProductSlug(p.slug) &&
+        !(p.category_id && goldyliumCategoryIds.has(p.category_id)),
+    )
     .map((p) => ({
       url: `${BASE_URL}/urun/${p.slug}`,
       lastModified: p.updated_at ? new Date(p.updated_at) : now,
