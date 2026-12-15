@@ -1,53 +1,34 @@
-// ═══════════════════════════════════════════════════════════════
-// Gerçek app root not-found — [locale]/layout.tsx içindeki
-// hasLocale() doğrulaması başarısız olduğunda (örn. /xx/... gibi
-// geçersiz bir locale segmenti) buraya düşer. [locale] ve admin
-// artık kendi bağımsız root layout'larına sahip olduğu için
-// (ortak app/layout.tsx yok), bu dosya kendi <html>/<body>'sini
-// taşımak zorunda — aynı desen global-error.tsx'te de var.
-// ═══════════════════════════════════════════════════════════════
-
+// Kök not-found — geçersiz locale vb. için bağımsız <html>/<body>
 import Link from 'next/link'
+import './globals.css'
 
 export default function RootNotFound() {
   return (
     <html lang="tr">
-      <body
-        style={{
-          margin: 0,
-          backgroundColor: '#0A0908',
-          color: '#F4F0E8',
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-        }}
-      >
-        <main
-          style={{
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '40px 16px',
-            textAlign: 'center',
-          }}
-        >
-          <h1 style={{ fontSize: 'clamp(28px, 5vw, 44px)', fontWeight: 500, margin: '0 0 16px' }}>
-            Sayfa bulunamadı.
+      <body className="m-0 min-h-screen bg-surface font-body-md text-on-surface antialiased">
+        <main className="flex min-h-screen flex-col items-center justify-center px-margin py-16 text-center">
+          <p className="font-body-sm text-[11px] uppercase tracking-[0.14em] text-honey-amber-text">404</p>
+          <h1 className="mt-4 max-w-lg font-headline-lg text-headline-lg font-normal leading-snug">
+            Aradığınız sayfa{' '}
+            <span className="italic text-on-surface-variant">bulunamadı.</span>
           </h1>
-          <Link
-            href="/"
-            style={{
-              padding: '13px 24px',
-              border: '1px solid #C9A961',
-              color: '#F4F0E8',
-              textDecoration: 'none',
-              fontSize: '12px',
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-            }}
-          >
-            Anasayfaya dön
-          </Link>
+          <p className="mt-4 max-w-md font-body-md text-body-md text-on-surface-variant">
+            Bağlantı eski olabilir ya da adres yanlış yazılmış olabilir.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-2.5 font-body-md text-body-md text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Ana sayfaya dön
+            </Link>
+            <Link
+              href="/koleksiyon"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-hairline-light bg-surface px-6 py-2.5 font-body-md text-body-md text-primary transition-colors hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Balları keşfet
+            </Link>
+          </div>
         </main>
       </body>
     </html>

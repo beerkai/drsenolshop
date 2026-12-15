@@ -8,14 +8,14 @@ export default function UrunLoading() {
       <Header />
       <main>
         {/* Breadcrumb */}
-        <div style={{ backgroundColor: 'var(--color-surface)', borderBottom: '1px solid var(--color-hairline-light)' }}>
+        <div className="border-b border-hairline-light bg-surface">
           <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '14px', paddingBottom: '14px' }}>
             <SkeletonBox width={280} height={10} />
           </div>
         </div>
 
         {/* Ana ürün bölümü */}
-        <section style={{ backgroundColor: 'var(--color-surface)', paddingTop: 'clamp(28px, 6vw, 48px)', paddingBottom: 'clamp(40px, 10vw, 80px)' }}>
+        <section className="bg-surface pb-[clamp(40px,10vw,80px)] pt-[clamp(28px,6vw,48px)]">
           <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto' }}>
             <div
               className="product-loading-grid"
@@ -42,7 +42,7 @@ export default function UrunLoading() {
                 <SkeletonBox width="70%" height={48} style={{ marginBottom: '28px' }} />
                 <SkeletonBox width="100%" height={14} style={{ marginBottom: '8px' }} />
                 <SkeletonBox width="80%" height={14} style={{ marginBottom: '28px' }} />
-                <SkeletonBox width={36} height={1} style={{ marginBottom: '28px', background: 'var(--color-charcoal-pure)' }} />
+                <SkeletonBox width={36} height={1} style={{ marginBottom: '28px', background: 'var(--color-hairline-light)' }} />
                 <SkeletonBox width={160} height={36} style={{ marginBottom: '32px' }} />
 
                 {/* Adet + buton */}
@@ -64,7 +64,7 @@ export default function UrunLoading() {
         </section>
 
         {/* Description placeholder */}
-        <section style={{ backgroundColor: 'var(--color-surface-container-low)', paddingTop: '64px', paddingBottom: '64px', borderTop: '1px solid var(--color-hairline-light)' }}>
+        <section className="border-t border-hairline-light bg-surface-container-low py-16">
           <div className="px-margin" style={{ maxWidth: '760px', margin: '0 auto' }}>
             <SkeletonBox width={120} height={10} style={{ marginBottom: '32px' }} />
             {Array.from({ length: 4 }).map((_, i) => (
