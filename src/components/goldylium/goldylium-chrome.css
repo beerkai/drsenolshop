@@ -120,34 +120,54 @@
   gap: 0.25rem;
 }
 
-@media (max-width: 640px) {
-  /* Eşit yan sütunlar: logo viewport ortasında (içerik kutusunun ortası değil). */
+@media (max-width: 1023px) {
+  /* Logo nav kutusunun (viewport) tam ortasında. Yan gruplar kenarda kalır. */
   .goldylium-nav {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr);
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
   }
 
   .goldylium-menu-btn {
-    display: inline-flex;
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
+    position: relative;
+    z-index: 2;
   }
 
   .goldylium-logo {
-    justify-self: center;
-    grid-column: 2;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .goldylium-nav-links {
+    grid-column: 1;
     grid-row: 1;
-    min-width: 0;
+    justify-self: start;
+    position: relative;
+    z-index: 2;
   }
 
   .goldylium-nav-actions {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
     justify-self: end;
-    min-width: 0;
+    position: relative;
+    z-index: 2;
+    min-width: max-content;
+  }
+}
+
+@media (max-width: 640px) {
+  .goldylium-menu-btn {
+    display: inline-flex;
   }
 
   .goldylium-nav-links {
@@ -176,7 +196,9 @@
   }
 }
 
-@media (max-width: 390px) {
+/* Tam "Sepet (n)" yazısı, ortadaki logoyu arama düğmesine bindiriyor.
+   İkon + adet, iki yanında da 8px boşluk kalana kadar. */
+@media (max-width: 499px) {
   .goldylium-cart-btn__full {
     display: none;
   }
