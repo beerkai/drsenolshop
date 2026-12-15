@@ -1,6 +1,9 @@
+import { notFound } from 'next/navigation'
 import BrandShowcase from '@/components/brand-ui/BrandShowcase'
+import { isDevRouteEnabled } from '@/lib/dev-routes'
 
 export default function BrandUiPreviewPage() {
+  if (!isDevRouteEnabled()) notFound()
   return (
     <main>
       <div className="border-b border-[var(--brand-color-outline)] bg-surface-container-low px-4 py-6 text-center">

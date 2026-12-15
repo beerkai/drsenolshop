@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Inter, DM_Sans, JetBrains_Mono, Source_Serif_4 } from 'next/font/google';
+import { Inter, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -42,25 +42,6 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains',
   display: 'swap',
   weight: ['400', '500'],
-  preload: false,
-});
-
-/** Yeni vitrin (brand-ui) — mevcut sayfalar bu değişkenleri henüz kullanmıyor */
-const sourceSerif4 = Source_Serif_4({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-source-serif-4',
-  display: 'swap',
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-  preload: false,
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-cormorant',
-  display: 'swap',
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
   preload: false,
 });
 
@@ -119,9 +100,8 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      data-brand="drsenol"
       data-campaign={isCampaignActive() ? '1' : undefined}
-      className={`${inter.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${sourceSerif4.variable} ${cormorant.variable}`}
+      className={`${inter.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <script
