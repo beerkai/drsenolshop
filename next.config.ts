@@ -3,6 +3,7 @@ import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildGoldyliumExitRedirects } from "./src/lib/goldylium-storefront-exit";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const disableSentry = process.env.DISABLE_SENTRY === "1";
@@ -34,6 +35,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...buildGoldyliumExitRedirects(),
       { source: '/analiz-raporlari', destination: '/analizler', permanent: true },
       { source: '/hikaye/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/sepet', destination: '/', permanent: false },

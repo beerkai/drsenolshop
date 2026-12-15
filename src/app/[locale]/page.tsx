@@ -7,7 +7,7 @@ import HomeHarvestMetrics from '@/components/editorial/HomeHarvestMetrics'
 import HomeHtmlBlocks from '@/components/editorial/HomeHtmlBlocks'
 import EditorialFeedSection from '@/components/editorial/EditorialFeedSection'
 import EditorialJournalSection from '@/components/editorial/EditorialJournalSection'
-import HomeGoldyliumCatalogTeaser from '@/components/editorial/HomeGoldyliumCatalogTeaser'
+// import HomeGoldyliumCatalogTeaser from '@/components/editorial/HomeGoldyliumCatalogTeaser'
 import InstagramCommunitySection from '@/components/editorial/InstagramCommunitySection'
 import HomeValuesTicker from '@/components/editorial/HomeValuesTicker'
 import { getHomeContent } from '@/lib/cms/home-content'
@@ -18,9 +18,9 @@ import { withCanonical } from '@/lib/seo'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = withCanonical('/', {
-  title: 'Ham bal, Superblend ve Goldylium',
+  title: 'Ham bal ve Superblend',
   description:
-    "Saitabat Köyü'nden laboratuvar analizli ham bal, Superblend karışımları ve Goldylium. Dr. Şenol, Bal Bilimcisi.",
+    "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi.",
 })
 
 // Tema ve vitrin saatte bir yenilenir. force-static: çerez okunmuyor;
@@ -47,7 +47,7 @@ export default async function HomePage() {
         <Hero {...heroWithBanners} />
         <HomeSeasonalSelection />
         <HomeCuratedProducts settings={curated} />
-        <HomeGoldyliumCatalogTeaser />
+        {/* HomeGoldyliumCatalogTeaser — Goldylium vitrini drsenol.shop'tan kaldırıldı (goldylium.com). */}
         <HomeHtmlBlocks blocks={htmlBlocks} />
         <HomeHarvestMetrics cells={cms.harvestMetrics} />
         {curated.legacyFeedEnabled ? (

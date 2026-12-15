@@ -25,7 +25,6 @@ export const enHeaderContent: EditorialHeaderContent = {
     { id: 'blog', label: 'Blog', href: '/en/blog' },
     { id: 'aricilik', label: 'Our Story', href: '/en/hikaye' },
     { id: 'signature', label: 'Signature Series', href: '/en/kategori/signature', lang: 'en' },
-    { id: 'goldylium', label: 'Goldylium Cosmetics', href: '/en/goldylium', lang: 'en' },
     { id: 'iletisim', label: 'Contact', href: '/en/iletisim' },
   ],
   searchLabel: 'Search',
@@ -53,7 +52,6 @@ export const enFooterContent: EditorialFooterContent = {
       links: [
         { label: 'Full Collection', href: '/en/koleksiyon' },
         { label: 'Blog', href: '/en/blog' },
-        { label: 'Goldylium Perfume', href: '/en/goldylium' },
         { label: 'Lab Analyses', href: '/en/analizler' },
         { label: 'Our Story', href: '/en/hikaye' },
         { label: 'Saitabat Village', href: '/en/saitabat-koyu' },

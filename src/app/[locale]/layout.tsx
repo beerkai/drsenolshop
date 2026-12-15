@@ -61,7 +61,7 @@ export async function generateMetadata({
       template: '%s · Dr. Şenol',
     },
     description:
-      '1985\'ten beri Saitabat Köyü\'nden, ham bal, Superblend karışımları ve Goldylium.',
+      '1985\'ten beri Saitabat Köyü\'nden, laboratuvar analizli ham bal ve Superblend karışımları.',
     metadataBase: new URL(getSiteUrl()),
     openGraph: {
       type: 'website',

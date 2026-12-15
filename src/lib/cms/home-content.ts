@@ -28,6 +28,7 @@ import {
   LEGACY_HEADER_ANNOUNCEMENT,
 } from '@/lib/shipping-policy'
 import { normalizeLegacyCopy } from './legacy-copy'
+import { isGoldyliumStorefrontHref } from '@/lib/goldylium-storefront-exit'
 
 export { defaultProductLabels, type ProductLabels } from './product-labels'
 
@@ -318,6 +319,31 @@ function applyEnglishOverrides(content: HomeContent): HomeContent {
   }
 }
 
+/** Goldylium vitrini kapatıldı — DB'deki eski menü/footer linklerini de süz */
+function stripGoldyliumFromStorefrontNav(content: HomeContent): HomeContent {
+  const filterLinks = <T extends { href: string }>(links: T[] | undefined): T[] =>
+    (links ?? []).filter((l) => !isGoldyliumStorefrontHref(l.href))
+
+  return {
+    ...content,
+    editorial: {
+      ...content.editorial,
+      header: {
+        ...content.editorial.header,
+        nav: content.editorial.header.nav.filter((item) => item.id !== 'goldylium'),
+      },
+      footer: {
+        ...content.editorial.footer,
+        columns: content.editorial.footer.columns.map((col) =>
+          'links' in col && col.links
+            ? { ...col, links: filterLinks(col.links) }
+            : col,
+        ),
+      },
+    },
+  }
+}
+
 /**
  * Anasayfa içeriğini getirir (DB → yoksa statik varsayılan).
  * React cache() ile istek başına tek okuma — layout, Header ve Footer
@@ -329,7 +355,8 @@ export const getHomeContent = cache(async function getHomeContent(): Promise<Hom
     getLocale(),
   ])
   const merged = merge(stored)
-  return locale === 'en' ? applyEnglishOverrides(merged) : merged
+  const localized = locale === 'en' ? applyEnglishOverrides(merged) : merged
+  return stripGoldyliumFromStorefrontNav(localized)
 })
 
 /** Yalnızca ürün etiketlerini getirir (katalog sayfaları için hafif okuma) */

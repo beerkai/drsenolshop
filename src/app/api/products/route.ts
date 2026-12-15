@@ -7,7 +7,8 @@ export async function GET(req: NextRequest) {
 
   const categorySlug = searchParams.get('category') || undefined
   const categoryTree = searchParams.get('categoryTree') || undefined
-  const excludeGoldylium = searchParams.get('excludeGoldylium') === '1'
+  const { GOLDYLIUM_CATALOG_ROOT_SLUG } = await import('@/lib/goldylium-catalog')
+  const { isGoldyliumCategorySlug } = await import('@/lib/goldylium-storefront-exit')
   const inStockOnly = searchParams.get('inStock') === '1'
   const sortBy = parseGridSort(searchParams.get('sort'))
   const limit = parseInt(searchParams.get('limit') || '12', 10)
@@ -15,14 +16,16 @@ export async function GET(req: NextRequest) {
   const search = searchParams.get('q')?.trim() || searchParams.get('search')?.trim() || undefined
 
   try {
-    const { GOLDYLIUM_CATALOG_ROOT_SLUG } = await import('@/lib/goldylium-catalog')
+    const inGoldyliumScope =
+      categoryTree === GOLDYLIUM_CATALOG_ROOT_SLUG ||
+      (categorySlug != null && isGoldyliumCategorySlug(categorySlug))
+
     const result = await getProducts({
       categorySlug,
       categorySubtreeRootSlug: categoryTree,
-      excludeCategorySubtreeRootSlug:
-        !search && !categorySlug && !categoryTree && excludeGoldylium
-          ? GOLDYLIUM_CATALOG_ROOT_SLUG
-          : undefined,
+      excludeCategorySubtreeRootSlug: inGoldyliumScope
+        ? undefined
+        : GOLDYLIUM_CATALOG_ROOT_SLUG,
       inStockOnly,
       orderBy: sortBy,
       limit,

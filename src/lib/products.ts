@@ -178,8 +178,8 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     }
   }
 
-  // Arama tüm katalogda kalsın — hariç tutma yalnızca genel liste için
-  if (!search && !categorySlug && !categorySubtreeRootSlug && excludeCategorySubtreeRootSlug) {
+  // Kozmetik/parfüm ağacı hariç — genel liste ve arama dahil
+  if (!categorySlug && !categorySubtreeRootSlug && excludeCategorySubtreeRootSlug) {
     if (excludeCategorySubtreeRootSlug === GOLDYLIUM_CATALOG_ROOT_SLUG) {
       const ids = await getGoldyliumCategoryIds()
       categoryIdsExclude = ids.length > 0 ? ids : null

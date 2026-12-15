@@ -25,7 +25,7 @@ interface CategoryPageClientProps {
   totalAllProducts: number
   initialInStockOnly: boolean
   initialSort: GridSortOption
-  /** Ana koleksiyon "Tümü" — Kozmetik/Goldylium hariç (arama etkilenmez) */
+  /** Ana koleksiyon "Tümü" — Kozmetik/Goldylium hariç */
   excludeGoldyliumFromCatalog?: boolean
   /** Alt kategori ağacı kökü (ör. /goldylium) */
   categoryTreeRootSlug?: string | null
