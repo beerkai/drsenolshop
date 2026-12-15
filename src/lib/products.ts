@@ -14,6 +14,10 @@ import {
   getBrand,
 } from '@/lib/brand'
 import { isBrandId } from '@/lib/brand/types'
+import { getBundleComponentRefs } from '@/lib/bundle-composition'
+import { resolveBundleSeparatePurchaseTotals } from '@/lib/bundle-savings'
+import { filterAndRankProductsBySearch } from '@/lib/turkish-search'
+import { isBundleProductSlug } from '@/lib/seasonal-config'
 import {
   findDefaultVariant,
   type Category,
@@ -151,6 +155,59 @@ export interface GetProductsResult {
   total: number
 }
 
+async function enrichBundleSeparatePurchaseTotals(
+  products: ProductWithRelations[],
+): Promise<ProductWithRelations[]> {
+  const bundles = products.filter((p) => isBundleProductSlug(p.slug))
+  if (bundles.length === 0) return products
+
+  const componentSlugs = new Set<string>()
+  for (const bundle of bundles) {
+    const refs = getBundleComponentRefs(bundle.slug)
+    refs?.forEach((ref) => componentSlugs.add(ref.slug))
+  }
+  if (componentSlugs.size === 0) return products
+
+  const componentProducts = await fetchProductsBySlugs([...componentSlugs])
+  if (componentProducts.length === 0) return products
+
+  return products.map((product) => {
+    if (!isBundleProductSlug(product.slug)) return product
+    const separate = resolveBundleSeparatePurchaseTotals(product.slug, componentProducts)
+    return { ...product, bundleSeparatePurchaseTotal: separate }
+  })
+}
+
+export async function getProductsBySlugs(slugs: string[]): Promise<ProductWithRelations[]> {
+  return fetchProductsBySlugs(slugs)
+}
+
+async function fetchProductsBySlugs(slugs: string[]): Promise<ProductWithRelations[]> {
+  const unique = [...new Set(slugs.map((s) => s.trim().toLowerCase()).filter(Boolean))]
+  if (unique.length === 0) return []
+  if (!isSupabaseConfigured()) return []
+
+  let q = getSupabase()
+    .from('products')
+    .select(
+      `
+      *,
+      variants:product_variants(*),
+      category:categories(*)
+    `,
+    )
+    .in('slug', unique)
+    .eq('is_active', true)
+  q = applyBrandFilter(q, { scope: 'storefront' })
+  const { data, error } = await q
+  if (error) {
+    console.error('[getProductsBySlugs] Hata:', error.message)
+    return []
+  }
+  const rows = (data ?? []) as ProductQueryResult[]
+  return rows.map(transformProductData)
+}
+
 export async function getProducts(options: GetProductsOptions = {}): Promise<GetProductsResult> {
   if (!isSupabaseConfigured()) {
     console.warn('[getProducts] Supabase ortam değişkenleri eksik; boş liste dönülüyor.')
@@ -171,6 +228,21 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     search,
   } = options
   let categorySubtreeRootSlug = options.categorySubtreeRootSlug
+
+  if (search) {
+    const poolCap = 500
+    const { products: pool } = await getProducts({
+      ...options,
+      search: undefined,
+      limit: poolCap,
+      offset: 0,
+      orderBy: options.orderBy ?? 'name',
+    })
+    const ranked = filterAndRankProductsBySearch(pool, search)
+    const total = ranked.length
+    const page = ranked.slice(offset, offset + limit)
+    return { products: page, total }
+  }
 
   if (
     legacyGoldyliumCatalogScope() &&
@@ -368,7 +440,8 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
       if (rows.length < chunk) break
     }
 
-    return { products: collected, total }
+    const enrichedStock = await enrichBundleSeparatePurchaseTotals(collected)
+    return { products: enrichedStock, total }
   }
 
   let sortMode: 'primary' | 'fallback' = 'primary'
@@ -390,7 +463,7 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     return { products: [], total: 0 }
   }
 
-  const products = rows.map(transformProductData)
+  const products = await enrichBundleSeparatePurchaseTotals(rows.map(transformProductData))
   return { products, total }
 }
 
@@ -428,7 +501,10 @@ export async function getProductBySlug(slug: string): Promise<ProductWithRelatio
 
   if (!data) return null
 
-  return transformProductData(data as ProductQueryResult)
+  const [enriched] = await enrichBundleSeparatePurchaseTotals([
+    transformProductData(data as ProductQueryResult),
+  ])
+  return enriched ?? null
 }
 
 // ───────────────────────────────────────────────────────────────

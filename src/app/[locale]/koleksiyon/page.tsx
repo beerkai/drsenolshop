@@ -7,6 +7,7 @@ import { getProducts } from '@/lib/products'
 import { getCategoryWithProductCount } from '@/lib/categories'
 import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
 import { withCanonical } from '@/lib/seo'
+import { collectionHeroEyebrow } from '@/lib/saitabat-provenance'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
@@ -48,6 +49,7 @@ export default async function KoleksiyonPage() {
           titleAccent="Koleksiyon"
           titleAccentLang="tr"
           totalProducts={totalAllProducts}
+          eyebrow={collectionHeroEyebrow()}
         />
         <Suspense fallback={<div className="min-h-[400px] bg-surface" aria-hidden />}>
           <CategoryPageClient

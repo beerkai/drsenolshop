@@ -144,6 +144,8 @@ export interface ProductWithRelations extends Product {
   variants?: ProductVariant[]
   category?: Category | null
   default_variant?: ProductVariant | null
+  /** Paket ürün: bileşenlerin kampanyalı ayrı alım toplamı (sunucu hesabı) */
+  bundleSeparatePurchaseTotal?: number | null
 }
 
 // ───────────────────────────────────────────────────────────────
@@ -430,11 +432,11 @@ export function getVariantPrice(
   const dp = dpRaw !== null && dpRaw !== undefined ? toFiniteNumber(dpRaw, NaN) : NaN
   const discountPrice = !Number.isNaN(dp) ? dp : null
   const quote = priceFromListAndDiscount(price, discountPrice, now, productSlug)
-  if (isBundleProductSlug(productSlug) && quote.original && quote.original > quote.current) {
+  if (isBundleProductSlug(productSlug)) {
     return {
       ...quote,
       isSetBundle: true,
-      separatePurchaseTotal: quote.original,
+      separatePurchaseTotal: null,
     }
   }
   return quote
@@ -511,7 +513,19 @@ export function getProductStartingPrice(product: ProductWithRelations, now = Dat
   const defaultVar = findDefaultVariant(variants)
   if (!defaultVar) return null
 
-  return getVariantPrice(defaultVar, now, product.slug)
+  const quote = getVariantPrice(defaultVar, now, product.slug)
+  if (
+    isBundleProductSlug(product.slug) &&
+    product.bundleSeparatePurchaseTotal !== null &&
+    product.bundleSeparatePurchaseTotal !== undefined
+  ) {
+    return {
+      ...quote,
+      isSetBundle: true,
+      separatePurchaseTotal: product.bundleSeparatePurchaseTotal,
+    }
+  }
+  return quote
 }
 
 /** Stok durumu: varyant yoksa ürün stoğu; varsa en az bir aktif varyantta stok */

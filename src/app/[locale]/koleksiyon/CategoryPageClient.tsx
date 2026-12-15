@@ -9,7 +9,7 @@ import ProductGrid from '@/components/category/ProductGrid'
 import type { SortOption } from '@/components/category/SortDropdown'
 import type { ProductWithRelations, Category } from '@/types'
 import { parseGridSort, type GridSortOption } from '@/lib/catalog-sort'
-import { formatStockFilterVisibilityLine } from '@/lib/catalog-count-copy'
+import { formatFilteredProductFraction, formatInStockSummaryLine } from '@/lib/catalog-count-copy'
 import {
   GOLDYLIUM_CATALOG_ROOT_SLUG,
   GOLDYLIUM_LANDING_PATH,
@@ -24,6 +24,8 @@ interface CategoryPageClientProps {
   categories: Array<Category & { product_count?: number; children?: Array<Category & { product_count?: number }> }>
   activeCategorySlug: string | null
   totalAllProducts: number
+  /** Mevcut kategori / kapsamda stoktan bağımsız toplam ürün */
+  scopeTotalUnfiltered?: number
   initialInStockOnly: boolean
   initialSort: GridSortOption
   excludeGoldyliumFromCatalog?: boolean
@@ -40,6 +42,7 @@ export default function CategoryPageClient({
   categories,
   activeCategorySlug,
   totalAllProducts,
+  scopeTotalUnfiltered,
   initialInStockOnly,
   initialSort,
   excludeGoldyliumFromCatalog = false,
@@ -143,10 +146,23 @@ export default function CategoryPageClient({
     scope === 'perfume' &&
     (activeCategorySlug === null || activeCategorySlug === GOLDYLIUM_CATALOG_ROOT_SLUG)
 
+  const scopeTotal = scopeTotalUnfiltered ?? totalAllProducts
+  const stockFilterActive = filters.inStockOnly
+  const visibilityCopy: string | null =
+    resultCount >= scopeTotal
+      ? null
+      : stockFilterActive
+        ? formatInStockSummaryLine(scopeTotal, resultCount)
+        : formatFilteredProductFraction(resultCount, scopeTotal)
+  const showVisibilityLine =
+    (showStockFilterCountLine || activeCategorySlug !== null) &&
+    resultCount < scopeTotal &&
+    visibilityCopy !== null
+
   return (
     <div className="w-full bg-surface">
       <div className="border-b border-hairline-light">
-        <div className="ed-section-inner flex flex-col gap-space-sm py-space-sm">
+        <div className="ed-section-inner flex flex-col gap-2 py-2 min-[40rem]:gap-space-sm min-[40rem]:py-space-sm">
           <div className="flex flex-col gap-space-sm min-[90rem]:flex-row min-[90rem]:flex-nowrap min-[90rem]:items-center min-[90rem]:gap-space-md">
             <div className="min-w-0 flex min-w-0 flex-1 flex-col gap-space-xs">
               <CategoryFilters
@@ -159,11 +175,21 @@ export default function CategoryPageClient({
                 allHref={allHref}
                 allSelected={allSelected}
               />
-              {showStockFilterCountLine &&
-              filters.inStockOnly &&
-              resultCount < totalAllProducts ? (
+              {showVisibilityLine && visibilityCopy ? (
                 <p className="font-editorial-caption text-editorial-caption text-on-surface-variant">
-                  {formatStockFilterVisibilityLine(totalAllProducts, resultCount)}
+                  {visibilityCopy}
+                  {stockFilterActive ? (
+                    <>
+                      {' '}
+                      <button
+                        type="button"
+                        onClick={() => handleFiltersChange({ inStockOnly: false })}
+                        className="text-primary underline underline-offset-2 hover:text-primary-hover"
+                      >
+                        Tümünü göster
+                      </button>
+                    </>
+                  ) : null}
                 </p>
               ) : null}
             </div>
@@ -188,7 +214,7 @@ export default function CategoryPageClient({
         </div>
       </div>
 
-      <div className="brand-ui pt-space-lg">
+      <div className="brand-ui pt-3 min-[40rem]:pt-space-lg">
         <ProductGrid
           key={pathname}
           initialProducts={initialProducts}

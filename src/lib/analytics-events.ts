@@ -13,6 +13,8 @@ declare global {
 export function trackEvent(name: string, props?: AnalyticsEventProps): void {
   if (typeof window === 'undefined') return
   try {
+    const consent = window.localStorage.getItem('cookie-consent')
+    if (consent !== 'accepted') return
     window.plausible?.(name, props ? { props } : undefined)
   } catch {
     // Analytics asla UX'i kırmamalı
