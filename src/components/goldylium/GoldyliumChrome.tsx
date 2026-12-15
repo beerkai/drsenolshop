@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import GoldyliumHeader from './GoldyliumHeader'
 import GoldyliumFooter from './GoldyliumFooter'
 import './goldylium-chrome.css'
+import './goldylium-photo.css'
 
 export default function GoldyliumChrome({ children }: { children: ReactNode }) {
   return (

@@ -67,18 +67,22 @@ export default async function GoldyliumHomePage() {
           ) : null}
         </article>
         {heroProduct && heroImage ? (
-          <Link
-            href={`/urun/${heroProduct.slug}`}
-            className="goldylium-hero__visual block"
-            aria-label={`${heroName} ürün sayfası`}
-          >
-            <Image src={heroImage} alt="" fill sizes="(max-width: 768px) 100vw, 54vw" priority />
-            <span className="goldylium-hero__caption">
-              {heroName} · 50 ml ↗
-            </span>
-          </Link>
+          <div className="goldylium-hero__visual-wrap" data-hero-product={heroProduct.slug}>
+            <Link
+              href={`/urun/${heroProduct.slug}`}
+              className="goldylium-hero__visual block"
+              aria-label={`${heroName} ürün sayfası`}
+            >
+              <Image src={heroImage} alt="" fill sizes="(max-width: 768px) 100vw, 54vw" priority />
+            </Link>
+            <p className="goldylium-hero__caption">
+              <Link href={`/urun/${heroProduct.slug}`}>
+                {heroName} · 50 ml ↗
+              </Link>
+            </p>
+          </div>
         ) : (
-          <div className="goldylium-hero__visual" aria-hidden />
+          <div className="goldylium-hero__visual-wrap" aria-hidden />
         )}
       </section>
       <GoldyliumHomeCollection products={products} />

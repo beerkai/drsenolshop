@@ -1,7 +1,7 @@
 .goldylium-hero {
   display: flex;
   flex-wrap: wrap;
-  background: #eaf0f5;
+  background: #fafbf9;
 }
 
 .goldylium-hero__copy {
@@ -40,44 +40,48 @@
   color: var(--brand-color-on-surface-muted);
 }
 
-.goldylium-hero__visual {
+.goldylium-hero__visual-wrap {
   flex: 1 1 16rem;
-  min-height: clamp(18rem, 37vw, 28rem);
-  position: relative;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: var(--gl-photo-bg);
   box-shadow: inset 0 0 0 1px #cfb17c;
+  overflow: hidden;
 }
 
-.goldylium-hero__visual > span {
-  background: var(--gl-photo-bg) !important;
-  overflow: hidden !important;
-}
-
-.goldylium-hero__visual img {
-  object-fit: cover !important;
-  object-position: center 58%;
-  padding: 0 !important;
-  background-color: var(--gl-photo-bg) !important;
-  transform: scale(1.72);
-  transform-origin: center 58%;
-}
-
-@media (max-width: 48rem) {
-  .goldylium-hero__visual {
-    min-height: clamp(13.5rem, 36vw, 16.5rem);
-    margin-inline: clamp(1rem, 4vw, 1.25rem);
-    border-radius: var(--brand-radius-lg);
-  }
+.goldylium-hero__visual {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: clamp(13.5rem, 36vw, 17rem);
+  overflow: hidden;
+  background: var(--gl-photo-bg);
 }
 
 .goldylium-hero__caption {
-  position: absolute;
-  right: 1.25rem;
-  bottom: 1.15rem;
-  color: #305579;
+  margin: 0;
+  padding: 0.55rem 1rem;
+  text-align: right;
+  border-top: 1px solid #cfb17c66;
   font-size: var(--brand-text-sm);
   letter-spacing: 0.04em;
+  background: var(--gl-photo-bg);
+}
+
+.goldylium-hero__caption a {
+  color: #305579;
+  text-decoration: none;
+}
+
+.goldylium-hero__caption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 48rem) {
+  .goldylium-hero__visual-wrap {
+    margin-inline: clamp(1rem, 4vw, 1.25rem);
+    border-radius: var(--brand-radius-lg);
+  }
 }
 
 .goldylium-collection {
@@ -137,18 +141,21 @@
 @media (min-width: 64rem) {
   .goldylium-hero {
     flex-wrap: nowrap;
+    background: #eaf0f5;
   }
 
   .goldylium-hero__copy {
     flex: 0 1 36rem;
   }
 
-  .goldylium-hero__visual {
+  .goldylium-hero__visual-wrap {
     flex: 1 1 0;
     min-width: 0;
-    max-width: none;
     min-height: clamp(22rem, 32vw, 30rem);
-    margin-right: 0;
+  }
+
+  .goldylium-hero__visual {
+    min-height: 0;
   }
 
   .goldylium-grid {

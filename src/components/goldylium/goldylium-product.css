@@ -16,20 +16,6 @@
   box-shadow: none;
 }
 
-.goldylium-product__media > span {
-  background: var(--gl-photo-bg) !important;
-  overflow: hidden !important;
-}
-
-.goldylium-product__media-img {
-  object-fit: cover !important;
-  object-position: center 58%;
-  padding: 0 !important;
-  background-color: var(--gl-photo-bg) !important;
-  transform: scale(1.72);
-  transform-origin: center 58%;
-}
-
 @media (min-width: 48rem) {
   .goldylium-product__media {
     min-height: 26rem;
