@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, DM_Sans, JetBrains_Mono, Source_Serif_4 } from 'next/font/google';
+import { DM_Sans, Source_Serif_4 } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -23,13 +23,6 @@ export const viewport: Viewport = {
   themeColor: 'var(--color-surface)',
 };
 
-const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-inter',
-  display: 'swap',
-  weight: ['300', '400', '500'],
-});
-
 const dmSans = DM_Sans({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-dm-sans',
@@ -37,19 +30,12 @@ const dmSans = DM_Sans({
   weight: ['300', '400'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains',
-  display: 'swap',
-  weight: ['400', '500'],
-  preload: false,
-});
-
 const sourceSerif4 = Source_Serif_4({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-source-serif-4',
   display: 'swap',
   weight: ['400', '600'],
+  style: ['normal', 'italic'],
   preload: false,
 });
 
@@ -108,8 +94,9 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      data-brand="drsenol"
       data-campaign={isCampaignActive() ? '1' : undefined}
-      className={`${inter.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${sourceSerif4.variable}`}
+      className={`${dmSans.variable} ${sourceSerif4.variable}`}
     >
       <body>
         <script

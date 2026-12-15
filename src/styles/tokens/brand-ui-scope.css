@@ -49,6 +49,10 @@
   color: var(--brand-color-accent);
 }
 
+.brand-ui .text-accent-eyebrow {
+  color: var(--brand-color-accent-deep);
+}
+
 .brand-ui .text-discount {
   color: var(--brand-color-discount-amount);
 }
@@ -100,4 +104,21 @@
 
 .brand-ui .shadow-brand-floating {
   box-shadow: var(--brand-shadow-floating);
+}
+
+.brand-ui .bg-surface-hero-panel {
+  background-color: var(--brand-color-surface-hero-panel);
+}
+
+.brand-ui .bg-footer-brand {
+  background-color: var(--brand-color-footer-bg);
+  color: var(--brand-color-footer-text);
+}
+
+.brand-ui .text-footer-muted {
+  color: var(--brand-color-footer-muted);
+}
+
+.brand-ui .text-footer-accent {
+  color: var(--brand-color-footer-accent);
 }

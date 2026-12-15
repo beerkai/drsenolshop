@@ -25,8 +25,8 @@ function NavLinkItem({
         lang={item.lang}
         className={
           active
-            ? 'inline-block whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-primary underline decoration-[var(--brand-color-accent)] decoration-1 underline-offset-8'
-            : 'inline-block whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface'
+            ? 'inline-block whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-medium tracking-[0.02em] text-primary underline decoration-[var(--brand-color-accent)] decoration-1 underline-offset-8'
+            : 'inline-block whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-normal tracking-[0.02em] text-on-surface transition-colors hover:text-accent'
         }
       >
         {item.label}
@@ -73,8 +73,8 @@ function NavDropdownItem({
         onClick={() => (isOpen ? onClose() : onOpen())}
         className={
           active
-            ? 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-primary'
-            : 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface'
+            ? 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-medium tracking-[0.02em] text-primary'
+            : 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-body-sm text-[0.875rem] font-normal tracking-[0.02em] text-on-surface transition-colors hover:text-accent'
         }
       >
         {item.label}
@@ -98,7 +98,7 @@ function NavDropdownItem({
                 <Link
                   href={child.href}
                   role="menuitem"
-                  className="block px-4 py-2.5 font-body-sm text-[0.875rem] text-on-surface transition-colors hover:bg-[var(--brand-color-surface-muted)]"
+                  className="block px-4 py-2.5 font-body-sm text-[0.875rem] text-on-surface transition-colors hover:bg-[var(--brand-color-surface-muted)] hover:text-accent"
                   onClick={onClose}
                 >
                   {child.label}

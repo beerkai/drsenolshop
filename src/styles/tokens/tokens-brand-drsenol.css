@@ -1,46 +1,56 @@
 /* ═══════════════════════════════════════════════════════════════
-   Brand layer — Dr. Şenol (forest green, honey amber, warm paper)
-   Derived from 2025 storefront redesign mockups
+   Brand layer — Dr. Şenol (PDF soft premium / butik)
    ═══════════════════════════════════════════════════════════════ */
 
 html[data-brand='drsenol'],
 html:not([data-brand]),
 .brand-ui[data-brand-preview='drsenol'] {
-  --brand-color-background: #f9f7f2;
-  --brand-color-surface: #f9f7f2;
+  --brand-color-background: #fdfbf6;
+  --brand-color-surface: #fdfbf6;
   --brand-color-surface-elevated: #ffffff;
-  --brand-color-surface-muted: #f2efe8;
-  --brand-color-surface-subtle: #ebe6dc;
-  --brand-color-surface-card-sage: #e8ece4;
-  --brand-color-surface-card-lavender: #ebe8f0;
-  --brand-color-surface-card-sand: #f0ebe3;
-  --brand-color-surface-card-honey: #f5edd8;
+  --brand-color-surface-muted: #f6eedc;
+  --brand-color-surface-subtle: #efe8dc;
+  --brand-color-surface-hero-panel: #f6eedc;
+  --brand-color-surface-card-base: #fffaf0;
+  --brand-color-surface-card-sage: #f0f4ed;
+  --brand-color-surface-card-lavender: #f2edee;
+  --brand-color-surface-card-sand: #fffaf0;
+  --brand-color-surface-card-honey: #f6eedc;
   --brand-color-surface-progress: #e8f0ea;
 
-  --brand-color-on-surface: #1a2420;
-  --brand-color-on-surface-muted: #5c6560;
-  --brand-color-on-surface-faint: #8a928d;
+  --brand-color-on-surface: #1c241f;
+  --brand-color-on-surface-muted: #4a524c;
+  --brand-color-on-surface-faint: #6d756f;
 
-  --brand-color-primary: #1b3022;
-  --brand-color-primary-hover: #243d2c;
+  --brand-color-primary: #1c392d;
+  --brand-color-primary-hover: #243d30;
   --brand-color-on-primary: #ffffff;
 
-  --brand-color-accent: #b47b44;
-  --brand-color-accent-muted: #c99a6a;
-  --brand-color-on-accent: #ffffff;
+  --brand-color-accent: #ab7340;
+  --brand-color-accent-deep: #92531d;
+  --brand-color-accent-muted: #c49a6a;
+  --brand-color-on-accent: #fdfbf6;
 
-  --brand-color-announcement-bg: #1b3022;
-  --brand-color-announcement-text: #ffffff;
+  --brand-color-announcement-bg: #1c392d;
+  --brand-color-announcement-text: #fdfbf6;
 
-  --brand-color-outline: #d4d0c8;
-  --brand-color-outline-strong: #1b3022;
+  --brand-color-outline: #e8e0d4;
+  --brand-color-outline-strong: #1c392d;
 
-  --brand-color-discount-badge-bg: #f0ebe3;
+  --brand-color-footer-bg: #1c392d;
+  --brand-color-footer-text: #f6eedc;
+  --brand-color-footer-muted: #d4c9b8;
+  --brand-color-footer-accent: #c9a961;
+
+  --brand-color-discount-badge-bg: #fffaf0;
   --brand-color-discount-badge-text: #3d3428;
-  --brand-color-discount-amount: #a86832;
+  --brand-color-discount-amount: #92531d;
 
-  --brand-color-progress-track: #d8e4dc;
-  --brand-color-progress-fill: #1b3022;
+  --brand-color-progress-track: #e8f0ea;
+  --brand-color-progress-fill: #1c392d;
+
+  --brand-color-cart-badge-bg: #1c392d;
+  --brand-color-cart-badge-text: #fdfbf6;
 
   --brand-font-display: var(--font-source-serif-4), 'Source Serif 4', Georgia, serif;
   --brand-font-ui: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;

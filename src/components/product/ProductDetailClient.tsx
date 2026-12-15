@@ -490,7 +490,7 @@ export default function ProductDetailClient({
             )}
           </div>
 
-          <div className="flex flex-col gap-space-lg lg:col-span-5 lg:sticky lg:top-[calc(var(--editorial-header-stack)+0.75rem)]">
+          <div className="flex flex-col gap-space-lg lg:col-span-5 lg:sticky lg:top-[calc(var(--header-h,var(--editorial-header-stack))+0.75rem)]">
             <div className="flex flex-col gap-space-md border border-hairline-light bg-surface-container-lowest p-space-lg lg:p-space-xl">
               <div className="flex items-center justify-between gap-space-sm">
                 <span className="ed-caption-truncate font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-on-surface-variant">

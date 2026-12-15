@@ -38,9 +38,9 @@
   --radius-full: 9999px;
 
   /* ── Stitch yüzey & semantik renkler ── */
-  --color-background: #f9f9f7;
-  --color-on-background: #1a1c1b;
-  --color-surface: #f9f9f7;
+  --color-background: #fdfbf6;
+  --color-on-background: #1c241f;
+  --color-surface: #fdfbf6;
   --color-surface-bright: #f9f9f7;
   --color-surface-dim: #dadad8;
   --color-surface-variant: #e2e3e1;
@@ -51,16 +51,16 @@
   --color-surface-container-highest: #e2e3e1;
   --color-surface-tint: #5f5e5e;
 
-  --color-on-surface: #1a1c1b;
-  --color-on-surface-variant: #444748;
+  --color-on-surface: #1c241f;
+  --color-on-surface-variant: #4a524c;
   --color-inverse-surface: #2f3130;
   --color-inverse-on-surface: #f1f1ef;
   --color-outline: #747878;
   --color-outline-variant: #c4c7c7;
 
-  /* Primary: DESIGN.md soot-charcoal (#141414); saf #000 kullanılmaz */
-  --color-primary: #141414;
-  --color-primary-hover: #2a2a28;
+  /* Primary: koyu orman yeşili (PDF paleti) */
+  --color-primary: #1c392d;
+  --color-primary-hover: #243d30;
   --color-on-primary: #ffffff;
   --color-primary-container: #1c1b1b;
   --color-on-primary-container: #858383;
@@ -70,7 +70,7 @@
   --color-on-primary-fixed: #1c1b1b;
   --color-on-primary-fixed-variant: #474646;
 
-  --color-secondary: #745b1b;
+  --color-secondary: #ab7340;
   --color-on-secondary: #ffffff;
   --color-secondary-container: #ffdc8e;
   --color-on-secondary-container: #795f1f;
@@ -93,13 +93,12 @@
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
 
-  --color-honey-amber: #d9a342;
-  /* Deep amber for text on light surfaces — 6.45:1 on white, 5.68:1 on cream #F4F0E8, 4.55:1 on bone-3 #E0D8C7 (WCAG AA). */
-  --color-honey-amber-text: #745B1B;
-  --color-canvas-cream: #f4f0e8;
-  --color-hairline-light: #e8e8e4;
+  --color-honey-amber: #ab7340;
+  --color-honey-amber-text: #92531d;
+  --color-canvas-cream: #f6eedc;
+  --color-hairline-light: #e8e0d4;
   --color-hairline-subtle: #8c8c8c;
-  --color-charcoal-pure: #0a0908;
+  --color-charcoal-pure: #1c392d;
   --color-stone-muted: #737370;
   --color-overlay-dim: rgb(20 20 20 / 0.25);
 
@@ -116,12 +115,12 @@
 
   /* Sabit header (kampanya şeridi + nav) — hero / spacer üst boşluğu */
   --editorial-header-stack: 6.875rem;
-  --editorial-header-stack-mobile: 5.75rem;
+  --editorial-header-stack-mobile: 6.25rem;
+  --header-h: var(--editorial-header-stack-mobile);
   --editorial-mobile-nav-height: 4rem;
 
   /*
-   * Tipografi — Stitch / saitabat_minimal_luxury/DESIGN.md (tek kaynak).
-   * Başlık & display & nav-caps: DM Sans. Gövde & caption: Inter. Spec & fiyat: JetBrains Mono.
+   * Tipografi — vitrin: DM Sans (gövde, spec, fiyat); display başlık Source Serif (brand-ui).
    */
   --font-display-hero: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-display-hero-mobile: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
@@ -130,14 +129,14 @@
   --font-headline-md: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-headline-sm: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
-  --font-body-lg: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-body-md: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-body-sm: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-editorial-caption: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-body-lg: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-body-md: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-body-sm: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-editorial-caption: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-nav-caps: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
-  --font-label-spec: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
-  --font-price-tag: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+  --font-label-spec: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-price-tag: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
   /* Fluid tipografi (mobile → 1024px+); Stitch sabit px değerlerinin clamp karşılığı */
   --text-display-hero: clamp(2.25rem, 1.15rem + 3.4vw, 3.5rem);
@@ -231,8 +230,16 @@
   --color-success-soft: #7AAD8B;
 
   --font-display: Georgia, 'Times New Roman', serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  --font-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-mono: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-inter: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-jetbrains: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: var(--editorial-header-stack);
+  }
 }
 
 /* Kampanya teması sayfa gövdesini uzatır; header tek şerit (yükseklik sabit). */
@@ -455,13 +462,8 @@ body {
 
 /* Header altı boşluk — fixed header yüksekliği ile eşleşir */
 .ed-header-spacer {
-  height: var(--editorial-header-stack-mobile);
+  height: var(--header-h, var(--editorial-header-stack-mobile));
   flex-shrink: 0;
-}
-@media (min-width: 64rem) {
-  .ed-header-spacer {
-    height: var(--editorial-header-stack);
-  }
 }
 
 a {
@@ -693,7 +695,7 @@ button {
     display: flex;
     min-height: 92vh;
     flex-direction: column;
-    padding-top: var(--editorial-header-stack);
+    padding-top: var(--header-h, var(--editorial-header-stack));
   }
 }
 
