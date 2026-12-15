@@ -1,0 +1,103 @@
+/* ═══════════════════════════════════════════════════════════════
+   Maps brand tokens → editorial @theme semantic names inside
+   `.brand-ui` only — production pages stay on Stitch tokens.
+   ═══════════════════════════════════════════════════════════════ */
+
+.brand-ui {
+  --color-background: var(--brand-color-background);
+  --color-surface: var(--brand-color-surface);
+  --color-surface-container-lowest: var(--brand-color-surface-elevated);
+  --color-surface-container-low: var(--brand-color-surface-muted);
+  --color-surface-container: var(--brand-color-surface-subtle);
+  --color-on-surface: var(--brand-color-on-surface);
+  --color-on-surface-variant: var(--brand-color-on-surface-muted);
+  --color-outline: var(--brand-color-outline);
+  --color-outline-variant: var(--brand-color-outline);
+
+  --color-primary: var(--brand-color-primary);
+  --color-primary-hover: var(--brand-color-primary-hover);
+  --color-on-primary: var(--brand-color-on-primary);
+
+  --color-secondary: var(--brand-color-secondary, var(--brand-color-accent));
+  --color-on-secondary: var(--brand-color-on-secondary, var(--brand-color-on-accent));
+  --color-honey-amber: var(--brand-color-accent);
+  --color-honey-amber-text: var(--brand-color-accent);
+
+  --font-display: var(--brand-font-display);
+  --font-sans: var(--brand-font-ui);
+  --font-body-md: var(--brand-font-ui);
+  --font-body-sm: var(--brand-font-ui);
+  --font-headline-sm: var(--brand-font-ui);
+  --font-headline-md: var(--brand-font-display);
+  --font-headline-lg: var(--brand-font-display);
+  --font-nav-caps: var(--brand-font-ui);
+
+  --text-body-md: var(--brand-text-base);
+  --text-body-sm: var(--brand-text-sm);
+  --text-headline-lg: var(--brand-text-2xl);
+  --text-headline-md: var(--brand-text-xl);
+  --text-editorial-caption: var(--brand-text-xs);
+}
+
+/* Brand-only utilities (reference brand tokens directly) */
+.brand-ui .bg-announcement {
+  background-color: var(--brand-color-announcement-bg);
+  color: var(--brand-color-announcement-text);
+}
+
+.brand-ui .text-accent {
+  color: var(--brand-color-accent);
+}
+
+.brand-ui .text-discount {
+  color: var(--brand-color-discount-amount);
+}
+
+.brand-ui .bg-progress-track {
+  background-color: var(--brand-color-progress-track);
+}
+
+.brand-ui .bg-progress-fill {
+  background-color: var(--brand-color-progress-fill);
+}
+
+.brand-ui .bg-free-shipping-banner {
+  background-color: var(--brand-color-surface-progress);
+}
+
+.brand-ui .border-brand-strong {
+  border-color: var(--brand-color-outline-strong);
+}
+
+.brand-ui .surface-card-sage {
+  background-color: var(--brand-color-surface-card-sage);
+}
+
+.brand-ui .surface-card-lavender {
+  background-color: var(--brand-color-surface-card-lavender);
+}
+
+.brand-ui .surface-card-sand {
+  background-color: var(--brand-color-surface-card-sand);
+}
+
+.brand-ui .surface-card-honey {
+  background-color: var(--brand-color-surface-card-honey);
+}
+
+.brand-ui .badge-discount {
+  background-color: var(--brand-color-discount-badge-bg);
+  color: var(--brand-color-discount-badge-text);
+}
+
+.brand-ui .radius-brand-lg {
+  border-radius: var(--brand-radius-xl);
+}
+
+.brand-ui .radius-brand-pill {
+  border-radius: var(--brand-radius-pill);
+}
+
+.brand-ui .shadow-brand-floating {
+  box-shadow: var(--brand-shadow-floating);
+}

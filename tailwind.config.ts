@@ -22,6 +22,18 @@ const config = {
       },
       maxWidth: {
         editorial: '90rem', // 1440px
+        brand: 'var(--brand-container-max)',
+      },
+      spacing: {
+        'brand-1': 'var(--brand-space-1)',
+        'brand-2': 'var(--brand-space-2)',
+        'brand-4': 'var(--brand-space-4)',
+        'brand-6': 'var(--brand-space-6)',
+        'brand-8': 'var(--brand-space-8)',
+      },
+      borderRadius: {
+        'brand-lg': 'var(--brand-radius-xl)',
+        'brand-pill': 'var(--brand-radius-pill)',
       },
     },
   },

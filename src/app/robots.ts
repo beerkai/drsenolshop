@@ -28,6 +28,7 @@ export default function robots(): MetadataRoute.Robots {
         '/en/sifre-unuttum',
         '/en/sifre-yenile',
         '/en/lab/',
+        '/dev/',
       ],
     },
     sitemap: `${getSiteUrl()}/sitemap.xml`,
