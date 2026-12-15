@@ -1,14 +1,16 @@
 // ═══════════════════════════════════════════════════════════════
-// Vitrin ürün kartı — ton ve tat notu (veri kaynağından, uydurma yok)
+// Vitrin ürün kartı — ton ve nötr alt satır (kategori · gramaj)
+// Tat notu bu aşamada gösterilmez (short_desc tanıtım metni içerir).
 // ═══════════════════════════════════════════════════════════════
 
 import type { ProductCardTone } from '@/components/brand-ui/types'
-import type { Product } from '@/types'
+import type { Product, ProductVariant, ProductWithRelations } from '@/types'
+import { getVariantDisplayLabel } from '@/types'
 
 const TONES: ProductCardTone[] = ['sand', 'sage', 'lavender', 'honey']
 
 type ToneProduct = Pick<Product, 'id' | 'slug'> & {
-  category?: { slug: string } | null
+  category?: { slug: string; name?: string } | null
 }
 
 /** Kategori / slug'a göre kart arka plan tonu — deterministik */
@@ -28,9 +30,28 @@ export function getProductCardTone(product: ToneProduct): ProductCardTone {
   return TONES[hash % TONES.length] ?? 'sand'
 }
 
-/** Tat notu: yalnızca short_desc doluysa; long_desc / ürün adından türetilmez */
-export function getProductTasteNote(product: Product): string | undefined {
-  const raw = product.short_desc?.trim() ?? ''
-  if (!raw) return undefined
-  return raw
+function variantGramLabels(variants: ProductVariant[]): string[] {
+  const active = variants.filter((v) => v.is_active !== false)
+  const labels = active.map((v) => getVariantDisplayLabel(v))
+  const distinct: string[] = []
+  for (const l of labels) {
+    if (!distinct.includes(l)) distinct.push(l)
+  }
+  return distinct
+}
+
+/** Kart alt satırı: `Kategori · 355 g / 850 g` — tek varyant `Standart` ise gramaj yazılmaz */
+export function getProductCardMetaLine(
+  product: ProductWithRelations,
+  categoryOverride?: string | null
+): string {
+  const category = (categoryOverride ?? product.category?.name ?? '').trim()
+  const grams = variantGramLabels(product.variants ?? [])
+  let sizePart = ''
+  if (grams.length === 1 && grams[0] === 'Standart') {
+    sizePart = ''
+  } else {
+    sizePart = grams.filter((g) => g !== 'Standart' || grams.length > 1).join(' / ')
+  }
+  return [category, sizePart].filter(Boolean).join(' · ')
 }

@@ -99,6 +99,15 @@ export default function CatalogFilterSortBar({
         .catalog-toolbar__panel {
           flex: 1 1 100%;
         }
+        @media (min-width: 90rem) {
+          .catalog-toolbar {
+            flex-wrap: nowrap;
+          }
+          .catalog-toolbar__sort {
+            flex: 0 1 13rem;
+            min-width: 11rem;
+          }
+        }
         @media (max-width: 39.99rem) {
           .catalog-toolbar {
             flex-direction: column;

@@ -147,8 +147,8 @@ export default function CategoryPageClient({
     <div className="w-full bg-surface">
       <div className="border-b border-hairline-light">
         <div className="ed-section-inner flex flex-col gap-space-sm py-space-sm">
-          <div className="flex flex-col gap-space-sm lg:flex-row lg:items-start lg:gap-space-md">
-            <div className="min-w-0 flex flex-1 flex-col gap-space-xs">
+          <div className="flex flex-col gap-space-sm min-[90rem]:flex-row min-[90rem]:flex-nowrap min-[90rem]:items-center min-[90rem]:gap-space-md">
+            <div className="min-w-0 flex min-w-0 flex-1 flex-col gap-space-xs">
               <CategoryFilters
                 categories={filterCategories}
                 activeCategorySlug={activeCategorySlug}
@@ -169,7 +169,7 @@ export default function CategoryPageClient({
             </div>
 
             <CatalogFilterSortBar
-              className="shrink-0 lg:max-w-[22rem]"
+              className="w-full shrink-0 min-[90rem]:w-auto min-[90rem]:max-w-[28rem]"
               filters={filters}
               onFiltersChange={handleFiltersChange}
               sortBy={sortBy}

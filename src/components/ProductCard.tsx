@@ -7,7 +7,7 @@
 import { Link } from '@/i18n/navigation'
 import BrandProductCard from '@/components/brand-ui/ProductCard'
 import { getOptimizedImageUrl } from '@/lib/images'
-import { getProductCardTone, getProductTasteNote } from '@/lib/product-card-present'
+import { getProductCardMetaLine, getProductCardTone } from '@/lib/product-card-present'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
@@ -17,10 +17,10 @@ import {
   getProductImage,
   getProductImages,
   getProductStartingPrice,
-  getVariantDisplayLabel,
   getVariantLabel,
   getVariantPrice,
   getVariantStock,
+  isProductInStock,
 } from '@/types'
 
 interface ProductCardProps {
@@ -29,18 +29,12 @@ interface ProductCardProps {
   specLabel?: string
   footnote?: string
   priority?: boolean
-  /** Signature Series koyu kart stili */
   variant?: 'light' | 'dark'
-}
-
-function isInStock(product: ProductWithRelations): boolean {
-  const variants = product.variants ?? []
-  if (variants.length === 0) return (product.stock_quantity ?? 0) > 0
-  return variants.some((v) => v.is_active !== false && getVariantStock(v) > 0)
 }
 
 export default function ProductCard({
   product,
+  categoryOverride,
   priority = false,
   variant = 'light',
 }: ProductCardProps) {
@@ -51,12 +45,13 @@ export default function ProductCard({
   const primary =
     (images[0] ? getOptimizedImageUrl(images[0]) : null) ??
     (getProductImage(product) ? getOptimizedImageUrl(getProductImage(product)) : null)
-  const priceQuote = getProductStartingPrice(product)
   const showcase = findDefaultVariant(product.variants ?? [])
-  const sizeLabel = showcase ? getVariantDisplayLabel(showcase) : ''
-  const tasteNote = getProductTasteNote(product)
-  const inStock = isInStock(product)
+  const priceQuote = getProductStartingPrice(product)
+  const inStock = isProductInStock(product)
+  const showcaseStock = showcase ? getVariantStock(showcase) : (product.stock_quantity ?? 0)
+  const canQuickAdd = inStock && showcaseStock > 0
   const tone = getProductCardTone(product)
+  const metaLine = getProductCardMetaLine(product, categoryOverride)
 
   const hasDiscount =
     priceQuote &&
@@ -74,29 +69,38 @@ export default function ProductCard({
       ? formatPrice(priceQuote.original)
       : undefined
 
+  const productBadge = product.badge?.trim() || undefined
+  const limitedBatchNote = product.limited_batch_label?.trim() || undefined
+  const separateTotal =
+    priceQuote?.separatePurchaseTotal && priceQuote.separatePurchaseTotal > 0
+      ? priceQuote.separatePurchaseTotal
+      : priceQuote?.isSetBundle &&
+          priceQuote.original &&
+          priceQuote.original > priceQuote.current
+        ? priceQuote.original
+        : null
+  const savingsLine =
+    priceQuote?.isSetBundle && separateTotal
+      ? `Ayrı ayrı alsanız ${formatPrice(separateTotal)}`
+      : undefined
+
   function handleAddToCart() {
-    if (!inStock) return
-    const selectedVariant = showcase
-    const stock = selectedVariant ? getVariantStock(selectedVariant) : (product.stock_quantity ?? 0)
-    const maxQty = stock > 0 ? customerOrderCap(stock) : 1
-    const priceData = selectedVariant
-      ? getVariantPrice(selectedVariant, Date.now(), product.slug)
-      : null
-    const currentPrice =
-      priceData?.current ??
-      (product.base_price && product.base_price > 0 ? product.base_price : 0)
+    if (!canQuickAdd || !showcase) return
+    const maxQty = customerOrderCap(showcaseStock)
+    const priceData = getVariantPrice(showcase, Date.now(), product.slug)
+    const currentPrice = priceData.current
 
     dispatch({
       type: 'ADD',
       quantity: 1,
       item: {
         productId: product.id,
-        variantId: selectedVariant?.id ?? null,
+        variantId: showcase.id,
         name: product.name,
         slug: product.slug,
         image: getProductImage(product),
         price: currentPrice,
-        variantLabel: selectedVariant ? getVariantLabel(selectedVariant) : null,
+        variantLabel: getVariantLabel(showcase),
         maxQuantity: maxQty,
       },
     })
@@ -106,15 +110,18 @@ export default function ProductCard({
   const card = (
     <BrandProductCard
       name={product.name}
-      tasteNote={tasteNote}
-      sizeLabel={sizeLabel}
+      metaLine={metaLine || undefined}
       price={price}
       compareAtPrice={compareAtPrice}
       discountLabel={discountLabel}
+      productBadge={productBadge}
+      limitedBatchNote={limitedBatchNote}
+      savingsLine={savingsLine}
+      outOfStockLabel={!inStock ? labels.outOfStock : undefined}
       imageSrc={primary ?? '/icon.svg'}
       imageAlt={product.name}
       tone={tone}
-      inStock={inStock}
+      canQuickAdd={canQuickAdd}
       imagePriority={priority}
       presentation={variant}
       onAdd={handleAddToCart}
@@ -132,7 +139,7 @@ export default function ProductCard({
     <Link
       href={`/urun/${product.slug}`}
       className={`brand-ui block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-        inStock ? '' : 'opacity-80'
+        inStock ? '' : 'opacity-90'
       }`}
       aria-label={product.name}
     >

@@ -11,40 +11,46 @@ const toneClass: Record<ProductCardTone, string> = {
 
 export type BrandProductCardProps = {
   name: string
-  tasteNote?: string
-  sizeLabel: string
+  /** Kategori · gramaj — nötr alt satır */
+  metaLine?: string
   price: string
   compareAtPrice?: string
   discountLabel?: string
+  /** DB ürün rozeti (kampanya rozeti değil) */
+  productBadge?: string
+  limitedBatchNote?: string
+  /** Set ürün: ayrı ayrı alsanız … */
+  savingsLine?: string
+  outOfStockLabel?: string
   imageSrc: string
   imageAlt: string
   tone?: ProductCardTone
   onAdd?: () => void
-  /** Vitrin kartında sepete ekle; stok yoksa gizlenir */
-  inStock?: boolean
+  canQuickAdd?: boolean
   imagePriority?: boolean
-  /** Signature koyu kart */
   presentation?: 'light' | 'dark'
   className?: string
 }
 
 export default function ProductCard({
   name,
-  tasteNote,
-  sizeLabel,
+  metaLine,
   price,
   compareAtPrice,
   discountLabel,
+  productBadge,
+  limitedBatchNote,
+  savingsLine,
+  outOfStockLabel,
   imageSrc,
   imageAlt,
   tone = 'sand',
   onAdd,
-  inStock = true,
+  canQuickAdd = false,
   imagePriority = false,
   presentation = 'light',
   className = '',
 }: BrandProductCardProps) {
-  const meta = [tasteNote, sizeLabel].filter(Boolean).join(' · ')
   const isDark = presentation === 'dark'
   const titleClass = isDark
     ? 'font-headline-md text-headline-md text-surface-container-lowest'
@@ -55,13 +61,30 @@ export default function ProductCard({
   const priceClass = isDark
     ? 'font-headline-sm text-body-lg font-semibold text-surface-container-lowest'
     : 'font-headline-sm text-body-lg font-semibold text-on-surface'
+  const noteClass = isDark
+    ? 'font-body-sm text-body-sm text-honey-amber'
+    : 'font-body-sm text-body-sm text-on-surface-variant'
 
   return (
     <article className={`flex flex-col gap-3 ${className}`}>
       <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} aspect-[4/5]`}>
         {discountLabel ? (
-          <span className="badge-discount absolute left-3 top-3 rounded-md px-2 py-1 font-headline-sm text-[0.6875rem] font-medium">
+          <span className="badge-discount absolute left-3 top-3 z-[1] rounded-md px-2 py-1 font-headline-sm text-[0.6875rem] font-medium">
             {discountLabel}
+          </span>
+        ) : null}
+        {productBadge ? (
+          <span
+            className={`absolute z-[1] rounded-md bg-surface-container-lowest/95 px-2 py-1 font-nav-caps text-[0.625rem] uppercase tracking-[0.1em] text-on-surface ${
+              discountLabel ? 'left-3 top-11' : 'left-3 top-3'
+            }`}
+          >
+            {productBadge}
+          </span>
+        ) : null}
+        {outOfStockLabel ? (
+          <span className="absolute right-3 top-3 z-[1] rounded-md border border-hairline-light bg-surface-container-lowest/95 px-2 py-1 font-nav-caps text-[0.625rem] uppercase tracking-[0.1em] text-on-surface-variant">
+            {outOfStockLabel}
           </span>
         ) : null}
         <Image
@@ -72,7 +95,7 @@ export default function ProductCard({
           sizes="(max-width: 640px) 50vw, 280px"
           className="object-contain p-6"
         />
-        {inStock && onAdd ? (
+        {canQuickAdd && onAdd ? (
           <button
             type="button"
             aria-label="Sepete ekle"
@@ -89,7 +112,8 @@ export default function ProductCard({
       </div>
       <div className="flex flex-col gap-1">
         <h3 className={titleClass}>{name}</h3>
-        {meta ? <p className={metaClass}>{meta}</p> : null}
+        {metaLine ? <p className={metaClass}>{metaLine}</p> : null}
+        {limitedBatchNote ? <p className={noteClass}>{limitedBatchNote}</p> : null}
         <p className="mt-1 flex flex-wrap items-baseline gap-2">
           <span className={priceClass}>{price}</span>
           {compareAtPrice ? (
@@ -102,6 +126,7 @@ export default function ProductCard({
             </span>
           ) : null}
         </p>
+        {savingsLine ? <p className={`${noteClass} mt-0.5`}>{savingsLine}</p> : null}
       </div>
     </article>
   )

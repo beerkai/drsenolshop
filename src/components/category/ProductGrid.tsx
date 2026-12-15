@@ -25,6 +25,17 @@ interface ProductGridProps {
 
 const PAGE_SIZE = 12
 
+function dedupeByProductId(list: ProductWithRelations[]): ProductWithRelations[] {
+  const seen = new Set<string>()
+  const out: ProductWithRelations[] = []
+  for (const p of list) {
+    if (seen.has(p.id)) continue
+    seen.add(p.id)
+    out.push(p)
+  }
+  return out
+}
+
 export default function ProductGrid({
   initialProducts,
   initialTotal,
@@ -66,7 +77,7 @@ export default function ProductGrid({
       .then((r) => r.json())
       .then((data: { products?: ProductWithRelations[]; total?: number }) => {
         if (cancelled) return
-        const list = data.products || []
+        const list = dedupeByProductId(data.products || [])
         const t = data.total ?? 0
         setProducts(list)
         setTotal(t)
@@ -94,7 +105,7 @@ export default function ProductGrid({
       const next = data.products || []
       const t = data.total ?? 0
       setProducts((prev) => {
-        const merged = [...prev, ...next]
+        const merged = dedupeByProductId([...prev, ...next])
         setHasMore(merged.length < t)
         return merged
       })
