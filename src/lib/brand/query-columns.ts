@@ -27,9 +27,26 @@ export function cartProductSelect(): string {
   return isBrandDbFilterEnabled() ? `${core}, brand` : core
 }
 
+export const CART_VARIANTS_MULTILINE = `,
+      variants:product_variants (
+        id, price, discount_price, compare_price, stock, stock_quantity,
+        is_active, is_default, display_order, label, variant_value, weight_grams, volume_ml, images
+      )
+    `
+
+/** main@getProductsForCart — filtre kapalıyken birebir aynı select gövdesi */
+export const CART_PRODUCTS_SELECT_MAIN = `
+      ${cartProductSelectCore()}${CART_VARIANTS_MULTILINE}`
+
+/** getProductsForCart PostgREST select (ardından mutlaka .in('id', ids) zincirlenir) */
+export function cartProductsForCartSelect(): string {
+  return `
+      ${cartProductSelect()}${CART_VARIANTS_MULTILINE}`
+}
+
 /** Test: filtre kapalıyken select ifadelerinde "brand" geçmemeli */
 export function storefrontSelectsOmitBrandWhenFilterOff(): boolean {
   if (isBrandDbFilterEnabled()) return true
-  const samples = [orderCouponConsumeSelect(), adminOrdersListSelect(), cartProductSelect()]
+  const samples = [orderCouponConsumeSelect(), adminOrdersListSelect(), cartProductSelect(), cartProductsForCartSelect()]
   return samples.every((s) => !/\bbrand\b/.test(s))
 }

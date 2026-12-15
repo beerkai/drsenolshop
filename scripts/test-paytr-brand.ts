@@ -9,7 +9,13 @@ import {
   type PaytrCredentials,
 } from '../src/lib/paytr'
 import { skipPaytrOrderUpdateAfterVerifiedHash } from '../src/lib/paytr-callback'
-import { storefrontSelectsOmitBrandWhenFilterOff } from '../src/lib/brand/query-columns'
+import {
+  cartProductsForCartSelect,
+  CART_PRODUCTS_SELECT_MAIN,
+  storefrontSelectsOmitBrandWhenFilterOff,
+} from '../src/lib/brand/query-columns'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 function assert(cond: boolean, msg: string) {
   if (!cond) {
@@ -90,6 +96,20 @@ assert(!rejectPaytrTestModeCallback({ test_mode: '1' }), 'önizlemede PAYTR_TEST
 delete process.env.PAYTR_TEST_MODE
 delete process.env.NEXT_PUBLIC_BRAND_DB_FILTER
 assert(storefrontSelectsOmitBrandWhenFilterOff(), 'filtre kapalıyken select listelerinde brand yok')
+
+const mainCartSelect = readFileSync(join(process.cwd(), 'src/lib/products.ts'), 'utf8').match(
+  /export async function getProductsForCart[\s\S]*?\n\}/,
+)?.[0]
+assert(Boolean(mainCartSelect?.includes('cartProductSelect()')), 'cart select helper kullanılıyor')
+assert(Boolean(mainCartSelect?.includes('CART_VARIANTS_MULTILINE')), 'cart variants embed kullanılıyor')
+assert(Boolean(mainCartSelect?.includes(".in('id', ids)")), 'cart id filtresi zincirde')
+assert((mainCartSelect?.match(/\.in\('id', ids\)/g) ?? []).length === 1, 'cart id filtresi tek yerde')
+
+assert(cartProductsForCartSelect() === CART_PRODUCTS_SELECT_MAIN, 'flag kapalı cart select sabiti')
+
+process.env.NEXT_PUBLIC_BRAND_DB_FILTER = '1'
+assert(/\bbrand\b/.test(cartProductsForCartSelect()), 'flag açık cart select brand içerir')
+delete process.env.NEXT_PUBLIC_BRAND_DB_FILTER
 
 assert(getPaytrCredentialsForBrand('drsenol') === null || true, 'env yoksa null (smoke)')
 

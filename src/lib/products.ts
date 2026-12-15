@@ -7,6 +7,8 @@ import { getSupabase, isSupabaseConfigured } from './supabase'
 import { getGoldyliumCategoryIds, GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
 import {
   applyBrandFilter,
+  cartProductSelect,
+  CART_VARIANTS_MULTILINE,
   isBrandDbFilterEnabled,
   legacyGoldyliumCatalogScope,
   getBrand,
@@ -426,21 +428,10 @@ export async function getProductsByIds(ids: string[]): Promise<ProductWithRelati
 export async function getProductsForCart(ids: string[]): Promise<ProductWithRelations[]> {
   if (!isSupabaseConfigured() || ids.length === 0) return []
 
-  let cartQuery = isBrandDbFilterEnabled()
-    ? getSupabase().from('products').select(`
-      id, slug, name, is_active, base_price, tax_rate, stock_quantity, image_url, images, brand,
-      variants:product_variants (
-        id, price, discount_price, compare_price, stock, stock_quantity,
-        is_active, is_default, display_order, label, variant_value, weight_grams, volume_ml, images
-      )
-    `)
-    : getSupabase().from('products').select(`
-      id, slug, name, is_active, base_price, tax_rate, stock_quantity, image_url, images,
-      variants:product_variants (
-        id, price, discount_price, compare_price, stock, stock_quantity,
-        is_active, is_default, display_order, label, variant_value, weight_grams, volume_ml, images
-      )
-    `)
+  let cartQuery = getSupabase()
+    .from('products')
+    .select(`
+      ${cartProductSelect()}${CART_VARIANTS_MULTILINE}`)
     .in('id', ids)
   cartQuery = applyBrandFilter(cartQuery, { scope: 'storefront' })
 
@@ -451,7 +442,7 @@ export async function getProductsForCart(ids: string[]): Promise<ProductWithRela
     return []
   }
 
-  return (data as ProductQueryResult[]).map(transformProductData)
+  return (data as unknown as ProductQueryResult[]).map(transformProductData)
 }
 
 /** Sepet doğrulama: ürün kiracı markası mağaza ile uyumlu mu */
