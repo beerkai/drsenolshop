@@ -25,7 +25,10 @@ assert(ballar.children?.[0]?.href === '/kategori/bal', 'Tüm ballar href')
 
 const ari = nav.find((i) => i.id === 'ari-urunleri')!
 assert((ari.children?.length ?? 0) === 2, 'Arı ürünleri iki alt kategori')
-assert(ari.children?.every((c) => c.href.startsWith('/kategori/')), 'arı alt linkleri kategori')
+assert(
+  (ari.children ?? []).every((c) => c.href.startsWith('/kategori/')),
+  'arı alt linkleri kategori',
+)
 
 const emptyNav = buildStorefrontNav([], 'tr')
 const ballPlain = emptyNav.find((i) => i.id === 'ballar')!
