@@ -175,7 +175,7 @@ export default function EditorialSearchOverlay({
                       href={`/urun/${product.slug}`}
                       onClick={close}
                       onMouseEnter={() => setActiveIdx(i)}
-                      className={`flex items-center gap-space-md rounded-2xl border border-transparent px-2 py-space-sm transition-colors ${
+                      className={`flex items-start gap-2 rounded-2xl border border-transparent px-2 py-space-sm transition-colors sm:gap-space-md ${
                         active ? 'border-hairline-light bg-surface' : 'hover:bg-surface'
                       }`}
                     >
@@ -186,15 +186,15 @@ export default function EditorialSearchOverlay({
                       </span>
 
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="font-body-sm text-[11px] uppercase tracking-[0.14em] text-honey-amber-text">
+                        <span className="break-words font-body-sm text-[11px] uppercase leading-tight tracking-[0.08em] text-honey-amber-text">
                           {product.category?.name ?? 'Koleksiyon'}
                         </span>
-                        <span className="ed-caption-truncate font-headline-sm text-headline-sm font-normal text-on-surface">
+                        <span className="break-words font-headline-sm text-base font-normal leading-snug text-on-surface">
                           {product.name}
                         </span>
                       </span>
 
-                      <span className="shrink-0">
+                      <span className="w-[5.5rem] shrink-0 text-right sm:w-[6.75rem]">
                         <ProductPriceRow price={price} size="inline" />
                       </span>
                     </Link>

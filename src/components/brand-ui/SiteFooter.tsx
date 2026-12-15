@@ -118,6 +118,7 @@ export default function SiteFooter({ content }: SiteFooterProps) {
               <EditorialFooterNewsletter
                 placeholder={content.footerNewsletter.placeholder}
                 submitLabel={content.footerNewsletter.submitLabel}
+                onDark
               />
             </div>
           ) : null}
@@ -155,7 +156,7 @@ export default function SiteFooter({ content }: SiteFooterProps) {
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <EditorialFooterLanguageSwitch />
+            <EditorialFooterLanguageSwitch onDark />
             {currencyEnabled ? (
               <>
                 <span className="text-footer-muted opacity-40">|</span>

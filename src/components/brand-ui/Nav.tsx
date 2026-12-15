@@ -53,6 +53,14 @@ function NavDropdownItem({
   onClose: () => void
 }) {
   const menuId = `site-nav-${item.id}`
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  const focusFirstItem = () => {
+    window.requestAnimationFrame(() => {
+      const first = document.getElementById(`${menuId}-menu`)?.querySelector<HTMLElement>('[role="menuitem"]')
+      first?.focus()
+    })
+  }
 
   return (
     <li
@@ -62,8 +70,20 @@ function NavDropdownItem({
         onOpen()
       }}
       onMouseLeave={onScheduleClose}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          onClose()
+          buttonRef.current?.focus()
+        }
+        if (e.key === 'ArrowDown') {
+          e.preventDefault()
+          onOpen()
+          focusFirstItem()
+        }
+      }}
     >
       <button
+        ref={buttonRef}
         type="button"
         id={`${menuId}-button`}
         aria-haspopup="true"
@@ -88,7 +108,7 @@ function NavDropdownItem({
           id={`${menuId}-menu`}
           role="menu"
           aria-labelledby={`${menuId}-button`}
-          className="absolute left-0 top-full z-50 min-w-[12rem] rounded-brand-lg border border-[var(--brand-color-outline)] bg-[var(--brand-color-surface-elevated)] py-2 shadow-brand-floating"
+          className="absolute left-0 top-full z-[60] min-w-[12rem] rounded-brand-lg border border-[var(--brand-color-outline)] bg-[var(--brand-color-surface-elevated)] py-2 shadow-brand-floating"
           onMouseEnter={onClearClose}
           onMouseLeave={onScheduleClose}
         >

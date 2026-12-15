@@ -81,7 +81,7 @@ function MotionMetrics({ content }: { content: EditorialJournalContent }) {
         <div key={m.label} className="min-w-0 space-y-1">
           <span
             className={`block font-headline-sm text-[1.25rem] leading-none ${
-              m.accent ? 'text-accent' : 'text-on-surface'
+              m.accent ? 'text-accent-eyebrow' : 'text-on-surface'
             }`}
           >
             {m.value}

@@ -64,7 +64,7 @@ export default function ProductPriceRow({
         : null
 
   const priceLine = (
-    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
+    <div className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 ${size === 'inline' ? 'justify-end' : ''}`}>
       {price.original && price.original > price.current ? (
         <span className={originalClass}>{formatPrice(price.original)}</span>
       ) : null}
@@ -73,7 +73,9 @@ export default function ProductPriceRow({
         <span className={`${badgeClass} px-1.5 py-0.5`}>{`-%${price.discount}`}</span>
       ) : null}
       {showDiscountBadge && hasDiscount && !isSetBundle ? (
-        <span className={`${badgeClass} px-1.5 py-0.5`}>-%{price.discount}</span>
+        <span className={`${badgeClass} px-1.5 py-0.5 ${size === 'inline' ? 'basis-full text-center' : ''}`}>
+          -%{price.discount}
+        </span>
       ) : null}
     </div>
   )
@@ -82,7 +84,7 @@ export default function ProductPriceRow({
     <div className="flex flex-col gap-0.5" suppressHydrationWarning>
       {price.campaignLabel ? (
         <span
-          className={`ed-price${onDark ? ' ed-price--on-dark' : ''} font-label-spec text-[10px] uppercase tracking-[0.12em]`}
+          className={`ed-price${onDark ? ' ed-price--on-dark' : ''} block max-w-full break-words font-label-spec text-[10px] uppercase leading-tight tracking-[0.08em]`}
         >
           {price.campaignLabel}
         </span>

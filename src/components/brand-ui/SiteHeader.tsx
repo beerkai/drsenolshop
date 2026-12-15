@@ -91,7 +91,7 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
           </div>
 
           {/* Mobil logo viewport ortasında (sütun genişliğinden bağımsız). Masaüstü: menü. */}
-          <div className="flex min-w-0 items-center justify-center overflow-hidden px-0.5">
+          <div className="flex min-w-0 items-center justify-center overflow-hidden px-0.5 lg:overflow-visible">
             <Link
               href="/"
               className="absolute left-1/2 top-1/2 z-10 flex min-w-0 max-w-[calc(100%-8.75rem)] -translate-x-1/2 -translate-y-1/2 justify-center lg:hidden"

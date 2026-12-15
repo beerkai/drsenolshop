@@ -4,7 +4,8 @@ import { Snowflake } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getCampaignConfig, isCampaignActive } from '@/lib/campaign'
 
-const GOLD = '#cfb17c'
+const CHIP_TEXT = '#fdfbf6'
+const CHIP_ICON = '#cfb17c'
 const CREAM_CHIP_BG = 'rgb(246 238 220 / 0.18)'
 
 type Remaining = {
@@ -69,7 +70,7 @@ function CountdownChips({ value, locale }: { value: Remaining; locale: 'tr' | 'e
     <span className="inline-flex items-baseline gap-0.5">
       <span
         className="inline-flex min-w-[1.35rem] items-center justify-center rounded-[4px] px-1 py-px font-medium tabular-nums leading-none"
-        style={{ backgroundColor: CREAM_CHIP_BG, color: GOLD }}
+        style={{ backgroundColor: CREAM_CHIP_BG, color: CHIP_TEXT }}
       >
         {unit === unitG ? n : pad2(n)}
       </span>
@@ -161,7 +162,7 @@ export default function CampaignBarCountdown({
   const star = (
     <Snowflake
       className="mx-0.5 inline-block h-3 w-3 shrink-0 align-[-0.15em] opacity-90"
-      style={{ color: GOLD }}
+      style={{ color: CHIP_ICON }}
       strokeWidth={1.25}
       aria-hidden
     />

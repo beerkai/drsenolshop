@@ -458,9 +458,9 @@ export default function ProductDetailClient({
                 ) : null}
               </div>
 
-              <h1 className="font-headline-lg text-headline-lg leading-tight text-charcoal-pure">
+              <p className="m-0 font-headline-lg text-headline-lg leading-tight text-charcoal-pure">
                 {product.name}
-              </h1>
+              </p>
 
               <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">
                 <ProductPriceRow
