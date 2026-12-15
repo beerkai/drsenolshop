@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import type { Metadata } from 'next'
+import { getBrand } from './brand/get-brand'
 import { getSiteUrl } from './site-url'
 
 /** Varsayılan paylaşım görseli — public/ altında statik dosya. */
@@ -135,7 +136,9 @@ export function withCanonical(path: string, meta: Metadata = {}): Metadata {
     openGraph: {
       ...openGraph,
       url,
-      siteName: 'Dr. Şenol',
+      siteName:
+        (typeof openGraph.siteName === 'string' ? openGraph.siteName : undefined) ??
+        (getBrand() === 'goldylium' ? 'Goldylium' : 'Dr. Şenol'),
       locale: 'tr_TR',
     },
   }

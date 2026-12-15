@@ -163,25 +163,32 @@ export default function CheckoutClient({
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [paymentsBootstrapLoaded, setPaymentsBootstrapLoaded] = useState(false)
   const paymentsAvailable = paytrEnabled || bankTransferEnabled
+  const showPaymentsClosedNotice = paymentsBootstrapLoaded && !paymentsAvailable
 
   useEffect(() => {
     let cancelled = false
     fetch('/api/checkout/bootstrap')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (cancelled || !data) return
-        if (data.prefill) {
+        if (cancelled) return
+        if (data?.prefill) {
           setPrefill(data.prefill)
           setForm(buildInitial(data.prefill))
         }
-        const paytr = Boolean(data.paytrEnabled)
-        const bank = Boolean(data.bankTransferEnabled)
-        setPaytrEnabled(paytr)
-        setBankTransferEnabled(bank)
-        setPaymentMethod(paytr ? 'paytr' : 'bank_transfer')
+        if (data) {
+          const paytr = Boolean(data.paytrEnabled)
+          const bank = Boolean(data.bankTransferEnabled)
+          setPaytrEnabled(paytr)
+          setBankTransferEnabled(bank)
+          setPaymentMethod(paytr ? 'paytr' : 'bank_transfer')
+        }
       })
       .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setPaymentsBootstrapLoaded(true)
+      })
     return () => {
       cancelled = true
     }
@@ -552,7 +559,7 @@ export default function CheckoutClient({
               />
             )}
 
-            {!paymentsAvailable && (
+            {showPaymentsClosedNotice && (
               <p
                 role="status"
                 style={{
@@ -589,7 +596,7 @@ export default function CheckoutClient({
             </div>
           )}
 
-          <button type="submit" disabled={submitting || !paymentsAvailable}
+          <button type="submit" disabled={submitting || showPaymentsClosedNotice}
             style={{
               width: '100%',
               padding: '20px',
