@@ -47,7 +47,7 @@ export function productDescriptionParagraphs(htmlOrText: string): string[] {
   return [plain]
 }
 
-/** Ürün detay üstü — yalnızca short_desc (T4/T8 vitrin); uzun açıklama aşağıda kalır */
+/** Vitrin kartları (T8) — ürün detay ilk ekranda short_desc gösterilmez (canlı metinler uzun/iddaylı) */
 export function productDetailShortDesc(product: { short_desc: string | null }): string | null {
   const short = product.short_desc?.trim() ?? ''
   if (short.length < 2) return null
