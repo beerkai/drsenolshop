@@ -11,6 +11,7 @@ import { getProductCardMetaLine, getProductCardTone } from '@/lib/product-card-p
 import { customerOrderCap, useCart } from '@/lib/cart-context'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
+import { bundleSavingsFromProduct } from '@/lib/bundle-savings'
 import {
   findDefaultVariant,
   formatPrice,
@@ -72,18 +73,10 @@ export default function ProductCard({
 
   const productBadge = product.badge?.trim() || undefined
   const limitedBatchNote = product.limited_batch_label?.trim() || undefined
-  const separateTotal =
-    priceQuote?.separatePurchaseTotal && priceQuote.separatePurchaseTotal > 0
-      ? priceQuote.separatePurchaseTotal
-      : priceQuote?.isSetBundle &&
-          priceQuote.original &&
-          priceQuote.original > priceQuote.current
-        ? priceQuote.original
-        : null
-  const savingsLine =
-    priceQuote?.isSetBundle && separateTotal
-      ? `Ayrı ayrı alsanız ${formatPrice(separateTotal)}`
-      : undefined
+  const bundleCopy = bundleSavingsFromProduct(product, priceQuote)
+  const savingsLine = bundleCopy.savingsLine
+  const bundleTagline =
+    bundleCopy.bundleTagline && !bundleCopy.savingsLine ? bundleCopy.bundleTagline : undefined
 
   function handleAddToCart() {
     if (!canQuickAdd || !showcase) return
@@ -117,7 +110,7 @@ export default function ProductCard({
       discountLabel={discountLabel}
       productBadge={productBadge}
       limitedBatchNote={limitedBatchNote}
-      savingsLine={savingsLine}
+      savingsLine={savingsLine ?? bundleTagline}
       footnote={footnote}
       outOfStockLabel={!inStock ? labels.outOfStock : undefined}
       imageSrc={primary ?? '/icon.svg'}

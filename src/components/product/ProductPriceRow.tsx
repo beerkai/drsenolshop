@@ -1,3 +1,5 @@
+import { BUNDLE_SET_TAGLINE_TR } from '@/lib/bundle-composition'
+import { bundleSavingsCopy } from '@/lib/bundle-savings'
 import { formatPrice } from '@/types'
 
 
@@ -56,12 +58,9 @@ export default function ProductPriceRow({
       : 'ed-price-badge font-label-spec text-[9px] uppercase tracking-wider'
 
   const hasDiscount = price.original !== null && price.original > price.current && price.discount > 0
-  const separateTotal =
-    separatePurchaseTotal !== null && separatePurchaseTotal !== undefined && separatePurchaseTotal > 0
-      ? separatePurchaseTotal
-      : isSetBundle && price.original && price.original > price.current
-        ? price.original
-        : null
+  const bundleCopy = isSetBundle
+    ? bundleSavingsCopy(price.current, separatePurchaseTotal)
+    : null
 
   const priceLine = (
     <div className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 ${size === 'inline' ? 'justify-end' : ''}`}>
@@ -101,7 +100,7 @@ export default function ProductPriceRow({
       ) : (
         priceLine
       )}
-      {isSetBundle && separateTotal ? (
+      {bundleCopy?.savingsLine ? (
         <span
           className={
             onDark
@@ -109,7 +108,17 @@ export default function ProductPriceRow({
               : 'font-body-sm text-body-sm text-on-surface-variant'
           }
         >
-          Ayrı ayrı alsanız {formatPrice(separateTotal)}
+          {bundleCopy.savingsLine}
+        </span>
+      ) : isSetBundle && bundleCopy?.bundleTagline ? (
+        <span
+          className={
+            onDark
+              ? 'ed-price-compare ed-price-compare--on-dark font-body-sm text-body-sm'
+              : 'font-body-sm text-body-sm text-on-surface-variant'
+          }
+        >
+          {bundleCopy.bundleTagline ?? BUNDLE_SET_TAGLINE_TR}
         </span>
       ) : null}
     </div>
