@@ -50,7 +50,8 @@ type Props = {
   handlers: ProductDetailMobileHandlers
 }
 
-/** Sabit header gerçek yüksekliği > ed-header-spacer olduğunda (ör. kampanya şeridi iki satır) içeriği aşağı iter. */
+/** Header yüksekliği SiteHeader'daki StorefrontHeaderHeight (--header-h) ile ölçülür.
+ *  Spacer henüz o değere yetişmediyse ürün gövdesine ek boşluk bırakır. */
 function useBelowFixedHeaderGap(gapPx = 12): void {
   useEffect(() => {
     const header =
@@ -60,8 +61,11 @@ function useBelowFixedHeaderGap(gapPx = 12): void {
     if (!header) return
 
     const sync = () => {
-      const headerH = header.getBoundingClientRect().height
-      document.documentElement.style.setProperty('--header-h', `${headerH}px`)
+      const fromVar = Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--header-h'),
+      )
+      const headerH =
+        Number.isFinite(fromVar) && fromVar > 0 ? fromVar : header.getBoundingClientRect().height
       const spacerH = spacer?.getBoundingClientRect().height ?? 0
       const pad = Math.max(0, headerH + gapPx - spacerH)
       document.documentElement.style.setProperty('--pdm-below-header-pad', `${pad}px`)
@@ -76,7 +80,6 @@ function useBelowFixedHeaderGap(gapPx = 12): void {
     return () => {
       ro.disconnect()
       window.removeEventListener('resize', sync)
-      document.documentElement.style.removeProperty('--header-h')
       document.documentElement.style.removeProperty('--pdm-below-header-pad')
     }
   }, [gapPx])
