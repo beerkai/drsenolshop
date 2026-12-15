@@ -99,8 +99,21 @@ export default function GoldyliumCartDrawer() {
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontWeight: 500 }}>{item.name}</p>
-                  <p style={{ fontSize: '0.8125rem', color: 'var(--brand-color-on-surface-muted)' }}>
-                    {formatPrice(item.price)} · Adet {item.quantity}
+                  <p style={{ fontSize: '1rem', lineHeight: 1.5, color: '#0c2039' }}>
+                    {item.listPrice && item.listPrice > item.price ? (
+                      <>
+                        <span style={{ textDecoration: 'line-through', color: '#305579', fontWeight: 500, marginRight: '0.4rem' }}>
+                          {formatPrice(item.listPrice)}
+                        </span>
+                        <span style={{ fontWeight: 600 }}>{formatPrice(item.price)}</span>
+                        <span style={{ marginLeft: '0.4rem', color: '#745B1B', fontWeight: 600 }}>
+                          %{Math.round((1 - item.price / item.listPrice) * 100)}
+                        </span>
+                      </>
+                    ) : (
+                      <span style={{ fontWeight: 600 }}>{formatPrice(item.price)}</span>
+                    )}
+                    <span style={{ color: '#305579', fontWeight: 500 }}> · Adet {item.quantity}</span>
                   </p>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
                     <button

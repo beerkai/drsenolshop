@@ -4,7 +4,40 @@ import { useEffect, useState } from 'react'
 import { Menu, Search, ShoppingBag, X } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
+import { getCampaignConfig } from '@/lib/campaign'
 import EditorialSearchOverlay from '@/components/editorial/EditorialSearchOverlay'
+
+const CAMPAIGN_END_MS = Date.parse(getCampaignConfig().endsAt)
+
+function formatRemaining(ms: number): string {
+  const days = Math.floor(ms / 86_400_000)
+  const hours = Math.floor((ms % 86_400_000) / 3_600_000)
+  const minutes = Math.floor((ms % 3_600_000) / 60_000)
+  return `${days}g ${String(hours).padStart(2, '0')}sa ${String(minutes).padStart(2, '0')}dk`
+}
+
+function GoldyliumCountdown() {
+  const [now, setNow] = useState<number | null>(null)
+
+  useEffect(() => {
+    setNow(Date.now())
+    const id = window.setInterval(() => setNow(Date.now()), 30_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const remaining = now === null ? null : CAMPAIGN_END_MS - now
+  if (remaining === null || remaining <= 0) {
+    return <span>Parfüm seçkisi</span>
+  }
+
+  return (
+    <span className="goldylium-countdown">
+      Yılbaşı %30
+      <span aria-hidden> · </span>
+      <span className="goldylium-countdown__time">{formatRemaining(remaining)}</span>
+    </span>
+  )
+}
 
 export default function GoldyliumHeader() {
   const { itemCount, openCart } = useCart()
@@ -25,7 +58,7 @@ export default function GoldyliumHeader() {
       <div className="goldylium-topbar" role="status">
         <span lang="en">GOLDYLIUM</span>
         <span aria-hidden> ✧ </span>
-        <span>Parfüm seçkisi</span>
+        <GoldyliumCountdown />
       </div>
       <nav className="goldylium-nav" aria-label="Ana menü">
         <button

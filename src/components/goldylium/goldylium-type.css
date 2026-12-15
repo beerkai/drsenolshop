@@ -1,0 +1,150 @@
+/* Goldylium tipografi ve okunabilirlik. Seçiciler html[data-brand='goldylium']
+   ile sınırlı — drsenol :root değerleri ve hesaplanan font-family aynı kalır. */
+
+html[data-brand='goldylium'] {
+  --font-display-hero: var(--font-goldylium-display), 'Bodoni Moda', Georgia, serif;
+  --font-display-hero-mobile: var(--font-goldylium-display), 'Bodoni Moda', Georgia, serif;
+  --font-headline-lg: var(--font-goldylium-display), 'Bodoni Moda', Georgia, serif;
+  --font-headline-lg-mobile: var(--font-goldylium-display), 'Bodoni Moda', Georgia, serif;
+  --font-headline-md: var(--font-goldylium-display), 'Bodoni Moda', Georgia, serif;
+  --font-headline-sm: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  --font-body-lg: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  --font-body-md: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  --font-body-sm: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  --font-editorial-caption: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  --font-nav-caps: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  --font-label-spec: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  --font-price-tag: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.6;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+  --text-body-sm--font-weight: 500;
+  --text-editorial-caption: 0.8125rem;
+  --text-editorial-caption--line-height: 1.4;
+  --text-editorial-caption--letter-spacing: 0.04em;
+  --text-editorial-caption--font-weight: 500;
+  --text-nav-caps: 0.8125rem;
+  --text-nav-caps--line-height: 1.4;
+  --text-nav-caps--letter-spacing: 0.04em;
+  --text-nav-caps--font-weight: 500;
+  --text-label-spec: 0.8125rem;
+  --text-label-spec--line-height: 1.4;
+  --text-label-spec--letter-spacing: 0.04em;
+  --text-label-spec--font-weight: 500;
+  --text-price-tag: 1rem;
+  --text-price-tag--line-height: 1.4;
+  --text-price-tag--font-weight: 600;
+  --text-headline-lg--font-weight: 500;
+  --text-headline-lg-mobile--font-weight: 500;
+  --text-display-hero--font-weight: 500;
+  --text-display-hero-mobile--font-weight: 500;
+
+  --brand-text-xs: 0.8125rem;
+  --brand-text-xs--line-height: 1.4;
+  --brand-text-xs--letter-spacing: 0.04em;
+  --brand-text-sm: 0.875rem;
+  --brand-text-sm--line-height: 1.45;
+  --brand-text-base: 1rem;
+  --brand-text-base--line-height: 1.6;
+  --brand-text-base--font-weight: 400;
+}
+
+html[data-brand='goldylium'] body {
+  font-family: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #0c2039;
+}
+
+html[data-brand='goldylium'] .font-light {
+  font-weight: 400 !important;
+}
+
+html[data-brand='goldylium'] .font-semibold {
+  font-weight: 600 !important;
+}
+
+html[data-brand='goldylium'] .brand-ui {
+  --color-honey-amber-text: #745b1b;
+  --brand-color-on-surface-faint: #305579;
+}
+
+html[data-brand='goldylium'] .text-accent,
+html[data-brand='goldylium'] :is(p, a, span, label, li, h1, h2, h3, small).text-honey-amber {
+  color: #745b1b;
+}
+
+html[data-brand='goldylium'] .font-nav-caps,
+html[data-brand='goldylium'] .font-label-spec,
+html[data-brand='goldylium'] .font-editorial-caption,
+html[data-brand='goldylium'] [class*='tracking-'] {
+  letter-spacing: 0.04em !important;
+}
+
+html[data-brand='goldylium'] :is(.text-\[9px\], .text-\[10px\], .text-\[11px\]) {
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:9px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 9px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:10px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 10px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:11px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 11px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:12px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 12px'] {
+  font-size: 13px !important;
+  letter-spacing: 0.04em !important;
+  font-weight: 500;
+}
+
+html[data-brand='goldylium'] :is(p, span, label)[style*='color:var(--color-outline)'],
+html[data-brand='goldylium'] :is(p, span, label)[style*='color: var(--color-outline)'] {
+  color: #305579 !important;
+}
+
+html[data-brand='goldylium'] ::placeholder {
+  color: #305579;
+  opacity: 1;
+  font-weight: 500;
+}
+
+html[data-brand='goldylium'] .ed-price {
+  color: #0c2039;
+  font-weight: 600;
+}
+
+html[data-brand='goldylium'] .ed-price-compare {
+  color: #305579;
+  font-weight: 500;
+}
+
+html[data-brand='goldylium'] .ed-price-badge,
+html[data-brand='goldylium'] .badge-discount {
+  color: #745b1b !important;
+  font-size: 13px !important;
+  letter-spacing: 0.02em !important;
+  font-weight: 600 !important;
+}
+
+html[data-brand='goldylium'] .goldylium-static p,
+html[data-brand='goldylium'] .goldylium-static li {
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
+  color: #0c2039;
+}
+
+html[data-brand='goldylium'] .goldylium-static h1,
+html[data-brand='goldylium'] .goldylium-static h2 {
+  font-weight: 500;
+  color: #0c2039;
+}

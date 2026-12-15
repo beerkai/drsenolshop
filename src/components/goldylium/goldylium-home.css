@@ -12,32 +12,36 @@
 }
 
 .goldylium-hero__eyebrow {
-  font-size: var(--brand-text-xs);
-  letter-spacing: 0.2em;
-  font-weight: 600;
-  color: #80612f;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: #745b1b;
   text-transform: uppercase;
 }
 
 .goldylium-hero__title {
   font-family: var(--brand-font-display);
   font-size: clamp(2.25rem, 6vw, 3.75rem);
-  line-height: 0.97;
-  letter-spacing: -0.04em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 500;
   margin: 1.25rem 0;
   color: var(--brand-color-on-surface);
 }
 
 .goldylium-hero__title em {
-  color: #866630;
+  color: #745b1b;
   font-style: italic;
+  font-weight: 500;
 }
 
 .goldylium-hero__lede {
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
   max-width: 22rem;
   margin: 1rem 0 1.5rem;
-  color: var(--brand-color-on-surface-muted);
+  color: #0c2039;
 }
 
 .goldylium-hero__visual-wrap {
@@ -90,16 +94,18 @@
 }
 
 .goldylium-collection__eyebrow {
-  font-size: var(--brand-text-xs);
-  letter-spacing: 0.18em;
-  color: #80612f;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: #745b1b;
 }
 
 .goldylium-collection__title {
   font-family: var(--brand-font-display);
   font-size: clamp(2rem, 4vw, 4.25rem);
   margin: 0.75rem 0 1.5rem;
-  line-height: 1.05;
+  line-height: 1.12;
+  font-weight: 500;
 }
 
 .goldylium-filters {

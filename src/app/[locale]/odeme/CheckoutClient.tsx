@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
 import { formatPrice } from '@/types'
+import { getBrand } from '@/lib/brand'
 
 interface ValidatedLine {
   productId: string
@@ -643,6 +644,11 @@ export default function CheckoutClient({
                       <span className="ed-price-compare" style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
                     ) : null}
                     {line.quantity} × {formatPrice(line.unitPrice)}
+                    {getBrand() === 'goldylium' && line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
+                      <span style={{ marginLeft: '6px', fontWeight: 600, color: '#745B1B' }}>
+                        %{Math.round((1 - line.unitPrice / line.listUnitPrice) * 100)}
+                      </span>
+                    ) : null}
                     {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
                   </p>
                 </div>

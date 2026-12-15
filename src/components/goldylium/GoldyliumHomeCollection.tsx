@@ -50,6 +50,7 @@ export default function GoldyliumHomeCollection({ products }: { products: Produc
         slug: product.slug,
         image: getProductImage(product),
         price: quote.current,
+        listPrice: quote.original != null && quote.original > quote.current ? quote.original : undefined,
         variantLabel: getVariantLabel(variant),
       },
     })
@@ -78,7 +79,8 @@ export default function GoldyliumHomeCollection({ products }: { products: Produc
         {filtered.map((product, i) => {
           const variants = product.variants ?? []
           const variant = findDefaultVariant(variants) ?? variants[0]
-          const price = variant ? getVariantPrice(variant, Date.now(), product.slug).current : 0
+          const quote = variant ? getVariantPrice(variant, Date.now(), product.slug) : null
+          const price = quote?.current ?? 0
           const img = getProductImage(product) ?? '/thumbs/flame-petal-kadin-parfumu-50-ml/0.webp'
           const familyLabel = getProductFragranceFamily(product)
           const slug = product.slug
@@ -94,6 +96,12 @@ export default function GoldyliumHomeCollection({ products }: { products: Produc
                 tasteNote={familyLabel}
                 sizeLabel="50 ml"
                 price={formatPrice(price)}
+                compareAtPrice={
+                  quote && quote.original != null && quote.original > quote.current
+                    ? formatPrice(quote.original)
+                    : undefined
+                }
+                discountLabel={quote && quote.discount > 0 ? `%${quote.discount}` : undefined}
                 imageSrc={img}
                 imageAlt={product.name}
                 tone={cardTone(i)}

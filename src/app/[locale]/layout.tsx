@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import '../globals.css';
 import '@/components/goldylium/goldylium-chrome.css';
+import '@/components/goldylium/goldylium-type.css';
 import { Providers } from '../providers';
 import { getHomeContent } from '@/lib/cms/home-content';
 import CookieConsent from '@/components/editorial/EditorialCookieConsent';
@@ -18,7 +19,7 @@ import { getCampaignConfig, isCampaignActive } from '@/lib/campaign';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { getBrand } from '@/lib/brand';
 import { isGoldyliumStorefront } from '@/lib/brand/storefront';
-import { goldyliumCormorant } from '@/lib/fonts/goldylium-fonts';
+import { goldyliumDisplay, goldyliumSans } from '@/lib/fonts/goldylium-fonts';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -135,7 +136,7 @@ export default async function LocaleLayout({
     dmSans.variable,
     jetbrainsMono.variable,
     sourceSerif4.variable,
-    ...(brand === 'goldylium' ? [goldyliumCormorant.variable] : []),
+    ...(brand === 'goldylium' ? [goldyliumDisplay.variable, goldyliumSans.variable] : []),
   ].join(' ');
 
   return (

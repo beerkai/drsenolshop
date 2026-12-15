@@ -49,6 +49,12 @@ assert(baseOnly.current === 1400 && baseOnly.campaignLabel !== null, 'bundle slu
 const deeperShelf = priceFromListAndDiscount(1000, 600, NOW, NORMAL)
 assert(deeperShelf.current === 600, 'deeper shelf discount kept')
 
+const perfume = priceFromListAndDiscount(1700, 1445, NOW, 'flame-petal-kadin-parfumu-50-ml')
+assert(perfume.current === 1190, 'perfume 1700 shelf 1445 → campaign 1190')
+assert(perfume.original === 1700, 'perfume list stays 1700')
+assert(perfume.discount === 30, 'perfume discount badge 30')
+assert(perfume.campaignLabel !== null, 'perfume campaign label')
+
 const after = priceFromListAndDiscount(2000, 1700, Date.parse('2027-01-02T12:00:00+03:00'), BUNDLE)
 assert(after.current === 1700 && after.isSetBundle === true, 'after campaign set keeps its own price')
 

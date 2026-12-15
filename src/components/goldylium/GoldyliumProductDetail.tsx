@@ -34,7 +34,8 @@ export default function GoldyliumProductDetail({ product }: { product: ProductWi
 
   const variant = variants.find((v) => v.id === variantId) ?? variants[0]
   const images = variant ? getProductImagesForVariant(product, variant) : [getProductImage(product)]
-  const price = variant ? getVariantPrice(variant, Date.now(), product.slug).current : 0
+  const quote = variant ? getVariantPrice(variant, Date.now(), product.slug) : null
+  const price = quote?.current ?? 0
   const inStock = variant ? getVariantStock(variant) > 0 : false
   const family = getProductFragranceFamily(product)
   const displayName = perfumeDisplayName(product)
@@ -51,6 +52,7 @@ export default function GoldyliumProductDetail({ product }: { product: ProductWi
         slug: product.slug,
         image: getProductImage(product),
         price,
+        listPrice: quote && quote.original != null && quote.original > quote.current ? quote.original : undefined,
         variantLabel: getVariantLabel(variant),
       },
     })
@@ -83,7 +85,15 @@ export default function GoldyliumProductDetail({ product }: { product: ProductWi
         <p className="goldylium-product__meta" lang="en">
           Eau de Parfum · 50 ml
         </p>
-        <p className="goldylium-product__price">{formatPrice(price)}</p>
+        <p className="goldylium-product__price">
+          {quote && quote.original != null && quote.original > quote.current ? (
+            <span className="goldylium-price-compare">{formatPrice(quote.original)}</span>
+          ) : null}
+          <span>{formatPrice(price)}</span>
+          {quote && quote.discount > 0 ? (
+            <span className="goldylium-price-off">%{quote.discount}</span>
+          ) : null}
+        </p>
         {variants.length > 1 ? (
           <div className="goldylium-product__variants" role="group" aria-label="Varyant">
             {variants.map((v) => (

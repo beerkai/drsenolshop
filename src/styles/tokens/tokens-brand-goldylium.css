@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    Brand layer — Goldylium (luxury perfumery)
    Gece laciverti · Safir · Şampanya altını · Buz mavisi · İnci beyazı
-   Display: Cormorant Garamond — UI: DM Sans (see PR for rationale)
+   Display: Bodoni Moda — UI: Manrope (Goldylium'a özel, drsenol aileleri değil)
    ═══════════════════════════════════════════════════════════════ */
 
 /* Editorial çerez bandı ve paylaşılan --color-* token'ları (EditorialCookieConsent) */
@@ -36,7 +36,8 @@ html[data-brand='goldylium'],
 
   --brand-color-on-surface: #0c2039;
   --brand-color-on-surface-muted: #305579;
-  --brand-color-on-surface-faint: #5a7694;
+  /* Küçük metin: soluk mavi (#5a7694) buz zemininde AA'nın altında. */
+  --brand-color-on-surface-faint: #305579;
 
   --brand-color-primary: #0c2039;
   --brand-color-primary-hover: #142d4d;
@@ -64,6 +65,6 @@ html[data-brand='goldylium'],
   --brand-color-progress-track: #d5dde6;
   --brand-color-progress-fill: #0c2039;
 
-  --brand-font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
-  --brand-font-ui: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --brand-font-display: var(--font-goldylium-display), 'Bodoni Moda', Georgia, serif;
+  --brand-font-ui: var(--font-goldylium-sans), Manrope, system-ui, sans-serif;
 }
