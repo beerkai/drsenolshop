@@ -115,7 +115,7 @@
 
   /* Sabit header (kampanya şeridi + nav) — hero / spacer üst boşluğu */
   --editorial-header-stack: 6.875rem;
-  --editorial-header-stack-mobile: 5.75rem;
+  --editorial-header-stack-mobile: 6.25rem;
   --header-h: var(--editorial-header-stack-mobile);
   --editorial-mobile-nav-height: 4rem;
 
