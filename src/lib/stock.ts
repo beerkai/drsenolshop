@@ -10,6 +10,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin } from './supabase'
+import { orderCouponConsumeSelect } from '@/lib/brand/query-columns'
 import { incrementCouponUsage } from './coupons'
 import { missingColumnFromPostgrest } from './order-schema-fallback'
 import type { Order, OrderItem } from '@/types'
@@ -151,17 +152,18 @@ export async function consumeCouponForOrder(orderId: string): Promise<void> {
     .eq('id', orderId)
     .is('coupon_consumed_at', null)
     .not('coupon_code', 'is', null)
-    .select('coupon_code')
+    .select(orderCouponConsumeSelect())
     .maybeSingle()
 
   if (error) {
     console.error(`${LOG_PREFIX} consume coupon hata:`, error.message)
     return
   }
-  const code = (data as { coupon_code?: string } | null)?.coupon_code
+  const row = data as { coupon_code?: string; brand?: string | null } | null
+  const code = row?.coupon_code
   if (!code) return
 
-  await incrementCouponUsage(code).catch((err) => {
+  await incrementCouponUsage(code, row?.brand ?? undefined).catch((err) => {
     console.error(`${LOG_PREFIX} kupon sayacı artırılamadı:`, err)
   })
 }

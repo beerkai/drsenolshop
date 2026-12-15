@@ -10,6 +10,7 @@ import { formatPrice } from '@/types'
 
 import type { OrderStatus, PaymentMethod } from '@/types'
 import { getAdminUrl } from '@/lib/site-url'
+import { brandNotificationPrefix } from '@/lib/brand'
 
 interface TelegramSendResult {
   ok: boolean
@@ -203,7 +204,8 @@ export async function notifyNewOrder(order: Order, items: OrderItem[]): Promise<
   if (!isTelegramConfigured()) return
 
   const lines: string[] = []
-  lines.push(`<b>🐝 Yeni sipariş — ${escapeHtml(order.order_number)}</b>`)
+  const tag = brandNotificationPrefix(order)
+  lines.push(`${tag}<b>🐝 Yeni sipariş — ${escapeHtml(order.order_number)}</b>`)
   lines.push('')
   lines.push(`<b>Müşteri:</b> ${escapeHtml(order.customer_name)}`)
   lines.push('')

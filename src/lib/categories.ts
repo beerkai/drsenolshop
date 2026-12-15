@@ -3,6 +3,8 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabase, isSupabaseConfigured } from './supabase'
+import { applyBrandFilter, legacyGoldyliumCatalogScope } from '@/lib/brand'
+import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/catalog-scope'
 import type { Category, CategoryWithChildren } from '@/types'
 
 // ───────────────────────────────────────────────────────────────
@@ -15,12 +17,15 @@ export async function getAllCategories(): Promise<Category[]> {
     return []
   }
 
-  const { data, error } = await getSupabase()
+  let query = getSupabase()
     .from('categories')
     .select('*')
     .eq('is_active', true)
     .order('display_order', { ascending: true, nullsFirst: false })
     .order('name', { ascending: true })
+  query = applyBrandFilter(query, { scope: 'storefront' })
+
+  const { data, error } = await query
 
   if (error) {
     console.error('[getAllCategories] Hata:', error.message)
@@ -40,12 +45,13 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
     return null
   }
 
-  const { data, error } = await getSupabase()
+  let query = getSupabase()
     .from('categories')
     .select('*')
     .eq('slug', slug)
     .eq('is_active', true)
-    .maybeSingle()
+  query = applyBrandFilter(query, { scope: 'storefront' })
+  const { data, error } = await query.maybeSingle()
 
   if (error) {
     console.error('[getCategoryBySlug] Hata:', error.message)
@@ -60,7 +66,13 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
 // ───────────────────────────────────────────────────────────────
 
 export async function getCategoryTree(): Promise<CategoryWithChildren[]> {
-  const all = await getAllCategories()
+  let all = await getAllCategories()
+
+  if (legacyGoldyliumCatalogScope()) {
+    all = all.filter(
+      (c) => c.slug === GOLDYLIUM_CATALOG_ROOT_SLUG || c.slug.startsWith('kozmetik-') || c.slug === 'kozmetik',
+    )
+  }
 
   const roots: CategoryWithChildren[] = all
     .filter((c) => !c.parent_id)

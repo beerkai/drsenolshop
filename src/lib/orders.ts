@@ -5,6 +5,9 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
+import { getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
+import { paytrConfigurationError } from '@/lib/paytr'
+import { productMatchesStorefrontBrand } from './products'
 import type { Order, OrderItem } from '@/types'
 import type { CheckoutLine } from './cart-totals'
 import { calculateTotals } from './cart-totals'
@@ -90,6 +93,14 @@ export async function validateCartItems(
         ok: false,
         code: 'PRODUCT_NOT_FOUND',
         message: `Ürün bulunamadı veya satıştan kaldırıldı: ${item.productId}`,
+      }
+    }
+
+    if (!productMatchesStorefrontBrand(product)) {
+      return {
+        ok: false,
+        code: 'PRODUCT_NOT_FOUND',
+        message: 'Bu ürün seçili mağazada satılmıyor.',
       }
     }
 
@@ -207,8 +218,15 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   const supabase = getSupabaseAdmin()
 
   const paymentMethod = input.payment_method ?? 'bank_transfer'
+  const shopBrand = getBrand()
   if (paymentMethod === 'bank_transfer' && !(await getBankInfo()).enabled) {
     return { ok: false, code: 'INVALID_INPUT', message: 'Havale / EFT ile ödeme şu anda kabul edilmiyor.' }
+  }
+  if (paymentMethod === 'paytr') {
+    const paytrErr = paytrConfigurationError(shopBrand)
+    if (paytrErr) {
+      return { ok: false, code: 'INVALID_INPUT', message: paytrErr }
+    }
   }
   // PayTR'da kupon sayacı ödeme onayında artırılır (paytr-callback success).
   // Diğer yöntemlerde sipariş anında artırılır → coupon_consumed_at hemen
@@ -219,6 +237,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   const orderInsert: Record<string, unknown> = {
     // order_number trigger ile otomatik
     status: 'pending',
+    ...(isBrandDbFilterEnabled() ? { brand: shopBrand } : {}),
     customer_email: input.customer_email.trim(),
     customer_phone: input.customer_phone?.trim() || null,
     customer_name: input.customer_name.trim(),

@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
+import { getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
 
 export interface Coupon {
   id: string
@@ -34,10 +35,15 @@ export async function validateCoupon(code: string, subtotal: number): Promise<Va
   }
 
   const supabase = getSupabaseAdmin()
-  const { data, error } = await supabase.rpc('consume_coupon', {
+  const rpcArgs: { p_code: string; p_subtotal: number; p_brand?: string } = {
     p_code: normalizedCode,
     p_subtotal: subtotal,
-  })
+  }
+  if (isBrandDbFilterEnabled()) {
+    rpcArgs.p_brand = getBrand()
+  }
+
+  const { data, error } = await supabase.rpc('consume_coupon', rpcArgs)
 
   if (error) {
     console.error('[coupons] consume_coupon hatası:', error.message)
@@ -61,8 +67,12 @@ export async function validateCoupon(code: string, subtotal: number): Promise<Va
   }
 }
 
-export async function incrementCouponUsage(code: string): Promise<void> {
+export async function incrementCouponUsage(code: string, brand?: string): Promise<void> {
   if (!isSupabaseConfigured()) return
   const supabase = getSupabaseAdmin()
-  await supabase.rpc('increment_coupon_usage', { p_code: code.trim().toUpperCase() })
+  const args: { p_code: string; p_brand?: string } = { p_code: code.trim().toUpperCase() }
+  if (isBrandDbFilterEnabled()) {
+    args.p_brand = brand ?? getBrand()
+  }
+  await supabase.rpc('increment_coupon_usage', args)
 }

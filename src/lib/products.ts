@@ -5,7 +5,22 @@
 
 import { getSupabase, isSupabaseConfigured } from './supabase'
 import { getGoldyliumCategoryIds, GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
-import { findDefaultVariant, type Category, type Product, type ProductVariant, type ProductWithRelations } from '@/types'
+import {
+  applyBrandFilter,
+  cartProductSelect,
+  CART_VARIANTS_MULTILINE,
+  isBrandDbFilterEnabled,
+  legacyGoldyliumCatalogScope,
+  getBrand,
+} from '@/lib/brand'
+import { isBrandId } from '@/lib/brand/types'
+import {
+  findDefaultVariant,
+  type Category,
+  type Product,
+  type ProductVariant,
+  type ProductWithRelations,
+} from '@/types'
 
 /** Join sonrası ham satır tipi (PostgREST gömülü ilişkiler) */
 type ProductQueryResult = Product & {
@@ -145,7 +160,6 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
   const supabase = getSupabase()
   const {
     categorySlug,
-    categorySubtreeRootSlug,
     excludeCategorySubtreeRootSlug,
     isActive = true,
     isFeatured,
@@ -156,13 +170,26 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     orderBy = 'newest',
     search,
   } = options
+  let categorySubtreeRootSlug = options.categorySubtreeRootSlug
+
+  if (
+    legacyGoldyliumCatalogScope() &&
+    !search &&
+    !categorySlug &&
+    !categorySubtreeRootSlug &&
+    !excludeCategorySubtreeRootSlug
+  ) {
+    categorySubtreeRootSlug = GOLDYLIUM_CATALOG_ROOT_SLUG
+  }
 
   let categoryId: string | null = null
   let categoryIdsIn: string[] | null = null
   let categoryIdsExclude: string[] | null = null
 
   if (categorySlug) {
-    const { data: cat } = await supabase.from('categories').select('id').eq('slug', categorySlug).maybeSingle()
+    let catQuery = supabase.from('categories').select('id').eq('slug', categorySlug)
+    catQuery = applyBrandFilter(catQuery, { scope: 'storefront' })
+    const { data: cat } = await catQuery.maybeSingle()
     if (cat) categoryId = cat.id
   } else if (categorySubtreeRootSlug) {
     if (categorySubtreeRootSlug === GOLDYLIUM_CATALOG_ROOT_SLUG) {
@@ -189,12 +216,13 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
   function applyCategoryFilters<T extends { eq: (col: string, val: string) => T; in: (col: string, vals: string[]) => T; not: (col: string, op: string, val: string) => T }>(
     q: T
   ): T {
-    if (categoryId) return q.eq('category_id', categoryId)
-    if (categoryIdsIn?.length) return q.in('category_id', categoryIdsIn)
+    const scoped = applyBrandFilter(q, { scope: 'storefront' })
+    if (categoryId) return scoped.eq('category_id', categoryId)
+    if (categoryIdsIn?.length) return scoped.in('category_id', categoryIdsIn)
     if (categoryIdsExclude?.length) {
-      return q.not('category_id', 'in', `(${categoryIdsExclude.join(',')})`)
+      return scoped.not('category_id', 'in', `(${categoryIdsExclude.join(',')})`)
     }
-    return q
+    return scoped
   }
 
   function isInStock(p: {
@@ -330,7 +358,7 @@ export async function getProductBySlug(slug: string): Promise<ProductWithRelatio
     return null
   }
 
-  const { data, error } = await getSupabase()
+  let slugQuery = getSupabase()
     .from('products')
     .select(
       `
@@ -341,7 +369,8 @@ export async function getProductBySlug(slug: string): Promise<ProductWithRelatio
     )
     .eq('slug', slug)
     .eq('is_active', true)
-    .maybeSingle()
+  slugQuery = applyBrandFilter(slugQuery, { scope: 'storefront' })
+  const { data, error } = await slugQuery.maybeSingle()
 
   if (error) {
     console.error('[getProductBySlug] Hata:', error.message)
@@ -399,23 +428,30 @@ export async function getProductsByIds(ids: string[]): Promise<ProductWithRelati
 export async function getProductsForCart(ids: string[]): Promise<ProductWithRelations[]> {
   if (!isSupabaseConfigured() || ids.length === 0) return []
 
-  const { data, error } = await getSupabase()
+  let cartQuery = getSupabase()
     .from('products')
     .select(`
-      id, slug, name, is_active, base_price, tax_rate, stock_quantity, image_url, images,
-      variants:product_variants (
-        id, price, discount_price, compare_price, stock, stock_quantity,
-        is_active, is_default, display_order, label, variant_value, weight_grams, volume_ml, images
-      )
-    `)
+      ${cartProductSelect()}${CART_VARIANTS_MULTILINE}`)
     .in('id', ids)
+  cartQuery = applyBrandFilter(cartQuery, { scope: 'storefront' })
+
+  const { data, error } = await cartQuery
 
   if (error) {
     console.error('[getProductsForCart] Hata:', error.message)
     return []
   }
 
-  return (data as ProductQueryResult[]).map(transformProductData)
+  return (data as unknown as ProductQueryResult[]).map(transformProductData)
+}
+
+/** Sepet doğrulama: ürün kiracı markası mağaza ile uyumlu mu */
+export function productMatchesStorefrontBrand(product: Product): boolean {
+  if (!isBrandDbFilterEnabled()) return true
+  const store = getBrand()
+  const pb = product.brand?.trim().toLowerCase()
+  if (!pb) return store === 'drsenol'
+  return isBrandId(pb) ? pb === store : true
 }
 
 // ───────────────────────────────────────────────────────────────
