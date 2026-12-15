@@ -20,7 +20,7 @@ export default function HomeBrandHero({ copy }: Props) {
       <Container className="pb-10 pt-6 lg:pb-16 lg:pt-10">
         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
           <div className="order-2 flex flex-col justify-center gap-5 rounded-brand-lg bg-surface-hero-panel px-6 py-8 lg:order-1 lg:gap-6 lg:px-10 lg:py-12">
-            <p className="font-nav-caps text-editorial-caption uppercase tracking-[var(--brand-text-xs--letter-spacing)] text-accent">
+            <p className="font-nav-caps text-editorial-caption uppercase tracking-[var(--brand-text-xs--letter-spacing)] text-accent-eyebrow">
               {copy.eyebrow}
             </p>
             <h1

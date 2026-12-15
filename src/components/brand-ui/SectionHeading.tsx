@@ -12,7 +12,7 @@ export default function SectionHeading({ eyebrow, title, action, className = '' 
     <div className={`flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between ${className}`}>
       <div className="flex flex-col gap-2">
         {eyebrow ? (
-          <p className="font-nav-caps text-editorial-caption uppercase tracking-[var(--brand-text-xs--letter-spacing)] text-accent">
+          <p className="font-nav-caps text-editorial-caption uppercase tracking-[var(--brand-text-xs--letter-spacing)] text-accent-eyebrow">
             {eyebrow}
           </p>
         ) : null}

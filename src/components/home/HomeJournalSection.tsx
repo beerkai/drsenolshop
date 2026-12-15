@@ -20,7 +20,7 @@ export default async function HomeJournalSection({ content }: { content: Editori
               />
             </div>
             <div className="absolute -bottom-3 right-0 hidden max-w-[17rem] rounded-brand-lg border border-[var(--brand-color-outline)] bg-surface p-5 shadow-brand-floating sm:block">
-              <span className="block font-body-sm text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent">
+              <span className="block font-body-sm text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent-eyebrow">
                 {content.certificate.title}
               </span>
               <p className="mt-2 font-body-sm text-[0.75rem] leading-[1.55] text-on-surface-variant">

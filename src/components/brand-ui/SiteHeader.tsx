@@ -11,6 +11,9 @@ import { getEditorialImageUrl } from '@/lib/images'
 import CampaignBar from '@/components/brand-ui/CampaignBar'
 import Nav from '@/components/brand-ui/Nav'
 import MobileMenu from '@/components/brand-ui/MobileMenu'
+import StorefrontHeaderHeight from '@/components/brand-ui/StorefrontHeaderHeight'
+
+const FIXED_HEADER_ID = 'storefront-fixed-header'
 import type { EditorialHeaderContent } from '@/types/editorial-home'
 import type { CampaignBarMessages } from '@/lib/campaign-bar-copy'
 import type { SiteNavItem } from '@/lib/site-navigation'
@@ -30,7 +33,11 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
 
   return (
     <div className="brand-ui contents" data-brand-preview="drsenol">
-      <header className="fixed left-0 right-0 top-0 z-50 bg-[var(--brand-color-surface)]/95 backdrop-blur-md">
+      <StorefrontHeaderHeight targetId={FIXED_HEADER_ID} />
+      <header
+        id={FIXED_HEADER_ID}
+        className="fixed left-0 right-0 top-0 z-50 bg-[var(--brand-color-surface)]/95 backdrop-blur-md"
+      >
         <CampaignBar {...campaignBar} fallbackMobile={shippingFallback.mobile} fallbackDesktop={shippingFallback.desktop} />
 
         <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[var(--brand-color-outline)] px-[var(--brand-container-padding)] lg:h-[4.5rem]">

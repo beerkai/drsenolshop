@@ -116,11 +116,11 @@
   /* Sabit header (kampanya şeridi + nav) — hero / spacer üst boşluğu */
   --editorial-header-stack: 6.875rem;
   --editorial-header-stack-mobile: 5.75rem;
+  --header-h: var(--editorial-header-stack-mobile);
   --editorial-mobile-nav-height: 4rem;
 
   /*
-   * Tipografi — Stitch / saitabat_minimal_luxury/DESIGN.md (tek kaynak).
-   * Başlık & display & nav-caps: DM Sans. Gövde & caption: Inter. Spec & fiyat: JetBrains Mono.
+   * Tipografi — vitrin: DM Sans (gövde, spec, fiyat); display başlık Source Serif (brand-ui).
    */
   --font-display-hero: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-display-hero-mobile: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
@@ -129,14 +129,14 @@
   --font-headline-md: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-headline-sm: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
-  --font-body-lg: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-body-md: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-body-sm: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-editorial-caption: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-body-lg: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-body-md: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-body-sm: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-editorial-caption: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-nav-caps: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
-  --font-label-spec: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
-  --font-price-tag: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+  --font-label-spec: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-price-tag: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
 
   /* Fluid tipografi (mobile → 1024px+); Stitch sabit px değerlerinin clamp karşılığı */
   --text-display-hero: clamp(2.25rem, 1.15rem + 3.4vw, 3.5rem);
@@ -230,8 +230,16 @@
   --color-success-soft: #7AAD8B;
 
   --font-display: Georgia, 'Times New Roman', serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  --font-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-mono: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-inter: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-jetbrains: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: var(--editorial-header-stack);
+  }
 }
 
 /* Kampanya teması sayfa gövdesini uzatır; header tek şerit (yükseklik sabit). */
@@ -454,13 +462,8 @@ body {
 
 /* Header altı boşluk — fixed header yüksekliği ile eşleşir */
 .ed-header-spacer {
-  height: var(--editorial-header-stack-mobile);
+  height: var(--header-h, var(--editorial-header-stack-mobile));
   flex-shrink: 0;
-}
-@media (min-width: 64rem) {
-  .ed-header-spacer {
-    height: var(--editorial-header-stack);
-  }
 }
 
 a {
@@ -692,7 +695,7 @@ button {
     display: flex;
     min-height: 92vh;
     flex-direction: column;
-    padding-top: var(--editorial-header-stack);
+    padding-top: var(--header-h, var(--editorial-header-stack));
   }
 }
 

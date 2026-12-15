@@ -40,7 +40,7 @@ export default function HomeGoldyliumBridgeSection({ copy }: Props) {
           </div>
           <div className="flex flex-col gap-3 lg:col-span-7 lg:pl-4">
             <p
-              className="font-nav-caps text-editorial-caption uppercase tracking-[var(--brand-text-xs--letter-spacing)] text-accent"
+              className="font-nav-caps text-editorial-caption uppercase tracking-[var(--brand-text-xs--letter-spacing)] text-accent-eyebrow"
               lang="en"
             >
               {copy.eyebrow}

@@ -70,7 +70,7 @@ export function formatCampaignBarMessages(
 
   if (locale === 'en') {
     return {
-      mobile: `New Year ${pct}% off · ${shippingShort}`,
+      mobile: `New Year ${pct}% off`,
       desktop: `New Year selection: ${pct}% off${DESKTOP_SEP}${HEADER_ANNOUNCEMENT_EN}`,
       locale,
       campaignActive: true,
@@ -82,7 +82,7 @@ export function formatCampaignBarMessages(
   }
 
   return {
-    mobile: `Yılbaşına özel %${pct} · ${shippingShort}`,
+    mobile: `%${pct}`,
     desktop: `Yılbaşına özel %${pct} · ${shippingLong}`,
     locale,
     campaignActive: true,

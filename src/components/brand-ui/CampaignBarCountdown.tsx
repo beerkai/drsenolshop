@@ -173,18 +173,20 @@ export default function CampaignBarCountdown({
     </span>
   )
 
+  const offerMobileTr = `%${percent}`
+  const offerMobileEn = `${percent}% off`
+
   return (
     <div className="mx-auto w-full max-w-[min(100%,44rem)] font-[family-name:var(--font-dm-sans)] tracking-normal">
-      <p className="m-0 text-center text-[0.6875rem] font-normal leading-[1.35] text-[var(--brand-color-announcement-text)] sm:hidden">
-        <span className="block px-0.5">
-          {locale === 'tr' ? offerTr : offerEn}
-          {sep}
-          <span>
-            {locale === 'tr' ? endsLabelTr : endsLabelEn} {star}
-            <CountdownChips value={remaining} locale={locale} />
+      <p className="m-0 px-0.5 text-center text-[0.6875rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] sm:hidden">
+        <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
+          <span>{locale === 'tr' ? offerMobileTr : offerMobileEn}</span>
+          <span className="text-[var(--brand-color-footer-accent)]" aria-hidden>
+            ·
           </span>
+          {star}
+          <CountdownChips value={remaining} locale={locale} />
         </span>
-        <span className="mt-1 block px-0.5 text-[0.625rem] opacity-95">{shippingShort}</span>
       </p>
 
       <p className="m-0 hidden text-center text-[0.8125rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] sm:block">

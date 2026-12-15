@@ -49,6 +49,10 @@
   color: var(--brand-color-accent);
 }
 
+.brand-ui .text-accent-eyebrow {
+  color: var(--brand-color-accent-deep);
+}
+
 .brand-ui .text-discount {
   color: var(--brand-color-discount-amount);
 }

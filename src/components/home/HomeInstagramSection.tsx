@@ -32,7 +32,7 @@ export default function HomeInstagramSection({ content, posts = [] }: Props) {
       <Container>
         <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between lg:mb-10">
           <div className="min-w-0 space-y-2">
-            <span className="block font-body-sm text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent">
+            <span className="block font-body-sm text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent-eyebrow">
               {content.eyebrow}
             </span>
             <h3 className="font-headline-lg text-[clamp(1.5rem,3.5vw,2.25rem)] leading-[1.2] text-on-surface">
@@ -109,7 +109,7 @@ export default function HomeInstagramSection({ content, posts = [] }: Props) {
 
         <div className="mt-10 flex flex-col gap-6 rounded-brand-lg border border-[var(--brand-color-outline)] bg-[var(--brand-color-surface-card-base)] p-6 lg:mt-12 lg:flex-row lg:items-center lg:justify-between lg:p-8">
           <div className="min-w-0 max-w-xl flex-1 space-y-2">
-            <span className="block font-body-sm text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent">
+            <span className="block font-body-sm text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent-eyebrow">
               {content.newsletter.eyebrow}
             </span>
             <h4 className="font-headline-sm text-headline-sm text-on-surface">{content.newsletter.title}</h4>
