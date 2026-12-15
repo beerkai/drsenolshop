@@ -8,13 +8,20 @@ import SectionHeading from '@/components/brand-ui/SectionHeading'
 import Container from '@/components/brand-ui/Container'
 import './goldylium-home.css'
 
-export default async function GoldyliumCollectionPage() {
+export default async function GoldyliumCollectionPage({
+  categorySlug = null,
+}: {
+  categorySlug?: string | null
+} = {}) {
   const inStockOnly = true
   const sortBy = 'newest' as const
+  const scoped = Boolean(categorySlug && categorySlug !== GOLDYLIUM_CATALOG_ROOT_SLUG)
 
   const [{ products, total }, allCategories, treeTotal] = await Promise.all([
     getProducts({
-      categorySubtreeRootSlug: GOLDYLIUM_CATALOG_ROOT_SLUG,
+      ...(scoped
+        ? { categorySlug: categorySlug! }
+        : { categorySubtreeRootSlug: GOLDYLIUM_CATALOG_ROOT_SLUG }),
       isActive: true,
       inStockOnly,
       limit: 12,
@@ -48,7 +55,7 @@ export default async function GoldyliumCollectionPage() {
             initialProducts={products}
             initialTotal={total}
             categories={allCategories}
-            activeCategorySlug={GOLDYLIUM_CATALOG_ROOT_SLUG}
+            activeCategorySlug={scoped ? categorySlug : GOLDYLIUM_CATALOG_ROOT_SLUG}
             totalAllProducts={treeTotal.total}
             initialInStockOnly={inStockOnly}
             initialSort={sortBy}

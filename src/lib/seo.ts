@@ -18,11 +18,21 @@ export function absoluteSiteUrl(path: string): string {
   return `${getSiteUrl()}${normalized}`
 }
 
+function defaultOgImagePath(): string {
+  return getBrand() === 'goldylium'
+    ? '/banners/category-goldylium_1280.webp'
+    : DEFAULT_OG_IMAGE_PATH
+}
+
+function defaultOgImageAlt(): string {
+  return getBrand() === 'goldylium' ? 'Goldylium parfüm seçkisi' : DEFAULT_OG_IMAGE_ALT
+}
+
 export function defaultOgImages(): NonNullable<Metadata['openGraph']>['images'] {
   return [
     {
-      url: absoluteSiteUrl(DEFAULT_OG_IMAGE_PATH),
-      alt: DEFAULT_OG_IMAGE_ALT,
+      url: absoluteSiteUrl(defaultOgImagePath()),
+      alt: defaultOgImageAlt(),
     },
   ]
 }
@@ -73,7 +83,7 @@ function twitterImagesFromOg(
     }
     if (urls.length > 0) break
   }
-  return urls.length > 0 ? urls : [absoluteSiteUrl(DEFAULT_OG_IMAGE_PATH)]
+  return urls.length > 0 ? urls : [absoluteSiteUrl(defaultOgImagePath())]
 }
 
 export function withSocialSharing(meta: Metadata = {}): Metadata {

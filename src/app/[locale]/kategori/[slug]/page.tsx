@@ -14,7 +14,6 @@ import { isSupabaseConfigured } from '@/lib/supabase'
 import { withCanonical } from '@/lib/seo'
 import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 import GoldyliumCollectionPage from '@/components/goldylium/GoldyliumCollectionPage'
-import { redirect } from 'next/navigation'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
@@ -29,12 +28,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const category = await getCategoryBySlug(slug)
   if (!category) {
-    return { title: 'Kategori Bulunamadı · Dr. Şenol Shop' }
+    return {
+      title: isGoldyliumStorefront() ? 'Kategori bulunamadı' : 'Kategori Bulunamadı · Dr. Şenol Shop',
+    }
   }
   const description =
     category.meta_description ||
     category.description ||
-    `${category.name}: ham bal ve arı ürünleri.`
+    (isGoldyliumStorefront()
+      ? `${category.name} parfümleri.`
+      : `${category.name}: ham bal ve arı ürünleri.`)
   return withCanonical(`/kategori/${category.slug}`, {
     title: category.meta_title || category.name,
     description,
@@ -57,11 +60,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
   if (isGoldyliumStorefront()) {
     if (!inPerfumeEarly) notFound()
-    if (slug === GOLDYLIUM_CATALOG_ROOT_SLUG) {
-      return <GoldyliumCollectionPage />
-    }
-    // Alt kategori: mevcut kategori sayfası yerine koleksiyon + filtre (basit yönlendirme)
-    redirect(`/koleksiyon?category=${slug}`)
+    return (
+      <GoldyliumCollectionPage
+        categorySlug={slug === GOLDYLIUM_CATALOG_ROOT_SLUG ? null : slug}
+      />
+    )
   }
 
   const isEnglishCategory = !/[ğüşıöçĞÜŞİÖÇ]/.test(category.name)

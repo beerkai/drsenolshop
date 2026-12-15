@@ -82,7 +82,7 @@ export function isPaytrConfigured(brand?: BrandId): boolean {
 export function paytrConfigurationError(brand: BrandId): string | null {
   if (isPaytrConfiguredForBrand(brand)) return null
   if (brand === 'goldylium') {
-    return 'Goldylium kart ödemesi henüz yapılandırılmadı. Lütfen havale/EFT seçin veya daha sonra tekrar deneyin.'
+    return 'Kart ödemesi henüz açılmadı. Sipariş oluşturma şu an kapalı; lütfen daha sonra yeniden deneyin.'
   }
   return 'PayTR yapılandırılmamış'
 }

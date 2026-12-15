@@ -5,6 +5,7 @@ import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
 import { getLegalCompany } from '@/lib/legal-info'
 import { SITE_EMAILS, mailto } from '@/lib/site-contact'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const dynamic = 'force-static'
 
@@ -15,7 +16,10 @@ export const metadata: Metadata = withCanonical('/iade-degisim', {
 
 export default function IadeDegisimPage() {
   const co = getLegalCompany()
-  const contactEmail = SITE_EMAILS.destek
+  const contactEmail = isGoldyliumStorefront() ? 'destek@goldylium.com' : SITE_EMAILS.destek
+  const hygieneLine = isGoldyliumStorefront()
+    ? 'Hijyen ürünleri (açılmış parfüm): Yönetmelik m.15 gereği cayma hakkı kullanılamaz'
+    : 'Gıda ve hijyen ürünleri (açılmış bal kavanozu, damlalık, bakım ürünü): Yönetmelik m.15 gereği cayma hakkı kullanılamaz'
 
   return (
     <StaticPageLayout
@@ -57,7 +61,7 @@ export default function IadeDegisimPage() {
           'Ürünün açılmamış, kullanılmamış ve orijinal ambalajında olması',
           'Koruyucu bant, mühür veya etiketinin sökülmemiş olması',
           'Fatura veya sipariş numarasının iade ile birlikte bildirilmesi',
-          'Gıda ve hijyen ürünleri (açılmış bal kavanozu, damlalık, bakım ürünü): Yönetmelik m.15 gereği cayma hakkı kullanılamaz',
+          hygieneLine,
           'Hasarlı, bozuk veya yanlış ürün tesliminde: açılmış olsa da ücretsiz değişim veya iade',
         ]}
       />

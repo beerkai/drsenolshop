@@ -2,6 +2,8 @@ import { Link } from '@/i18n/navigation'
 import type { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import GoldyliumChrome from '@/components/goldylium/GoldyliumChrome'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const metadata: Metadata = {
   title: 'Sayfa Bulunamadı',
@@ -9,6 +11,25 @@ export const metadata: Metadata = {
 }
 
 export default function NotFound() {
+  if (isGoldyliumStorefront()) {
+    return (
+      <GoldyliumChrome>
+        <main className="goldylium-static" style={{ textAlign: 'center', minHeight: '50vh' }}>
+          <p lang="en" style={{ letterSpacing: '0.22em', fontSize: '12px', color: '#745B1B', margin: '0 0 16px' }}>
+            404
+          </p>
+          <h1>Sayfa bulunamadı.</h1>
+          <p>Aradığınız adres bu sitede yok.</p>
+          <p style={{ marginTop: '1.5rem' }}>
+            <Link href="/" style={{ color: '#0C2039' }}>
+              Anasayfaya dön
+            </Link>
+          </p>
+        </main>
+      </GoldyliumChrome>
+    )
+  }
+
   return (
     <>
       <Header />

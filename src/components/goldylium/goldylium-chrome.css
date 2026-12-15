@@ -25,6 +25,31 @@
   padding: 0.75rem clamp(1rem, 5vw, 2.5rem);
   border-bottom: 1px solid var(--brand-color-outline);
   background: var(--brand-color-surface-elevated);
+  position: relative;
+}
+
+.goldylium-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--brand-radius-pill);
+  border: 1px solid var(--brand-color-outline);
+  background: transparent;
+  color: var(--brand-color-on-surface);
+  cursor: pointer;
+}
+
+.goldylium-menu-btn {
+  display: none;
+}
+
+.goldylium-nav-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .goldylium-logo {
@@ -83,6 +108,45 @@
   display: none;
   align-items: center;
   gap: 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .goldylium-nav {
+    grid-template-columns: 2.75rem 1fr auto;
+  }
+
+  .goldylium-logo {
+    justify-self: center;
+  }
+
+  .goldylium-menu-btn {
+    display: inline-flex;
+  }
+
+  .goldylium-nav-links {
+    display: none;
+  }
+
+  .goldylium-nav-links.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 40;
+    padding: 0.5rem 1.25rem 1rem;
+    background: var(--brand-color-surface-elevated);
+    border-bottom: 1px solid var(--brand-color-outline);
+    gap: 0.25rem;
+  }
+
+  .goldylium-nav-links.is-open a {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
 }
 
 @media (max-width: 390px) {
@@ -193,13 +257,20 @@ html[data-brand='goldylium'] .cookie-banner {
   border-radius: 14px;
   border-color: #d5dde6;
   box-shadow: 0 16px 40px rgba(12, 32, 57, 0.1);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
 }
 
 html[data-brand='goldylium'] .cookie-kicker {
   font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: #cfb17c;
+  color: #745b1b;
+}
+
+/* Küçük altın metin: dolgu altını (#cfb17c) beyazda 4.5:1'in altında. */
+html[data-brand='goldylium'] :is(p, a, span, label)[style*='color:var(--color-honey-amber)'],
+html[data-brand='goldylium'] :is(p, a, span, label)[style*='color: var(--color-honey-amber)'] {
+  color: #745b1b !important;
 }
 
 html[data-brand='goldylium'] .cookie-copy {

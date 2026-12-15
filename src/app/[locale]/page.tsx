@@ -22,7 +22,7 @@ import GoldyliumHomePage from '@/components/goldylium/GoldyliumHomePage'
 export async function generateMetadata(): Promise<Metadata> {
   if (isGoldyliumStorefront()) {
     return withCanonical('/', {
-      title: 'Parfüm seçkisi',
+      title: { absolute: 'Parfüm seçkisi · Goldylium' },
       description: 'Goldylium parfüm koleksiyonu — kadın, erkek ve unisex kokular.',
     })
   }

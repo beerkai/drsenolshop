@@ -165,7 +165,10 @@ export function productLd(product: ProductWithRelations): Record<string, unknown
     image: image ? [image] : [],
     sku: product.sku ?? product.id,
     url,
-    brand: { '@type': 'Brand', name: 'Dr. Şenol' },
+    brand: {
+      '@type': 'Brand',
+      name: getBrand() === 'goldylium' ? 'Goldylium' : 'Dr. Şenol',
+    },
     category: product.category?.name ?? undefined,
     offers,
   }

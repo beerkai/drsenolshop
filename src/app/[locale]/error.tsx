@@ -2,6 +2,8 @@
 
 import { Link } from '@/i18n/navigation'
 import { useEffect } from 'react'
+import { getBrand } from '@/lib/brand/get-brand'
+import GoldyliumChrome from '@/components/goldylium/GoldyliumChrome'
 
 export default function Error({
   error,
@@ -13,6 +15,50 @@ export default function Error({
   useEffect(() => {
     console.error('[app error]', error.message, error)
   }, [error])
+
+  if (getBrand() === 'goldylium') {
+    return (
+      <GoldyliumChrome>
+        <main className="goldylium-static" style={{ textAlign: 'center', minHeight: '50vh' }}>
+          <p style={{ letterSpacing: '0.14em', fontSize: '12px', color: '#745B1B', margin: '0 0 12px' }}>
+            Beklenmedik bir sorun
+          </p>
+          <h1>Bir şeyler ters gitti.</h1>
+          <p>Sayfa yüklenirken hata oluştu. Yeniden deneyin.</p>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={reset}
+              style={{
+                minHeight: '44px',
+                padding: '0 20px',
+                background: '#0C2039',
+                color: '#FAFBF9',
+                border: 0,
+                borderRadius: '999px',
+                cursor: 'pointer',
+              }}
+            >
+              Tekrar dene
+            </button>
+            <Link
+              href="/"
+              style={{
+                minHeight: '44px',
+                padding: '12px 20px',
+                border: '1px solid #0C2039',
+                color: '#0C2039',
+                textDecoration: 'none',
+                borderRadius: '999px',
+              }}
+            >
+              Anasayfa
+            </Link>
+          </div>
+        </main>
+      </GoldyliumChrome>
+    )
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface px-margin py-16 text-on-surface">

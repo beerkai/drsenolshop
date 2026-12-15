@@ -5,13 +5,15 @@ import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
 import { getSiteUrl } from '@/lib/site-url'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const dynamic = 'force-static'
 
 export const metadata: Metadata = withCanonical('/gizlilik-politikasi', {
   title: 'Gizlilik Politikası',
-  description:
-    'drsenol.shop üzerinde hangi bilgileri topladığımız, çerezler, analitik ve veri güvenliği.',
+  description: isGoldyliumStorefront()
+    ? 'goldylium.com üzerinde hangi bilgileri topladığımız, çerezler ve veri güvenliği.'
+    : 'drsenol.shop üzerinde hangi bilgileri topladığımız, çerezler, analitik ve veri güvenliği.',
 })
 
 export default function GizlilikPolitikasiPage() {

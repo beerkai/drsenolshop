@@ -2,6 +2,7 @@ import Image from 'next/image'
 import GoldyliumChrome from './GoldyliumChrome'
 import { goldyliumPhotoStyle } from '@/lib/goldylium-photo-tuning'
 import { GOLDYLIUM_PERFUME_PRODUCT_SLUGS } from '@/lib/goldylium-storefront-exit'
+import './goldylium-home.css'
 
 const HERO = 'flame-petal-kadin-parfumu-50-ml'
 
@@ -50,7 +51,7 @@ export default function GoldyliumFramingPreview() {
         </div>
       </section>
 
-      <section className="goldylium-collection">
+      <section className="goldylium-collection" data-testid="card45-framing">
         <div className="goldylium-grid">
           {GOLDYLIUM_PERFUME_PRODUCT_SLUGS.map((slug) => (
             <article
@@ -65,6 +66,26 @@ export default function GoldyliumFramingPreview() {
               </div>
               <p style={{ fontSize: '11px', marginTop: '4px', color: '#305579' }}>{slug}</p>
             </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="goldylium-collection" data-testid="card34-framing">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {GOLDYLIUM_PERFUME_PRODUCT_SLUGS.map((slug) => (
+            <div
+              key={slug}
+              className="gl-photo-layout-card34"
+              data-testid={`card34-framing-${slug}`}
+              data-perfume-slug={slug}
+              style={goldyliumPhotoStyle(slug, 'card34')}
+            >
+              <article>
+                <div className="relative aspect-[3/4] w-full overflow-hidden">
+                  <Image src={`/thumbs/${slug}/0.webp`} alt="" fill sizes="280px" />
+                </div>
+              </article>
+            </div>
           ))}
         </div>
       </section>

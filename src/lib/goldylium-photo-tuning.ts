@@ -36,7 +36,10 @@ export function goldyliumPhotoStyle(
   const m = GOLDYLIUM_PHOTO_METRICS[slug] ?? DEFAULT_METRIC
   const layoutFactor = LAYOUT_MIN_OVER_HEIGHT[layout]
   const scale = TARGET_BOTTLE_FILL / (m.bhPct * layoutFactor)
-  const tyPercent = -((m.cy - 0.5) * 100)
+  // CSS: translateY() scale() — ölçek önce uygulanır, translate kutu yüksekliğinin
+  // yüzdesidir ve ölçeklenmez. object-fit:contain kare kareyi dar kutuda
+  // letterbox'lar; ölçeklenmiş merkez kayması (cy-0.5) * layoutFactor * scale.
+  const tyPercent = -((m.cy - 0.5) * layoutFactor * scale * 100)
   return {
     '--gl-photo-scale': scale.toFixed(3),
     '--gl-photo-ty': `${tyPercent.toFixed(1)}%`,

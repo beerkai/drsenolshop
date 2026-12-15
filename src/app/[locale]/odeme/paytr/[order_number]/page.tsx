@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import { getOrderByNumber } from '@/lib/orders'
 import { orderShopBrand } from '@/lib/brand'
 import { isPaytrConfiguredForBrand } from '@/lib/paytr'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 import PaytrIframeClient from './PaytrIframeClient'
 
 export const metadata: Metadata = {
@@ -52,6 +53,15 @@ export default async function PaytrOdemePage({ params }: { params: SP }) {
 }
 
 function NotConfiguredNotice() {
+  if (isGoldyliumStorefront()) {
+    return (
+      <div style={{ padding: '24px', border: '1px solid var(--color-hairline-light)', backgroundColor: 'var(--color-surface-container)', color: 'var(--color-on-surface)' }}>
+        <p style={{ margin: 0, lineHeight: 1.7 }}>
+          Kart ödemesi henüz açılmadı. Sipariş oluşturma şu an kapalı.
+        </p>
+      </div>
+    )
+  }
   return (
     <div style={{ padding: '24px', border: '1px solid var(--color-error)', backgroundColor: 'rgba(209,123,106,0.08)', color: 'var(--color-on-surface)' }}>
       <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.2em', color: 'var(--color-error)', textTransform: 'uppercase', margin: '0 0 10px' }}>

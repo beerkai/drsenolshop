@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import '../globals.css';
+import '@/components/goldylium/goldylium-chrome.css';
 import { Providers } from '../providers';
 import { getHomeContent } from '@/lib/cms/home-content';
 import CookieConsent from '@/components/editorial/EditorialCookieConsent';
@@ -152,7 +153,7 @@ export default async function LocaleLayout({
         />
         <NextIntlClientProvider messages={messages}>
           <Providers productLabels={productLabels}>{children}</Providers>
-          <WhatsAppButton />
+          {isGoldyliumStorefront() ? null : <WhatsAppButton />}
           <CookieConsent />
           <Analytics />
           <PresenceBeacon />

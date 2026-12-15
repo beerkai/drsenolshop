@@ -7,16 +7,26 @@
 // taşımak zorunda — aynı desen global-error.tsx'te de var.
 // ═══════════════════════════════════════════════════════════════
 
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { getBrand } from '@/lib/brand/get-brand'
+
+export function generateMetadata(): Metadata {
+  if (getBrand() === 'goldylium') {
+    return { title: 'Sayfa bulunamadı · Goldylium', robots: { index: false, follow: false } }
+  }
+  return { robots: { index: false, follow: false } }
+}
 
 export default function RootNotFound() {
+  const gold = getBrand() === 'goldylium'
   return (
     <html lang="tr">
       <body
         style={{
           margin: 0,
-          backgroundColor: '#0A0908',
-          color: '#F4F0E8',
+          backgroundColor: gold ? '#FAFBF9' : '#0A0908',
+          color: gold ? '#0C2039' : '#F4F0E8',
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}
       >
@@ -38,8 +48,8 @@ export default function RootNotFound() {
             href="/"
             style={{
               padding: '13px 24px',
-              border: '1px solid #C9A961',
-              color: '#F4F0E8',
+              border: gold ? '1px solid #0C2039' : '1px solid #C9A961',
+              color: gold ? '#0C2039' : '#F4F0E8',
               textDecoration: 'none',
               fontSize: '12px',
               letterSpacing: '0.22em',

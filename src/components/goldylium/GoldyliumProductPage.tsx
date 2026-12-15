@@ -3,6 +3,7 @@ import GoldyliumProductDetail from './GoldyliumProductDetail'
 import type { ProductWithRelations } from '@/types'
 import { productDescriptionParagraphs } from '@/lib/product-description'
 import { getProductDescription } from '@/types'
+import { productLd, toJsonLdScript } from '@/lib/jsonld'
 
 export default function GoldyliumProductPage({ product }: { product: ProductWithRelations }) {
   const description = getProductDescription(product)
@@ -10,6 +11,10 @@ export default function GoldyliumProductPage({ product }: { product: ProductWith
 
   return (
     <GoldyliumChrome>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLdScript(productLd(product)) }}
+      />
       <GoldyliumProductDetail product={product} />
       {paragraphs.length > 0 ? (
         <div className="goldylium-static" style={{ paddingTop: 0 }}>

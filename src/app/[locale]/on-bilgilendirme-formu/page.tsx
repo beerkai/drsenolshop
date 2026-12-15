@@ -5,6 +5,7 @@ import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
 import { SHIPPING_WINDOW } from '@/lib/shipping-copy'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const dynamic = 'force-static'
 
@@ -79,7 +80,9 @@ export default function OnBilgilendirmePage() {
         items={[
           'Tüketicinin istekleri doğrultusunda hazırlanan, kişiselleştirilmiş ürünler',
           'Çabuk bozulabilen veya son kullanma tarihi geçebilecek ürünler',
-          'Tesliminden sonra ambalaj, bant, mühür gibi koruyucu unsurları açılmış olan ve sağlık/hijyen açısından iadesi uygun olmayan ürünler (açılmış bal kavanozu, damlalık, bakım ürünü)',
+          isGoldyliumStorefront()
+            ? 'Tesliminden sonra ambalaj, bant, mühür gibi koruyucu unsurları açılmış olan ve sağlık/hijyen açısından iadesi uygun olmayan ürünler (açılmış parfüm)'
+            : 'Tesliminden sonra ambalaj, bant, mühür gibi koruyucu unsurları açılmış olan ve sağlık/hijyen açısından iadesi uygun olmayan ürünler (açılmış bal kavanozu, damlalık, bakım ürünü)',
         ]}
       />
 

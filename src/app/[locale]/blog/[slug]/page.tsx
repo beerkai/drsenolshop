@@ -11,6 +11,8 @@ import {
 } from '@/lib/miras-journal'
 import { withCanonical } from '@/lib/seo'
 import { blogPostingLd, breadcrumbLd, faqPageLd, toJsonLdScript } from '@/lib/jsonld'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import { hideHoneyRouteOnGoldylium } from '@/lib/goldylium-honey-routes'
 export const revalidate = 86400
 export const dynamic = 'force-static'
 
@@ -21,6 +23,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  if (isGoldyliumStorefront()) {
+    return { title: 'Sayfa bulunamadı', robots: { index: false, follow: false } }
+  }
   const { slug } = await params
   const post = getMirasJournalPost(slug)
   if (!post) return { title: 'Yazı bulunamadı' }
@@ -43,6 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
+  hideHoneyRouteOnGoldylium()
   const { slug } = await params
   const post = getMirasJournalPost(slug)
   if (!post) notFound()

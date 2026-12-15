@@ -13,7 +13,8 @@ html[data-brand='goldylium'] {
   --color-hairline-light: #dde4eb;
   --color-on-surface: #0c2039;
   --color-outline-variant: #305579;
-  --color-honey-amber-text: #cfb17c;
+  /* Küçük metin: globals #745B1B (beyazda ≥4.5:1). Dolgu altını ayrı kalır. */
+  --color-honey-amber-text: #745B1B;
   --color-honey-amber: #cfb17c;
 }
 
