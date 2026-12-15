@@ -302,6 +302,17 @@ export default function ProductDetailClient({
               max-width: none;
               align-items: stretch;
             }
+            /* Satın alma kutusu mobil brand-ui ağacında; lg'de v2 token'ları. */
+            .product-detail-root .pdp-buy {
+              --color-surface-container-lowest: #ffffff;
+              --color-surface-container-low: #f4f4f2;
+              --color-surface-container: #eeeeec;
+              --font-headline-lg: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+              --text-headline-lg: clamp(1.625rem, 1.1rem + 2vw, 2.25rem);
+              --text-headline-lg--line-height: clamp(2.125rem, 1.5rem + 2.2vw, 2.75rem);
+              --text-headline-lg--letter-spacing: -0.02em;
+              --text-headline-lg--font-weight: 300;
+            }
           }
         `}</style>
 
