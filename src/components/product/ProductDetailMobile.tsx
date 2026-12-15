@@ -408,12 +408,12 @@ export default function ProductDetailMobile({
           </a>
         </div>
 
+        <Accordion items={accordionItems} />
+
         <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant">
           <Truck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
           <span>{deliveryLine}</span>
         </p>
-
-        <Accordion items={accordionItems} />
       </div>
 
       <div
