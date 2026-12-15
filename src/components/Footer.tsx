@@ -15,11 +15,11 @@ import type { EditorialFooterContent, EditorialMobileNavItem } from '@/types/edi
 interface Props {
   content?: EditorialFooterContent
   mobileNav?: EditorialMobileNavItem[]
-  /** Mobil alt navigasyonu gizle (ör. checkout odak akışı) */
+  /** Mobil alt navigasyonu göster (varsayılan kapalı — hamburger menü kullanılır) */
   hideMobileNav?: boolean
 }
 
-export default async function Footer({ content, mobileNav, hideMobileNav = false }: Props) {
+export default async function Footer({ content, mobileNav, hideMobileNav = true }: Props) {
   const cms = content && mobileNav ? null : (await getHomeContent()).editorial
 
   return (

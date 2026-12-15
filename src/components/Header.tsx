@@ -1,32 +1,30 @@
 // ═══════════════════════════════════════════════════════════════
-// Site header — Editorial Minimal (Stitch)
-//
-// Anasayfa EditorialHeader'ı doğrudan kullanır (hero header'ın altına
-// taşar). Diğer sayfalar bu sarmalayıcıyı kullanır: sabit header +
-// altında onu telafi eden spacer, böylece içerik header'ın altına
-// girmez.
-//
-// İçerik CMS snapshot'ından gelir; admin paneline taşındığında
-// yalnızca bu import değişir.
+// Site header — brand-ui SiteHeader + sabit spacer
 // ═══════════════════════════════════════════════════════════════
 
-import EditorialHeader from '@/components/editorial/EditorialHeader'
+import SiteHeader from '@/components/brand-ui/SiteHeader'
 import { getHomeContent } from '@/lib/cms/home-content'
+import { formatCampaignBarMessages } from '@/lib/campaign-bar-copy'
+import { resolveStorefrontNav } from '@/lib/site-navigation'
+import { getLocale } from '@/lib/i18n/locale'
 import type { EditorialHeaderContent } from '@/types/editorial-home'
 
 interface Props {
-  /** Farklı bir header içeriği (ileride sayfa bazlı CMS) */
   content?: EditorialHeaderContent
-  /** Hero gibi header'ın altına taşan bölümlerde spacer istenmez */
   underlap?: boolean
 }
 
 export default async function Header({ content, underlap = false }: Props) {
-  const resolved = content ?? (await getHomeContent()).editorial.header
+  const locale = await getLocale()
+  const [resolved, nav, campaignBar] = await Promise.all([
+    content ? Promise.resolve(content) : getHomeContent().then((c) => c.editorial.header),
+    resolveStorefrontNav(locale),
+    Promise.resolve(formatCampaignBarMessages(locale)),
+  ])
 
   return (
     <>
-      <EditorialHeader content={resolved} />
+      <SiteHeader content={resolved} nav={nav} campaignBar={campaignBar} />
       {underlap ? null : <div aria-hidden className="ed-header-spacer" />}
     </>
   )

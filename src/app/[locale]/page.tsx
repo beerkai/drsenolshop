@@ -1,7 +1,7 @@
 import Hero from '@/components/Hero'
 import HomeCuratedProducts from '@/components/editorial/HomeCuratedProducts'
 import HomeSeasonalSelection from '@/components/editorial/HomeSeasonalSelection'
-import EditorialHeader from '@/components/editorial/EditorialHeader'
+import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import HomeHarvestMetrics from '@/components/editorial/HomeHarvestMetrics'
 import HomeHtmlBlocks from '@/components/editorial/HomeHtmlBlocks'
@@ -42,7 +42,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <EditorialHeader content={cms.header} />
+      <Header content={cms.header} underlap />
 
       <main className="flex w-full flex-col bg-surface pt-[var(--editorial-header-stack-mobile)] lg:pt-[var(--editorial-header-stack)]">
         <Hero {...heroWithBanners} />

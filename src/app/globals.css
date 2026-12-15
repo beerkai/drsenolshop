@@ -114,9 +114,9 @@
   --spacing-space-lg: 1.5rem;
   --spacing-space-xl: 3rem;
 
-  /* Sabit header (duyuru şeridi + nav) — hero / spacer üst boşluğu */
-  --editorial-header-stack: 7.5rem;
-  --editorial-header-stack-mobile: 6.125rem;
+  /* Sabit header (kampanya şeridi + nav) — hero / spacer üst boşluğu */
+  --editorial-header-stack: 6.875rem;
+  --editorial-header-stack-mobile: 5.75rem;
   --editorial-mobile-nav-height: 4rem;
 
   /*
@@ -235,10 +235,7 @@
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
 }
 
-html[data-campaign='1'] {
-  --editorial-header-stack: 9.65rem;
-  --editorial-header-stack-mobile: 8.35rem;
-}
+/* Kampanya teması sayfa gövdesini uzatır; header tek şerit (yükseklik sabit). */
 
 /* Fiyat rakamları. Bal/amber fiyatta kullanılmaz.
    Açık zemin: mürekkep #1A1C1B (≥15:1). Koyu kart: kemik #F4F0E8 (≥16:1).
