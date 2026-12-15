@@ -67,7 +67,9 @@ function isLocaleExemptRootFile(pathname: string): boolean {
     pathname === '/feed.xml' ||
     pathname === '/blog/rss.xml' ||
     pathname === '/admin-sw.js' ||
-    pathname === '/sw-reset'
+    pathname === '/sw-reset' ||
+    pathname === '/dev/brand-ui' ||
+    pathname.startsWith('/dev/')
 }
 
 function isHostAllowedForAdmin(host: string, allowed: Set<string> | null): boolean {
