@@ -3,9 +3,9 @@ import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import BrandUiPageRoot from '@/components/BrandUiPageRoot'
 import { getOrderByNumber } from '@/lib/orders'
 import { formatPrice } from '@/types'
+import type { Order, OrderItem } from '@/types'
 
 export const metadata: Metadata = {
   title: 'Sipariş Takibi',
@@ -61,54 +61,57 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
   return (
     <>
       <Header />
-      <BrandUiPageRoot>
-      <main style={{ background: 'var(--color-surface)', minHeight: '70vh' }}>
-        {/* Breadcrumb */}
+      <main className="brand-ui static-page-brand min-h-[70vh] bg-surface">
         <nav
           aria-label="Breadcrumb"
-          style={{ padding: 'clamp(12px, 3vw, 24px) clamp(16px, 4vw, 48px)', borderBottom: '1px solid var(--color-hairline-light)' }}
+          className="border-b border-outline px-margin py-[clamp(12px,3vw,24px)]"
         >
-          <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <Link href="/" style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.18em', color: 'var(--color-outline)', textTransform: 'uppercase', textDecoration: 'none' }}>
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-2">
+            <Link
+              href="/"
+              className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-on-surface-variant no-underline"
+            >
               Anasayfa
             </Link>
-            <span style={{ color: 'var(--color-hairline-light)', fontSize: '10px' }}>·</span>
-            <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.18em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase' }}>
-              Sipariş Takibi
+            <span className="text-on-surface-variant" aria-hidden>
+              ·
+            </span>
+            <span className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-honey-amber-text">
+              Sipariş takibi
             </span>
           </div>
         </nav>
 
-        {/* Hero */}
-        <section style={{ paddingTop: 'clamp(48px, 8vw, 80px)', paddingBottom: 'clamp(24px, 5vw, 48px)' }}>
-          <div className="px-margin" style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center' }}>
-            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: 'clamp(10px, 2vw, 11px)', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 20px' }}>
-              Yardım · Sipariş Takibi
+        <section className="px-margin pb-[clamp(24px,5vw,48px)] pt-[clamp(48px,8vw,80px)]">
+          <div className="mx-auto max-w-[720px] text-center">
+            <p className="mb-5 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber-text">
+              Yardım · Sipariş takibi
             </p>
-            <div style={{ width: '60px', height: '1px', backgroundColor: 'var(--color-primary)', margin: '0 auto 32px' }} />
-            <h1 className="font-headline-lg" style={{ color: 'var(--color-on-surface)', fontSize: 'clamp(34px, 6vw, 56px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.015em', margin: 0 }}>
+            <div className="mx-auto mb-8 h-px w-[60px] bg-primary" />
+            <h1 className="font-headline-lg text-headline-lg font-medium tracking-[-0.015em] text-on-surface">
               Siparişiniz{' '}
-              <span style={{ fontStyle: 'italic', fontWeight: 300, color: 'var(--color-on-surface-variant)' }}>şimdi nerede?</span>
+              <span className="font-light italic text-on-surface-variant">şimdi nerede?</span>
             </h1>
-            <p style={{ color: 'var(--color-on-surface-variant)', fontSize: 'clamp(14px, 2.5vw, 16px)', lineHeight: 1.7, marginTop: '24px', maxWidth: '480px', margin: '24px auto 0' }}>
-              Sipariş numaranız ve sipariş anında girdiğiniz e-posta adresiyle siparişinizin güncel durumunu görün.
+            <p className="mx-auto mt-6 max-w-[480px] font-body-md text-body-md leading-relaxed text-on-surface-variant">
+              Sipariş numaranız ve sipariş anında girdiğiniz e-posta adresiyle siparişinizin güncel durumunu
+              görün.
             </p>
           </div>
         </section>
 
-        {/* Form */}
-        <section style={{ paddingBottom: 'clamp(40px, 6vw, 64px)' }}>
-          <div className="px-margin" style={{ maxWidth: '520px', margin: '0 auto' }}>
+        <section className="px-margin pb-[clamp(40px,6vw,64px)]">
+          <div className="mx-auto max-w-[520px]">
             <form
               method="get"
-              style={{
-                background: 'var(--color-surface-container-low)',
-                border: '1px solid var(--color-hairline-light)',
-                padding: 'clamp(20px, 4vw, 32px)',
-              }}
+              className="radius-brand-lg border border-outline bg-surface-container-low p-[clamp(20px,4vw,32px)]"
             >
-              <div style={{ marginBottom: '18px' }}>
-                <label htmlFor="order" style={labelStyle}>Sipariş Numarası</label>
+              <div className="mb-[18px]">
+                <label
+                  htmlFor="order"
+                  className="mb-2 block font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface-variant"
+                >
+                  Sipariş numarası
+                </label>
                 <input
                   id="order"
                   name="order"
@@ -117,15 +120,21 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
                   defaultValue={orderInput}
                   placeholder="DS-2026-0001"
                   spellCheck={false}
-                  style={{ ...inputStyle, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: 'var(--font-label-spec)' }}
+                  className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-4 py-3.5 font-body-md text-body-md uppercase tracking-wide text-on-surface outline-none"
                 />
-                <p style={hintStyle}>
-                  Sipariş onay sayfasındaki <strong style={{ color: 'var(--color-honey-amber-text)' }}>DS-YYYY-NNNN</strong> formatlı numara.
+                <p className="mt-1.5 font-body-sm text-body-sm leading-snug text-on-surface-variant">
+                  Sipariş onay sayfasındaki{' '}
+                  <strong className="text-honey-amber">DS-YYYY-NNNN</strong> formatlı numara.
                 </p>
               </div>
 
-              <div style={{ marginBottom: '24px' }}>
-                <label htmlFor="email" style={labelStyle}>E-posta Adresi</label>
+              <div className="mb-6">
+                <label
+                  htmlFor="email"
+                  className="mb-2 block font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface-variant"
+                >
+                  E-posta adresi
+                </label>
                 <input
                   id="email"
                   name="email"
@@ -133,43 +142,29 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
                   required
                   defaultValue={emailInput}
                   placeholder="ornek@mail.com"
-                  style={inputStyle}
+                  className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-4 py-3.5 font-body-md text-body-md text-on-surface outline-none"
                 />
-                <p style={hintStyle}>Sipariş verirken girdiğiniz e-posta.</p>
+                <p className="mt-1.5 font-body-sm text-body-sm text-on-surface-variant">
+                  Sipariş verirken girdiğiniz e-posta.
+                </p>
               </div>
 
-              {queryError && (
+              {queryError ? (
                 <div
                   role="alert"
+                  className="mb-[18px] rounded-brand-lg border px-3.5 py-3 font-body-md text-body-md text-on-surface"
                   style={{
-                    padding: '12px 14px',
-                    border: '1px solid var(--color-error)',
-                    backgroundColor: 'rgba(200,71,45,0.08)',
-                    color: 'var(--color-on-surface)',
-                    fontSize: '13px',
-                    marginBottom: '18px',
+                    borderColor: 'var(--color-alert-soft)',
+                    backgroundColor: 'color-mix(in srgb, var(--color-alert-soft) 12%, var(--color-surface))',
                   }}
                 >
                   {queryError}
                 </div>
-              )}
+              ) : null}
 
               <button
                 type="submit"
-                style={{
-                  width: '100%',
-                  padding: 'clamp(14px, 3vw, 16px)',
-                  backgroundColor: 'var(--color-primary)',
-                  color: 'var(--color-on-primary)',
-                  borderRadius: '9999px',
-                  fontFamily: 'var(--font-label-spec)',
-                  fontSize: '11px',
-                  letterSpacing: '0.28em',
-                  textTransform: 'uppercase',
-                  border: 'none',
-                  cursor: 'pointer',
-                  minHeight: '44px',
-                }}
+                className="auth-submit min-h-11 w-full rounded-brand-pill bg-primary px-4 py-4 font-nav-caps text-nav-caps uppercase tracking-[0.18em] text-on-primary"
               >
                 Sorgula →
               </button>
@@ -177,89 +172,49 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
           </div>
         </section>
 
-        {/* Sonuç */}
-        {result && (
-          <section style={{ paddingBottom: 'clamp(80px, 10vw, 120px)' }}>
-            <div className="px-margin" style={{ maxWidth: '880px', margin: '0 auto' }}>
+        {result ? (
+          <section className="px-margin pb-[clamp(80px,10vw,120px)]">
+            <div className="mx-auto max-w-[880px]">
               <OrderResultPanel order={result.order} items={result.items} />
             </div>
           </section>
-        )}
+        ) : null}
       </main>
-      </BrandUiPageRoot>
       <Footer />
     </>
   )
 }
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '10px',
-  letterSpacing: '0.22em',
-  color: '#9B9285',
-  textTransform: 'uppercase',
-  marginBottom: '8px',
-}
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '14px 16px',
-  background: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
-  color: 'var(--color-on-surface)',
-  fontSize: '14px',
-  fontFamily: 'var(--font-body-md), system-ui, sans-serif',
-  outline: 'none',
-  borderRadius: 0,
-  minHeight: '44px',
-}
-
-const hintStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '10px',
-  color: 'var(--color-outline)',
-  letterSpacing: '0.05em',
-  marginTop: '6px',
-  lineHeight: 1.5,
-}
-
-// ─── Sonuç Paneli ──────────────────────────────────────────────
-import type { Order, OrderItem } from '@/types'
 
 function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }) {
   const ship = order.shipping_address as Record<string, string> | null
   const isCancelled = order.status === 'cancelled' || order.status === 'refunded'
   const curIdx = statusIndex(order.status)
 
+  const panelClass =
+    'radius-brand-lg border border-outline bg-surface-container-low p-[clamp(20px,4vw,32px)] mb-6'
+
   return (
     <div>
-      {/* Üst — başarılı sorgu rozet */}
-      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-success)', textTransform: 'uppercase', margin: '0 0 12px' }}>
+      <div className="mb-8 text-center">
+        <p className="mb-3 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-[color:var(--color-success)]">
           ✓ Sipariş bulundu
         </p>
-        <h2 className="font-headline-lg" style={{ color: 'var(--color-on-surface)', fontSize: 'clamp(24px, 4vw, 36px)', fontWeight: 500, lineHeight: 1.1, margin: 0 }}>
-          {order.order_number}
-        </h2>
-        <p style={{ color: '#9B9285', fontSize: '13px', marginTop: '6px' }}>
+        <h2 className="font-headline-lg text-headline-lg font-medium text-on-surface">{order.order_number}</h2>
+        <p className="mt-1.5 font-body-sm text-body-sm text-on-surface-variant">
           {new Date(order.created_at).toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' })}
         </p>
       </div>
 
-      {/* Status timeline */}
       {!isCancelled ? (
-        <div style={{ background: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: '24px' }}>
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 24px' }}>
+        <div className={panelClass}>
+          <p className="mb-6 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber-text">
             Durum
           </p>
 
-          {/* Desktop: yatay; mobile: dikey */}
-          <ol className="status-timeline" style={{ display: 'flex', listStyle: 'none', padding: 0, margin: 0, gap: '0', counterReset: 'step' }}>
+          <ol className="status-timeline m-0 flex list-none gap-0 p-0">
             <style>{`
               @media (max-width: 768px) {
-                .status-timeline { flex-direction: column !important; gap: 0 !important; }
-                .status-timeline .step { flex: 0 0 auto !important; }
+                .status-timeline { flex-direction: column !important; }
                 .status-timeline .step-connector { width: 1px !important; height: 24px !important; margin-left: 11px !important; }
               }
             `}</style>
@@ -267,159 +222,158 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
               const done = i <= curIdx
               const isCurrent = i === curIdx
               return (
-                <li key={s.key} className="step" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <li key={s.key} className="step flex flex-1 flex-col">
+                  <div className="flex items-center gap-2.5">
                     <span
                       aria-hidden
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
                       style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '50%',
-                        background: done ? 'var(--color-secondary)' : 'transparent',
-                        border: done ? 'none' : '1px solid var(--color-hairline-light)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'var(--color-surface)',
-                        fontFamily: 'var(--font-label-spec)',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        flexShrink: 0,
+                        background: done ? 'var(--color-primary)' : 'transparent',
+                        border: done ? 'none' : '1px solid var(--color-outline)',
+                        color: done ? 'var(--color-on-primary)' : 'var(--color-on-surface-variant)',
                       }}
                     >
                       {done ? '✓' : i + 1}
                     </span>
-                    {i < STATUS_TIMELINE.length - 1 && (
+                    {i < STATUS_TIMELINE.length - 1 ? (
                       <span
-                        className="step-connector"
+                        className="step-connector h-px flex-1"
                         style={{
-                          flex: 1,
-                          height: '1px',
-                          background: i < curIdx ? 'var(--color-secondary)' : 'var(--color-hairline-light)',
+                          background: i < curIdx ? 'var(--color-primary)' : 'var(--color-outline)',
                         }}
                       />
-                    )}
+                    ) : null}
                   </div>
-                  <div style={{ marginTop: '10px', paddingRight: '8px' }}>
-                    <p style={{ fontFamily: 'var(--font-headline-lg)', color: isCurrent ? 'var(--color-on-surface)' : done ? 'var(--color-on-surface-variant)' : 'var(--color-outline)', fontSize: '15px', fontWeight: 500, margin: 0, lineHeight: 1.2 }}>
+                  <div className="mt-2.5 pr-2">
+                    <p
+                      className="m-0 font-headline-sm text-headline-sm font-medium leading-snug"
+                      style={{
+                        color: isCurrent
+                          ? 'var(--color-on-surface)'
+                          : done
+                            ? 'var(--color-on-surface-variant)'
+                            : 'var(--color-on-surface-variant)',
+                      }}
+                    >
                       {s.label}
                     </p>
-                    <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', color: 'var(--color-outline)', letterSpacing: '0.05em', marginTop: '4px', lineHeight: 1.4 }}>
-                      {s.description}
-                    </p>
+                    <p className="mt-1 font-body-sm text-body-sm leading-snug text-on-surface-variant">{s.description}</p>
                   </div>
                 </li>
               )
             })}
           </ol>
 
-          {order.tracking_number && (order.status === 'shipped' || order.status === 'delivered') && (
-            <div style={{ marginTop: '28px', padding: '14px 16px', background: 'var(--color-hairline-light)', border: '1px solid var(--color-hairline-light)' }}>
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.22em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 4px' }}>
-                Kargo Takip No
+          {order.tracking_number && (order.status === 'shipped' || order.status === 'delivered') ? (
+            <div className="mt-7 rounded-brand-lg border border-outline bg-surface-container-lowest px-4 py-3.5">
+              <p className="m-0 font-nav-caps text-[10px] uppercase tracking-[0.16em] text-honey-amber-text">
+                Kargo takip no
               </p>
-              <p className="font-label-spec" style={{ color: 'var(--color-on-surface)', fontSize: '14px', margin: 0, letterSpacing: '0.05em', wordBreak: 'break-all' }}>
-                {order.tracking_number}
-              </p>
+              <p className="m-0 mt-1 break-all font-body-md text-body-md text-on-surface">{order.tracking_number}</p>
             </div>
-          )}
+          ) : null}
         </div>
       ) : (
-        <div style={{ background: 'rgba(200,71,45,0.06)', border: '1px solid rgba(200,71,45,0.3)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: '24px', textAlign: 'center' }}>
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.3em', color: 'var(--color-error)', textTransform: 'uppercase', margin: '0 0 10px' }}>
+        <div
+          className={`${panelClass} text-center`}
+          style={{
+            borderColor: 'color-mix(in srgb, var(--color-alert-soft) 40%, var(--color-outline))',
+            backgroundColor: 'color-mix(in srgb, var(--color-alert-soft) 8%, var(--color-surface-container-low))',
+          }}
+        >
+          <p
+            className="mb-2.5 font-nav-caps text-nav-caps uppercase tracking-[0.2em]"
+            style={{ color: 'var(--color-alert-soft)' }}
+          >
             {STATUS_LABEL[order.status] ?? order.status}
           </p>
-          <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '14px', margin: 0 }}>
-            Bu sipariş {order.status === 'cancelled' ? 'iptal edilmiştir' : 'iade edilmiştir'}. Bilgi için bizimle iletişime geçebilirsiniz.
+          <p className="m-0 font-body-md text-body-md text-on-surface-variant">
+            Bu sipariş {order.status === 'cancelled' ? 'iptal edilmiştir' : 'iade edilmiştir'}. Bilgi için bizimle
+            iletişime geçebilirsiniz.
           </p>
         </div>
       )}
 
-      {/* Ürünler */}
-      <div style={{ background: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: '24px' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 20px' }}>
+      <div className={panelClass}>
+        <p className="mb-5 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber-text">
           Ürünler
         </p>
         {items.map((it) => (
-          <div key={it.id} style={{ display: 'flex', gap: '14px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid var(--color-hairline-light)' }}>
-            <div style={{ width: '64px', height: '80px', flexShrink: 0, background: 'var(--color-surface)', position: 'relative' }}>
+          <div
+            key={it.id}
+            className="mb-4 flex gap-3.5 border-b border-outline pb-4 last:mb-0 last:border-b-0 last:pb-0"
+          >
+            <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-brand-lg bg-surface">
               {it.product_image ? (
-                <Image src={it.product_image} alt={it.product_name} fill sizes="64px" style={{ objectFit: 'cover' }} />
+                <Image src={it.product_image} alt={it.product_name} fill sizes="64px" className="object-cover" />
               ) : (
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3A3530', fontSize: '10px' }}>—</div>
+                <div className="absolute inset-0 flex items-center justify-center text-[10px] text-on-surface-variant">—</div>
               )}
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p className="font-headline-lg" style={{ color: 'var(--color-on-surface)', fontSize: '16px', fontWeight: 500, lineHeight: 1.25, margin: 0 }}>
+            <div className="min-w-0 flex-1">
+              <p className="m-0 font-headline-sm text-headline-sm font-medium leading-snug text-on-surface">
                 {it.product_name}
               </p>
-              {it.variant_label && (
-                <p className="font-label-spec" style={{ fontSize: '9.5px', letterSpacing: '0.18em', color: 'var(--color-outline)', textTransform: 'uppercase', margin: '4px 0 0' }}>
+              {it.variant_label ? (
+                <p className="m-0 mt-1 font-nav-caps text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">
                   {it.variant_label}
                 </p>
-              )}
-              <p className="font-label-spec" style={{ fontSize: '11px', color: 'var(--color-on-surface-variant)', margin: '6px 0 0' }}>
+              ) : null}
+              <p className="m-0 mt-1.5 font-body-sm text-body-sm text-on-surface-variant">
                 {it.quantity} × {formatPrice(Number(it.unit_price))}
               </p>
             </div>
-            <div style={{ flexShrink: 0, textAlign: 'right' }}>
-              <p className="font-headline-lg" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--color-on-surface)', margin: 0 }}>
+            <div className="shrink-0 text-right">
+              <p className="m-0 font-headline-sm text-headline-sm font-medium text-on-surface">
                 {formatPrice(Number(it.subtotal))}
               </p>
             </div>
           </div>
         ))}
 
-        <div style={{ paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="flex flex-col gap-2 pt-3">
           <SumRow label="Ara Toplam" value={formatPrice(Number(order.subtotal))} />
           <SumRow label="· içerisinde KDV" value={formatPrice(Number(order.tax_amount ?? 0))} muted />
-          <SumRow label="Kargo" value={Number(order.shipping_cost ?? 0) > 0 ? formatPrice(Number(order.shipping_cost)) : 'Ücretsiz'} highlight={Number(order.shipping_cost ?? 0) === 0} />
-          <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '8px', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span className="font-label-spec" style={{ fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-            <span className="ed-price static-price font-headline-md" style={{ fontSize: '24px', fontWeight: 500 }}>
+          <SumRow
+            label="Kargo"
+            value={Number(order.shipping_cost ?? 0) > 0 ? formatPrice(Number(order.shipping_cost)) : 'Ücretsiz'}
+            highlight={Number(order.shipping_cost ?? 0) === 0}
+          />
+          <div className="mt-2 flex items-baseline justify-between border-t border-outline pt-3">
+            <span className="font-nav-caps text-[11px] uppercase tracking-[0.16em] text-on-surface">Toplam</span>
+            <span className="ed-price font-headline-md text-headline-md font-medium">
               {formatPrice(Number(order.total_amount))}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Teslimat adresi */}
-      {ship && (
-        <div style={{ background: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: '24px' }}>
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 16px' }}>
-            Teslimat Adresi
+      {ship ? (
+        <div className={panelClass}>
+          <p className="mb-4 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-honey-amber-text">
+            Teslimat adresi
           </p>
-          <p style={{ color: 'var(--color-on-surface)', fontSize: '14px', lineHeight: 1.7, margin: 0 }}>
-            {ship.full_name}<br />
-            {ship.address_line1}{ship.address_line2 ? `, ${ship.address_line2}` : ''}<br />
-            {ship.district}, {ship.city}{ship.postal_code ? ` ${ship.postal_code}` : ''}<br />
-            <span className="font-label-spec" style={{ color: '#9B9285', fontSize: '12px' }}>{ship.phone}</span>
+          <p className="m-0 font-body-md text-body-md leading-relaxed text-on-surface">
+            {ship.full_name}
+            <br />
+            {ship.address_line1}
+            {ship.address_line2 ? `, ${ship.address_line2}` : ''}
+            <br />
+            {ship.district}, {ship.city}
+            {ship.postal_code ? ` ${ship.postal_code}` : ''}
+            <br />
+            <span className="font-body-sm text-body-sm text-on-surface-variant">{ship.phone}</span>
           </p>
         </div>
-      )}
+      ) : null}
 
-      {/* İletişim */}
-      <div style={{ textAlign: 'center', marginTop: '32px' }}>
-        <p style={{ color: '#9B9285', fontSize: '13px', margin: '0 0 10px' }}>
-          Sipariş hakkında soruların mı var?
-        </p>
+      <div className="mt-8 text-center">
+        <p className="mb-2.5 font-body-md text-body-md text-on-surface-variant">Sipariş hakkında soruların mı var?</p>
         <Link
           href="/iletisim"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 20px',
-            border: '1px solid var(--color-hairline-light)',
-            color: 'var(--color-on-surface)',
-            fontFamily: 'var(--font-label-spec)',
-            fontSize: '10px',
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            textDecoration: 'none',
-          }}
+          className="inline-flex min-h-11 items-center gap-2 rounded-brand-pill border border-outline px-5 py-2.5 font-nav-caps text-[10px] uppercase tracking-[0.16em] text-on-surface no-underline"
         >
-          İletişime Geç →
+          İletişime geç →
         </Link>
       </div>
     </div>
@@ -428,7 +382,9 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
 
 function SumRow({ label, value, muted, highlight }: { label: string; value: string; muted?: boolean; highlight?: boolean }) {
   return (
-    <div className="font-label-spec" style={{ display: 'flex', justifyContent: 'space-between', fontSize: muted ? '11px' : '12px', color: muted ? 'var(--color-outline)' : 'var(--color-on-surface-variant)' }}>
+    <div
+      className="flex justify-between font-body-sm text-body-sm text-on-surface-variant"
+    >
       <span>{label}</span>
       <span style={highlight ? { color: 'var(--color-success)' } : undefined}>{value}</span>
     </div>

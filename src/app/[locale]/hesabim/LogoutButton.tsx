@@ -24,21 +24,7 @@ export default function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={loading}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        padding: '11px 18px',
-        backgroundColor: 'transparent',
-        border: '1px solid rgba(209,123,106,0.4)',
-        color: 'var(--color-error)',
-        fontFamily: 'var(--font-label-spec)',
-        fontSize: '11px',
-        letterSpacing: '0.22em',
-        textTransform: 'uppercase',
-        cursor: loading ? 'wait' : 'pointer',
-        transition: 'all 0.2s',
-        opacity: loading ? 0.6 : 1,
-      }}
+      className="inline-flex min-h-11 items-center rounded-brand-pill border border-outline px-[18px] py-2.5 font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-on-surface-variant transition-colors hover:border-primary hover:text-on-surface disabled:cursor-wait disabled:opacity-60"
     >
       {loading ? 'Çıkış…' : 'Çıkış Yap'}
     </button>

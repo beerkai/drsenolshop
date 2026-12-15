@@ -48,11 +48,13 @@ export default function UpdatePasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <div style={{ marginBottom: '18px' }}>
-        <label style={labelStyle}>Yeni şifre</label>
-        <div style={{ position: 'relative' }}>
+      <div className="mb-[18px]">
+        <label className="mb-2 block font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface-variant">
+          Yeni şifre
+        </label>
+        <div className="relative">
           <input
-            className="auth-input"
+            className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-3.5 py-3 pr-16 font-body-md text-body-md text-on-surface outline-none"
             type={showPassword ? 'text' : 'password'}
             required
             autoComplete="new-password"
@@ -60,24 +62,24 @@ export default function UpdatePasswordForm() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="En az 8 karakter"
             minLength={8}
-            style={{ ...inputStyle, paddingRight: '64px' }}
           />
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
             tabIndex={-1}
-            className="auth-input-toggle"
-            style={togglePwStyle}
+            className="auth-input-toggle absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-1.5 font-nav-caps text-[10px] uppercase tracking-[0.12em] text-on-surface-variant"
           >
             {showPassword ? 'Gizle' : 'Göster'}
           </button>
         </div>
       </div>
 
-      <div style={{ marginBottom: '18px' }}>
-        <label style={labelStyle}>Şifreyi tekrar girin</label>
+      <div className="mb-[18px]">
+        <label className="mb-2 block font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface-variant">
+          Şifreyi tekrar girin
+        </label>
         <input
-          className="auth-input"
+          className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-3.5 py-3 font-body-md text-body-md text-on-surface outline-none"
           type={showPassword ? 'text' : 'password'}
           required
           autoComplete="new-password"
@@ -85,98 +87,30 @@ export default function UpdatePasswordForm() {
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="••••••••"
           minLength={8}
-          style={inputStyle}
         />
       </div>
 
-      {error && (
-        <div role="alert" style={errorBoxStyle}>
-          <span aria-hidden style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', flexShrink: 0 }}>✕</span>
-          <span>{error}</span>
+      {error ? (
+        <div
+          role="alert"
+          className="mb-[18px] flex items-start gap-2.5 rounded-brand-lg border px-3.5 py-3 font-body-md text-body-md text-on-surface"
+          style={{
+            borderColor: 'var(--color-alert-soft)',
+            backgroundColor: 'color-mix(in srgb, var(--color-alert-soft) 12%, var(--color-surface))',
+          }}
+        >
+          {error}
         </div>
-      )}
+      ) : null}
 
       <button
         type="submit"
         disabled={loading || !password || !confirm}
-        className="auth-submit"
-        style={{
-          ...submitBtnStyle,
-          opacity: loading || !password || !confirm ? 0.5 : 1,
-          cursor: loading || !password || !confirm ? 'not-allowed' : 'pointer',
-        }}
+        className="auth-submit inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-brand-pill bg-primary px-4 py-3.5 font-nav-caps text-nav-caps uppercase tracking-[0.18em] text-on-primary transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? 'Kaydediliyor…' : 'Şifreyi güncelle'}
-        {!loading && <span style={{ fontFamily: 'var(--font-label-spec)', opacity: 0.7 }}>→</span>}
+        {!loading ? <span aria-hidden>→</span> : null}
       </button>
     </form>
   )
-}
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '10px',
-  letterSpacing: '0.22em',
-  textTransform: 'uppercase',
-  color: 'var(--color-on-surface-variant)',
-  marginBottom: '8px',
-}
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '13px 14px',
-  backgroundColor: 'var(--color-hairline-light)',
-  border: '1px solid var(--color-hairline-light)',
-  color: 'var(--color-on-surface)',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '14px',
-  letterSpacing: '0.02em',
-  outline: 'none',
-}
-
-const togglePwStyle: React.CSSProperties = {
-  position: 'absolute',
-  right: '6px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  background: 'transparent',
-  border: 'none',
-  color: 'var(--color-on-surface-variant)',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '10px',
-  letterSpacing: '0.15em',
-  textTransform: 'uppercase',
-  padding: '6px 8px',
-  cursor: 'pointer',
-}
-
-const errorBoxStyle: React.CSSProperties = {
-  padding: '12px 14px',
-  border: '1px solid var(--color-error)',
-  backgroundColor: 'rgba(209,123,106,0.08)',
-  color: 'var(--color-error)',
-  fontSize: '13px',
-  marginBottom: '18px',
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: '10px',
-}
-
-const submitBtnStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '15px',
-  backgroundColor: 'var(--color-charcoal-pure)',
-  border: '1px solid var(--color-honey-amber)',
-  color: 'var(--color-surface)',
-  fontFamily: 'var(--font-label-spec)',
-  fontSize: '12px',
-  letterSpacing: '0.28em',
-  textTransform: 'uppercase',
-  fontWeight: 500,
-  minHeight: '48px',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '10px',
 }
