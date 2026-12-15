@@ -173,8 +173,8 @@ export default function CampaignBarCountdown({
     </span>
   )
 
-  const offerMobileTr = `%${percent}`
-  const offerMobileEn = `${percent}% off`
+  const offerMobileTr = `Yılbaşı %${percent}`
+  const offerMobileEn = `New Year ${percent}%`
 
   return (
     <div className="mx-auto w-full max-w-[min(100%,44rem)] font-[family-name:var(--font-dm-sans)] tracking-normal">

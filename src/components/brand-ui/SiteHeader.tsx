@@ -12,17 +12,40 @@ import CampaignBar from '@/components/brand-ui/CampaignBar'
 import Nav from '@/components/brand-ui/Nav'
 import MobileMenu from '@/components/brand-ui/MobileMenu'
 import StorefrontHeaderHeight from '@/components/brand-ui/StorefrontHeaderHeight'
-
-const FIXED_HEADER_ID = 'storefront-fixed-header'
 import type { EditorialHeaderContent } from '@/types/editorial-home'
 import type { CampaignBarMessages } from '@/lib/campaign-bar-copy'
 import type { SiteNavItem } from '@/lib/site-navigation'
+
+const FIXED_HEADER_ID = 'storefront-fixed-header'
 
 export type SiteHeaderProps = {
   content: EditorialHeaderContent
   nav: SiteNavItem[]
   campaignBar: CampaignBarMessages
   shippingFallback: Pick<CampaignBarMessages, 'mobile' | 'desktop'>
+}
+
+function HeaderLogo({
+  content,
+  compact = false,
+  className = '',
+}: {
+  content: EditorialHeaderContent
+  compact?: boolean
+  className?: string
+}) {
+  if (content.logo) {
+    return (
+      <Image
+        src={getEditorialImageUrl(content.logo.src)}
+        alt={content.logo.alt}
+        width={160}
+        height={32}
+        className={`h-8 w-auto max-w-full object-contain ${compact ? 'h-7' : ''} ${className}`}
+      />
+    )
+  }
+  return <BrandWordmark compact={compact} className={className} />
 }
 
 export default function SiteHeader({ content, nav, campaignBar, shippingFallback }: SiteHeaderProps) {
@@ -40,8 +63,12 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
       >
         <CampaignBar {...campaignBar} fallbackMobile={shippingFallback.mobile} fallbackDesktop={shippingFallback.desktop} />
 
-        <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[var(--brand-color-outline)] px-[var(--brand-container-padding)] lg:h-[4.5rem]">
-          <div className="flex min-w-0 items-center gap-2 justify-self-start">
+        <div
+          data-storefront-toolbar
+          className="mx-auto grid h-14 max-w-[1440px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 border-b border-[var(--brand-color-outline)] px-[var(--brand-container-padding)] lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr] lg:gap-x-2"
+        >
+          {/* Mobil: hamburger · Masaüstü: logo */}
+          <div className="flex min-w-0 items-center justify-start">
             <button
               type="button"
               className="flex h-10 w-10 shrink-0 items-center justify-center text-on-surface lg:hidden"
@@ -49,33 +76,44 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
               aria-controls={mobileMenuId}
               onClick={() => setMenuOpen(true)}
               aria-label="Menüyü aç"
+              data-header-zone="menu"
             >
               <Menu className="h-5 w-5" strokeWidth={1.5} />
             </button>
-
-            <Link href="/" className="shrink-0" aria-label="Dr. Şenol — anasayfa">
-              {content.logo ? (
-                <Image
-                  src={getEditorialImageUrl(content.logo.src)}
-                  alt={content.logo.alt}
-                  width={160}
-                  height={32}
-                  className="h-8 w-auto object-contain"
-                />
-              ) : (
-                <BrandWordmark />
-              )}
+            <Link
+              href="/"
+              className="hidden min-w-0 shrink-0 lg:block"
+              aria-label="Dr. Şenol — anasayfa"
+              data-header-zone="logo"
+            >
+              <HeaderLogo content={content} />
             </Link>
           </div>
 
-          <Nav items={nav} className="hidden min-w-0 justify-self-center lg:block" />
+          {/* Mobil: ortada logo · Masaüstü: menü */}
+          <div className="flex min-w-0 items-center justify-center overflow-hidden px-0.5">
+            <Link
+              href="/"
+              className="flex min-w-0 max-w-full justify-center lg:hidden"
+              aria-label="Dr. Şenol — anasayfa"
+              data-header-zone="logo"
+            >
+              <HeaderLogo content={content} compact className="min-w-0 max-w-full" />
+            </Link>
+            <Nav items={nav} className="hidden min-w-0 lg:block" />
+          </div>
 
-          <div className="flex shrink-0 items-center justify-self-end gap-2 sm:gap-3 lg:gap-5">
+          {/* Arama + sepet (mobil); hesap masaüstü */}
+          <div
+            className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5 lg:gap-5"
+            data-header-zone="actions"
+          >
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-10 w-10 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface lg:h-auto lg:w-auto lg:gap-1.5"
+              className="flex h-10 w-10 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface lg:h-auto lg:w-auto lg:gap-1.5"
               aria-label={content.searchLabel}
+              data-header-control="search"
             >
               <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
               <span className="hidden font-nav-caps text-[0.6875rem] uppercase tracking-[0.14em] xl:inline">
@@ -98,7 +136,7 @@ export default function SiteHeader({ content, nav, campaignBar, shippingFallback
               countInLabel
               labelPrefix={content.cartLabel}
               label={null}
-              className="flex items-center gap-1.5 text-on-surface-variant transition-colors hover:text-on-surface"
+              className="flex h-10 shrink-0 items-center justify-center gap-1 text-on-surface-variant transition-colors hover:text-on-surface lg:h-auto lg:gap-1.5"
               badgeClassName="inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-[var(--brand-color-cart-badge-bg)] px-1 font-body-sm text-[0.625rem] font-medium leading-none text-[var(--brand-color-cart-badge-text)]"
             />
           </div>

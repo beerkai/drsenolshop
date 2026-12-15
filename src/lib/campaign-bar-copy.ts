@@ -82,7 +82,7 @@ export function formatCampaignBarMessages(
   }
 
   return {
-    mobile: `%${pct}`,
+    mobile: `Yılbaşı %${pct}`,
     desktop: `Yılbaşına özel %${pct} · ${shippingLong}`,
     locale,
     campaignActive: true,

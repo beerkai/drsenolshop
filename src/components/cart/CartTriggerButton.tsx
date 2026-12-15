@@ -40,10 +40,10 @@ export default function CartTriggerButton({
       {icon ?? <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />}
       {countInLabel ? (
         <>
-          <span className="hidden min-[390px]:inline font-nav-caps text-[0.6875rem] uppercase tracking-[0.12em]">
+          <span className="hidden min-[431px]:inline font-nav-caps text-[0.6875rem] uppercase tracking-[0.12em]">
             {cartAria}
           </span>
-          <span className={`${badgeClassName ?? ''} min-[390px]:hidden`} aria-hidden>
+          <span className={`${badgeClassName ?? ''} min-[431px]:hidden`} aria-hidden>
             {itemCount}
           </span>
         </>
