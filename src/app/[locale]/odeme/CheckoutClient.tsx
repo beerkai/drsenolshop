@@ -7,7 +7,7 @@ import { ChevronDown } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
 import { summarizeCartAmounts } from '@/lib/cart-totals'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, normalizeVariantLabelText } from '@/lib/format'
 
 interface ValidatedLine {
   productId: string
@@ -166,6 +166,15 @@ export default function CheckoutClient({
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false)
+  const [viewportIsMobile, setViewportIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)')
+    const sync = () => setViewportIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   const checkoutTotal = useMemo(() => {
     if (!validated) return 0
@@ -565,7 +574,7 @@ export default function CheckoutClient({
 
       <div className="checkout-grid">
         {/* Mobilde formun üstünde — Sipariş özeti · X TL */}
-        <div className="checkout-summary-mobile-wrap">
+        <div className="checkout-summary-mobile-wrap" aria-hidden={!viewportIsMobile}>
           <button
             type="button"
             className="checkout-mobile-toggle"
@@ -596,6 +605,7 @@ export default function CheckoutClient({
                 checkoutTotal={checkoutTotal}
                 couponFieldId="coupon-code-mobile"
                 showHeading={false}
+                showCouponError={viewportIsMobile && mobileSummaryOpen}
               />
             </div>
           ) : null}
@@ -723,7 +733,10 @@ export default function CheckoutClient({
         </form>
 
         {/* SAĞ — Özet (masaüstü) */}
-        <aside className="checkout-summary checkout-summary--desktop">
+        <aside
+          className="checkout-summary checkout-summary--desktop"
+          aria-hidden={viewportIsMobile}
+        >
           <CheckoutOrderSummary
             validated={validated}
             appliedCoupon={appliedCoupon}
@@ -735,6 +748,7 @@ export default function CheckoutClient({
             onRemoveCoupon={removeCoupon}
             checkoutTotal={checkoutTotal}
             couponFieldId="coupon-code"
+            showCouponError={!viewportIsMobile}
           />
         </aside>
       </div>
@@ -754,6 +768,7 @@ function CheckoutOrderSummary({
   checkoutTotal,
   couponFieldId = 'coupon-code',
   showHeading = true,
+  showCouponError = true,
 }: {
   validated: {
     lines: ValidatedLine[]
@@ -771,6 +786,8 @@ function CheckoutOrderSummary({
   checkoutTotal: number
   couponFieldId?: string
   showHeading?: boolean
+  /** Yalnızca görünür özet kopyasında kupon hatası (mobil+masaüstü çift DOM) */
+  showCouponError?: boolean
 }) {
   const amounts = useMemo(
     () => summarizeCartAmounts(validated.totals, validated.campaign),
@@ -851,25 +868,30 @@ function CheckoutOrderSummary({
                     margin: '0 0 6px',
                   }}
                 >
-                  {line.variantLabel}
+                  {normalizeVariantLabelText(line.variantLabel)}
                 </p>
               ) : null}
-              <p
+              <div
                 style={{
                   fontFamily: 'var(--font-body-sm)',
                   fontSize: '12px',
                   color: 'var(--color-on-surface-variant)',
                   margin: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '2px',
                 }}
               >
                 {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
-                  <span style={{ textDecoration: 'line-through', marginRight: '6px' }}>
+                  <span style={{ textDecoration: 'line-through' }}>
                     {formatPrice(line.listUnitPrice)}
                   </span>
                 ) : null}
-                {line.quantity} × {formatPrice(line.unitPrice)}
-                {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
-              </p>
+                <span>
+                  {line.quantity} × {formatPrice(line.unitPrice)}
+                  {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
+                </span>
+              </div>
             </div>
             <div style={{ flexShrink: 0 }}>
               <p
@@ -1099,7 +1121,7 @@ function CheckoutOrderSummary({
                 {couponLoading ? '…' : 'Uygula'}
               </button>
             </div>
-            {couponError ? (
+            {couponError && showCouponError ? (
               <p role="alert" style={{ marginTop: '8px', fontSize: '12px', color: 'var(--color-error)', fontFamily: 'var(--font-body-md)' }}>
                 {couponError}
               </p>
