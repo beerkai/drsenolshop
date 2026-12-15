@@ -93,22 +93,92 @@ html[data-brand='goldylium'] :is(.text-\[9px\], .text-\[10px\], .text-\[11px\]) 
   font-weight: 500;
 }
 
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:9px'],
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 9px'],
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:10px'],
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 10px'],
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:11px'],
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 11px'],
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size:12px'],
-html[data-brand='goldylium'] :is(p, span, label, button, a, input)[style*='font-size: 12px'] {
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size:9px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size: 9px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size:10px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size: 10px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size:11px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size: 11px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size:12px'],
+html[data-brand='goldylium'] :is(p, span, label, button, a, input, div)[style*='font-size: 12px'] {
   font-size: 13px !important;
   letter-spacing: 0.04em !important;
   font-weight: 500;
 }
 
-html[data-brand='goldylium'] :is(p, span, label)[style*='color:var(--color-outline)'],
-html[data-brand='goldylium'] :is(p, span, label)[style*='color: var(--color-outline)'] {
+html[data-brand='goldylium'] [style*='color:var(--color-outline)'],
+html[data-brand='goldylium'] [style*='color: var(--color-outline)'] {
   color: #305579 !important;
+}
+
+/* Ödeme: sabit min-content genişliği taşmasın. Tutarlar tek satır, daralmayan sütun. */
+html[data-brand='goldylium'] .brand-ui,
+html[data-brand='goldylium'] .brand-ui .px-margin,
+html[data-brand='goldylium'] .checkout-grid,
+html[data-brand='goldylium'] .checkout-summary,
+html[data-brand='goldylium'] .form-row-2 {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html[data-brand='goldylium'] .checkout-grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) !important;
+}
+
+html[data-brand='goldylium'] .form-row-2 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@media (max-width: 768px) {
+  html[data-brand='goldylium'] .checkout-grid,
+  html[data-brand='goldylium'] .form-row-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+html[data-brand='goldylium'] .checkout-grid > *,
+html[data-brand='goldylium'] .form-row-2 > *,
+html[data-brand='goldylium'] .checkout-summary [style*='display:flex'],
+html[data-brand='goldylium'] .checkout-summary [style*='display: flex'] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html[data-brand='goldylium'] .checkout-grid button[type='submit'] {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html[data-brand='goldylium'] .ck-input,
+html[data-brand='goldylium'] .checkout-summary input {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+}
+
+html[data-brand='goldylium'] .checkout-summary [style*='justify-content:space-between'] > :last-child,
+html[data-brand='goldylium'] .checkout-summary [style*='justify-content: space-between'] > :last-child {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+html[data-brand='goldylium'] .checkout-summary [style*='justify-content:space-between'] > :first-child,
+html[data-brand='goldylium'] .checkout-summary [style*='justify-content: space-between'] > :first-child {
+  min-width: 0;
+}
+
+html[data-brand='goldylium'] button[style*='color:var(--color-honey-amber)'],
+html[data-brand='goldylium'] button[style*='color: var(--color-honey-amber)'] {
+  color: #fafbf9 !important;
+  background-color: #0c2039 !important;
+  border-color: #0c2039 !important;
+  opacity: 1 !important;
 }
 
 html[data-brand='goldylium'] ::placeholder {
@@ -133,6 +203,10 @@ html[data-brand='goldylium'] .badge-discount {
   font-size: 13px !important;
   letter-spacing: 0.02em !important;
   font-weight: 600 !important;
+}
+
+html[data-brand='goldylium'] .ed-price-badge {
+  background-color: #f2f0ea !important;
 }
 
 html[data-brand='goldylium'] .goldylium-static p,

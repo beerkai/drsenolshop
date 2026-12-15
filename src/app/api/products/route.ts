@@ -41,7 +41,12 @@ export async function GET(req: NextRequest) {
       search,
     })
 
-    return NextResponse.json(result)
+    if (!goldylium) return NextResponse.json(result)
+    const { withGoldyliumBrandName } = await import('@/lib/brand/display-brand')
+    return NextResponse.json({
+      ...result,
+      products: result.products.map(withGoldyliumBrandName),
+    })
   } catch (err) {
     console.error('[api/products] Hata:', err)
     return NextResponse.json(

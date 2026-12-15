@@ -6,6 +6,7 @@ import { getCategoryWithProductCount } from '@/lib/categories'
 import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
 import SectionHeading from '@/components/brand-ui/SectionHeading'
 import Container from '@/components/brand-ui/Container'
+import { withGoldyliumBrandName } from '@/lib/brand/display-brand'
 import './goldylium-home.css'
 
 export default async function GoldyliumCollectionPage({
@@ -52,7 +53,7 @@ export default async function GoldyliumCollectionPage({
         <Suspense fallback={<div className="min-h-[320px]" aria-hidden />}>
           <div className="brand-ui" data-brand-preview="goldylium">
           <CategoryPageClient
-            initialProducts={products}
+            initialProducts={products.map(withGoldyliumBrandName)}
             initialTotal={total}
             categories={allCategories}
             activeCategorySlug={scoped ? categorySlug : GOLDYLIUM_CATALOG_ROOT_SLUG}

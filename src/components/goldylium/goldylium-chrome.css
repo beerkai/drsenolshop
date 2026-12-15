@@ -121,16 +121,33 @@
 }
 
 @media (max-width: 640px) {
+  /* Eşit yan sütunlar: logo viewport ortasında (içerik kutusunun ortası değil). */
   .goldylium-nav {
-    grid-template-columns: 2.75rem 1fr auto;
-  }
-
-  .goldylium-logo {
-    justify-self: center;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .goldylium-menu-btn {
     display: inline-flex;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .goldylium-logo {
+    justify-self: center;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .goldylium-nav-actions {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    min-width: 0;
   }
 
   .goldylium-nav-links {
@@ -165,6 +182,27 @@
   }
   .goldylium-cart-btn__compact {
     display: inline-flex;
+  }
+}
+
+/* 320px: logo ikonların üstüne binmesin, yine de tam ortada kalsın. */
+@media (max-width: 400px) {
+  .goldylium-nav {
+    gap: 0.25rem 0.35rem;
+    padding-inline: 0.5rem;
+  }
+
+  .goldylium-logo {
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .goldylium-icon-btn,
+  .goldylium-cart-btn {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
   }
 }
 

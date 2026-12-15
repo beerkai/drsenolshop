@@ -12,6 +12,7 @@ import {
 import { getProductImage } from '@/types'
 import Button from '@/components/brand-ui/Button'
 import { goldyliumPhotoStyle } from '@/lib/goldylium-photo-tuning'
+import { withGoldyliumBrandName } from '@/lib/brand/display-brand'
 import './goldylium-home.css'
 
 const HERO_SLUG = 'flame-petal-kadin-parfumu-50-ml'
@@ -90,7 +91,7 @@ export default async function GoldyliumHomePage() {
           <div className="goldylium-hero__visual-wrap" aria-hidden />
         )}
       </section>
-      <GoldyliumHomeCollection products={products} />
+      <GoldyliumHomeCollection products={products.map(withGoldyliumBrandName)} />
     </GoldyliumChrome>
   )
 }

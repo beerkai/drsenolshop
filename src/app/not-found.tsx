@@ -18,15 +18,32 @@ export function generateMetadata(): Metadata {
   return { robots: { index: false, follow: false } }
 }
 
-export default function RootNotFound() {
-  const gold = getBrand() === 'goldylium'
+export default async function RootNotFound() {
+  if (getBrand() === 'goldylium') {
+    const [{ default: GoldyliumRootNotFound }, fonts] = await Promise.all([
+      import('@/components/goldylium/GoldyliumRootNotFound'),
+      import('@/lib/fonts/goldylium-fonts'),
+    ])
+    return (
+      <html
+        lang="tr"
+        data-brand="goldylium"
+        className={`${fonts.goldyliumDisplay.variable} ${fonts.goldyliumSans.variable}`}
+      >
+        <body>
+          <GoldyliumRootNotFound />
+        </body>
+      </html>
+    )
+  }
+
   return (
     <html lang="tr">
       <body
         style={{
           margin: 0,
-          backgroundColor: gold ? '#FAFBF9' : '#0A0908',
-          color: gold ? '#0C2039' : '#F4F0E8',
+          backgroundColor: '#0A0908',
+          color: '#F4F0E8',
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}
       >
@@ -48,8 +65,8 @@ export default function RootNotFound() {
             href="/"
             style={{
               padding: '13px 24px',
-              border: gold ? '1px solid #0C2039' : '1px solid #C9A961',
-              color: gold ? '#0C2039' : '#F4F0E8',
+              border: '1px solid #C9A961',
+              color: '#F4F0E8',
               textDecoration: 'none',
               fontSize: '12px',
               letterSpacing: '0.22em',
