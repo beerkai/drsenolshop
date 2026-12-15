@@ -53,7 +53,6 @@ function NavDropdownItem({
   onClose: () => void
 }) {
   const menuId = `site-nav-${item.id}`
-  const dropdownLabel = `${item.label} ▾`
 
   return (
     <li
@@ -78,7 +77,7 @@ function NavDropdownItem({
             : 'inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 font-nav-caps text-[0.8125rem] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface'
         }
       >
-        {dropdownLabel}
+        {item.label}
         <ChevronDown
           className={`h-3.5 w-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden

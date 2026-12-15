@@ -11,7 +11,6 @@ type MobileMenuProps = {
   onClose: () => void
   items: SiteNavItem[]
   id: string
-  honeyViewAllLabel?: string
 }
 
 export default function MobileMenu({
@@ -19,7 +18,6 @@ export default function MobileMenu({
   onClose,
   items,
   id,
-  honeyViewAllLabel = 'Tüm ballar',
 }: MobileMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose) as MutableRefObject<() => void>
@@ -109,15 +107,6 @@ export default function MobileMenu({
                   </button>
                   {expanded ? (
                     <ul className="m-0 list-none border-t border-[var(--brand-color-outline)] p-0 pb-2">
-                      <li>
-                        <Link
-                          href={item.href}
-                          className="block px-4 py-2.5 text-[0.875rem] text-on-surface-variant"
-                          onClick={onClose}
-                        >
-                          {honeyViewAllLabel}
-                        </Link>
-                      </li>
                       {item.children!.map((child) => (
                         <li key={child.href}>
                           <Link

@@ -1,13 +1,16 @@
 // ═══════════════════════════════════════════════════════════════
-// Mağaza ana menüsü — etiketler sabit, Ballar altı DB kategorilerinden
+// Mağaza ana menüsü — etiketler sabit, linkler DB kategori ağacından
 // ═══════════════════════════════════════════════════════════════
 
 import { getAllCategories } from '@/lib/categories'
 import { routing } from '@/i18n/routing'
+import type { Category } from '@/types'
 
-export const HONEY_CATALOG_ROOT_SLUG = 'ari-urunleri-bal'
-export const BEE_PRODUCTS_SLUG = 'ari-urunleri'
+export const HONEY_CATALOG_ROOT_SLUG = 'bal'
 export const SIGNATURE_SLUG = 'signature'
+
+const BEE_PRODUCT_NAV_SLUGS = ['ari-sutu-polen', 'propolis'] as const
+const COLLECTION_FALLBACK = '/koleksiyon'
 
 export type SiteNavChildLink = {
   label: string
@@ -33,89 +36,113 @@ function categoryDisplayName(name: string): string {
   return parts.length > 0 ? parts[parts.length - 1]! : name
 }
 
-/** Bal alt menüsü — `ari-urunleri-bal` altındaki aktif kategoriler. */
-export async function getHoneyNavChildren(): Promise<SiteNavChildLink[]> {
-  const all = await getAllCategories()
-  const balRoot = all.find((c) => c.slug === HONEY_CATALOG_ROOT_SLUG)
-  if (!balRoot) {
-    return [{ label: 'Ham ballar', href: `/kategori/${HONEY_CATALOG_ROOT_SLUG}` }]
-  }
-
-  let children = all
-    .filter((c) => c.parent_id === balRoot.id)
-    .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0) || a.name.localeCompare(b.name, 'tr'))
-
-  if (children.length === 0) {
-    const ariRoot = all.find((c) => c.slug === BEE_PRODUCTS_SLUG)
-    children = all
-      .filter(
-        (c) =>
-          c.parent_id === ariRoot?.id &&
-          (c.slug === HONEY_CATALOG_ROOT_SLUG || c.slug.includes('bal')),
-      )
-      .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0) || a.name.localeCompare(b.name, 'tr'))
-  }
-
-  if (children.length === 0) {
-    return [{ label: categoryDisplayName(balRoot.name), href: `/kategori/${balRoot.slug}` }]
-  }
-
-  return children.map((c) => ({
-    label: categoryDisplayName(c.name),
-    href: `/kategori/${c.slug}`,
-  }))
+/** Kategori yoksa koleksiyona düş — asla bilinen-olmayan slug üretme. */
+function categoryPath(slug: string, all: Category[]): string {
+  const row = all.find((c) => c.slug === slug && c.is_active)
+  return row ? `/kategori/${slug}` : COLLECTION_FALLBACK
 }
 
-export function buildStorefrontNav(
-  honeyChildren: SiteNavChildLink[],
-  locale: string,
-): SiteNavItem[] {
-  const mapChildren = (items: SiteNavChildLink[]) =>
-    items.map((item) => ({ ...item, href: localizeHref(item.href, locale) }))
+function sortCategories(a: Category, b: Category): number {
+  return (
+    (a.display_order ?? 0) - (b.display_order ?? 0) ||
+    a.name.localeCompare(b.name, 'tr')
+  )
+}
 
-  if (locale === 'en') {
-    return [
-      {
-        id: 'ballar',
-        label: 'Honeys',
-        href: localizeHref(`/kategori/${HONEY_CATALOG_ROOT_SLUG}`, locale),
-        children: mapChildren(honeyChildren),
-      },
-      {
-        id: 'ari-urunleri',
-        label: 'Bee products',
-        href: localizeHref(`/kategori/${BEE_PRODUCTS_SLUG}`, locale),
-      },
-      {
-        id: 'signature',
-        label: 'Signature',
-        href: localizeHref(`/kategori/${SIGNATURE_SLUG}`, locale),
-        lang: 'en',
-      },
-      { id: 'hikaye', label: 'Our story', href: localizeHref('/hikaye', locale) },
-      { id: 'analizler', label: 'Lab reports', href: localizeHref('/analizler', locale) },
-    ]
+function balSubcategoryLinks(all: Category[]): SiteNavChildLink[] {
+  const bal = all.find((c) => c.slug === HONEY_CATALOG_ROOT_SLUG && c.is_active)
+  if (!bal) return []
+
+  return all
+    .filter((c) => c.is_active && c.parent_id === bal.id)
+    .sort(sortCategories)
+    .map((c) => ({
+      label: categoryDisplayName(c.name),
+      href: `/kategori/${c.slug}`,
+    }))
+}
+
+function beeProductLinks(all: Category[]): SiteNavChildLink[] {
+  return BEE_PRODUCT_NAV_SLUGS.map((slug) => all.find((c) => c.slug === slug && c.is_active))
+    .filter((c): c is Category => Boolean(c))
+    .map((c) => ({
+      label: categoryDisplayName(c.name),
+      href: `/kategori/${c.slug}`,
+    }))
+}
+
+export function buildStorefrontNav(all: Category[], locale: string): SiteNavItem[] {
+  const loc = (href: string) => localizeHref(href, locale)
+  const isEn = locale === 'en'
+
+  const balHref = loc(categoryPath(HONEY_CATALOG_ROOT_SLUG, all))
+  const balSubs = balSubcategoryLinks(all)
+
+  let ballar: SiteNavItem
+  if (balSubs.length > 0) {
+    const viewAllLabel = isEn ? 'All honeys' : 'Tüm ballar'
+    ballar = {
+      id: 'ballar',
+      label: isEn ? 'Honeys' : 'Ballar',
+      href: balHref,
+      children: [{ label: viewAllLabel, href: balHref }, ...balSubs.map((s) => ({ ...s, href: loc(s.href) }))],
+    }
+  } else {
+    ballar = {
+      id: 'ballar',
+      label: isEn ? 'Honeys' : 'Ballar',
+      href: balHref,
+    }
   }
 
-  return [
-    {
-      id: 'ballar',
-      label: 'Ballar',
-      href: localizeHref(`/kategori/${HONEY_CATALOG_ROOT_SLUG}`, locale),
-      children: mapChildren(honeyChildren),
-    },
-    {
+  const beeSubs = beeProductLinks(all)
+  const ariLabel = isEn ? 'Bee products' : 'Arı ürünleri'
+  let ariUrunleri: SiteNavItem
+  if (beeSubs.length > 0) {
+    ariUrunleri = {
       id: 'ari-urunleri',
-      label: 'Arı ürünleri',
-      href: localizeHref(`/kategori/${BEE_PRODUCTS_SLUG}`, locale),
-    },
+      label: ariLabel,
+      href: loc(beeSubs[0]!.href),
+      children: beeSubs.map((s) => ({ ...s, href: loc(s.href) })),
+    }
+  } else {
+    ariUrunleri = {
+      id: 'ari-urunleri',
+      label: ariLabel,
+      href: loc(COLLECTION_FALLBACK),
+    }
+  }
+
+  const signatureHref = loc(categoryPath(SIGNATURE_SLUG, all))
+
+  return [
+    ballar,
+    ariUrunleri,
     {
       id: 'signature',
       label: 'Signature',
-      href: localizeHref(`/kategori/${SIGNATURE_SLUG}`, locale),
+      href: signatureHref,
       lang: 'en',
     },
-    { id: 'hikaye', label: 'Hikâyemiz', href: localizeHref('/hikaye', locale) },
-    { id: 'analizler', label: 'Analizler', href: localizeHref('/analizler', locale) },
+    { id: 'hikaye', label: isEn ? 'Our story' : 'Hikâyemiz', href: loc('/hikaye') },
+    { id: 'analizler', label: isEn ? 'Lab reports' : 'Analizler', href: loc('/analizler') },
   ]
+}
+
+/** Sunucu header — tek çağrıda menü + DB doğrulaması. */
+export async function resolveStorefrontNav(locale: string): Promise<SiteNavItem[]> {
+  const all = await getAllCategories()
+  return buildStorefrontNav(all, locale)
+}
+
+/** PR / debug — hedef href listesi (locale duyarlı). */
+export function flattenNavTargets(nav: SiteNavItem[]): { label: string; href: string }[] {
+  const out: { label: string; href: string }[] = []
+  for (const item of nav) {
+    out.push({ label: item.label, href: item.href })
+    for (const child of item.children ?? []) {
+      out.push({ label: `↳ ${child.label}`, href: child.href })
+    }
+  }
+  return out
 }

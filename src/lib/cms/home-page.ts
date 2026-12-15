@@ -54,8 +54,8 @@ export const editorialHomeContent: EditorialHomeContent = {
     // Boşken tipografik wordmark (DM Sans) kullanılır — Stitch wordmark.
     wordmark: { text: 'Dr. Şenol', year: '1985' },
     nav: [
-      { id: 'ballar', label: 'Ballar', href: '/kategori/ari-urunleri-bal' },
-      { id: 'ari-urunleri', label: 'Arı ürünleri', href: '/kategori/ari-urunleri' },
+      { id: 'ballar', label: 'Ballar', href: '/kategori/bal' },
+      { id: 'ari-urunleri', label: 'Arı ürünleri', href: '/kategori/ari-sutu-polen' },
       { id: 'signature', label: 'Signature', href: '/kategori/signature', lang: 'en' },
       { id: 'hikaye', label: 'Hikâyemiz', href: '/hikaye' },
       { id: 'analizler', label: 'Analizler', href: '/analizler' },

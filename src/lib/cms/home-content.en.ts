@@ -21,8 +21,8 @@ export const enHeaderContent: EditorialHeaderContent = {
   announcement: HEADER_ANNOUNCEMENT_EN,
   wordmark: { text: 'Dr. Şenol', year: '1985' },
   nav: [
-    { id: 'ballar', label: 'Honeys', href: '/en/kategori/ari-urunleri-bal' },
-    { id: 'ari-urunleri', label: 'Bee products', href: '/en/kategori/ari-urunleri' },
+    { id: 'ballar', label: 'Honeys', href: '/en/kategori/bal' },
+    { id: 'ari-urunleri', label: 'Bee products', href: '/en/kategori/ari-sutu-polen' },
     { id: 'signature', label: 'Signature', href: '/en/kategori/signature', lang: 'en' },
     { id: 'hikaye', label: 'Our story', href: '/en/hikaye' },
     { id: 'analizler', label: 'Lab reports', href: '/en/analizler' },
