@@ -13,7 +13,7 @@ import { PRODUCT_ANALYSIS_LINK_SLUGS } from '@/lib/cms/product-labels'
 import { formatPricePer100g } from '@/lib/format'
 import type { ProductLabels } from '@/lib/cms/product-labels'
 import { productStorageAccordionContent } from '@/lib/product-detail-accordion'
-import { productDetailDeliveryLine, productDetailShippingAccordionText } from '@/lib/shipping-copy'
+import { productDetailShippingAccordionText } from '@/lib/shipping-copy'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import type { ShippingConfig } from '@/lib/site-settings'
 import type { PriceQuote } from '@/lib/campaign'
@@ -47,6 +47,8 @@ type Props = {
   limitedNote: string | null
   labels: ProductLabels
   shippingConfig?: Partial<ShippingConfig>
+  /** Sepet + seçili satıra göre güncellenir */
+  deliveryLine: string
   handlers: ProductDetailMobileHandlers
   /** Tek h1. lg altında akışta, lg üstünde masaüstü kartın ızgara hücresinde. */
   title: ReactNode
@@ -118,6 +120,7 @@ export default function ProductDetailMobile({
   limitedNote,
   labels,
   shippingConfig,
+  deliveryLine,
   handlers,
   title,
 }: Props) {
@@ -168,7 +171,6 @@ export default function ProductDetailMobile({
 
   const showAnalysisLink = PRODUCT_ANALYSIS_LINK_SLUGS.has(product.slug)
   const shippingAccordionBody = productDetailShippingAccordionText(shippingConfig)
-  const deliveryLine = productDetailDeliveryLine(shippingConfig)
   const storageAccordion = productStorageAccordionContent(product, labels)
 
   const stickyGram =
@@ -266,11 +268,18 @@ export default function ProductDetailMobile({
         .pdm-gallery-main {
           position: relative;
           width: 100%;
-          max-height: min(28vh, 210px);
-          aspect-ratio: 4 / 3;
+          max-height: min(42vh, 280px);
+          aspect-ratio: 1 / 1;
           overflow: hidden;
           border-radius: var(--brand-radius-xl, 0.75rem);
           background: var(--brand-color-surface-card-sand, #f0ebe3);
+        }
+        .pdm-gallery-main img {
+          object-fit: contain;
+          object-position: center center;
+          padding: 0.35rem !important;
+          transform: scale(1.08);
+          transform-origin: center center;
         }
         .pdm-sticky-bar {
           position: fixed;
@@ -330,7 +339,7 @@ export default function ProductDetailMobile({
                   fill
                   priority={safeIndex === 0}
                   sizes="(max-width: 64rem) 92vw, 380px"
-                  className="object-contain p-3"
+                  className="object-contain"
                 />
               ) : null}
               {hasDiscount ? (

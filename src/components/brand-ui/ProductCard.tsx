@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { Plus } from 'lucide-react'
+import { Link } from '@/i18n/navigation'
 import type { ProductCardTone } from './types'
 
 const toneClass: Record<ProductCardTone, string> = {
@@ -28,10 +29,13 @@ export type BrandProductCardProps = {
   imageAlt: string
   tone?: ProductCardTone
   onAdd?: () => void
+  addButtonLabel?: string
   canQuickAdd?: boolean
   imagePriority?: boolean
   presentation?: 'light' | 'dark'
   className?: string
+  productHref?: string
+  nameLang?: 'en' | 'tr'
 }
 
 export default function ProductCard({
@@ -49,10 +53,13 @@ export default function ProductCard({
   imageAlt,
   tone = 'sand',
   onAdd,
+  addButtonLabel = 'Sepete ekle',
   canQuickAdd = false,
   imagePriority = false,
   presentation = 'light',
   className = '',
+  productHref,
+  nameLang,
 }: BrandProductCardProps) {
   const isDark = presentation === 'dark'
   const titleClass = isDark
@@ -68,73 +75,107 @@ export default function ProductCard({
     ? 'font-body-sm text-body-sm text-accent'
     : 'font-body-sm text-body-sm text-on-surface-variant'
 
-  return (
-    <article className={`flex flex-col gap-3 ${className}`}>
-      <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} aspect-[4/5]`}>
-        {discountLabel ? (
-          <span className="badge-discount absolute left-3 top-3 z-[1] font-nav-caps">
-            {discountLabel}
-          </span>
-        ) : null}
-        {productBadge ? (
+  const imageSurface = (
+    <>
+      {discountLabel ? (
+        <span className="badge-discount absolute left-3 top-3 z-[1] font-nav-caps">
+          {discountLabel}
+        </span>
+      ) : null}
+      {productBadge ? (
+        <span
+          className={`badge-product absolute z-[1] ${
+            discountLabel ? 'left-3 top-10' : 'left-3 top-3'
+          }`}
+        >
+          {productBadge}
+        </span>
+      ) : null}
+      {footnote && !outOfStockLabel ? (
+        <span className="badge-footnote absolute right-3 top-3 z-[1]">{footnote}</span>
+      ) : null}
+      {outOfStockLabel ? (
+        <span className="badge-stock absolute right-3 top-3 z-[1]">{outOfStockLabel}</span>
+      ) : null}
+      {footnote && outOfStockLabel ? (
+        <span className="badge-footnote absolute bottom-3 left-3 z-[1]">{footnote}</span>
+      ) : null}
+      <Image
+        src={imageSrc}
+        alt={imageAlt}
+        fill
+        priority={imagePriority}
+        sizes="(max-width: 640px) 50vw, 280px"
+        className="object-contain p-6"
+      />
+    </>
+  )
+
+  const imageShell = (
+    <div className={`relative aspect-[4/5] overflow-hidden radius-brand-lg ${toneClass[tone]}`}>
+      {productHref ? (
+        <Link
+          href={productHref}
+          className="absolute inset-0 z-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span className="relative block h-full min-h-full w-full">{imageSurface}</span>
+        </Link>
+      ) : (
+        <div className="relative z-0 h-full w-full">{imageSurface}</div>
+      )}
+      {canQuickAdd && onAdd ? (
+        <button
+          type="button"
+          aria-label={addButtonLabel}
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            onAdd()
+          }}
+          className="shadow-brand-floating btn-card-add absolute bottom-3 right-3 z-[2] flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-[var(--brand-duration-fast)] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Plus className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+        </button>
+      ) : null}
+    </div>
+  )
+
+  const textBlock = (
+    <div className="flex flex-col gap-1">
+      <h3 lang={nameLang} className={titleClass}>
+        {name}
+      </h3>
+      {metaLine ? <p className={metaClass}>{metaLine}</p> : null}
+      {limitedBatchNote ? <p className={noteClass}>{limitedBatchNote}</p> : null}
+      <p className="mt-1 flex flex-wrap items-baseline gap-2">
+        <span className={priceClass}>{price}</span>
+        {compareAtPrice ? (
           <span
-            className={`badge-product absolute z-[1] ${
-              discountLabel ? 'left-3 top-10' : 'left-3 top-3'
+            className={`font-body-sm text-body-sm line-through ${
+              isDark ? 'text-surface-dim' : 'text-on-surface-variant'
             }`}
           >
-            {productBadge}
+            {compareAtPrice}
           </span>
         ) : null}
-        {footnote && !outOfStockLabel ? (
-          <span className="badge-footnote absolute right-3 top-3 z-[1]">{footnote}</span>
-        ) : null}
-        {outOfStockLabel ? (
-          <span className="badge-stock absolute right-3 top-3 z-[1]">{outOfStockLabel}</span>
-        ) : null}
-        {footnote && outOfStockLabel ? (
-          <span className="badge-footnote absolute bottom-3 left-3 z-[1]">{footnote}</span>
-        ) : null}
-        <Image
-          src={imageSrc}
-          alt={imageAlt}
-          fill
-          priority={imagePriority}
-          sizes="(max-width: 640px) 50vw, 280px"
-          className="object-contain p-6"
-        />
-        {canQuickAdd && onAdd ? (
-          <button
-            type="button"
-            aria-label="Sepete ekle"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              onAdd()
-            }}
-            className="shadow-brand-floating btn-card-add absolute bottom-3 right-3 z-[2] flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-[var(--brand-duration-fast)] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Plus className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-          </button>
-        ) : null}
-      </div>
-      <div className="flex flex-col gap-1">
-        <h3 className={titleClass}>{name}</h3>
-        {metaLine ? <p className={metaClass}>{metaLine}</p> : null}
-        {limitedBatchNote ? <p className={noteClass}>{limitedBatchNote}</p> : null}
-        <p className="mt-1 flex flex-wrap items-baseline gap-2">
-          <span className={priceClass}>{price}</span>
-          {compareAtPrice ? (
-            <span
-              className={`font-body-sm text-body-sm line-through ${
-                isDark ? 'text-surface-dim' : 'text-on-surface-variant'
-              }`}
-            >
-              {compareAtPrice}
-            </span>
-          ) : null}
-        </p>
-        {savingsLine ? <p className={`${noteClass} mt-0.5`}>{savingsLine}</p> : null}
-      </div>
+      </p>
+      {savingsLine ? <p className={`${noteClass} mt-0.5`}>{savingsLine}</p> : null}
+    </div>
+  )
+
+  return (
+    <article className={`flex flex-col gap-3 ${className}`}>
+      {imageShell}
+      {productHref ? (
+        <Link
+          href={productHref}
+          className="block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {textBlock}
+        </Link>
+      ) : (
+        textBlock
+      )}
     </article>
   )
 }

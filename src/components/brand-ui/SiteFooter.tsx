@@ -6,6 +6,8 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, mailto } from '@/lib/site-contact'
 import EditorialFooterNewsletter from '@/components/editorial/EditorialFooterNewsletter'
 import EditorialFooterLanguageSwitch from '@/components/editorial/EditorialFooterLanguageSwitch'
 import { Container } from '@/components/brand-ui'
+import SignatureMark from '@/components/brand-ui/SignatureMark'
+import { HOME_LINK_LABEL } from '@/lib/home-hero'
 
 const FALLBACK_LEGAL_LINKS: EditorialFooterContent['legalLinks'] = [
   { label: 'KVKK Aydınlatma Metni', href: '/kvkk-aydinlatma' },
@@ -44,6 +46,9 @@ export default function SiteFooter({ content }: SiteFooterProps) {
       <Container className="py-12 lg:py-14">
         <div className="grid grid-cols-1 gap-10 border-b border-[var(--brand-color-outline)]/25 pb-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
           <div className="min-w-0">
+            <Link href="/" className="storefront-logo-link mb-4" aria-label={HOME_LINK_LABEL}>
+              <SignatureMark tone="cream" className="storefront-logo storefront-logo--footer" />
+            </Link>
             <span className="mb-4 block font-headline-sm text-headline-sm text-[var(--brand-color-footer-text)]">
               {brandColumn?.title ?? 'Dr. Şenol'}
             </span>

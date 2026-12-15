@@ -22,7 +22,7 @@ import { withCanonical } from '@/lib/seo'
 import { blogPostsForProduct } from '@/lib/blog/product-mentions'
 import { Link } from '@/i18n/navigation'
 
-export const revalidate = 3600
+export const revalidate = 60
 export const dynamic = 'force-static'
 export const dynamicParams = true
 
@@ -84,7 +84,7 @@ export default async function UrunPage({ params }: Props) {
   breadcrumbs.push({ label: product.name, href: `/urun/${product.slug}` })
 
   // Product JSON-LD'ye AggregateRating ekle (varsa)
-  const productSchema = productLd(product) as Record<string, unknown>
+  const productSchema = productLd(product, Date.now()) as Record<string, unknown>
   if (stats && stats.review_count > 0) {
     productSchema.aggregateRating = {
       '@type': 'AggregateRating',

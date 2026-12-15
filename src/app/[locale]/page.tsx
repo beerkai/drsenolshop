@@ -2,8 +2,8 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import HomeBrandHero from '@/components/home/HomeBrandHero'
 import HomeTrustStrip from '@/components/home/HomeTrustStrip'
+import HomeStoryBridge from '@/components/home/HomeStoryBridge'
 import HomeProductGridSection from '@/components/home/HomeProductGridSection'
-import HomeGoldyliumBridgeSection from '@/components/home/HomeGoldyliumBridgeSection'
 import HomeJournalSection from '@/components/home/HomeJournalSection'
 import HomeInstagramSection from '@/components/home/HomeInstagramSection'
 import { getHomeContent } from '@/lib/cms/home-content'
@@ -22,10 +22,13 @@ export const metadata: Metadata = withCanonical('/', {
     "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi.",
 })
 
-export const revalidate = 3600
+// Kampanya bitişinde açılış ve fiyat JSON-LD’si en geç 60 sn içinde yenilenir.
+// İstemci, sınır anında görseli bekletmeden Saitabat’a alır (home-hero.ts).
+export const revalidate = 60
 export const dynamic = 'force-static'
 
-// GoldyliumSpotlightSection + HomeGoldyliumCatalogTeaser — dosyalar korunur; vitrin bu sayfada kapalı.
+// Goldylium tanıtımı vitrinde yok (301). Altbilgiye taşıma kalan karar.
+// HomeGoldyliumBridgeSection dosyası durur, bu sayfada basılmaz.
 
 export default async function HomePage() {
   const locale = await getLocale()
@@ -50,8 +53,9 @@ export default async function HomePage() {
       <Header content={cms.header} />
 
       <main className="flex w-full flex-col">
-        <HomeBrandHero copy={copy.hero} />
+        <HomeBrandHero locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeTrustStrip copy={copy.trust} />
+        <HomeStoryBridge locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeProductGridSection
           id="ham-bal"
           eyebrow={copy.honey.eyebrow}
@@ -73,7 +77,6 @@ export default async function HomePage() {
           viewAllLabel={copy.signature.viewAll}
           products={signatureProducts}
         />
-        <HomeGoldyliumBridgeSection copy={copy.goldylium} />
         <HomeJournalSection content={cms.journal} />
         <HomeInstagramSection content={cms.instagram} posts={instagramPosts} />
       </main>

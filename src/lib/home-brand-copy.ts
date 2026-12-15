@@ -16,8 +16,7 @@ export type HomeBrandCopy = {
   }
   trust: {
     saitabat: string
-    harvest: string
-    raw: string
+    since: string
     analysis: string
   }
   honey: {
@@ -52,9 +51,8 @@ const TR: HomeBrandCopy = {
   },
   trust: {
     saitabat: 'Saitabat Köyü, Bursa',
-    harvest: 'Yılda tek hasat',
-    raw: 'Isıl işlem görmez',
-    analysis: 'Analiz sürecimiz',
+    since: '1985’ten beri arıcılık',
+    analysis: 'Analiz raporları',
   },
   honey: {
     eyebrow: 'HAM BAL SEÇKİSİ',
@@ -88,9 +86,8 @@ const EN: HomeBrandCopy = {
   },
   trust: {
     saitabat: 'Saitabat village, Bursa',
-    harvest: 'Once-a-year harvest',
-    raw: 'Never heat-treated',
-    analysis: 'Our analysis process',
+    since: 'Beekeeping since 1985',
+    analysis: 'Analysis reports',
   },
   honey: {
     eyebrow: 'RAW HONEY SELECTION',

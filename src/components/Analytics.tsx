@@ -1,15 +1,36 @@
-// ═══════════════════════════════════════════════════════════════
-// Analytics — Plausible (privacy-friendly, çerez gerektirmez)
-// ─ NEXT_PUBLIC_PLAUSIBLE_DOMAIN env'i set ise snippet yüklenir
-// ─ Yoksa hiçbir şey render edilmez (build/preview ortamlarında sessizlik)
-// ─ Plausible cookie kullanmadığı için KVKK/GDPR açısından rıza gerekmez
-// ═══════════════════════════════════════════════════════════════
+'use client'
 
+import { useEffect, useState } from 'react'
 import Script from 'next/script'
+import { hasOptionalAnalyticsConsent, readCookieConsent } from '@/lib/cookie-consent-storage'
+
+// ═══════════════════════════════════════════════════════════════
+// Plausible — yalnızca çerez tercihi "accepted" sonrası
+// ═══════════════════════════════════════════════════════════════
 
 export default function Analytics() {
   const domain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN?.trim()
-  if (!domain) return null
+  const [enabled, setEnabled] = useState(false)
+
+  useEffect(() => {
+    if (!domain) return
+    const sync = () => setEnabled(hasOptionalAnalyticsConsent())
+    sync()
+    const onChange = () => sync()
+    window.addEventListener('cookie-consent-changed', onChange)
+    window.addEventListener('storage', onChange)
+    return () => {
+      window.removeEventListener('cookie-consent-changed', onChange)
+      window.removeEventListener('storage', onChange)
+    }
+  }, [domain])
+
+  useEffect(() => {
+    if (!domain) return
+    if (readCookieConsent() === 'accepted') setEnabled(true)
+  }, [domain])
+
+  if (!domain || !enabled) return null
 
   return (
     <Script

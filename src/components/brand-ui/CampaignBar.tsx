@@ -53,7 +53,7 @@ export default function CampaignBar({
   fallbackDesktop,
 }: CampaignBarProps) {
   return (
-    <div className="bg-announcement px-2 py-2.5 sm:px-[var(--brand-container-padding)]">
+    <div className="storefront-notice">
       {campaignActive ? (
         <CampaignBarCountdown
           locale={locale}

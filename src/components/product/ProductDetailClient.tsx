@@ -12,7 +12,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
+import { Truck } from 'lucide-react'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
+import {
+  previewSubtotalForShipping,
+  productDetailDeliveryLineForSubtotal,
+} from '@/lib/product-shipping-preview'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import ProductDetailMobile from '@/components/product/ProductDetailMobile'
@@ -21,6 +26,7 @@ import type { ShippingConfig } from '@/lib/site-settings'
 import { stockScarcityLabel } from '@/lib/campaign'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import { getOptimizedImageUrl } from '@/lib/images'
+import { getProductPageHeading } from '@/lib/product-page-heading'
 import {
   findDefaultVariant,
   getProductImage,
@@ -46,7 +52,7 @@ export default function ProductDetailClient({
   batchLabel,
   shippingConfig,
 }: ProductDetailClientProps) {
-  const { dispatch, openCart } = useCart()
+  const { dispatch, openCart, items: cartItems } = useCart()
   const labels = useProductLabels()
 
   const variants = (product.variants ?? []).filter((v) => v.is_active !== false)
@@ -95,8 +101,23 @@ export default function ProductDetailClient({
     () => getProductImagesForVariant(product, selectedVariant).map((src) => getOptimizedImageUrl(src)),
     [product, selectedVariant]
   )
+  const deliveryLine = useMemo(() => {
+    const subtotal = previewSubtotalForShipping(
+      cartItems,
+      product.id,
+      selectedVariant?.id ?? null,
+      currentPrice,
+      quantity,
+    )
+    return productDetailDeliveryLineForSubtotal(subtotal, shippingConfig)
+  }, [cartItems, product.id, selectedVariant?.id, currentPrice, quantity, shippingConfig])
+
   const categoryName = product.category?.name ?? 'Koleksiyon'
   const categorySlug = product.category?.slug ?? null
+  const pageHeading = useMemo(
+    () => getProductPageHeading(product, selectedVariant),
+    [product, selectedVariant]
+  )
   const provenanceEyebrow =
     product.origin_location?.trim().toUpperCase() || 'SAİTABAT / BURSA'
 
@@ -363,6 +384,7 @@ export default function ProductDetailClient({
         ctaLabel={mobileCtaLabel}
         labels={labels}
         shippingConfig={shippingConfig}
+        deliveryLine={deliveryLine}
         handlers={{
           selectedVariantId,
           onSelectVariant: setSelectedVariantId,
@@ -387,9 +409,19 @@ export default function ProductDetailClient({
                 ) : null}
               </div>
 
-              <h1 className="m-0 font-headline-lg text-headline-lg leading-tight text-primary lg:text-charcoal-pure">
-                {product.name}
-              </h1>
+              <div className="flex flex-col gap-1">
+                <h1
+                  lang={pageHeading.titleLang}
+                  className="m-0 font-headline-lg text-headline-lg leading-tight text-primary lg:text-charcoal-pure"
+                >
+                  {pageHeading.title}
+                </h1>
+                {pageHeading.subtitle ? (
+                  <p className="m-0 font-body-sm text-body-sm text-on-surface-variant">
+                    {pageHeading.subtitle}
+                  </p>
+                ) : null}
+              </div>
 
               <div className="hidden lg:flex lg:flex-col lg:gap-space-md">
               <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">
@@ -520,6 +552,11 @@ export default function ProductDetailClient({
               >
                 WhatsApp ile sorun
               </a>
+
+              <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant">
+                <Truck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                <span>{deliveryLine}</span>
+              </p>
               </div>
             </div>
           </div>
