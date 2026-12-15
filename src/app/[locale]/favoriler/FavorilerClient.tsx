@@ -97,7 +97,7 @@ export default function FavorilerClient() {
       {isEmpty ? (
         <div className="px-6 py-12 text-center">
           <p className="mx-auto mb-8 max-w-[420px] font-body-md text-body-md leading-relaxed text-on-surface-variant">
-            Ürün kartlarındaki <span className="text-honey-amber-text">♡</span> ikonuna tıklayarak ürünleri
+            Ürün kartlarındaki <span className="text-honey-amber">♡</span> ikonuna tıklayarak ürünleri
             favorilere ekleyebilirsin.
             <br />
             Daha sonra buradan kolayca dönersin.
@@ -211,7 +211,7 @@ function FavCard({
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <p className="m-0 font-headline-sm text-headline-sm italic text-outline">{name}</p>
+              <p className="m-0 font-headline-sm text-headline-sm italic text-on-surface-variant">{name}</p>
             </div>
           )}
           {removed ? (
@@ -230,13 +230,13 @@ function FavCard({
 
         <div className="flex flex-col gap-2.5 p-5 pb-[18px]">
           {category ? (
-            <p className="m-0 font-nav-caps text-[10px] uppercase tracking-[0.18em] text-outline">{category}</p>
+            <p className="m-0 font-nav-caps text-[10px] uppercase tracking-[0.18em] text-on-surface-variant">{category}</p>
           ) : null}
           <h3 className="line-clamp-2 font-headline-md text-headline-md font-medium leading-snug tracking-[-0.005em] text-on-surface">
             {name}
           </h3>
           {loading ? (
-            <p className="font-body-sm text-body-sm text-outline">Yükleniyor…</p>
+            <p className="font-body-sm text-body-sm text-on-surface-variant">Yükleniyor…</p>
           ) : priceText ? (
             <div className="mt-1 flex items-baseline gap-2.5">
               <span

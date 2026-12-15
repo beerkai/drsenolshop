@@ -83,11 +83,13 @@ export default async function OdemeBasariliPage({ searchParams }: { searchParams
           {order && orderNumber ? (
             <div className="radius-brand-lg surface-card-honey mt-8 border border-outline p-[clamp(20px,4vw,32px)] text-left">
               <div className="flex justify-between border-b border-outline py-2">
-                <span className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-outline">Sipariş No</span>
+                <span className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">
+                  Sipariş No
+                </span>
                 <span className="font-body-md text-body-md text-on-surface">{order.order_number}</span>
               </div>
               <div className="flex items-baseline justify-between py-2">
-                <span className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-outline">Tutar</span>
+                <span className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">Tutar</span>
                 <span className="ed-price font-headline-md text-headline-md font-medium">
                   {formatPrice(Number(order.total_amount))}
                 </span>

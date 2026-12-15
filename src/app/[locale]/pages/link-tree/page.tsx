@@ -373,7 +373,7 @@ export default async function LinkTreePage() {
           font-size: var(--text-nav-caps);
           letter-spacing: 0.14em;
           text-transform: uppercase;
-          color: var(--color-outline);
+          color: var(--color-on-surface-variant);
         }
       `}</style>
 

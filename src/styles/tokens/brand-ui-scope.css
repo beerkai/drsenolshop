@@ -20,8 +20,11 @@
 
   --color-secondary: var(--brand-color-secondary, var(--brand-color-accent));
   --color-on-secondary: var(--brand-color-on-secondary, var(--brand-color-on-accent));
+  /* Büyük vurgu / ikon: #AB7340; küçük eyebrow: koyu bal (indirim metni token'ı ≈ #92531D) */
   --color-honey-amber: var(--brand-color-accent);
-  --color-honey-amber-text: var(--brand-color-accent);
+  --color-honey-amber-text: var(--brand-color-discount-amount);
+  /* Uyarı metni — arka plan için --color-alert-soft aynı kalır */
+  --color-alert-text: color-mix(in srgb, var(--color-alert-soft) 52%, var(--color-on-surface));
 
   --font-display: var(--brand-font-display);
   --font-sans: var(--brand-font-ui);

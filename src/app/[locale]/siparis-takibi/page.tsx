@@ -68,11 +68,11 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
           <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-2">
             <Link
               href="/"
-              className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-outline no-underline"
+              className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-on-surface-variant no-underline"
             >
               Anasayfa
             </Link>
-            <span className="text-outline" aria-hidden>
+            <span className="text-on-surface-variant" aria-hidden>
               ·
             </span>
             <span className="font-nav-caps text-[10px] uppercase tracking-[0.14em] text-honey-amber-text">
@@ -121,9 +121,9 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
                   spellCheck={false}
                   className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-4 py-3.5 font-body-md text-body-md uppercase tracking-wide text-on-surface outline-none"
                 />
-                <p className="mt-1.5 font-body-sm text-body-sm leading-snug text-outline">
+                <p className="mt-1.5 font-body-sm text-body-sm leading-snug text-on-surface-variant">
                   Sipariş onay sayfasındaki{' '}
-                  <strong className="text-honey-amber-text">DS-YYYY-NNNN</strong> formatlı numara.
+                  <strong className="text-honey-amber">DS-YYYY-NNNN</strong> formatlı numara.
                 </p>
               </div>
 
@@ -143,7 +143,9 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
                   placeholder="ornek@mail.com"
                   className="auth-input w-full rounded-brand-lg border border-outline bg-surface-container-lowest px-4 py-3.5 font-body-md text-body-md text-on-surface outline-none"
                 />
-                <p className="mt-1.5 font-body-sm text-body-sm text-outline">Sipariş verirken girdiğiniz e-posta.</p>
+                <p className="mt-1.5 font-body-sm text-body-sm text-on-surface-variant">
+                  Sipariş verirken girdiğiniz e-posta.
+                </p>
               </div>
 
               {queryError ? (
@@ -227,7 +229,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
                       style={{
                         background: done ? 'var(--color-primary)' : 'transparent',
                         border: done ? 'none' : '1px solid var(--color-outline)',
-                        color: done ? 'var(--color-on-primary)' : 'var(--color-outline)',
+                        color: done ? 'var(--color-on-primary)' : 'var(--color-on-surface-variant)',
                       }}
                     >
                       {done ? '✓' : i + 1}
@@ -249,12 +251,12 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
                           ? 'var(--color-on-surface)'
                           : done
                             ? 'var(--color-on-surface-variant)'
-                            : 'var(--color-outline)',
+                            : 'var(--color-on-surface-variant)',
                       }}
                     >
                       {s.label}
                     </p>
-                    <p className="mt-1 font-body-sm text-body-sm leading-snug text-outline">{s.description}</p>
+                    <p className="mt-1 font-body-sm text-body-sm leading-snug text-on-surface-variant">{s.description}</p>
                   </div>
                 </li>
               )
@@ -304,7 +306,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
               {it.product_image ? (
                 <Image src={it.product_image} alt={it.product_name} fill sizes="64px" className="object-cover" />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-[10px] text-outline">—</div>
+                <div className="absolute inset-0 flex items-center justify-center text-[10px] text-on-surface-variant">—</div>
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -312,7 +314,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
                 {it.product_name}
               </p>
               {it.variant_label ? (
-                <p className="m-0 mt-1 font-nav-caps text-[10px] uppercase tracking-[0.14em] text-outline">
+                <p className="m-0 mt-1 font-nav-caps text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">
                   {it.variant_label}
                 </p>
               ) : null}
@@ -380,7 +382,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
 function SumRow({ label, value, muted, highlight }: { label: string; value: string; muted?: boolean; highlight?: boolean }) {
   return (
     <div
-      className={`flex justify-between font-body-sm text-body-sm ${muted ? 'text-outline' : 'text-on-surface-variant'}`}
+      className="flex justify-between font-body-sm text-body-sm text-on-surface-variant"
     >
       <span>{label}</span>
       <span style={highlight ? { color: 'var(--color-success)' } : undefined}>{value}</span>

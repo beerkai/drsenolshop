@@ -42,10 +42,7 @@ export default async function OdemeBasarisizPage({ searchParams }: { searchParam
             </svg>
           </div>
 
-          <p
-            className="mb-4 font-nav-caps text-nav-caps uppercase tracking-[0.2em]"
-            style={{ color: 'var(--color-alert-soft)' }}
-          >
+          <p className="mb-4 font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-[color:var(--color-alert-text)]">
             Ödeme başarısız
           </p>
 
