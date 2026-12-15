@@ -5,6 +5,7 @@
 import type { HeroProps } from '@/types/hero'
 import type { EditorialHomeContent } from '@/types/editorial-home'
 import { HEADER_ANNOUNCEMENT_TR } from '@/lib/shipping-policy'
+import { SAITABAT_ELEVATION_M, SAITABAT_ELEVATION_PROVENANCE_LINE } from '@/lib/saitabat-provenance'
 
 const HERO_DESKTOP =
   '/design-preview/stitch-01.jpg'
@@ -29,7 +30,7 @@ export const homeHeroProps: HeroProps = {
   metaLabel: 'Saitabat Köyü • Uludağ',
   provenance: {
     gpsLine: 'Konum: 40.1683° K, 29.2155° D',
-    elevationLine: 'Rakım: 1.100 m • Uludağ flora kuşağı',
+    elevationLine: SAITABAT_ELEVATION_PROVENANCE_LINE,
   },
   mobile: {
     badge: 'SAİTABAT • 1985',
@@ -86,7 +87,7 @@ export const editorialHomeContent: EditorialHomeContent = {
     },
     {
       label: 'Flora Rakımı',
-      value: '1.100 m',
+      value: SAITABAT_ELEVATION_M,
       detail: 'Uludağ Güney Yamaçları',
     },
     {
@@ -256,7 +257,7 @@ export const editorialHomeContent: EditorialHomeContent = {
     ],
     metrics: [
       { value: '1985', label: 'Arıcılığa Başlangıç' },
-      { value: '1.100 m', label: 'Saitabat Rakımı', accent: true },
+      { value: SAITABAT_ELEVATION_M, label: 'Saitabat Rakımı', accent: true },
       { value: '3', label: 'Yayımlanan Analiz Raporu' },
     ],
     primaryCta: { label: 'Analiz Raporlarını İncele', href: '/analizler' },

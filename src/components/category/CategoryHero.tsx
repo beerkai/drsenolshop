@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import ResponsiveBanner from '@/components/editorial/ResponsiveBanner'
+import { collectionHeroEyebrow } from '@/lib/saitabat-provenance'
 import { getCategoryBannerAsset } from '@/lib/seasonal-banners'
 
 interface CategoryHeroProps {
@@ -25,7 +26,7 @@ export default function CategoryHero({
   titleLang,
   description,
   totalProducts,
-  eyebrow = 'Saitabat Köyü • Rakım 1120m • 2026 Mahsulü',
+  eyebrow = collectionHeroEyebrow(),
   statusNote,
   categorySlug,
 }: CategoryHeroProps) {

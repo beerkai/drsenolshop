@@ -132,7 +132,7 @@ export default function CategoryPageClient({
           genişlikte kayar, kontroller altında sağa hizalanır.
         */}
         <div className="ed-section-inner flex flex-col gap-space-sm py-space-sm">
-          <div className="min-w-0">
+          <div className="min-w-0 flex flex-col gap-space-xs">
             <CategoryFilters
               categories={filterCategories}
               activeCategorySlug={activeCategorySlug}
@@ -143,6 +143,11 @@ export default function CategoryPageClient({
               allHref={allHref}
               allSelected={allSelected}
             />
+            {filters.inStockOnly && resultCount < totalAllProducts ? (
+              <p className="font-editorial-caption text-editorial-caption text-on-surface-variant">
+                {totalAllProducts} üründen {resultCount}&apos;ü gösteriliyor
+              </p>
+            ) : null}
           </div>
 
           {/* Kontroller: stok filtresi + sıralama (kategoriler navigasyondur, şeritte kalır) */}

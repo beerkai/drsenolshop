@@ -555,7 +555,7 @@ export default function ProductDetailClient({
                       {labels.variantHeading}
                     </span>
                     <span className="font-label-spec text-[11px] text-on-surface-variant">
-                      {labels.variantNote}
+                      {selectedVariant ? labels.variantSelected : labels.variantNote}
                     </span>
                   </div>
 

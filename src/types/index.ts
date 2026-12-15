@@ -4,8 +4,11 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { priceFromListAndDiscount, type PriceQuote } from '@/lib/campaign'
+import { formatGrams, formatVolumeMl, normalizeVariantLabelText } from '@/lib/format'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
 import { getImageUrl } from '@/lib/images'
+
+export { formatPrice, formatGrams, formatVolumeMl } from '@/lib/format'
 
 // ───────────────────────────────────────────────────────────────
 // Sayı güvenliği (Supabase NUMERIC bazen string döner; çökmez)
@@ -374,10 +377,19 @@ export function getProductImagesForVariant(
   return matched.length > 0 ? matched : all
 }
 
-/** Varyant etiketi: label → variant_value → varsayılan metin */
+/** Varyant etiketi: gramaj/hacim biçimlendirilir; aksi halde label → variant_value */
 export function getVariantLabel(variant: ProductVariant): string {
+  const grams = variantSizeGrams(variant)
+  if (grams) return formatGrams(grams)
+
+  const volRaw = variant.volume_ml
+  if (volRaw !== null && volRaw !== undefined) {
+    const ml = Math.round(toFiniteNumber(volRaw, NaN))
+    if (Number.isFinite(ml) && ml > 0) return formatVolumeMl(ml)
+  }
+
   const l = variant.label ?? variant.variant_value
-  if (l != null && String(l).trim() !== '') return String(l)
+  if (l != null && String(l).trim() !== '') return normalizeVariantLabelText(String(l).trim())
   return 'Standart'
 }
 
@@ -426,7 +438,7 @@ export function variantSizeGrams(variant: ProductVariant): number | null {
   }
 
   const label = `${variant.label ?? ''} ${variant.variant_value ?? ''}`
-  const match = label.match(/(\d{1,2}[.,]\d{3}|\d+(?:[.,]\d+)?)\s*gr/i)
+  const match = label.match(/(\d{1,2}[.,]\d{3}|\d+(?:[.,]\d+)?)\s*(?:gr\.?|g\b)/i)
   if (!match) return null
   const token = match[1].replace(/\./g, '').replace(',', '.')
   const n = Math.round(Number(token))
@@ -493,13 +505,3 @@ export function isProductInStock(product: ProductWithRelations): boolean {
   })
 }
 
-/** TRY para biçimi (CLI/test çıktısı için; UI'da ayrıca kullanılabilir) */
-export function formatPrice(amount: number): string {
-  const n = toFiniteNumber(amount, 0)
-  return new Intl.NumberFormat('tr-TR', {
-    style: 'currency',
-    currency: 'TRY',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(n)
-}
