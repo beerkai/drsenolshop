@@ -50,6 +50,38 @@ type Props = {
   handlers: ProductDetailMobileHandlers
 }
 
+/** Sabit header gerçek yüksekliği > ed-header-spacer olduğunda (ör. kampanya şeridi iki satır) içeriği aşağı iter. */
+function useBelowFixedHeaderGap(gapPx = 12): void {
+  useEffect(() => {
+    const header =
+      document.querySelector<HTMLElement>('[data-brand-preview="drsenol"] > header') ??
+      document.querySelector<HTMLElement>('header.fixed')
+    const spacer = document.querySelector<HTMLElement>('.ed-header-spacer')
+    if (!header) return
+
+    const sync = () => {
+      const headerH = header.getBoundingClientRect().height
+      document.documentElement.style.setProperty('--header-h', `${headerH}px`)
+      const spacerH = spacer?.getBoundingClientRect().height ?? 0
+      const pad = Math.max(0, headerH + gapPx - spacerH)
+      document.documentElement.style.setProperty('--pdm-below-header-pad', `${pad}px`)
+    }
+
+    const ro = new ResizeObserver(sync)
+    ro.observe(header)
+    if (spacer) ro.observe(spacer)
+    window.addEventListener('resize', sync, { passive: true })
+    sync()
+
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', sync)
+      document.documentElement.style.removeProperty('--header-h')
+      document.documentElement.style.removeProperty('--pdm-below-header-pad')
+    }
+  }, [gapPx])
+}
+
 function useCookieBannerOpen(): boolean {
   const [open, setOpen] = useState(false)
 
@@ -96,6 +128,7 @@ export default function ProductDetailMobile({
   const purchaseCtaRef = useRef<HTMLDivElement>(null)
   const [stickyBarVisible, setStickyBarVisible] = useState(false)
   const cookieBannerOpen = useCookieBannerOpen()
+  useBelowFixedHeaderGap(12)
   const galleryId = useId()
   const imageCount = images.length
   const safeIndex = imageCount > 0 ? Math.min(activeImageIndex, imageCount - 1) : 0
@@ -208,10 +241,22 @@ export default function ProductDetailMobile({
 
   return (
     <div
-      className="brand-ui pb-[calc(var(--editorial-mobile-nav-height,0px)+0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
+      className="pdm-root brand-ui pb-[calc(var(--editorial-mobile-nav-height,0px)+0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
       data-brand-preview="drsenol"
     >
       <style>{`
+        .pdm-root {
+          padding-top: var(
+            --pdm-below-header-pad,
+            max(
+              12px,
+              calc(
+                var(--header-h, var(--editorial-header-stack-mobile)) + 12px -
+                  var(--editorial-header-stack-mobile)
+              )
+            )
+          );
+        }
         .pdm-gallery-main {
           position: relative;
           width: 100%;
@@ -332,7 +377,9 @@ export default function ProductDetailMobile({
             <span className="mr-2 inline-block h-px w-5 align-middle bg-accent" aria-hidden />
             {provenanceEyebrow}
           </p>
-          <p className="font-headline-lg text-headline-lg leading-tight text-primary">{product.name}</p>
+          <h1 className="m-0 font-headline-lg text-headline-lg leading-tight text-primary">
+            {product.name}
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
