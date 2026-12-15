@@ -107,6 +107,7 @@ export default async function UrunPage({ params }: Props) {
 
         <ProductTrustPanel
           className="hidden lg:block"
+          productSlug={product.slug}
           labReportUrl={product.lab_report_url}
           limitedBatchLabel={product.limited_batch_label}
           originLocation={product.origin_location}

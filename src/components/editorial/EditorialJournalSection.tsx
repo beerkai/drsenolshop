@@ -2,6 +2,7 @@ import { Link } from '@/i18n/navigation'
 import type { EditorialJournalContent } from '@/types/editorial-home'
 import EditorialPicture from './EditorialPicture'
 import PublishedAnalysisReports from '@/components/analizler/PublishedAnalysisReports'
+import { ANALYSIS_ARCHIVE_LINK, ANALYSIS_ARCHIVE_LINK_EN } from '@/lib/published-analysis-reports'
 import { getLocale } from '@/lib/i18n/locale'
 
 export default async function EditorialJournalSection({ content }: { content: EditorialJournalContent }) {
@@ -75,7 +76,11 @@ export default async function EditorialJournalSection({ content }: { content: Ed
                 href={content.primaryCta.href}
                 className="border border-on-surface px-6 py-3 font-nav-caps text-nav-caps uppercase tracking-widest text-on-surface transition-all duration-300 hover:bg-on-surface hover:text-surface-container-lowest"
               >
-                {content.primaryCta.label}
+                {content.primaryCta.href.replace(/\/$/, '').endsWith('/analizler')
+                  ? locale === 'en'
+                    ? ANALYSIS_ARCHIVE_LINK_EN
+                    : ANALYSIS_ARCHIVE_LINK
+                  : content.primaryCta.label}
               </Link>
               <Link
                 href={content.secondaryCta.href}

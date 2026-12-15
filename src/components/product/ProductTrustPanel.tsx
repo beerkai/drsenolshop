@@ -4,12 +4,15 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { Link } from '@/i18n/navigation'
+import ArchiveReportCitation from '@/components/analizler/ArchiveReportCitation'
+import { ANALYSIS_ARCHIVE_LINK, archiveReportForProductSlug, isPublishedArchivePdf } from '@/lib/published-analysis-reports'
 import { SITE_WHATSAPP_DISPLAY, SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import { SHIPPING_CUTOFF, SHIPPING_WINDOW } from '@/lib/shipping-copy'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 import { formatPrice } from '@/types'
 
 interface Props {
+  productSlug: string
   labReportUrl: string | null
   limitedBatchLabel: string | null
   originLocation: string | null
@@ -17,6 +20,7 @@ interface Props {
 }
 
 export default function ProductTrustPanel({
+  productSlug,
   labReportUrl,
   limitedBatchLabel,
   originLocation,
@@ -24,6 +28,8 @@ export default function ProductTrustPanel({
 }: Props) {
   const note = limitedBatchLabel?.trim() || null
   const origin = originLocation?.trim() || null
+  const archive = archiveReportForProductSlug(productSlug)
+  const batchUrl = labReportUrl && !isPublishedArchivePdf(labReportUrl) ? labReportUrl : null
 
   return (
     <section
@@ -41,22 +47,35 @@ export default function ProductTrustPanel({
             <p className="font-body-sm text-body-sm text-on-surface-variant">
               Elimizdeki akredite laboratuvar raporları analizler sayfasında yayımlanır.
             </p>
+            {archive ? (
+              <ArchiveReportCitation
+                slug={productSlug}
+                className="mt-space-sm font-editorial-caption text-editorial-caption text-on-surface"
+                linkClassName="text-on-surface underline decoration-honey-amber underline-offset-4"
+              />
+            ) : null}
             <p className="mt-space-sm font-editorial-caption text-editorial-caption">
-              {labReportUrl ? (
-                <a
-                  href={labReportUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-on-surface underline decoration-honey-amber underline-offset-4"
-                >
-                  Bu ürünün analiz belgesi
-                </a>
-              ) : (
-                <Link href="/analizler" className="text-on-surface underline decoration-honey-amber underline-offset-4">
-                  Yayımlanan analizler
-                </Link>
+              {batchUrl ? (
+                <>
+                  <a
+                    href={batchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-on-surface underline decoration-honey-amber underline-offset-4"
+                  >
+                    Bu ürünün analiz belgesi
+                  </a>
+                  {' · '}
+                </>
+              ) : null}
+              {archive ? null : (
+                <>
+                  <Link href="/analizler" className="text-on-surface underline decoration-honey-amber underline-offset-4">
+                    {ANALYSIS_ARCHIVE_LINK}
+                  </Link>
+                  {' · '}
+                </>
               )}
-              {' · '}
               <Link href="/bilim-yaklasimimiz" className="text-on-surface underline decoration-honey-amber underline-offset-4">
                 Bilim yaklaşımımız
               </Link>

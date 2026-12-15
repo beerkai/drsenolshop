@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { EditorialFooterContent } from '@/types/editorial-home'
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, mailto } from '@/lib/site-contact'
+import { bindContactEmailAddresses, INSTAGRAM_HANDLE, INSTAGRAM_URL, mailto, SITE_EMAILS } from '@/lib/site-contact'
 import EditorialFooterNewsletter from '@/components/editorial/EditorialFooterNewsletter'
 import EditorialFooterLanguageSwitch from '@/components/editorial/EditorialFooterLanguageSwitch'
 import { Container } from '@/components/brand-ui'
@@ -19,9 +19,9 @@ const FALLBACK_LEGAL_LINKS: EditorialFooterContent['legalLinks'] = [
 ]
 
 const FALLBACK_EMAILS: EditorialFooterContent['contactEmails'] = [
-  { label: 'Genel', address: 'hello@drsenol.shop' },
-  { label: 'Destek', address: 'destek@drsenol.shop' },
-  { label: 'Sipariş', address: 'siparis@drsenol.shop' },
+  { label: 'Genel', address: SITE_EMAILS.hello },
+  { label: 'Destek', address: SITE_EMAILS.destek },
+  { label: 'Sipariş', address: SITE_EMAILS.siparis },
 ]
 
 type SiteFooterProps = {
@@ -32,7 +32,9 @@ export default function SiteFooter({ content }: SiteFooterProps) {
   const notesColumn = content.columns[3]
   const brandColumn = content.columns[0]
   const legalLinks = content.legalLinks?.length ? content.legalLinks : FALLBACK_LEGAL_LINKS
-  const contactEmails = content.contactEmails?.length ? content.contactEmails : FALLBACK_EMAILS
+  const contactEmails = bindContactEmailAddresses(
+    content.contactEmails?.length ? content.contactEmails : FALLBACK_EMAILS,
+  )
   const instagramLabel = content.instagramHandle.label.includes('@')
     ? content.instagramHandle.label
     : INSTAGRAM_HANDLE

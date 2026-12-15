@@ -340,9 +340,9 @@ export default function CheckoutClient({
   if (validating) {
     return (
       <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <p style={{ color: 'var(--brand-color-on-surface-muted)', fontFamily: 'var(--font-body-md)', fontSize: '15px' }}>
+        <h1 style={{ color: 'var(--brand-color-on-surface-muted)', fontFamily: 'var(--font-body-md)', fontSize: '15px', fontWeight: 400, margin: 0 }}>
           Sepet doğrulanıyor…
-        </p>
+        </h1>
       </div>
     )
   }
@@ -352,9 +352,9 @@ export default function CheckoutClient({
     return (
       <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
         <p className="ck-eyebrow" style={{ color: 'var(--color-error)' }}>Hata</p>
-        <p style={{ color: 'var(--brand-color-on-surface)', fontSize: '16px', marginBottom: '32px', fontFamily: 'var(--font-body-md)' }}>
+        <h1 style={{ color: 'var(--brand-color-on-surface)', fontSize: '16px', fontWeight: 400, margin: '0 0 32px', fontFamily: 'var(--font-body-md)' }}>
           {validationError ?? 'Sepet doğrulanamadı.'}
-        </p>
+        </h1>
         <Link href="/koleksiyon" className="ck-link">
           ← Alışverişe dön
         </Link>

@@ -52,7 +52,7 @@ const TR: HomeBrandCopy = {
   trust: {
     saitabat: 'Saitabat Köyü, Bursa',
     since: '1985’ten beri arıcılık',
-    analysis: 'Analiz raporları',
+    analysis: 'Analiz arşivi',
   },
   honey: {
     eyebrow: 'HAM BAL SEÇKİSİ',
@@ -87,7 +87,7 @@ const EN: HomeBrandCopy = {
   trust: {
     saitabat: 'Saitabat village, Bursa',
     since: 'Beekeeping since 1985',
-    analysis: 'Analysis reports',
+    analysis: 'Analysis archive',
   },
   honey: {
     eyebrow: 'RAW HONEY SELECTION',

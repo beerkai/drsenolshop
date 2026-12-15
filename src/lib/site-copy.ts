@@ -2,6 +2,9 @@
 // Statik sayfa metinleri — site_settings.site_copy (admin /admin/icerik)
 // ═══════════════════════════════════════════════════════════════
 
+import { SITE_EMAILS } from '@/lib/site-contact'
+import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
+import { SHIPPING_WINDOW } from '@/lib/shipping-copy'
 import { getSiteSetting, setSiteSetting } from '@/lib/site-settings'
 
 export const SITE_COPY_KEY = 'site_copy'
@@ -75,13 +78,13 @@ export const defaultSiteCopy: SiteCopy = {
             id: 'when',
             question: 'Kargom ne zaman gelir?',
             answer:
-              "Hafta içi 14:00'e kadar ödemesi onaylanan siparişler aynı iş günü kargoya verilir. Türkiye içi teslimat tipik olarak 2–4 iş günü sürer.",
+              `Hafta içi 14:00'e kadar ödemesi onaylanan siparişler aynı iş günü kargoya verilir. Türkiye içi teslimat tipik olarak ${SHIPPING_WINDOW} sürer.`,
           },
           {
             id: 'fee',
             question: 'Kargo ücreti ne kadar?',
             answer:
-              '2000 TL altındaki siparişlerde kargo 250 TL\'dir. 2000 TL ve üzeri siparişlerde kargo ücretsizdir.',
+              `${SHIPPING_FREE_THRESHOLD} TL altındaki siparişlerde kargo ${SHIPPING_FLAT_FEE} TL'dir. ${SHIPPING_FREE_THRESHOLD} TL ve üzeri siparişlerde kargo ücretsizdir.`,
           },
           {
             id: 'invoice',
@@ -105,7 +108,7 @@ export const defaultSiteCopy: SiteCopy = {
             id: 'damage',
             question: 'Ürün bozuk veya hasarlı geldi, ne yapmalıyım?',
             answer:
-              'Teslimatta ürünü kontrol edin. Hasar varsa 24 saat içinde destek@drsenol.shop adresine fotoğrafla bildirin. Hasarlı ürünü ücretsiz değiştiririz.',
+              `Teslimatta ürünü kontrol edin. Hasar varsa 24 saat içinde ${SITE_EMAILS.destek} adresine fotoğrafla bildirin. Hasarlı ürünü ücretsiz değiştiririz.`,
           },
         ],
       },

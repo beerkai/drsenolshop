@@ -5,6 +5,7 @@ import { getSupabaseAdmin } from '@/lib/supabase'
 import { getBankInfo, getShippingConfig, type BankInfo, type ShippingConfig } from '@/lib/site-settings'
 import { getBroadcastChatIds } from '@/lib/telegram'
 import { isEmailConfigured } from '@/lib/email'
+import { SITE_EMAILS } from '@/lib/site-contact'
 import { isPaytrConfigured, isPaytrTestMode } from '@/lib/paytr'
 
 export interface AdminUserRow {
@@ -67,7 +68,7 @@ export async function loadAyarlarPageData(ctx: AdminContext): Promise<AyarlarPag
     paytrTestMode: isPaytrTestMode(),
     adminHostsRaw,
     broadcastRecipientCount: broadcastIds.length,
-    resendFromEmail: process.env.RESEND_FROM_EMAIL ?? 'siparis@drsenol.shop (default)',
+    resendFromEmail: process.env.RESEND_FROM_EMAIL ?? `${SITE_EMAILS.siparis} (default)`,
     admins,
   }
 }

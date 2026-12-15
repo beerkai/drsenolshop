@@ -9,6 +9,7 @@ import Button from '@/components/brand-ui/Button'
 import QuantityStepper from '@/components/brand-ui/QuantityStepper'
 import SizeChips from '@/components/brand-ui/SizeChips'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
+import ArchiveReportCitation from '@/components/analizler/ArchiveReportCitation'
 import { PRODUCT_ANALYSIS_LINK_SLUGS } from '@/lib/cms/product-labels'
 import { formatPricePer100g } from '@/lib/format'
 import type { ProductLabels } from '@/lib/cms/product-labels'
@@ -439,14 +440,11 @@ export default function ProductDetailMobile({
           ) : null}
           {limitedNote ? <p>{limitedNote}</p> : null}
           {showAnalysisLink ? (
-            <p>
-              <Link
-                href="/analizler"
-                className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
-              >
-                {labels.analysisListLink}
-              </Link>
-            </p>
+            <ArchiveReportCitation
+              slug={product.slug}
+              className="font-body-sm text-body-sm text-on-surface"
+              linkClassName="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
+            />
           ) : null}
           <a
             href={SITE_WHATSAPP_URL}

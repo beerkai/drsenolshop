@@ -15,6 +15,8 @@ import type {
   EditorialMobileNavItem,
 } from '@/types/editorial-home'
 import type { ProductLabels } from './product-labels'
+import { ANALYSIS_ARCHIVE_LINK_EN } from '@/lib/published-analysis-reports'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_EMAILS } from '@/lib/site-contact'
 import { HEADER_ANNOUNCEMENT_EN } from '@/lib/shipping-policy'
 
 export const enHeaderContent: EditorialHeaderContent = {
@@ -70,7 +72,7 @@ export const enFooterContent: EditorialFooterContent = {
     },
     {
       title: 'Editorial Notes',
-      body: 'Subscribe for harvest bulletins and limited-batch announcements. For general questions, write to hello@drsenol.shop.',
+      body: `Subscribe for harvest bulletins and limited-batch announcements. For general questions, write to ${SITE_EMAILS.hello}.`,
     },
   ],
   footerNewsletter: { placeholder: 'Your email address', submitLabel: 'Subscribe' },
@@ -87,12 +89,12 @@ export const enFooterContent: EditorialFooterContent = {
     { label: 'Pre-Information Form (TR)', href: '/on-bilgilendirme-formu' },
   ],
   contactEmails: [
-    { label: 'General', address: 'hello@drsenol.shop' },
-    { label: 'Support', address: 'destek@drsenol.shop' },
-    { label: 'Orders', address: 'siparis@drsenol.shop' },
+    { label: 'General', address: SITE_EMAILS.hello },
+    { label: 'Support', address: SITE_EMAILS.destek },
+    { label: 'Orders', address: SITE_EMAILS.siparis },
   ],
   copyright: '© 1985–2026 Dr. Şenol Natural Honey. Saitabat, Bursa, Türkiye.',
-  instagramHandle: { label: '@drsenol.shop', href: 'https://instagram.com/drsenol.shop' },
+  instagramHandle: { label: INSTAGRAM_HANDLE, href: INSTAGRAM_URL },
   currency: { enabled: false, primary: 'TRY (₺)', secondary: 'EUR (€)' },
   tagline: 'Quiet Luxury & Pure Nature',
 }
@@ -111,7 +113,7 @@ export const enProductLabels: ProductLabels = {
   accordionStorageBody:
     'Store raw honey at room temperature in a dry place away from direct sunlight, in a tightly sealed glass jar. Do not refrigerate. Crystallization is natural.',
   accordionShippingTitle: 'Shipping & returns',
-  analysisListLink: 'Published analyses',
+  analysisListLink: ANALYSIS_ARCHIVE_LINK_EN,
   emptyTitle: 'No products match these filters.',
   emptyHint: 'Clear the filters and try again.',
 }
