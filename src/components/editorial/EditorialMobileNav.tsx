@@ -1,5 +1,8 @@
 'use client'
 
+// Eski mobil alt çubuk — varsayılan vitrinde kullanılmaz (hamburger menü).
+// Checkout gibi akışlarda hideMobileNav={false} ile açılabilir.
+
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, Compass, FileText, Grid3X3, ShoppingBag, UserCircle } from 'lucide-react'
