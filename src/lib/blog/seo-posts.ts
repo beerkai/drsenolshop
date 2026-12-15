@@ -24,7 +24,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
     sections: [
       {
         paragraphs: [
-          'Türkiye\'de market raflarında yüzlerce kavanoz görürüz; etikette hep "bal" yazar. Oysa arı, aynı kovanın içinde bile mevsime göre farklı nektar toplar. Çiçek balı ile kestane balının rengi, tadı ve kıvamı birbirinden uzaktır. Ham bal derken, pastörize edilmeyen, filtre baskısıyla özü boşaltılmayan ve mümkün olduğunca kovan sıcaklığına yakın süzülen balı kastediyoruz. Dr. Şenol Shop\'ta bu tanım, [[hikâyemiz|/hikaye]] ve [[bilim yaklaşımımız|/bilim-yaklasimimiz]] sayfalarında anlatıldığı gibi laboratuvar onaylı her lot için geçerlidir; bu yazı çeşitleri tanıtmak içindir, tedavi vaadi değildir.',
+          'Türkiye\'de market raflarında yüzlerce kavanoz görürüz; etikette hep "bal" yazar. Oysa arı, aynı kovanın içinde bile mevsime göre farklı nektar toplar. Çiçek balı ile kestane balının rengi, tadı ve kıvamı birbirinden uzaktır. "Ham bal" ifadesi genellikle pastörize edilmemiş ve yoğun filtrelemeden geçmemiş balı anlatır; resmî bir sınıf değil, üretici tanımıdır. Dr. Şenol Shop yaklaşımı [[hikâyemiz|/hikaye]] sayfasında anlatılır; bu yazı çeşitleri tanıtmak içindir, sağlık iddiası taşımaz.',
           'Bal çeşidini seçerken önce soru şudur: Nerede kullanacaksınız? Kahvaltıda hafif bir tat mı, yoğun aromalı bir pekmez kıvamı mı, yoksa tariflerde nötr bir tatlandırıcı mı? Cevap, florayı ve hasat mevsimini okumanıza yardım eder. Aşağıda en sık aranan grupları, Türkiye\'deki alışkanlıklarla birlikte özetliyoruz.',
         ],
       },
@@ -57,7 +57,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
       {
         heading: 'Lot, hasat kodu ve laboratuvar paneli',
         paragraphs: [
-          'Aynı çeşit adı taşıyan iki kavanoz, farklı yıllarda farklı HMF, nem ve prolin değerleri gösterebilir. Çünkü hava, hasat zamanı ve süzüm koşulları değişir. Dr. Şenol Shop\'ta rapor onaylanmadan lot vitrine çıkmaz; bu kural [[laboratuvar notumuzda|/blog/laboratuvar-prolin-olcumu]] özetlenmiştir.',
+          'Aynı çeşit adı taşıyan iki kavanoz, farklı yıllarda farklı HMF, nem ve prolin değerleri gösterebilir. Çünkü hava, hasat zamanı ve süzüm koşulları değişir. Bu değerlerin ne anlama geldiği [[laboratuvar notumuzda|/blog/laboratuvar-prolin-olcumu]] özetlenmiştir.',
           'Çeşit seçtikten sonra bir sonraki adım, [[gerçek bal nasıl anlaşılır|/blog/gercek-bal-nasil-anlasilir-laboratuvar]] yazısındaki gibi belgeyi okumaktır. Polen dağılımı botanik kaynağı, şeker profili karışım şüphesini, prolin ve diastaz ise işlem ve olgunluk hakkında ipucu verir. Evde yapılan su-testi videoları yerine, mümkün olduğunda PDF raporu takip etmek daha sağlıklıdır.',
         ],
       },
@@ -73,7 +73,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
       {
         question: 'Ham bal ile süzme bal aynı şey mi?',
         answer:
-          'Etikette "süzme" ibaresi genelde kovanın petekten süzüldüğünü anlatır. "Ham" ise ısıl işlem görmediğini ve endüstriyel filtreden geçirilmediğini vurgular. Mağazamızda ikisi birlikte kullanılır: süzüm yöntemi + pastörize edilmeyen üretim.',
+          'Etikette "süzme" ibaresi genelde kovanın petekten süzüldüğünü anlatır. "Ham" ise genellikle ısıl işlem ve yoğun filtrelemeden kaçınıldığını anlatır; resmî bir sınıf olmadığı için üreticinin açıklamasına bakmak gerekir.',
       },
       {
         question: 'Koyu renkli bal her zaman kestane balı mıdır?',
@@ -105,7 +105,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
     sections: [
       {
         paragraphs: [
-          'İnternette "gerçek bal böyle anlaşılır" başlıklı onlarca video var: kaşıkla döndür, suda çözülmesin, tüyü çeksin. Bu hızlı testler eğlenceli olabilir ama hukuki veya bilimsel kesinlik vermez. Türkiye\'de ticari bal, Gıda Kodeksi ve Türk Gıda Kodeksi tebliğlerine tabidir; güvenilir yol, bağımsız laboratuvar raporudur. Dr. Şenol Shop\'ta her lot için HMF, prolin, diastaz, nem ve polen gibi parametreler izlenir; sonuçlar [[analizler|/analizler]] sayfasında yayımlanır.',
+          'İnternette "gerçek bal böyle anlaşılır" başlıklı onlarca video var: kaşıkla döndür, suda çözülmesin, tüyü çeksin. Bu hızlı testler eğlenceli olabilir ama hukuki veya bilimsel kesinlik vermez. Türkiye\'de ticari bal, Gıda Kodeksi ve Türk Gıda Kodeksi tebliğlerine tabidir; güvenilir yol, bağımsız laboratuvar raporudur. Yayımladığımız raporlar [[analizler|/analizler]] sayfasındadır; hangi parametrelerin raporda yer aldığını her PDF içinde kontrol edebilirsiniz.',
           'Bu yazı tıbbi teşhis veya tedavi önerisi değildir. Amaç, alışveriş yaparken etikette ne arayacağınızı ve PDF raporda hangi satırlara bakacağınızı anlatmaktır.',
         ],
       },
@@ -113,7 +113,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
         heading: 'Etikette ve ambalajda ilk kontrol',
         paragraphs: [
           'Üretici adı, lot veya şarj numarası, net miktar ve son tüketim tarihi olmalıdır. "Bal karışımı" veya "glikoz şurubu ilaveli" gibi ifadeler varsa ürün saf çiçek balı değildir. Menşei belirsiz, aşırı ucuz ve sürekli aynı koyu renk sunan kavanozlar dikkat çekmelidir; yine de tek başına karar vermek için yeterli değildir.',
-          'Ham bal iddiası için üreticinin süzüm ve ısı politikasını okuyun. [[Bilim yaklaşımımız|/bilim-yaklasimimiz]] sayfasında pastörize edilmediği ve süzümün düşük sıcaklık bandında yapıldığı anlatılır. Bu, lezzet tercihidir; "şifa" vaadi değildir.',
+          'Ham bal iddiası için üreticinin süzüm ve ısı politikasını okuyun. [[Bilim yaklaşımımız|/bilim-yaklasimimiz]] sayfasında yaklaşımımız anlatılır. Bu, lezzet tercihidir; "şifa" vaadi değildir.',
         ],
         image: {
           src: '/blog/gercek-bal-nasil-anlasilir-laboratuvar/inline-etiket-kontrolu_1600x1067.webp',
@@ -124,8 +124,8 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
       {
         heading: 'HMF, prolin ve diastaz ne söyler?',
         paragraphs: [
-          'HMF (hidroksimetilfurfural), ısıl işlem ve uzun beklemenin kimyasal izidir. Yasal üst sınır 40 mg/kg civarındadır; mağazamızda hedef çok daha düşük tutulur. Yüksek HMF, raf ömrü uzatılmış veya ısıtılmış balda görülür.',
-          'Prolin, olgunluğa işaret eden amino asit türevidir; anormal düşük değer erken hasat veya sulandırma şüphesini gündeme getirir. Diastaz enzimi ise canlılık göstergesidir; aşırı ısıda düşer. [[Laboratuvar notu: prolin ve diastaz|/blog/laboratuvar-prolin-olcumu]] yazısında bu üçlü sitedeki hedeflerle birlikte anlatılır.',
+          'HMF (hidroksimetilfurfural), ısıl işlem ve uzun beklemenin kimyasal izidir. Yasal üst sınır 40 mg/kg civarındadır. Yüksek HMF, raf ömrü uzatılmış veya ısıtılmış balda görülür.',
+          'Prolin, olgunluğa işaret eden amino asit türevidir; anormal düşük değer erken hasat veya sulandırma şüphesini gündeme getirir. Diastaz enzimi ise bir aktivite göstergesidir; aşırı ısıda düşebilir. [[Laboratuvar notu: prolin ve diastaz|/blog/laboratuvar-prolin-olcumu]] yazısında bu üçlü sitedeki hedeflerle birlikte anlatılır.',
         ],
       },
       {

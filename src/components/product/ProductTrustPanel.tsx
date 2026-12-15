@@ -31,7 +31,7 @@ export default function ProductTrustPanel({ labReportUrl, limitedBatchLabel, ori
               Laboratuvar
             </p>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Parti raporu onaylanmadan lot satışa çıkmaz. Isıl işlem uygulanmaz.
+              Elimizdeki akredite laboratuvar raporları analizler sayfasında yayımlanır.
             </p>
             <p className="mt-space-sm font-editorial-caption text-editorial-caption">
               {labReportUrl ? (
@@ -50,7 +50,7 @@ export default function ProductTrustPanel({ labReportUrl, limitedBatchLabel, ori
               )}
               {' · '}
               <Link href="/bilim-yaklasimimiz" className="text-on-surface underline decoration-honey-amber underline-offset-4">
-                Nasıl test ediyoruz
+                Bilim yaklaşımımız
               </Link>
             </p>
           </li>
@@ -61,7 +61,7 @@ export default function ProductTrustPanel({ labReportUrl, limitedBatchLabel, ori
             </p>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
               1985&apos;ten beri Saitabat Köyü&apos;nde, Uludağ eteklerinde arıcılık.
-              {origin ? ` Menşe kaydı: ${origin}.` : ' Menşe, lot kaydında durur.'}
+              {origin ? ` Menşe: ${origin}.` : ''}
             </p>
             <p className="mt-space-sm font-editorial-caption text-editorial-caption">
               <Link href="/hikaye" className="text-on-surface underline decoration-honey-amber underline-offset-4">

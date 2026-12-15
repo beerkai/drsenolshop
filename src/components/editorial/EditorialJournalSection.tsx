@@ -1,8 +1,11 @@
 import { Link } from '@/i18n/navigation'
 import type { EditorialJournalContent } from '@/types/editorial-home'
 import EditorialPicture from './EditorialPicture'
+import PublishedAnalysisReports from '@/components/analizler/PublishedAnalysisReports'
+import { getLocale } from '@/lib/i18n/locale'
 
-export default function EditorialJournalSection({ content }: { content: EditorialJournalContent }) {
+export default async function EditorialJournalSection({ content }: { content: EditorialJournalContent }) {
+  const locale = await getLocale()
   return (
     <section className="w-full border-y border-hairline-light bg-surface-container-low ed-section-y">
       <div className="ed-section-inner">
@@ -64,6 +67,8 @@ export default function EditorialJournalSection({ content }: { content: Editoria
                 </div>
               ))}
             </div>
+
+            <PublishedAnalysisReports locale={locale} variant="compact" />
 
             <div className="flex flex-wrap items-center gap-space-md pt-space-md">
               <Link

@@ -23,7 +23,7 @@ export const SEO_POST_EXTRA_SECTIONS: Record<string, BlogSection[]> = {
       heading: 'Mutfakta çeşit eşleştirme',
       paragraphs: [
         'Çiçek balını ılık süt, labne veya yulaf lapası ile kullanmak hafif tatı öne çıkarır. Kestane balını pekmez kıvamında koyu çay veya sade yoğurtla denemek aromayı dengeler. Karışım ballarda baharatlı tariflerde küçük miktar yeterli olabilir; tarif şeker miktarını buna göre azaltın.',
-        'Pastacılıkta bal nem ve asiditeyi değiştirir; kek formulünüzde sıvıyı biraz düşürmeniz gerekebilir. Karamelize tat için fırında değil, tencerede kontrollü ısı daha güvenlidir. Ham balı kaynatmak hem aromayı hem enzim panelini olumsuz etkiler; [[bilim yaklaşımımız|/bilim-yaklasimimiz]] sayfası neden pastörize etmediğimizi üretim tarafında açıklar.',
+        'Pastacılıkta bal nem ve asiditeyi değiştirir; kek formulünüzde sıvıyı biraz düşürmeniz gerekebilir. Karamelize tat için fırında değil, tencerede kontrollü ısı daha güvenlidir. Ham balı kaynatmak hem aromayı hem enzim panelini olumsuz etkiler; [[bilim yaklaşımımız|/bilim-yaklasimimiz]] sayfasında yaklaşımımızı okuyabilirsiniz.',
         'Hediye paketinde iki küçük çeşit (çiçek + kestane) alıcıya karşılaştırma imkânı verir. Yılbaşı döneminde [[Goldylium hediye rehberi|/blog/goldylium-yilbasi-hediye-rehberi]] ile birlikte düşünmek markanın iki yüzünü (gıda ve koku) bir arada anlatır.',
       ],
     },
@@ -41,7 +41,7 @@ export const SEO_POST_EXTRA_SECTIONS: Record<string, BlogSection[]> = {
       paragraphs: [
         'Gıda denetimleri ve piyasa gözetimi üreticiden perakendeciye kadar zinciri kapsar. Buna rağmen tüketici çoğu zaman yalnızca fiyata bakarak karar verir. Oysa bal, küçük hacme yüksek emek ürünüdür; süzüm, taşıma, analiz ve cam ambalaj maliyeti vardır. Şüpheli derecede ucuz kavanozlarda etiket ve belgeyi iki kez kontrol etmek akıllıcadır.',
         'Son yıllarda sosyal medyada yayılan "evde saflık testi" videoları hızlı cevap vaat eder. Laboratuvar ise günler sürer ve ücretlidir; ama sonuç gümrük veya resmi denetimde referans alınabilir. Evde yapılan deneyler hiçbir zaman resmi saflık raporunun yerini tutmaz.',
-        'Dr. Şenol Shop modelinde şeffaflık, raporu paylaşmak ve lotu kapatmak üzerine kuruludur. Siz de başka markalardan alışveriş yaparken aynı soruları sorabilirsiniz: Lot numaramın raporu nerede?',
+        'Şeffaflık, raporu paylaşmak ve lotu izlenebilir kılmakla başlar. Siz de başka markalardan alışveriş yaparken aynı soruları sorabilirsiniz: Lot numaramın raporu nerede?',
       ],
     },
     {
@@ -114,7 +114,7 @@ export const SEO_POST_EXTRA_SECTIONS: Record<string, BlogSection[]> = {
     {
       heading: 'Saitabat ürünleri için not',
       paragraphs: [
-        'Mağazamızdan aldığınız ham ballar pastörize edilmez; kristalleşme beklenen bir süreçtir. Lot analizinde nem değeri paylaşıldığında, evdeki saklama önerilerini buna göre sıkılaştırabilirsiniz.',
+        'Ham ballarda kristalleşme beklenen bir süreçtir. Lot analizinde nem değeri paylaşıldığında, evdeki saklama önerilerini buna göre sıkılaştırabilirsiniz.',
         'Çeşit farklarını hatırlamak için [[ham bal rehberi|/blog/ham-bal-cesitleri-turkiye-rehberi]] yazısına dönün. Güven ve analiz için [[gerçek bal yazısı|/blog/gercek-bal-nasil-anlasilir-laboratuvar]] ile birlikte okuyun.',
       ],
     },
@@ -290,7 +290,7 @@ export const SEO_POST_EXTRA_SECTIONS: Record<string, BlogSection[]> = {
       heading: 'Sosyal medyada paylaşım',
       paragraphs: [
         'Hediye paketini paylaşırken alıcının adres veya telefon bilgisini görünür bırakmayın. Ürün fotoğrafı çekerken etiket ve lot bilgisini kapatmak isteyebilirsiniz; bu kişisel gizlilik açısından makul bir tercihtir.',
-        'Marka etiketinde sağlık cümlesi yazmayın; "köy balı", "laboratuvar onaylı lot" gibi ifadeler yeterlidir. Reklam Kurulu çizgisi gereği hastalık adı geçirilmez.',
+        'Marka etiketinde sağlık cümlesi yazmayın; "köy balı", "analiz raporu mevcut" gibi ifadeler yeterlidir. Reklam Kurulu çizgisi gereği hastalık adı geçirilmez.',
         'Yeni yıl kampanyası görselinde stokta olmayan ürün vaadi vermemek için [[koleksiyon|/koleksiyon]] sayfasını paylaşım öncesi kontrol edin.',
         'Alıcı memnuniyet mesajını izin almadan hikâyede paylaşmayın; ekran görüntüsünde kişisel veri bulunmasın.',
         'Influencer iş birliklerinde ücretli reklam ibaresi ve ürün menşei şeffaflığı yasal zorunluluktur; bal ve kozmetik için sağlık iddiası içeren metin kullanılmamalıdır.',

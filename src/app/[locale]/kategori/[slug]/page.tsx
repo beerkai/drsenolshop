@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description =
     category.meta_description ||
     category.description ||
-    `${category.name}: laboratuvar analizli ham bal ve arı ürünleri.`
+    `${category.name}: ham bal ve arı ürünleri.`
   return withCanonical(`/kategori/${category.slug}`, {
     title: category.meta_title || category.name,
     description,

@@ -14,9 +14,6 @@ export default function HomeHarvestMetrics({ cells }: { cells: HomeHarvestMetric
             </span>
             <span className="font-headline-sm text-headline-sm font-light tracking-tight text-on-surface">
               {cell.value}
-              {cell.label === 'HMF Değeri' ? (
-                <span className="font-label-spec text-label-spec text-on-surface-variant"> mg / kg</span>
-              ) : null}
             </span>
             <span
               className={
