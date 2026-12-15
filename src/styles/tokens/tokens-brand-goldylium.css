@@ -19,6 +19,9 @@ html[data-brand='goldylium'] {
 
 html[data-brand='goldylium'],
 .brand-ui[data-brand-preview='goldylium'] {
+  /* Parfüm 0.webp köşe pikseli (sharp): 6/6 yerel dosya #ffffff — bkz. scripts/measure-goldylium-photo-bg.ts */
+  --gl-photo-bg: #ffffff;
+
   --brand-color-background: #fafbf9;
   --brand-color-surface: #fafbf9;
   --brand-color-surface-elevated: #ffffff;

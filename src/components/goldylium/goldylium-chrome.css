@@ -107,31 +107,29 @@
   }
 }
 
-/* Kart görselleri — düz #FAFBF9 kap, ince altın kenar, gölge yok */
+/* Kart görselleri — fotoğraf zemin rengi (--gl-photo-bg), ince altın kenar */
 .goldylium-chrome .surface-card-sage,
 .goldylium-chrome .surface-card-lavender,
 .goldylium-chrome .surface-card-sand,
 .goldylium-chrome .surface-card-honey,
 .goldylium-chrome article [class*='aspect-'] {
-  background-color: #fafbf9 !important;
+  background-color: var(--gl-photo-bg) !important;
   box-shadow: none !important;
   border: 1px solid #cfb17c;
 }
 
 .goldylium-chrome article [class*='aspect-'] > span {
-  background: #fafbf9 !important;
+  background: var(--gl-photo-bg) !important;
 }
 
 .goldylium-chrome article [class*='aspect-'] img {
-  mix-blend-mode: multiply;
-  background-color: #fafbf9 !important;
+  background-color: var(--gl-photo-bg) !important;
   padding: 0.85rem 0.65rem 1.25rem !important;
-  filter: none;
 }
 
 .goldylium-chrome article .shadow-brand-floating {
   border: 1px solid #30557966;
-  background: #fafbf9;
+  background: var(--gl-photo-bg);
   box-shadow: none;
 }
 
@@ -146,7 +144,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem 1.75rem;
-  border-top: 1px solid #cfb17c !important;
+  border-top: 2px solid #cfb17c !important;
   margin-top: clamp(2rem, 5vw, 4rem);
 }
 
