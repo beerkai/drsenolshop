@@ -45,13 +45,13 @@ export const defaultSiteCopy: SiteCopy = {
             id: 'organic',
             question: 'Ballarınız organik mi?',
             answer:
-              "Ballarımız Saitabat Köyü'nde, kimyasal müdahale olmadan hasat edilir; pastörize edilmez ve endüstriyel filtre görmez. Organik sertifika iddiası yerine her partiyi akredite laboratuvarda HMF, prolin, diastaz, nem ve şeker profili ile belgeleriz.",
+              "Ballarımızı organik sertifikalı ürün olarak satmıyoruz. Saitabat Köyü'nde üretilen ballar için elimizdeki akredite laboratuvar raporlarını analizler sayfasında yayımlıyoruz.",
           },
           {
             id: 'crystal',
             question: 'Bal kristalleşince ne yapmalıyım?',
             answer:
-              'Kristalleşme, gerçek balın doğal bir özelliğidir ve kalite göstergesidir. Kavanozu 35–40°C ılık suya koyarak balı yeniden akışkan hale getirebilirsiniz. Mikrodalga kullanmayın — enzimlere zarar verir.',
+              'Kristalleşme balda sık görülen doğal bir olaydır; ürünün bozulduğu anlamına gelmez. Kavanozu 35–40°C ılık suya koyarak balı yeniden akışkan hale getirebilirsiniz. Mikrodalga ve kaynar su önerilmez.',
           },
           {
             id: 'storage',
@@ -63,7 +63,7 @@ export const defaultSiteCopy: SiteCopy = {
             id: 'lab',
             question: 'Analiz raporuna nasıl ulaşırım?',
             answer:
-              'Yayımladığımız laboratuvar raporları analizler sayfasında PDF olarak yer alır.',
+              'Elimizdeki akredite laboratuvar raporları (çiçek, kestane ve çam balı) analizler sayfasında PDF olarak yer alır.',
           },
         ],
       },

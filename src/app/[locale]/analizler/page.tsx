@@ -10,7 +10,7 @@ export const dynamic = 'force-static'
 
 export const metadata: Metadata = withCanonical('/analizler', {
   title: 'Analizler',
-  description: 'Yayımlanan laboratuvar analiz raporları: HMF, prolin, diastaz ve polen belgeleri.',
+  description: 'Nanolab Akademi (TÜRKAK AB-0876-T) tarafından hazırlanan çiçek, kestane ve çam balı analiz raporları (2021).',
 })
 
 export default async function AnalizlerPage() {

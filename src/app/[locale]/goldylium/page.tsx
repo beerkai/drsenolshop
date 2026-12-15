@@ -40,7 +40,7 @@ export default async function GoldyliumPage() {
 
   const description =
     category?.description ||
-    'Goldylium parfüm koleksiyonu — Saitabat\'tan ilham alan, laboratuvar titizliğiyle hazırlanan kokular.'
+    'Goldylium parfüm koleksiyonu — Saitabat\'tan ilham alan kokular.'
 
   return (
     <>

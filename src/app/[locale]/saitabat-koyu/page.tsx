@@ -9,7 +9,7 @@ export const dynamic = 'force-static'
 export const metadata: Metadata = withCanonical('/saitabat-koyu', {
   title: 'Saitabat Köyü',
   description:
-    "Uludağ eteklerinde 1.100 metre rakımda, endemik bitki örtüsünün balın karakterini yazdığı mikro-iklim.",
+    "Uludağ eteklerinde 1.100 metre rakımda, bitki örtüsünün balın karakterini belirlediği mikro-iklim.",
 })
 
 export default function SaitabatKoyuPage() {
@@ -25,17 +25,16 @@ export default function SaitabatKoyuPage() {
       <H2>Mikro-iklimin önemi</H2>
       <P>
         Saitabat Köyü, Uludağ&apos;ın güney yamaçlarında 1.100 metre rakımdadır. Bu yükseklik,
-        gece-gündüz sıcaklık farkı ve nem dengesi; balın aromasını, mineral içeriğini ve
-        kristalleşme hızını doğrudan etkiler. Kovanlar, endüstriyel tarım kuşağından uzak,
-        orman ve dağ çayırının kesiştiği hatlara yerleştirilir.
+        gece-gündüz sıcaklık farkı ve nem dengesi; balın aromasını ve
+        kristalleşme hızını etkileyebilir. Kovanlar, orman ve dağ çayırının kesiştiği
+        hatlara yerleştirilir.
       </P>
       <P>
-        Hasat notlarımızda konum GPS 40.1683° N, 29.2155° E olarak kaydedilir. Rakım ve flora
-        kaydı, her partinin analiz sertifikasıyla birlikte saklanır.
+        Hasat notlarımızda konum GPS 40.1683° N, 29.2155° E olarak kaydedilir.
       </P>
 
       <Eyebrow>Bitki Örtüsü</Eyebrow>
-      <H2>Endemik bitkilerin dünyası</H2>
+      <H2>Bölgenin bitki örtüsü</H2>
       <P>
         Saitabat&apos;ın bitki örtüsü, balın karakterini yazan asıl kaynaktır. Aynı yamaçta
         kestane ve ıhlamur, biraz yukarıda çam ormanı, açıklıklarda kekik ve yaban çiçeği
@@ -47,7 +46,7 @@ export default function SaitabatKoyuPage() {
           'Kestane — koyu gövde, tannik aroma; Saitabat kestane balının ana kaynağı',
           'Ihlamur — erken yaz çiçeklenmesi, açık renk ve çiçeksi uç',
           'Çam ormanları — karakovan çam balı için salgı kaynağı',
-          'Yabani kekik ve dağ çiçekleri — antimikrobiyal karakter ve çeşitlilik',
+          'Yabani kekik ve dağ çiçekleri — aromatik çeşitlilik',
           'Lavanta ve yaban çiçeği kuşakları — açık renkli, aromatik ballar',
         ]}
       />
@@ -57,11 +56,11 @@ export default function SaitabatKoyuPage() {
       <InfoBox title="Kovan Konumu">
         Konum: Saitabat Köyü, Kestel / Bursa
         <br />
-        Rakım: 1.100 m · Uludağ endemik flora kuşağı
+        Rakım: 1.100 m · Uludağ flora kuşağı
         <br />
         GPS: 40.1683° N, 29.2155° E
         <br />
-        Hasat: 1985&apos;ten bu yana tek hasat, ısıl işlemsiz
+        Arıcılık: 1985&apos;ten bu yana
       </InfoBox>
 
       <P>
@@ -69,7 +68,7 @@ export default function SaitabatKoyuPage() {
         <Link href="/koleksiyon" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
           koleksiyonda
         </Link>
-        ; laboratuvar kaydını{' '}
+        ; yayımlanan laboratuvar raporlarını{' '}
         <Link href="/analizler" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
           analiz raporlarında
         </Link>

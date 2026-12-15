@@ -18,13 +18,13 @@ export default function BasindaBizPage() {
       eyebrow="Marka · Basında Biz"
       title="Medya ve"
       titleAccent="iş birliği."
-      intro="Saitabat arıcılığı, laboratuvar kayıtları ve hasatlarımız hakkında röportaj, görsel ve bilgi talepleri."
+      intro="Saitabat arıcılığı, analiz raporları ve hasatlarımız hakkında röportaj, görsel ve bilgi talepleri."
       breadcrumbs={[{ label: 'Basında Biz' }]}
     >
       <Eyebrow>İletişim</Eyebrow>
       <H2>Basın ve içerik talebi</H2>
       <P>
-        Marka hikâyesi, hasat görselleri, laboratuvar yöntemi veya ürün bilgisi için aşağıdaki
+        Marka hikâyesi, hasat görselleri, analiz raporları veya ürün bilgisi için aşağıdaki
         adrese yazın. Konuya yayının adı, teslim tarihi ve ihtiyaç duyduğunuz malzemeyi eklemeniz
         yanıtı hızlandırır.
       </P>
@@ -32,7 +32,7 @@ export default function BasindaBizPage() {
         items={[
           'Kısa marka özeti ve kurucu notu',
           'Saitabat konum ve flora bilgisi',
-          'Analiz yöntemi (HMF, prolin, diastaz, polen)',
+          'Yayımlanan analiz raporları',
           'Yüksek çözünürlüklü ürün ve hasat görselleri (müsaade üzerine)',
         ]}
       />

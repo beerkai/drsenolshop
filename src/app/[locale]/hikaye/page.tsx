@@ -28,28 +28,26 @@ export default function HikayemizPage() {
       <P>
         Saitabat, Uludağ&apos;ın 1.100 metre rakımlı flora kuşağında, kestane, ıhlamur ve çamın
         aynı yamaçta buluştuğu bir mikro-iklim. 1985&apos;ten bu yana Dr. Şenol burada arıcılığı
-        bir zanaat ve bir bilim olarak ele alıyor: kovanı dinlemek, hasadı belgelemek, balı
-        ısıtmadan kavanoza almak.
+        bir zanaat ve bir bilim olarak ele alıyor: kovanı dinlemek, hasadı not etmek, balı
+        özenle kavanoza almak.
       </P>
       <P>
         Babasından devralınan köy bilgisi, üniversitedeki laboratuvar disipliniyle birleşince
-        ortaya çıkan şey sıradan bir üretim hattı değil. Her parti, kendi hasat kodunu taşır;
-        her kavanoz, o mevsimin polen kaydını içerir.
+        ortaya, kayıt tutan bir arıcılık anlayışı çıkıyor.
       </P>
 
-      <Quote>Her damla balın arkasında bir bilim insanının imzası var.</Quote>
+      <Quote>Saitabat&apos;tan kavanoza: hikâyesi bilinen bal.</Quote>
 
-      <Eyebrow>Bugün — Bilim ve Doğa</Eyebrow>
-      <H2>Bilimin titizliği</H2>
+      <Eyebrow>Bugün — Şeffaflık</Eyebrow>
+      <H2>Raporları paylaşıyoruz</H2>
       <P>
-        Pastörize etmiyoruz. Endüstriyel filtreyle poleni ayırmıyoruz. Bal, kovan sıcaklığına
-        yakın bir çizgide süzülür ve cam kavanoza alınır. Kristalleşme bir kusur değil; canlı
-        enzimin ve polen zenginliğinin doğal sonucudur.
+        Ballarımızı cam kavanoza alıyoruz. Kristalleşme balın doğal bir özelliğidir; ürünün
+        bozulduğu anlamına gelmez.
       </P>
       <P>
-        Her hasat, bağımsız akredite laboratuvarda fenolik madde, prolin, diastaz, HMF, nem
-        ve şeker profili için analiz edilir. Hedefimiz yasal HMF üst sınırının (40 mg/kg) çok
-        altında, tipik olarak 10 mg/kg&apos;ın altında kalmaktır. Yayımlanan belgeler{' '}
+        Elimizdeki akredite laboratuvar raporlarını (Nanolab Akademi, TÜRKAK AB-0876-T; çiçek,
+        kestane ve çam balı; 2021) PDF olarak yayımlıyoruz. Bunlar besin değeri raporlarıdır.
+        Yayımlanan belgeler{' '}
         <Link href="/analizler" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
           analizler
         </Link>
@@ -61,7 +59,7 @@ export default function HikayemizPage() {
       </P>
 
       <InfoBox title="Rakamlarla Dr. Şenol">
-        1985&apos;ten bu yana · 1.100 m rakım · HMF &lt; 10 mg/kg · Isıl işlemsiz ham bal
+        1985&apos;ten bu yana · 1.100 m rakım · Saitabat Köyü, Uludağ · 3 yayımlanmış analiz raporu
       </InfoBox>
 
       <Eyebrow>Koleksiyon</Eyebrow>

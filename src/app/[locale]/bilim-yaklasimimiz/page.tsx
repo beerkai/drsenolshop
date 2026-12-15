@@ -8,7 +8,7 @@ export const dynamic = 'force-static'
 
 export const metadata: Metadata = withCanonical('/bilim-yaklasimimiz', {
   title: 'Bilim Yaklaşımımız',
-  description: 'Her hasat belgelenir, her lot izlenir. HMF, prolin ve diastaz notları.',
+  description: 'Yayımlanan analiz raporları ve bal analizinde sık bakılan değerler hakkında genel bilgi.',
 })
 
 export default function BilimYaklasimimizPage() {
@@ -17,36 +17,36 @@ export default function BilimYaklasimimizPage() {
       eyebrow="Marka · Bilim Yaklaşımımız"
       title="Doğanın titizliği,"
       titleAccent="bilimin gözüyle."
-      intro="Her kavanozun arkasında hasat kaydı, laboratuvar analizi ve lot takibi vardır."
+      intro="Yayımladığımız analiz raporları ve bal analizinde sık bakılan değerler."
       breadcrumbs={[{ label: 'Bilim Yaklaşımımız' }]}
     >
-      <Eyebrow>Metodoloji</Eyebrow>
-      <H2>Akredite laboratuvar testleri</H2>
+      <Eyebrow>Analiz raporlarımız</Eyebrow>
+      <H2>Akredite laboratuvar raporları</H2>
       <P>
-        Hasat kapandıktan sonra her partiden numune alınır ve TÜRKAK akreditasyonuna sahip
-        bağımsız laboratuvarlara gönderilir. Rapor onaylanmadan o lot satışa çıkmaz. Isıl
-        işlem uygulanmaz; süzüm, enzimleri koruyacak sıcaklık bandında tutulur.
+        Yayımladığımız raporlar, TÜRKAK akreditasyonlu (AB-0876-T) Nanolab Akademi Özel Gıda
+        Kontrol Laboratuvarı tarafından 10.06.2021 tarihinde çiçek, kestane ve çam balı
+        numuneleri için hazırlanmıştır. Her rapor yalnızca analiz edilen numune için geçerlidir.
       </P>
 
-      <H2>Test ettiğimiz değerler</H2>
+      <H2>Bal analizinde sık bakılan değerler</H2>
       <P>
-        Analiz paneli, balın botanik kaynağını, tazeliğini ve ısıl geçmişini birlikte okur.
-        Aşağıdaki parametreler her partinin dosyasına işlenir:
+        Aşağıdaki liste genel bilgi amaçlıdır; bu parametrelerin tamamı yayımladığımız
+        raporlarda yer almaz.
       </P>
       <List
         items={[
-          'HMF (hidroksimetilfurfural) — ısıl işlem veya uzun beklemenin izi; hedef < 10 mg/kg, yasal üst sınır 40 mg/kg',
-          'Prolin — balın olgunluğu ve doğal protein izi',
-          'Diastaz (amilaz) aktivitesi — canlı enzim; aşırı ısıda düşer',
-          'Fenolik madde — flora ve oksidatif profil',
-          'Nem — fermentasyon riskini kontrol eder',
-          'Şeker profili ve C4 — ilave şeker / şurup karışımının tespiti',
-          'Polen analizi — botanik kaynak (kestane, ıhlamur, çiçek vb.)',
+          'HMF (hidroksimetilfurfural) — ısıl işlem veya uzun beklemenin göstergesi; mevzuatta üst sınır tanımlıdır',
+          'Prolin — balın olgunluğuna dair bir gösterge',
+          'Diastaz (amilaz) aktivitesi — bir enzim göstergesi; ısı ve bekleme ile düşebilir',
+          'Nem — saklama ve fermentasyon riskiyle ilişkilidir',
+          'Şeker profili ve C4 — ilave şeker / şurup karışımının tespitinde kullanılır',
+          'Polen analizi — botanik kaynağın belirlenmesinde kullanılır',
         ]}
       />
 
-      <InfoBox title="Test parametreleri">
-        Fenolik madde · Prolin · Diastaz · HMF · Nem · Şeker profili · Polen analizi
+      <InfoBox title="Yayımlanan raporlardaki parametreler">
+        Şeker · Enerji · Karbonhidrat · Yağ · Doymuş yağ asitleri · Diyet lifi · Tuz · Protein ·
+        Rutubet · Kül
       </InfoBox>
 
       <Eyebrow>Şeffaflık</Eyebrow>
@@ -59,7 +59,7 @@ export default function BilimYaklasimimizPage() {
         {' '}sayfasında PDF olarak yer alır.
       </P>
 
-      <Quote>Şüpheye yer bırakmayan bilim.</Quote>
+      <Quote>Raporu okuyun, kararı kendiniz verin.</Quote>
     </StaticPageLayout>
   )
 }
