@@ -48,7 +48,7 @@ export default function StaticPageLayout({
 
   if (isGoldyliumStorefront()) {
     return (
-      <GoldyliumChrome showSubnav={false}>
+      <GoldyliumChrome>
         <article className="brand-ui goldylium-static" data-brand-preview="goldylium">
           <p style={{ fontSize: 'var(--brand-text-xs)', letterSpacing: '0.16em', color: '#80612f' }}>
             {eyebrow}

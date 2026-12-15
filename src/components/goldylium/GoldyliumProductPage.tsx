@@ -9,7 +9,7 @@ export default function GoldyliumProductPage({ product }: { product: ProductWith
   const paragraphs = productDescriptionParagraphs(description).slice(0, 4)
 
   return (
-    <GoldyliumChrome showSubnav={false}>
+    <GoldyliumChrome>
       <GoldyliumProductDetail product={product} />
       {paragraphs.length > 0 ? (
         <div className="goldylium-static" style={{ paddingTop: 0 }}>

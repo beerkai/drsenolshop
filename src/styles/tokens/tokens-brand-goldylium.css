@@ -4,6 +4,19 @@
    Display: Cormorant Garamond — UI: DM Sans (see PR for rationale)
    ═══════════════════════════════════════════════════════════════ */
 
+/* Editorial çerez bandı ve paylaşılan --color-* token'ları (EditorialCookieConsent) */
+html[data-brand='goldylium'] {
+  --color-primary: #0c2039;
+  --color-primary-hover: #142d4d;
+  --color-on-primary: #fafbf9;
+  --color-surface-container-lowest: #fafbf9;
+  --color-hairline-light: #dde4eb;
+  --color-on-surface: #0c2039;
+  --color-outline-variant: #305579;
+  --color-honey-amber-text: #cfb17c;
+  --color-honey-amber: #cfb17c;
+}
+
 html[data-brand='goldylium'],
 .brand-ui[data-brand-preview='goldylium'] {
   --brand-color-background: #fafbf9;

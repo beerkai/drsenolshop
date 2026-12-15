@@ -29,7 +29,7 @@ export default async function GoldyliumCollectionPage() {
   ])
 
   return (
-    <GoldyliumChrome showSubnav={false}>
+    <GoldyliumChrome>
       <Container className="goldylium-collection">
         <SectionHeading
           eyebrow="PARFÜM SEÇKİSİ"

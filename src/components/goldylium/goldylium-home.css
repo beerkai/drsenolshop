@@ -44,29 +44,38 @@
   min-height: clamp(18rem, 37vw, 28rem);
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(125deg, rgba(6, 18, 42, 0.79), transparent 38%, rgba(217, 234, 246, 0.47) 52%, transparent 66%),
-    radial-gradient(ellipse at 45% 70%, #b0ccdc, #305579 50%, #061633 90%);
+  background: linear-gradient(165deg, #f4f7fa 0%, #eaf0f5 45%, #e2ebf2 100%);
+}
+
+.goldylium-hero__visual::before {
+  content: '';
+  position: absolute;
+  inset: 12% 18% 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(207, 177, 124, 0.18), transparent 70%);
+  pointer-events: none;
 }
 
 .goldylium-hero__visual img {
   object-fit: contain;
-  object-position: center 55%;
-  padding: 8% 6% 14%;
-  filter: drop-shadow(25px 14px 13px rgba(5, 18, 40, 0.53));
+  object-position: center 58%;
+  padding: 6% 10% 12%;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 28px 36px rgba(12, 32, 57, 0.14));
 }
 
 .goldylium-hero__caption {
   position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  color: #fff;
+  right: 1.25rem;
+  bottom: 1.15rem;
+  color: #305579;
   font-size: var(--brand-text-sm);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.04em;
 }
 
 .goldylium-collection {
-  padding: clamp(2rem, 4vw, 3rem) clamp(1rem, 6vw, 2.5rem);
+  padding: clamp(2.75rem, 6vw, 4.5rem) clamp(1.25rem, 6vw, 3rem);
+  border-top: 1px solid #cfb17c44;
 }
 
 .goldylium-collection__eyebrow {
@@ -108,7 +117,7 @@
 .goldylium-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem 0.65rem;
+  gap: 1.25rem 1rem;
 }
 
 @media (min-width: 40rem) {

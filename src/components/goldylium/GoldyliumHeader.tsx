@@ -2,9 +2,8 @@
 
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
-import GoldyliumSubnav from './GoldyliumSubnav'
 
-export default function GoldyliumHeader({ showSubnav }: { showSubnav: boolean }) {
+export default function GoldyliumHeader() {
   const { itemCount, openCart } = useCart()
 
   return (
@@ -26,7 +25,6 @@ export default function GoldyliumHeader({ showSubnav }: { showSubnav: boolean })
           Sepet ({itemCount})
         </button>
       </nav>
-      {showSubnav ? <GoldyliumSubnav /> : null}
     </header>
   )
 }

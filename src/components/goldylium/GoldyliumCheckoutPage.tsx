@@ -5,7 +5,7 @@ import SectionHeading from '@/components/brand-ui/SectionHeading'
 
 export default function GoldyliumCheckoutPage() {
   return (
-    <GoldyliumChrome showSubnav={false}>
+    <GoldyliumChrome>
       <Container className="py-8">
         <SectionHeading eyebrow="ÖDEME" title="Siparişinizi tamamlayın" />
         <div className="brand-ui mt-8">
