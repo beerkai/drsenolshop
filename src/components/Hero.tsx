@@ -133,14 +133,19 @@ export default function Hero({
       ) : null}
 
       {/* Mobil: alt içerik bloğu */}
+      <h1 className="sr-only">{title}</h1>
+
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-start gap-5 p-margin pb-8 lg:hidden">
         <div className="ed-stack ed-min-w-0 max-w-[320px]">
           <p className="font-editorial-caption text-editorial-caption uppercase tracking-[0.2em] text-secondary-fixed">
             {mobileKicker}
           </p>
-            <h1 className="font-headline-lg-mobile text-headline-lg-mobile font-light text-surface">
-              {title}
-            </h1>
+          <p
+            aria-hidden
+            className="font-headline-lg-mobile text-headline-lg-mobile font-light text-surface"
+          >
+            {title}
+          </p>
         </div>
         <p className="max-w-[300px] font-body-sm text-body-sm leading-relaxed text-surface-container-highest">
           {mobileSubtitle}
@@ -169,9 +174,12 @@ export default function Hero({
               </span>
             </div>
 
-            <h1 className="max-w-2xl font-display-hero text-display-hero font-light text-surface-container-lowest">
+            <p
+              aria-hidden
+              className="max-w-2xl font-display-hero text-display-hero font-light text-surface-container-lowest"
+            >
               {title}
-            </h1>
+            </p>
 
             <p className="max-w-xl font-body-lg text-body-lg font-light text-surface-dim">
               {subtitle}

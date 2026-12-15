@@ -9,6 +9,7 @@ import ProductGrid from '@/components/category/ProductGrid'
 import type { SortOption } from '@/components/category/SortDropdown'
 import type { ProductWithRelations, Category } from '@/types'
 import { parseGridSort, type GridSortOption } from '@/lib/catalog-sort'
+import { formatStockFilterVisibilityLine } from '@/lib/catalog-count-copy'
 import {
   GOLDYLIUM_CATALOG_ROOT_SLUG,
   GOLDYLIUM_LANDING_PATH,
@@ -34,6 +35,8 @@ interface CategoryPageClientProps {
    * perfume: yalnızca parfüm / kozmetik alt kategorileri
    */
   catalogScope?: 'honey' | 'perfume'
+  /** Yalnızca ana /koleksiyon — kategori sayfalarında katalog geneli toplam yanıltır */
+  showStockFilterCountLine?: boolean
 }
 
 export default function CategoryPageClient({
@@ -47,6 +50,7 @@ export default function CategoryPageClient({
   excludeGoldyliumFromCatalog = false,
   categoryTreeRootSlug = null,
   catalogScope,
+  showStockFilterCountLine = false,
 }: CategoryPageClientProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -132,7 +136,7 @@ export default function CategoryPageClient({
           genişlikte kayar, kontroller altında sağa hizalanır.
         */}
         <div className="ed-section-inner flex flex-col gap-space-sm py-space-sm">
-          <div className="min-w-0">
+          <div className="min-w-0 flex flex-col gap-space-xs">
             <CategoryFilters
               categories={filterCategories}
               activeCategorySlug={activeCategorySlug}
@@ -143,6 +147,13 @@ export default function CategoryPageClient({
               allHref={allHref}
               allSelected={allSelected}
             />
+            {showStockFilterCountLine &&
+            filters.inStockOnly &&
+            resultCount < totalAllProducts ? (
+              <p className="font-editorial-caption text-editorial-caption text-on-surface-variant">
+                {formatStockFilterVisibilityLine(totalAllProducts, resultCount)}
+              </p>
+            ) : null}
           </div>
 
           {/* Kontroller: stok filtresi + sıralama (kategoriler navigasyondur, şeritte kalır) */}

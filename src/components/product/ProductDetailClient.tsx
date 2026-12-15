@@ -24,6 +24,7 @@ import {
   findDefaultVariant,
   getProductImage,
   getProductImagesForVariant,
+  getVariantDisplayLabel,
   getVariantLabel,
   getVariantPrice,
   getVariantStock,
@@ -555,7 +556,7 @@ export default function ProductDetailClient({
                       {labels.variantHeading}
                     </span>
                     <span className="font-label-spec text-[11px] text-on-surface-variant">
-                      {labels.variantNote}
+                      {selectedVariant ? labels.variantSelected : labels.variantNote}
                     </span>
                   </div>
 
@@ -580,7 +581,7 @@ export default function ProductDetailClient({
                           } ${vStock <= 0 ? 'cursor-not-allowed opacity-40' : ''}`}
                         >
                           <span className="font-headline-sm text-headline-sm">
-                            {getVariantLabel(v)}
+                            {getVariantDisplayLabel(v)}
                           </span>
                           <span
                             className={`font-label-spec text-[10px] ${
