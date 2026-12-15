@@ -11,6 +11,7 @@ interface CatalogFilterSortBarProps {
   sortBy: SortOption
   onSortChange: (sort: SortOption) => void
   filterPanel: ReactNode
+  className?: string
 }
 
 export default function CatalogFilterSortBar({
@@ -19,33 +20,39 @@ export default function CatalogFilterSortBar({
   sortBy,
   onSortChange,
   filterPanel,
+  className = '',
 }: CatalogFilterSortBarProps) {
   const [filterOpen, setFilterOpen] = useState(false)
 
   return (
-    <div className="catalog-toolbar w-full min-w-0">
+    <>
       <style>{`
         .catalog-toolbar {
           display: flex;
-          flex-direction: column;
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: stretch;
+          justify-content: flex-end;
           gap: 0.5rem;
         }
         .catalog-toolbar__sort {
-          width: 100%;
-          border: 1px solid var(--color-hairline-light);
+          flex: 1 1 11rem;
+          min-width: 10rem;
+          max-width: 100%;
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-low);
           padding: 0.5rem 0.75rem;
         }
         .catalog-toolbar__actions {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
+          display: flex;
+          flex: 0 0 auto;
           gap: 0.5rem;
-          width: 100%;
         }
         .catalog-toolbar__btn {
           display: inline-flex;
           min-height: 2.5rem;
-          width: 100%;
+          width: auto;
+          min-width: 5.5rem;
           align-items: center;
           justify-content: center;
           gap: 0.375rem;
@@ -58,7 +65,7 @@ export default function CatalogFilterSortBar({
           transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .catalog-toolbar__btn--filter {
-          border: 1px solid var(--color-hairline-light);
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-low);
           color: var(--color-on-surface-variant);
         }
@@ -72,53 +79,57 @@ export default function CatalogFilterSortBar({
           color: var(--color-on-primary);
         }
         .catalog-toolbar__btn--stock {
-          border: 1px solid var(--color-hairline-light);
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-low);
           color: var(--color-on-surface-variant);
         }
         .catalog-toolbar__btn--stock.is-on {
-          background: var(--color-charcoal-pure);
-          border-color: var(--color-charcoal-pure);
-          color: var(--color-surface-container-lowest);
+          background: var(--color-primary);
+          border-color: var(--color-primary);
+          color: var(--color-on-primary);
         }
         .catalog-toolbar__btn--stock:not(.is-on):hover {
           color: var(--color-on-surface);
         }
         .catalog-toolbar__panel {
-          border: 1px solid var(--color-hairline-light);
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-lowest);
           padding: var(--spacing-space-md);
         }
-        @media (min-width: 40rem) {
+        .catalog-toolbar__panel {
+          flex: 1 1 100%;
+        }
+        @media (min-width: 90rem) {
           .catalog-toolbar {
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: stretch;
-            justify-content: flex-end;
+            flex-wrap: nowrap;
           }
           .catalog-toolbar__sort {
-            width: auto;
-            flex: 1 1 14rem;
-            max-width: 22rem;
-            order: 3;
+            flex: 0 0 auto;
+            min-width: 16.75rem;
+            max-width: none;
+          }
+        }
+        @media (max-width: 39.99rem) {
+          .catalog-toolbar {
+            flex-direction: column;
+            align-items: stretch;
           }
           .catalog-toolbar__actions {
-            display: flex;
-            width: auto;
-            flex: 0 0 auto;
-            order: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+          }
+          .catalog-toolbar__sort {
+            width: 100%;
+            max-width: none;
           }
           .catalog-toolbar__btn {
-            width: auto;
-            min-width: 5.5rem;
-          }
-          .catalog-toolbar__panel {
-            order: 4;
-            flex: 1 1 100%;
+            width: 100%;
           }
         }
       `}</style>
 
+      <div className={`catalog-toolbar w-full min-w-0 ${className}`}>
       <div className="catalog-toolbar__actions">
         <button
           type="button"
@@ -159,6 +170,7 @@ export default function CatalogFilterSortBar({
       </div>
 
       {filterOpen ? <div className="catalog-toolbar__panel">{filterPanel}</div> : null}
-    </div>
+      </div>
+    </>
   )
 }

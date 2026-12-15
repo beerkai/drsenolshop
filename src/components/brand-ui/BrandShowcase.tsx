@@ -45,8 +45,7 @@ export default function BrandShowcase({ brand, title }: BrandShowcaseProps) {
   const product = isHoney
     ? {
         name: 'Kestane Balı',
-        tasteNote: 'Acımtırak',
-        sizeLabel: '355 g',
+        metaLine: 'Bal · 355 g',
         price: '1.700 TL',
         compareAtPrice: '2.000 TL',
         discountLabel: '-%15',
@@ -56,8 +55,7 @@ export default function BrandShowcase({ brand, title }: BrandShowcaseProps) {
       }
     : {
         name: 'Layali Zahra',
-        tasteNote: 'Çiçeksi · Amber',
-        sizeLabel: '50 ml',
+        metaLine: 'Parfüm · 50 ml',
         price: '4.250 TL',
         compareAtPrice: undefined,
         discountLabel: undefined,
