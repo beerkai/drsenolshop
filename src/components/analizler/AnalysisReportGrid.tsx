@@ -35,6 +35,7 @@ export default function AnalysisReportGrid({ slots }: { slots: AnalysisSlot[] })
           min-height: 168px;
           padding: 20px;
           border: 1px solid var(--color-hairline-light);
+          border-radius: var(--brand-radius-lg, 0.75rem);
           background: var(--color-surface-container-low);
           color: inherit;
           text-decoration: none;
@@ -48,15 +49,15 @@ export default function AnalysisReportGrid({ slots }: { slots: AnalysisSlot[] })
         }
         .analiz-slot-kicker {
           margin: 0;
-          font-family: var(--font-label-spec), ui-monospace, monospace;
+          font-family: var(--font-nav-caps), 'DM Sans', sans-serif;
           font-size: 11px;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: var(--color-honey-amber);
+          color: var(--color-honey-amber-text);
         }
         .analiz-slot-title {
           margin: 8px 0 0;
-          font-family: var(--font-headline-sm), 'DM Sans', sans-serif;
+          font-family: var(--font-headline-md), 'Source Serif 4', Georgia, serif;
           font-size: 22px;
           font-weight: 500;
           line-height: 1.2;

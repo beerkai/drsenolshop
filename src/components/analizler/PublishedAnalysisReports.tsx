@@ -97,11 +97,11 @@ const styles = `
   .analiz-pub-head { margin-bottom: 12px; }
   .analiz-pub-eyebrow {
     display: block;
-    font-family: var(--font-label-spec), ui-monospace, monospace;
+    font-family: var(--font-nav-caps), 'DM Sans', sans-serif;
     font-size: 11px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--color-honey-amber);
+    color: var(--color-honey-amber-text);
   }
   .analiz-pub-intro {
     margin: 6px 0 0;
@@ -128,6 +128,7 @@ const styles = `
     gap: 16px;
     padding: 16px;
     border: 1px solid var(--color-hairline-light);
+    border-radius: var(--brand-radius-lg, 0.75rem);
     background: var(--color-surface-container-lowest, var(--color-surface));
   }
   .analiz-pub:not(.analiz-pub--compact) .analiz-pub-card { grid-template-columns: 110px 1fr; padding: 20px; }
@@ -148,14 +149,14 @@ const styles = `
   .analiz-pub-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .analiz-pub-kicker {
     margin: 0;
-    font-family: var(--font-label-spec), ui-monospace, monospace;
+    font-family: var(--font-nav-caps), 'DM Sans', sans-serif;
     font-size: 11px;
     letter-spacing: 0.08em;
     color: var(--color-on-surface-variant);
   }
   .analiz-pub-title {
     margin: 0;
-    font-family: var(--font-headline-sm), 'DM Sans', sans-serif;
+    font-family: var(--font-headline-md), 'Source Serif 4', Georgia, serif;
     font-size: 20px;
     font-weight: 500;
     line-height: 1.2;
@@ -195,15 +196,18 @@ const styles = `
   }
   .analiz-pub-btn {
     display: inline-block;
-    padding: 8px 14px;
-    border: 1px solid var(--color-on-surface);
+    padding: 8px 16px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-primary);
+    background: var(--color-primary);
+    font-family: var(--font-nav-caps), 'DM Sans', sans-serif;
     font-size: 11px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-on-surface);
+    color: var(--color-on-primary);
     text-decoration: none;
   }
-  .analiz-pub-btn:hover { background: var(--color-on-surface); color: var(--color-surface-container-lowest); }
+  .analiz-pub-btn:hover { opacity: 0.92; }
   .analiz-pub-link {
     font-size: 12px;
     color: var(--color-on-surface-variant);

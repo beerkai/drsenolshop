@@ -133,9 +133,10 @@ const errorBoxStyle: React.CSSProperties = {
 const submitBtnStyle: React.CSSProperties = {
   width: '100%',
   padding: '15px',
-  backgroundColor: 'var(--color-charcoal-pure)',
-  border: '1px solid var(--color-honey-amber)',
-  color: 'var(--color-surface)',
+  backgroundColor: 'var(--color-primary)',
+  border: '1px solid var(--color-primary)',
+  color: 'var(--color-on-primary)',
+  borderRadius: '9999px',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '12px',
   letterSpacing: '0.28em',

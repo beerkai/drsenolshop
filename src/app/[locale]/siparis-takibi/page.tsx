@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import BrandUiPageRoot from '@/components/BrandUiPageRoot'
 import { getOrderByNumber } from '@/lib/orders'
 import { formatPrice } from '@/types'
 
@@ -60,6 +61,7 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
   return (
     <>
       <Header />
+      <BrandUiPageRoot>
       <main style={{ background: 'var(--color-surface)', minHeight: '70vh' }}>
         {/* Breadcrumb */}
         <nav
@@ -71,7 +73,7 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
               Anasayfa
             </Link>
             <span style={{ color: 'var(--color-hairline-light)', fontSize: '10px' }}>·</span>
-            <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.18em', color: 'var(--color-honey-amber)', textTransform: 'uppercase' }}>
+            <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.18em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase' }}>
               Sipariş Takibi
             </span>
           </div>
@@ -80,10 +82,10 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
         {/* Hero */}
         <section style={{ paddingTop: 'clamp(48px, 8vw, 80px)', paddingBottom: 'clamp(24px, 5vw, 48px)' }}>
           <div className="px-margin" style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center' }}>
-            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: 'clamp(10px, 2vw, 11px)', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 20px' }}>
+            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: 'clamp(10px, 2vw, 11px)', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 20px' }}>
               Yardım · Sipariş Takibi
             </p>
-            <div style={{ width: '60px', height: '1px', backgroundColor: 'var(--color-charcoal-pure)', margin: '0 auto 32px' }} />
+            <div style={{ width: '60px', height: '1px', backgroundColor: 'var(--color-primary)', margin: '0 auto 32px' }} />
             <h1 className="font-headline-lg" style={{ color: 'var(--color-on-surface)', fontSize: 'clamp(34px, 6vw, 56px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.015em', margin: 0 }}>
               Siparişiniz{' '}
               <span style={{ fontStyle: 'italic', fontWeight: 300, color: 'var(--color-on-surface-variant)' }}>şimdi nerede?</span>
@@ -118,7 +120,7 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
                   style={{ ...inputStyle, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: 'var(--font-label-spec)' }}
                 />
                 <p style={hintStyle}>
-                  Sipariş onay sayfasındaki <strong style={{ color: 'var(--color-honey-amber)' }}>DS-YYYY-NNNN</strong> formatlı numara.
+                  Sipariş onay sayfasındaki <strong style={{ color: 'var(--color-honey-amber-text)' }}>DS-YYYY-NNNN</strong> formatlı numara.
                 </p>
               </div>
 
@@ -157,8 +159,9 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
                 style={{
                   width: '100%',
                   padding: 'clamp(14px, 3vw, 16px)',
-                  backgroundColor: 'var(--color-charcoal-pure)',
-                  color: 'var(--color-surface)',
+                  backgroundColor: 'var(--color-primary)',
+                  color: 'var(--color-on-primary)',
+                  borderRadius: '9999px',
                   fontFamily: 'var(--font-label-spec)',
                   fontSize: '11px',
                   letterSpacing: '0.28em',
@@ -183,6 +186,7 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
           </section>
         )}
       </main>
+      </BrandUiPageRoot>
       <Footer />
     </>
   )
@@ -246,7 +250,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
       {/* Status timeline */}
       {!isCancelled ? (
         <div style={{ background: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: '24px' }}>
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 24px' }}>
+          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 24px' }}>
             Durum
           </p>
 
@@ -271,7 +275,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
                         width: '24px',
                         height: '24px',
                         borderRadius: '50%',
-                        background: done ? 'var(--color-honey-amber)' : 'transparent',
+                        background: done ? 'var(--color-secondary)' : 'transparent',
                         border: done ? 'none' : '1px solid var(--color-hairline-light)',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -291,7 +295,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
                         style={{
                           flex: 1,
                           height: '1px',
-                          background: i < curIdx ? 'var(--color-honey-amber)' : 'var(--color-hairline-light)',
+                          background: i < curIdx ? 'var(--color-secondary)' : 'var(--color-hairline-light)',
                         }}
                       />
                     )}
@@ -311,7 +315,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
 
           {order.tracking_number && (order.status === 'shipped' || order.status === 'delivered') && (
             <div style={{ marginTop: '28px', padding: '14px 16px', background: 'var(--color-hairline-light)', border: '1px solid var(--color-hairline-light)' }}>
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.22em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 4px' }}>
+              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.22em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 4px' }}>
                 Kargo Takip No
               </p>
               <p className="font-label-spec" style={{ color: 'var(--color-on-surface)', fontSize: '14px', margin: 0, letterSpacing: '0.05em', wordBreak: 'break-all' }}>
@@ -333,7 +337,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
 
       {/* Ürünler */}
       <div style={{ background: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: '24px' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 20px' }}>
+        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 20px' }}>
           Ürünler
         </p>
         {items.map((it) => (
@@ -372,7 +376,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
           <SumRow label="Kargo" value={Number(order.shipping_cost ?? 0) > 0 ? formatPrice(Number(order.shipping_cost)) : 'Ücretsiz'} highlight={Number(order.shipping_cost ?? 0) === 0} />
           <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '8px', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span className="font-label-spec" style={{ fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-            <span className="ed-price font-headline-lg" style={{ fontSize: '24px', fontWeight: 500 }}>
+            <span className="ed-price static-price font-headline-md" style={{ fontSize: '24px', fontWeight: 500 }}>
               {formatPrice(Number(order.total_amount))}
             </span>
           </div>
@@ -382,7 +386,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
       {/* Teslimat adresi */}
       {ship && (
         <div style={{ background: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: 'clamp(20px, 4vw, 32px)', marginBottom: '24px' }}>
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 16px' }}>
+          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 16px' }}>
             Teslimat Adresi
           </p>
           <p style={{ color: 'var(--color-on-surface)', fontSize: '14px', lineHeight: 1.7, margin: 0 }}>

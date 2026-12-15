@@ -104,7 +104,7 @@ export default function ProfileForm({ initial }: { initial: ProfileInitial }) {
 
       {savedAt && !error && (
         <div role="status" style={okBoxStyle}>
-          <span aria-hidden style={{ color: 'var(--color-honey-amber)' }}>✓</span>
+          <span aria-hidden style={{ color: 'var(--color-honey-amber-text)' }}>✓</span>
           <span>Profil bilgileri kaydedildi. Bir sonraki siparişte otomatik dolacak.</span>
         </div>
       )}
@@ -172,9 +172,9 @@ const errBoxStyle: React.CSSProperties = {
 
 const okBoxStyle: React.CSSProperties = {
   padding: '10px 12px',
-  border: '1px solid var(--color-honey-amber)',
-  backgroundColor: 'var(--color-hairline-light)',
-  color: '#E5DDC8',
+  border: '1px solid var(--color-outline)',
+  backgroundColor: 'var(--color-surface-container-low)',
+  color: 'var(--color-on-surface-variant)',
   fontSize: '13px',
   marginBottom: '14px',
   display: 'flex',
@@ -184,9 +184,10 @@ const okBoxStyle: React.CSSProperties = {
 
 const submitStyle: React.CSSProperties = {
   padding: '14px 24px',
-  backgroundColor: 'var(--color-charcoal-pure)',
-  border: '1px solid var(--color-honey-amber)',
-  color: 'var(--color-surface)',
+  backgroundColor: 'var(--color-primary)',
+  border: '1px solid var(--color-primary)',
+  color: 'var(--color-on-primary)',
+  borderRadius: '9999px',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '11px',
   letterSpacing: '0.22em',

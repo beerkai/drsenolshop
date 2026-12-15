@@ -36,53 +36,11 @@ export default function BlogPage() {
       intro="Ham bal, laboratuvar, mutfak ve hediye fikirleri — arama niyetine uygun rehberler ve hasat günlüğü yazıları."
       breadcrumbs={[{ label: 'Blog' }]}
     >
-      <p
-        style={{
-          fontFamily: 'var(--font-body-md)',
-          fontSize: '13px',
-          color: 'var(--color-on-surface-variant)',
-          marginBottom: '16px',
-        }}
-      >
-        <a href="/feed.xml" style={{ color: 'var(--color-honey-amber-text)' }}>
+      <p className="mb-space-md font-body-md text-body-md text-on-surface-variant">
+        <a href="/feed.xml" className="static-info-link">
           RSS beslemesi
         </a>
       </p>
-      <style>{`
-        .blog-list {
-          display: flex;
-          flex-direction: column;
-          margin-top: 8px;
-        }
-        .blog-card {
-          display: grid;
-          grid-template-columns: 120px 1fr;
-          gap: 20px;
-          padding: 22px 0;
-          border-bottom: 1px solid var(--color-hairline-light);
-          text-decoration: none;
-          color: inherit;
-          transition: opacity 0.2s ease;
-        }
-        .blog-card:first-child {
-          border-top: 1px solid var(--color-hairline-light);
-        }
-        .blog-card:hover { opacity: 0.82; }
-        .blog-card:focus-visible {
-          outline: 2px solid var(--color-honey-amber);
-          outline-offset: 4px;
-        }
-        .blog-card--no-thumb {
-          grid-template-columns: 1fr;
-        }
-        @media (max-width: 640px) {
-          .blog-card {
-            grid-template-columns: 1fr;
-            padding: 16px 0;
-          }
-          .blog-card-thumb { max-height: 180px; object-fit: cover; width: 100%; }
-        }
-      `}</style>
 
       <div className="blog-list">
         {published.map((post) => (
@@ -99,7 +57,7 @@ export default function BlogPage() {
                 width={240}
                 height={160}
                 sizes="120px"
-                style={{ width: '100%', height: 'auto', objectFit: 'cover' }}
+                style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: 'var(--brand-radius-lg)' }}
               />
             ) : null}
             <div>
@@ -111,31 +69,6 @@ export default function BlogPage() {
           </Link>
         ))}
       </div>
-      <style>{`
-        .blog-card-title {
-          font-family: var(--font-headline-sm);
-          font-size: clamp(22px, 4vw, 28px);
-          font-weight: 500;
-          margin: 0 0 8px;
-          color: var(--color-on-surface);
-        }
-        .blog-card-excerpt {
-          font-family: var(--font-body-md);
-          font-size: 14px;
-          line-height: 1.6;
-          margin: 0;
-          color: var(--color-on-surface-variant);
-        }
-        .blog-card-cta {
-          display: inline-block;
-          margin-top: 12px;
-          font-family: var(--font-label-spec);
-          font-size: 11px;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          color: var(--color-on-surface);
-        }
-      `}</style>
     </StaticPageLayout>
   )
 }
@@ -146,34 +79,9 @@ function BlogCardMeta({
   post: { category: string; publishedAt: string }
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '8px 16px',
-        alignItems: 'baseline',
-        marginBottom: '8px',
-      }}
-    >
-      <span
-        style={{
-          fontFamily: 'var(--font-label-spec)',
-          fontSize: '10px',
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          color: 'var(--color-honey-amber-text)',
-        }}
-      >
-        {post.category}
-      </span>
-      <time
-        dateTime={post.publishedAt}
-        style={{
-          fontFamily: 'var(--font-label-spec)',
-          fontSize: '11px',
-          color: 'var(--color-on-surface-variant)',
-        }}
-      >
+    <div className="blog-card-meta">
+      <span className="blog-card-meta-category">{post.category}</span>
+      <time className="blog-card-meta-date" dateTime={post.publishedAt}>
         {formatMirasJournalDate(post.publishedAt)}
       </time>
     </div>

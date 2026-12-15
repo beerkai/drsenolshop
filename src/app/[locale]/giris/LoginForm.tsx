@@ -230,9 +230,9 @@ const altBtnStyle: React.CSSProperties = {
 
 const infoBoxStyle: React.CSSProperties = {
   padding: '12px 14px',
-  border: '1px solid var(--color-honey-amber)',
-  backgroundColor: 'var(--color-hairline-light)',
-  color: '#E5DDC8',
+  border: '1px solid var(--color-outline)',
+  backgroundColor: 'var(--color-surface-container-low)',
+  color: 'var(--color-on-surface-variant)',
   fontSize: '13px',
   lineHeight: 1.6,
   marginBottom: '18px',
@@ -244,9 +244,10 @@ const infoBoxStyle: React.CSSProperties = {
 const submitBtnStyle: React.CSSProperties = {
   width: '100%',
   padding: '15px',
-  backgroundColor: 'var(--color-charcoal-pure)',
-  border: '1px solid var(--color-honey-amber)',
-  color: 'var(--color-surface)',
+  backgroundColor: 'var(--color-primary)',
+  border: '1px solid var(--color-primary)',
+  color: 'var(--color-on-primary)',
+  borderRadius: '9999px',
   fontFamily: 'var(--font-label-spec)',
   fontSize: '12px',
   letterSpacing: '0.28em',
