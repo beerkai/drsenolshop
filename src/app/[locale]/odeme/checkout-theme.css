@@ -1,5 +1,11 @@
 /* Ödeme — onerilen-arayuz (SSR; globals token tanımlarına dokunmaz) */
 
+/* globals overflow-x:hidden sticky'yi kırıyor; ödeme rotasında clip kullan */
+html:has(.checkout-route),
+body:has(.checkout-route) {
+  overflow-x: clip;
+}
+
 .brand-ui.checkout-page {
   --ck-forest: #1c392d;
   --ck-honey: #ab7340;
