@@ -9,7 +9,7 @@ import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
 import { withCanonical } from '@/lib/seo'
 import { collectionHeroEyebrow } from '@/lib/saitabat-provenance'
 
-export const revalidate = 3600
+export const revalidate = 60
 export const dynamic = 'force-static'
 
 export const metadata = withCanonical('/koleksiyon', {

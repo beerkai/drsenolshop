@@ -34,19 +34,13 @@ export default function CategoryHero({
   return (
     <section className="w-full bg-surface">
       {banner ? (
-        <div className="relative w-full overflow-hidden bg-charcoal-pure">
-          <div className="relative aspect-[16/5] max-h-[min(50vh,420px)] w-full md:max-h-none">
+        <div className="w-full bg-surface">
+          <div className="category-hero-thin relative w-full overflow-hidden bg-[#183b30]">
             <ResponsiveBanner
               desktop={banner}
-              priority
-              objectPosition="right center"
-              className="absolute inset-0 block h-full w-full"
+              objectPosition="center"
+              className="block h-[132px] w-full lg:h-[168px]"
             />
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-surface/95 via-surface/55 to-transparent md:from-charcoal-pure/88 md:via-charcoal-pure/45"
-              aria-hidden
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal-pure/50 via-transparent to-transparent md:hidden" aria-hidden />
           </div>
           <CategoryHeroCopy
             title={title}
@@ -57,7 +51,7 @@ export default function CategoryHero({
             totalProducts={totalProducts}
             eyebrow={eyebrow}
             statusNote={statusNote}
-            onBanner
+            onBanner={false}
           />
         </div>
       ) : (
@@ -100,7 +94,7 @@ function CategoryHeroCopy({
 }) {
   const wrapClass = onBanner
     ? 'relative z-10 -mt-[clamp(7rem,28vw,11rem)] pb-space-lg pt-0 md:absolute md:inset-0 md:mt-0 md:flex md:items-end md:pb-space-xl md:pt-space-lg'
-    : 'pb-space-lg pt-space-lg'
+    : 'category-hero-copy'
 
   const textOnDark = onBanner
 

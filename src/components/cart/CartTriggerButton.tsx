@@ -34,27 +34,20 @@ export default function CartTriggerButton({
       onClick={openCart}
       aria-expanded={isOpen}
       aria-haspopup="dialog"
-      aria-label={countInLabel ? cartAria : undefined}
+      aria-label={cartAria}
       className={className}
     >
-      {icon ?? <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />}
+      {icon ?? <ShoppingBag className="h-[22px] w-[22px]" strokeWidth={1.55} aria-hidden />}
       {countInLabel ? (
-        <>
-          <span className="hidden min-[431px]:inline font-nav-caps text-[0.6875rem] uppercase tracking-[0.12em]">
-            {cartAria}
-          </span>
-          <span className={`${badgeClassName ?? ''} min-[431px]:hidden`} aria-hidden>
-            {itemCount}
-          </span>
-        </>
+        <span className="hidden min-[431px]:inline font-nav-caps text-[0.6875rem] uppercase tracking-[0.12em]">
+          {cartAria}
+        </span>
       ) : (
-        <>
-          {label}
-          <span className={badgeClassName} aria-hidden>
-            {itemCount}
-          </span>
-        </>
+        label
       )}
+      <span className={badgeClassName} data-count={itemCount} aria-hidden>
+        {itemCount}
+      </span>
     </button>
   )
 }

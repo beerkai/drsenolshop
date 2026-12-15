@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { Link, usePathname } from '@/i18n/navigation'
 import { useFocusTrap } from '@/lib/focus-trap'
+import SignatureMark from '@/components/brand-ui/SignatureMark'
+import { HOME_LINK_LABEL } from '@/lib/home-hero'
 import type { SiteNavItem } from '@/lib/site-navigation'
 
 type MobileMenuProps = {
@@ -11,6 +13,8 @@ type MobileMenuProps = {
   onClose: () => void
   items: SiteNavItem[]
   id: string
+  accountLabel: string
+  trackingLabel: string
 }
 
 export default function MobileMenu({
@@ -18,6 +22,8 @@ export default function MobileMenu({
   onClose,
   items,
   id,
+  accountLabel,
+  trackingLabel,
 }: MobileMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose) as MutableRefObject<() => void>
@@ -59,18 +65,21 @@ export default function MobileMenu({
         aria-label="Mobil menü"
         className="absolute left-0 top-0 flex h-full w-[min(100%,20rem)] flex-col border-r border-[var(--brand-color-outline)] bg-[var(--brand-color-surface)] shadow-brand-floating"
       >
-        <div className="flex h-14 shrink-0 items-center justify-end border-b border-[var(--brand-color-outline)] px-4">
+        <div className="flex h-[63px] shrink-0 items-center justify-between border-b border-[#deddd1] px-4">
+          <Link href="/" className="storefront-logo-link" aria-label={HOME_LINK_LABEL} onClick={onClose}>
+            <SignatureMark tone="forest" />
+          </Link>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:text-on-surface"
+            className="storefront-tool"
             aria-label="Menüyü kapat"
           >
-            <X className="h-5 w-5" strokeWidth={1.5} />
+            <X className="h-5 w-5" strokeWidth={1.55} />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-4 py-4" aria-label="Mobil ana menü">
+        <nav className="flex flex-1 flex-col overflow-y-auto px-3 py-3" aria-label="Mobil ana menü">
           <ul className="m-0 list-none space-y-1 p-0">
             {items.map((item) => {
               const hasChildren = (item.children?.length ?? 0) > 0
@@ -82,7 +91,7 @@ export default function MobileMenu({
                     <Link
                       href={item.href}
                       lang={item.lang}
-                      className="block rounded-brand-lg px-3 py-3 font-nav-caps text-[0.9375rem] uppercase tracking-[0.1em] text-on-surface"
+                      className="storefront-drawer-link"
                       onClick={onClose}
                     >
                       {item.label}
@@ -95,7 +104,7 @@ export default function MobileMenu({
                 <li key={item.id} className="rounded-brand-lg border border-[var(--brand-color-outline)]">
                   <button
                     type="button"
-                    className="flex w-full items-center justify-between px-3 py-3 font-nav-caps text-[0.9375rem] uppercase tracking-[0.1em] text-on-surface"
+                    className="storefront-drawer-link flex w-full items-center justify-between"
                     aria-expanded={expanded}
                     onClick={() => setExpandedId((cur) => (cur === item.id ? null : item.id))}
                   >
@@ -124,6 +133,14 @@ export default function MobileMenu({
               )
             })}
           </ul>
+          <div className="storefront-drawer-foot">
+            <Link href="/hesabim" className="storefront-drawer-link" onClick={onClose}>
+              {accountLabel}
+            </Link>
+            <Link href="/siparis-takibi" className="storefront-drawer-link" onClick={onClose}>
+              {trackingLabel}
+            </Link>
+          </div>
         </nav>
       </div>
     </div>

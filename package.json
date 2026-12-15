@@ -12,6 +12,7 @@
     "test:campaign-pricing": "tsx scripts/test-campaign-pricing.ts",
     "test:pr1-purchase-accuracy": "tsx scripts/test-pr1-purchase-accuracy.ts",
     "test:pr2-mobile-sales-flow": "tsx scripts/test-pr2-mobile-sales-flow.ts",
+    "test:pr3-home-opening": "tsx scripts/test-pr3-home-opening.ts",
     "test:storefront-products-api": "tsx scripts/test-storefront-products-api.ts",
     "test:paytr-brand": "tsx scripts/test-paytr-brand.ts",
     "test:supabase": "tsx scripts/test-supabase.ts",

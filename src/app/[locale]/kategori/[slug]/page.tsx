@@ -14,7 +14,7 @@ import { isSupabaseConfigured } from '@/lib/supabase'
 import { withCanonical } from '@/lib/seo'
 import { categoryHeroEyebrowForSlug } from '@/lib/category-hero-eyebrow'
 
-export const revalidate = 3600
+export const revalidate = 60
 export const dynamic = 'force-static'
 
 export async function generateStaticParams() {
