@@ -16,7 +16,8 @@ export function parseSlugListFromEnv(envName: string, defaults: string[]): strin
 }
 
 const DEFAULT_SECKI_EXCLUDE = ['wild-saffron-blend']
-const DEFAULT_CAMPAIGN_EXCLUDE = ['signature-collection-6-in-1']
+// 15.12.2026: yılbaşı %30 tüm ürünlere; varsayılan hariç liste boş.
+const DEFAULT_CAMPAIGN_EXCLUDE: string[] = []
 const DEFAULT_BUNDLE_SLUGS = ['signature-collection-6-in-1']
 
 export function getSeckiExcludeSlugs(): string[] {

@@ -78,7 +78,7 @@ export default async function HomeSeasonalSelection() {
             </div>
             <div className="flex flex-col items-start gap-space-sm md:items-end">
               <p className="ed-min-w-0 max-w-sm font-body-sm text-body-sm leading-relaxed text-on-surface-variant md:text-right">
-                Koleksiyondaki ballar ve karışımlar. Paket setlerde yılbaşı indirimi ayrı fiyatlandırılır.
+                Koleksiyondaki ballar, karışımlar ve setler.
               </p>
               <Link
                 href="/koleksiyon"

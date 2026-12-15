@@ -14,12 +14,12 @@ function assert(cond: boolean, msg: string) {
 }
 
 const stacked = priceFromListAndDiscount(2000, 1700, NOW, NORMAL)
-assert(stacked.current === 1700, 'no double discount')
+assert(stacked.current === 1400, 'campaign 30% beats shelf 15%, no stacking')
 assert(stacked.campaignLabel !== null, 'campaign label')
 assert(stacked.original === 2000, 'list strikethrough')
 
 const plain = priceFromListAndDiscount(2000, null, NOW, 'kekik-bali')
-assert(plain.current === 1700, '15% off list')
+assert(plain.current === 1400, '30% off list')
 
 const bundleVar = {
   id: 'v1',
@@ -28,8 +28,9 @@ const bundleVar = {
   discount_price: 9870,
 } as ProductVariant
 const bundleQ = getVariantPrice(bundleVar, NOW, BUNDLE)
-assert(bundleQ.campaignLabel === null, 'no campaign on bundle')
-assert(bundleQ.current === 9870, 'set price')
+assert(bundleQ.campaignLabel !== null, 'campaign applies to bundle too (all products)')
+assert(bundleQ.current === 9870, 'set price = 30% off list')
+assert(bundleQ.discount === 30, 'set discount 30')
 assert(bundleQ.isSetBundle === true, 'bundle flag')
 
 const normalVar = {
@@ -40,9 +41,15 @@ const normalVar = {
 } as ProductVariant
 const normalQ = getVariantPrice(normalVar, NOW, NORMAL)
 assert(normalQ.campaignLabel !== null, 'campaign on normal')
-assert(normalQ.current < 2100, 'campaign reduces')
+assert(normalQ.current === 1470, 'campaign 30% on normal')
 
 const baseOnly = campaignUnitPrice(2000, NOW, BUNDLE)
-assert(baseOnly.current === 2000 && baseOnly.campaignLabel === null, 'exclude slug')
+assert(baseOnly.current === 1400 && baseOnly.campaignLabel !== null, 'bundle slug included at 30%')
+
+const deeperShelf = priceFromListAndDiscount(1000, 600, NOW, NORMAL)
+assert(deeperShelf.current === 600, 'deeper shelf discount kept')
+
+const after = priceFromListAndDiscount(2000, 1700, Date.parse('2027-01-02T12:00:00+03:00'), BUNDLE)
+assert(after.current === 1700 && after.isSetBundle === true, 'after campaign set keeps its own price')
 
 console.log('OK: campaign pricing assertions passed')

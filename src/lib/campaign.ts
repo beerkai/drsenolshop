@@ -2,7 +2,8 @@
 // Yılbaşı kampanyası — tek kaynak (vitrin + sipariş + PayTR)
 // Aktifken: effective = min(discount_price ?? price, round2(price × (1−%)))
 // Kampanya asla ikinci indirim katmanı değildir; DB'deki 0,85 ile üst üste binmez.
-// Paket / exclude slug: yalnızca kendi discount_price.
+// 15.12.2026: Berkay'ın isteğiyle %30 ve TÜM ürünler (Signature Collection seti dahil).
+// Paket / exclude slug da kampanyaya dahil; sette kendi discount_price daha düşükse o kalır.
 // ═══════════════════════════════════════════════════════════════
 
 import {
@@ -32,7 +33,7 @@ export interface PriceQuote {
 const DEFAULTS: CampaignConfig = {
   id: 'yilbasi-2026',
   label: 'Yılbaşı indirimi',
-  percent: 15,
+  percent: 30,
   startsAt: '2026-12-05T00:00:00+03:00',
   endsAt: '2026-12-31T23:59:59+03:00',
   lowStockThreshold: 10,
@@ -122,12 +123,13 @@ export function priceFromListAndDiscount(
     return { current: 0, original: null, discount: 0, campaignLabel: null }
   }
 
-  const bundle = isBundleProductSlug(productSlug) || isCampaignExcludedSlug(productSlug)
+  const isSet = isBundleProductSlug(productSlug)
+  // Kampanya aktifken paket ve hariç listesindeki ürünler de kampanyaya dahildir.
+  const excluded = !isCampaignActive(now, config) && (isSet || isCampaignExcludedSlug(productSlug))
   const shelf = shelfUnitPrice(price, discountPrice)
   const hasShelfDiscount = shelf < price
 
-  if (bundle) {
-    const isSet = isBundleProductSlug(productSlug)
+  if (excluded) {
     return {
       current: shelf,
       original: hasShelfDiscount ? price : null,
