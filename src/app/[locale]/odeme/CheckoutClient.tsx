@@ -8,7 +8,6 @@ import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
 import { summarizeCartAmounts } from '@/lib/cart-totals'
 import { formatPrice, normalizeVariantLabelText } from '@/lib/format'
-import { CheckoutThemeStyles } from './checkout-theme-styles'
 
 interface ValidatedLine {
   productId: string
@@ -325,7 +324,6 @@ export default function CheckoutClient({
   if (!validating && items.length === 0) {
     return (
       <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <CheckoutThemeStyles />
         <p className="ck-eyebrow">Ödeme</p>
         <h1 className="ck-title" style={{ marginBottom: '24px' }}>Sepetiniz boş.</h1>
         <p style={{ color: 'var(--brand-color-on-surface-muted)', fontSize: '15px', marginBottom: '32px', fontFamily: 'var(--font-body-md)' }}>
@@ -342,7 +340,6 @@ export default function CheckoutClient({
   if (validating) {
     return (
       <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <CheckoutThemeStyles />
         <p style={{ color: 'var(--brand-color-on-surface-muted)', fontFamily: 'var(--font-body-md)', fontSize: '15px' }}>
           Sepet doğrulanıyor…
         </p>
@@ -354,7 +351,6 @@ export default function CheckoutClient({
   if (validationError || !validated) {
     return (
       <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <CheckoutThemeStyles />
         <p className="ck-eyebrow" style={{ color: 'var(--color-error)' }}>Hata</p>
         <p style={{ color: 'var(--brand-color-on-surface)', fontSize: '16px', marginBottom: '32px', fontFamily: 'var(--font-body-md)' }}>
           {validationError ?? 'Sepet doğrulanamadı.'}
@@ -372,8 +368,6 @@ export default function CheckoutClient({
       data-brand-preview="drsenol"
       style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '40px', paddingBottom: '80px' }}
     >
-      <CheckoutThemeStyles />
-
       {/* Header */}
       <div style={{ marginBottom: '44px' }}>
         <p className="ck-eyebrow">Adım 1 / 1 · Ödeme</p>
@@ -764,16 +758,8 @@ function CheckoutOrderSummary({
           <span>Ara Toplam</span>
           <span className="tabular-nums shrink-0">{formatPrice(validated.totals.subtotal)}</span>
         </div>
-        <div
-          className="ck-kdv-row"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: '12px',
-            fontFamily: 'var(--font-body-md)',
-          }}
-        >
-          <span>· içerisinde KDV</span>
+        <div className="ck-kdv-row" style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+          <span>· İçerisinde KDV</span>
           <span className="tabular-nums shrink-0">{formatPrice(validated.totals.taxAmount)}</span>
         </div>
         <div

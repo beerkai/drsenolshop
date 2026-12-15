@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import CheckoutClient from './CheckoutClient'
+import './checkout-theme.css'
 
 export const metadata: Metadata = {
   title: 'Ödeme',
