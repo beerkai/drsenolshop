@@ -1,6 +1,5 @@
 import { formatPrice } from '@/types'
 
-const SET_BUNDLE_BADGE = '%25 set avantajı'
 
 interface ProductPriceRowProps {
   price: {
@@ -71,7 +70,7 @@ export default function ProductPriceRow({
         ) : null}
         <span className={currentClass}>{formatPrice(price.current)}</span>
         {showDiscountBadge && isSetBundle && hasDiscount ? (
-          <span className={`${badgeClass} px-1.5 py-0.5`}>{SET_BUNDLE_BADGE}</span>
+          <span className={`${badgeClass} px-1.5 py-0.5`}>{`-%${price.discount}`}</span>
         ) : null}
         {showDiscountBadge && hasDiscount && !isSetBundle ? (
           <span className={`${badgeClass} px-1.5 py-0.5`}>
