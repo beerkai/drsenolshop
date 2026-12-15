@@ -39,17 +39,29 @@ export async function getSiteSetting<T = Record<string, unknown>>(key: string): 
   return (data?.value as T) ?? null
 }
 
-/** Admin upsert */
+/** Admin upsert — hem eski PK (key) hem 0031 sonrası (brand,key) ile çalışır */
 export async function setSiteSetting(key: string, value: Record<string, unknown>): Promise<boolean> {
   if (!isSupabaseConfigured()) return false
   const supabase = getSupabaseAdmin()
-  const row: Record<string, unknown> = { key, value }
-  if (isBrandDbFilterEnabled()) {
-    row.brand = getBrand()
+
+  const scopedBrand = isBrandDbFilterEnabled() ? getBrand() : 'drsenol'
+
+  let error = (
+    await supabase.from('site_settings').upsert(
+      { key, value, brand: scopedBrand },
+      { onConflict: 'brand,key' },
+    )
+  ).error
+
+  if (
+    error &&
+    (/column.*brand|brand.*column|could not find.*brand/i.test(error.message) ||
+      /brand,key|on_conflict/i.test(error.message))
+  ) {
+    const legacy = await supabase.from('site_settings').upsert({ key, value }, { onConflict: 'key' })
+    error = legacy.error
   }
-  const { error } = await supabase.from('site_settings').upsert(row, {
-    onConflict: isBrandDbFilterEnabled() ? 'brand,key' : 'key',
-  })
+
   return !error
 }
 

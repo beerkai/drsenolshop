@@ -15,7 +15,6 @@ function brandFromHost(host: string | null | undefined): BrandId | null {
   if (h === 'goldylium.com' || h.endsWith('.goldylium.com')) return 'goldylium'
   if (h === 'drsenol.shop' || h.endsWith('.drsenol.shop')) return 'drsenol'
   if (h === 'localhost' || h.endsWith('.localhost')) return null
-  if (h.includes('goldylium')) return 'goldylium'
   return null
 }
 

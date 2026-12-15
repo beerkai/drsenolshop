@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin } from './supabase'
-import { applyBrandFilter, type BrandId, isBrandId } from '@/lib/brand'
+import { applyBrandFilter, adminOrdersListSelect, type BrandId, isBrandId } from '@/lib/brand'
 import type { Order, OrderItem, ProductWithRelations } from '@/types'
 
 // ─── Yardımcı: günlük periyot diziye dönüştür ───────────────────
@@ -605,11 +605,7 @@ export async function listOrders(opts: {
 
   let query = supabase
     .from('orders')
-    .select(`
-      id, order_number, status, payment_status, payment_method,
-      customer_name, customer_email, total_amount, created_at, brand,
-      order_items(id)
-    `)
+    .select(adminOrdersListSelect())
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1)
 

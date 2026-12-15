@@ -1,11 +1,11 @@
 -- ═══════════════════════════════════════════════════════════════
 -- 0031_multi_brand.sql — Çoklu mağaza markası (drsenol | goldylium)
--- Uygulama: Supabase SQL Editor → sonra NEXT_PUBLIC_BRAND_DB_FILTER=1
--- products.brand: önceden kullanılmayan nullable alan → kiracı markası
+-- Uygulama: Supabase SQL Editor → ardından NEXT_PUBLIC_BRAND_DB_FILTER=1 (redeploy)
+-- products.brand: önceden ürün hattı metni (ör. 'Dr. Şenol') → kiracı kimliği
+-- JSON-LD hâlâ kodda sabit 'Dr. Şenol' kullanır (src/lib/jsonld.ts).
 -- ═══════════════════════════════════════════════════════════════
 
--- ─── Yardımcı: kozmetik / Goldylium katalog işaretleri (kod ile uyumlu) ───
--- GOLDYLIUM_CATALOG_ROOT_SLUG = 'kozmetik'
+BEGIN;
 
 -- ─── categories ─────────────────────────────────────────────────
 ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS brand TEXT NOT NULL DEFAULT 'drsenol';
@@ -22,12 +22,31 @@ ALTER TABLE public.categories
 
 CREATE INDEX IF NOT EXISTS categories_brand_idx ON public.categories(brand);
 
-ALTER TABLE public.categories DROP CONSTRAINT IF EXISTS categories_slug_key;
-CREATE UNIQUE INDEX IF NOT EXISTS categories_brand_slug_uidx ON public.categories(brand, slug);
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT c.conname
+    FROM pg_constraint c
+    JOIN pg_class t ON t.oid = c.conrelid
+    JOIN pg_namespace n ON n.oid = t.relnamespace
+    WHERE n.nspname = 'public'
+      AND t.relname = 'categories'
+      AND c.contype = 'u'
+      AND pg_get_constraintdef(c.oid) ~ '\(slug\)'
+  LOOP
+    EXECUTE format('ALTER TABLE public.categories DROP CONSTRAINT IF EXISTS %I', r.conname);
+  END LOOP;
+END $$;
+
+DROP INDEX IF EXISTS categories_brand_slug_uidx;
+CREATE UNIQUE INDEX categories_brand_slug_uidx ON public.categories (brand, slug);
 
 -- ─── products ───────────────────────────────────────────────────
--- Mevcut brand kolonu (ürün hattı için ayrılmıştı, kullanılmıyordu) → kiracı
-UPDATE public.products SET brand = 'drsenol' WHERE brand IS NULL;
+UPDATE public.products
+SET brand = 'drsenol'
+WHERE brand IS NULL OR brand NOT IN ('drsenol', 'goldylium');
 
 UPDATE public.products p
 SET brand = 'goldylium'
@@ -48,8 +67,26 @@ ALTER TABLE public.products
 
 CREATE INDEX IF NOT EXISTS products_brand_idx ON public.products(brand);
 
-ALTER TABLE public.products DROP CONSTRAINT IF EXISTS products_slug_key;
-CREATE UNIQUE INDEX IF NOT EXISTS products_brand_slug_uidx ON public.products(brand, slug);
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT c.conname
+    FROM pg_constraint c
+    JOIN pg_class t ON t.oid = c.conrelid
+    JOIN pg_namespace n ON n.oid = t.relnamespace
+    WHERE n.nspname = 'public'
+      AND t.relname = 'products'
+      AND c.contype = 'u'
+      AND pg_get_constraintdef(c.oid) ~ '\(slug\)'
+  LOOP
+    EXECUTE format('ALTER TABLE public.products DROP CONSTRAINT IF EXISTS %I', r.conname);
+  END LOOP;
+END $$;
+
+DROP INDEX IF EXISTS products_brand_slug_uidx;
+CREATE UNIQUE INDEX products_brand_slug_uidx ON public.products (brand, slug);
 
 -- ─── orders ─────────────────────────────────────────────────────
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS brand TEXT NOT NULL DEFAULT 'drsenol';
@@ -68,8 +105,26 @@ ALTER TABLE public.coupons DROP CONSTRAINT IF EXISTS coupons_brand_check;
 ALTER TABLE public.coupons
   ADD CONSTRAINT coupons_brand_check CHECK (brand IN ('drsenol', 'goldylium'));
 
-ALTER TABLE public.coupons DROP CONSTRAINT IF EXISTS coupons_code_key;
-CREATE UNIQUE INDEX IF NOT EXISTS coupons_brand_code_uidx ON public.coupons(brand, code);
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT c.conname
+    FROM pg_constraint c
+    JOIN pg_class t ON t.oid = c.conrelid
+    JOIN pg_namespace n ON n.oid = t.relnamespace
+    WHERE n.nspname = 'public'
+      AND t.relname = 'coupons'
+      AND c.contype = 'u'
+      AND pg_get_constraintdef(c.oid) ~ '\(code\)'
+  LOOP
+    EXECUTE format('ALTER TABLE public.coupons DROP CONSTRAINT IF EXISTS %I', r.conname);
+  END LOOP;
+END $$;
+
+DROP INDEX IF EXISTS coupons_brand_code_uidx;
+CREATE UNIQUE INDEX coupons_brand_code_uidx ON public.coupons (brand, code);
 
 CREATE INDEX IF NOT EXISTS coupons_brand_idx ON public.coupons(brand);
 
@@ -80,10 +135,9 @@ ALTER TABLE public.site_settings DROP CONSTRAINT IF EXISTS site_settings_brand_c
 ALTER TABLE public.site_settings
   ADD CONSTRAINT site_settings_brand_check CHECK (brand IN ('drsenol', 'goldylium'));
 
--- Eski PK key → tüm satırlar drsenol; yeni satırlar brand ile
 ALTER TABLE public.site_settings DROP CONSTRAINT IF EXISTS site_settings_pkey;
 DROP INDEX IF EXISTS site_settings_brand_key_uidx;
-CREATE UNIQUE INDEX site_settings_brand_key_uidx ON public.site_settings(brand, key);
+CREATE UNIQUE INDEX site_settings_brand_key_uidx ON public.site_settings (brand, key);
 ALTER TABLE public.site_settings ADD CONSTRAINT site_settings_pkey PRIMARY KEY USING INDEX site_settings_brand_key_uidx;
 
 -- ─── newsletter_subscribers ─────────────────────────────────────
@@ -93,12 +147,30 @@ ALTER TABLE public.newsletter_subscribers DROP CONSTRAINT IF EXISTS newsletter_s
 ALTER TABLE public.newsletter_subscribers
   ADD CONSTRAINT newsletter_subscribers_brand_check CHECK (brand IN ('drsenol', 'goldylium'));
 
-ALTER TABLE public.newsletter_subscribers DROP CONSTRAINT IF EXISTS newsletter_subscribers_email_key;
-CREATE UNIQUE INDEX IF NOT EXISTS newsletter_brand_email_uidx ON public.newsletter_subscribers(brand, email);
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT c.conname
+    FROM pg_constraint c
+    JOIN pg_class t ON t.oid = c.conrelid
+    JOIN pg_namespace n ON n.oid = t.relnamespace
+    WHERE n.nspname = 'public'
+      AND t.relname = 'newsletter_subscribers'
+      AND c.contype = 'u'
+      AND pg_get_constraintdef(c.oid) ~ '\(email\)'
+  LOOP
+    EXECUTE format('ALTER TABLE public.newsletter_subscribers DROP CONSTRAINT IF EXISTS %I', r.conname);
+  END LOOP;
+END $$;
+
+DROP INDEX IF EXISTS newsletter_brand_email_uidx;
+CREATE UNIQUE INDEX newsletter_brand_email_uidx ON public.newsletter_subscribers (brand, email);
 
 CREATE INDEX IF NOT EXISTS newsletter_brand_idx ON public.newsletter_subscribers(brand);
 
--- ─── product_reviews (denormalize — ürün silinse filtre için) ─────
+-- ─── product_reviews ────────────────────────────────────────────
 ALTER TABLE public.product_reviews ADD COLUMN IF NOT EXISTS brand TEXT NOT NULL DEFAULT 'drsenol';
 
 UPDATE public.product_reviews r
@@ -112,7 +184,10 @@ ALTER TABLE public.product_reviews
 
 CREATE INDEX IF NOT EXISTS product_reviews_brand_idx ON public.product_reviews(brand);
 
--- ─── Kupon RPC — marka kapsamı (kolon yokken migration uygulanmadan çalışmaz) ───
+-- ─── Kupon RPC — tek imza (PostgREST PGRST203 önleme) ───────────
+DROP FUNCTION IF EXISTS public.consume_coupon(TEXT, NUMERIC);
+DROP FUNCTION IF EXISTS public.increment_coupon_usage(TEXT);
+
 CREATE OR REPLACE FUNCTION public.consume_coupon(p_code TEXT, p_subtotal NUMERIC, p_brand TEXT DEFAULT 'drsenol')
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -177,3 +252,5 @@ GRANT EXECUTE ON FUNCTION public.consume_coupon(TEXT, NUMERIC, TEXT) TO service_
 
 REVOKE ALL ON FUNCTION public.increment_coupon_usage(TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.increment_coupon_usage(TEXT, TEXT) TO service_role;
+
+COMMIT;

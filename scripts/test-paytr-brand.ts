@@ -8,6 +8,8 @@ import {
   verifyPaytrCallbackWithCredentials,
   type PaytrCredentials,
 } from '../src/lib/paytr'
+import { skipPaytrOrderUpdateAfterVerifiedHash } from '../src/lib/paytr-callback'
+import { storefrontSelectsOmitBrandWhenFilterOff } from '../src/lib/brand/query-columns'
 
 function assert(cond: boolean, msg: string) {
   if (!cond) {
@@ -74,12 +76,20 @@ assert(glNames.id === 'PAYTR_GOLDYLIUM_MERCHANT_ID', 'goldylium env prefix')
 
 process.env.VERCEL_ENV = 'production'
 delete process.env.PAYTR_TEST_MODE
-assert(rejectPaytrTestModeCallback({ test_mode: '1' }), 'prod test_mode callback reddi')
+assert(rejectPaytrTestModeCallback({ test_mode: '1' }), 'prod test_mode tespiti')
+assert(
+  skipPaytrOrderUpdateAfterVerifiedHash({ test_mode: '1' }),
+  'hash sonrası prod test_mode sipariş güncellemesi atlanır (handler OK döner)',
+)
 
 delete process.env.VERCEL_ENV
 delete process.env.CLOUDFLARE_ENV
 process.env.PAYTR_TEST_MODE = '1'
-assert(!rejectPaytrTestModeCallback({ test_mode: '1' }), 'PAYTR_TEST_MODE ile izin (önizleme)')
+assert(!rejectPaytrTestModeCallback({ test_mode: '1' }), 'önizlemede PAYTR_TEST_MODE=1 ile test_mode kabul')
+
+delete process.env.PAYTR_TEST_MODE
+delete process.env.NEXT_PUBLIC_BRAND_DB_FILTER
+assert(storefrontSelectsOmitBrandWhenFilterOff(), 'filtre kapalıyken select listelerinde brand yok')
 
 assert(getPaytrCredentialsForBrand('drsenol') === null || true, 'env yoksa null (smoke)')
 

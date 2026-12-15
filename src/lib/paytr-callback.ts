@@ -1,5 +1,12 @@
 // ═══════════════════════════════════════════════════════════════
 // PayTR bildirim (callback) işleyicisi — sunucu tarafı
+// ─ Hash doğrulanır (sipariş markasına göre merchant)
+// ─ Başarılıysa: paid + captured işaretle, stok düş, kupon konsumpsiyonu,
+//   sipariş onay maili + Telegram bildir
+// ─ Başarısızsa: payment_status='failed', not ekle
+// ─ Idempotent: aynı merchant_oid için tekrar gelirse no-op
+// ─ Canlıda test_mode=1: hash geçerliyse siparişe dokunulmaz, PayTR'ye OK
+//   (400 dönülmez — PayTR sonsuz retry yapar)
 // ═══════════════════════════════════════════════════════════════
 
 import { after } from 'next/server'
@@ -26,6 +33,14 @@ import type { Order, OrderItem } from '@/types'
 
 function plain(body: string, status = 200) {
   return new Response(body, { status, headers: { 'Content-Type': 'text/plain' } })
+}
+
+/**
+ * Hash doğrulandıktan sonra prod test_mode callback'i işlenmez;
+ * PayTR'ye yine de OK dönülür.
+ */
+export function skipPaytrOrderUpdateAfterVerifiedHash(form: Record<string, string>): boolean {
+  return rejectPaytrTestModeCallback(form)
 }
 
 async function findOrderByMerchantOid(merchantOid: string): Promise<{ order: Order; items: OrderItem[] } | null> {
@@ -70,11 +85,6 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
   const form: Record<string, string> = {}
   params.forEach((v, k) => { form[k] = v })
 
-  if (rejectPaytrTestModeCallback(form)) {
-    console.error('[paytr/callback] prod ortamında test_mode=1 reddedildi', { merchant_oid: form.merchant_oid })
-    return plain('PAYTR notification failed: test mode', 400)
-  }
-
   const merchantOid = form.merchant_oid
   if (!merchantOid) return plain('OK', 200)
 
@@ -96,6 +106,14 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
   if (!cred || !verifyPaytrCallbackWithCredentials(form, cred)) {
     console.error('[paytr/callback] hash doğrulanamadı', { merchant_oid: merchantOid, brand })
     return plain('PAYTR notification failed: bad hash', 400)
+  }
+
+  if (skipPaytrOrderUpdateAfterVerifiedHash(form)) {
+    console.warn('[paytr/callback] prod test_mode=1 — hash geçti, sipariş güncellenmedi', {
+      merchantOid,
+      brand,
+    })
+    return plain('OK', 200)
   }
 
   const status = form.status

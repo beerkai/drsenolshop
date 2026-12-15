@@ -32,21 +32,26 @@ Dr. Şenol projesinde **`NEXT_PUBLIC_BRAND` tanımlamayın** veya `drsenol` bır
 
 ## 2. SQL uygulama sırası
 
-Dosyalar repoda; **otomatik uygulanmaz**. Sıra:
+Dosyalar repoda; **otomatik uygulanmaz**. **0031 çalıştırıldıktan sonra** `site_settings` birincil anahtarı `(brand, key)` olur; admin ayar upsert’i bileşik anahtarı dener, gerekirse eski `key` yoluna düşer.
 
-1. `supabase/migrations/0031_multi_brand.sql` — `brand` kolonları, indeksler, Goldylium backfill, kupon RPC
-2. Doğrulama: `products` / `categories` için `brand = 'goldylium'` parfüm kayıtları
-3. Her iki Vercel projede `NEXT_PUBLIC_BRAND_DB_FILTER=1`
-4. İsteğe bağlı (staging’de test): `supabase/migrations/0032_order_number_per_brand.sql` — `GL-YYYY-NNNN` sipariş numaraları
+**Kısa kesinti penceresi:** SQL’i uygulayın → doğrulayın → her iki Vercel projesinde `NEXT_PUBLIC_BRAND_DB_FILTER=1` (ve Goldylium için `NEXT_PUBLIC_BRAND`) ayarlayın → **yeniden deploy edin**. `NEXT_PUBLIC_*` değişkenleri build/runtime’a gömülür; env kaydı tek başına yetmez.
 
-Geri alma (rollback): `NEXT_PUBLIC_BRAND_DB_FILTER` değerini kaldırın veya `0` yapın (kod kolon sorgusu yapmaz). SQL geri almak için yedekten restore gerekir; production’da kolon drop önerilmez.
+Sıra:
+
+1. `supabase/migrations/0031_multi_brand.sql` — tek transaction (`BEGIN`/`COMMIT`): `brand` kolonları, indeksler, backfill, kupon RPC
+2. **products.brand:** canlıda ürün hattı metni (`Dr. Şenol` vb.) kiracı değerine (`drsenol` / `goldylium`) dönüşür. Ürün sayfası JSON-LD marka adı kodda sabittir (`src/lib/jsonld.ts` → `Dr. Şenol`); SEO çıktısı değişmez.
+3. Doğrulama: parfüm kayıtları `brand = 'goldylium'`
+4. Her iki projede env + **redeploy**
+5. İsteğe bağlı (staging): `0032_order_number_per_brand.sql` — `GL-YYYY-NNNN` (DS için mevcut `orders_yearly_seq` aynı kalır)
+
+Geri alma: Kodu eski sürüme döndürüp deploy etmek veya `NEXT_PUBLIC_BRAND_DB_FILTER` kapatıp **yeniden deploy** etmek gerekir (anında etki yok). SQL geri almak için DB yedeği; production’da kolon drop önerilmez.
 
 ## 3. PayTR paneli (Goldylium üye işyeri)
 
 - **Bildirim URL (callback):** `https://goldylium.com/api/payments/paytr/callback`
 - **Başarılı ödeme URL:** uygulama token isteğinde `merchant_ok_url` olarak `https://goldylium.com/odeme/basarili?no=...` üretir
 - **Başarısız ödeme URL:** `https://goldylium.com/odeme/basarisiz?no=...`
-- Canlı ortamda test işlemi: yalnızca `PAYTR_TEST_MODE=1` (önizleme); production’da test_mode callback’leri reddedilir
+- **Test modu:** `PAYTR_TEST_MODE=1` yalnızca önizleme/staging’de (canlıda `VERCEL_ENV=production` / `CLOUDFLARE_ENV=production` iken yok sayılır). Canlıda gelen `test_mode=1` callback’leri: sipariş bulunur → hash doğrulanır → sipariş **güncellenmez**, log yazılır, PayTR’ye **HTTP 200 OK** (400 değil; aksi halde PayTR sürekli retry yapar).
 
 Goldylium PayTR env’leri eksikse checkout **kart seçeneğini kapatır** ve sipariş oluşturma açık hata mesajı verir.
 

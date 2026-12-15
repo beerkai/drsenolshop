@@ -10,7 +10,7 @@
 
 import crypto from 'node:crypto'
 import type { Order, OrderItem } from '@/types'
-import { type BrandId, getBrandConfig, orderShopBrand } from '@/lib/brand'
+import { type BrandId, orderShopBrand } from '@/lib/brand'
 
 const PAYTR_TOKEN_URL = 'https://www.paytr.com/odeme/api/get-token'
 
@@ -186,7 +186,7 @@ export async function paytrInitToken(input: InitInput): Promise<PaytrInitResult 
   const cred = getPaytrCredentialsForBrand(brand)
   if (!cred) {
     const msg = paytrConfigurationError(brand) ?? 'PayTR yapılandırılmamış'
-    return { ok: false, status: brand === 'goldylium' ? 503 : 503, message: msg }
+    return { ok: false, status: 503, message: msg }
   }
 
   const merchant_oid = input.order.order_number.replace(/[^a-zA-Z0-9]/g, '')
@@ -279,10 +279,6 @@ export function verifyPaytrCallback(form: Record<string, string>): boolean {
   const cred = getPaytrCredentials()
   if (!cred) return false
   return verifyPaytrCallbackWithCredentials(form, cred)
-}
-
-export function merchantCallbackBaseUrl(brand: BrandId): string {
-  return getBrandConfig(brand).siteUrl.replace(/\/$/, '')
 }
 
 /** Client IP'i alır — header öncelikli */
