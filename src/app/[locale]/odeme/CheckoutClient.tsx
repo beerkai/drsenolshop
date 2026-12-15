@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from '@/i18n/navigation'
 import Image from 'next/image'
+import { ChevronDown } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
-import { formatPrice } from '@/types'
+import { summarizeCartAmounts } from '@/lib/cart-totals'
+import { formatPrice } from '@/lib/format'
 
 interface ValidatedLine {
   productId: string
@@ -163,6 +165,12 @@ export default function CheckoutClient({
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false)
+
+  const checkoutTotal = useMemo(() => {
+    if (!validated) return 0
+    return Math.max(0, validated.totals.total - (appliedCoupon?.discount ?? 0))
+  }, [validated, appliedCoupon])
 
   useEffect(() => {
     let cancelled = false
@@ -369,37 +377,126 @@ export default function CheckoutClient({
   }
 
   return (
-    <div className="px-margin" style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '40px', paddingBottom: '80px' }}>
+    <div
+      className="brand-ui checkout-page px-margin"
+      data-brand-preview="drsenol"
+      style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '40px', paddingBottom: '80px' }}
+    >
       <style>{`
+        .checkout-page {
+          box-sizing: border-box;
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+        }
         .checkout-grid {
           display: grid;
-          grid-template-columns: 1.4fr 1fr;
+          grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
           gap: 48px;
           align-items: start;
+          width: 100%;
+          min-width: 0;
+        }
+        .checkout-grid > form,
+        .checkout-grid > aside,
+        .checkout-grid > .checkout-summary-mobile-wrap {
+          min-width: 0;
+          max-width: 100%;
         }
         .checkout-summary {
           position: sticky;
           top: 108px;
+          box-sizing: border-box;
           background-color: var(--color-surface-container-low);
-          padding: 28px;
+          padding: clamp(16px, 4vw, 28px);
           border: 1px solid var(--color-hairline-light);
+        }
+        .checkout-summary--desktop { display: block; }
+        .checkout-summary-mobile-wrap { display: none; }
+        .checkout-mobile-toggle {
+          display: flex;
+          width: 100%;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 14px 16px;
+          border: 1px solid var(--color-outline);
+          background: var(--color-surface-container-lowest);
+          text-align: left;
+          font-family: var(--font-headline-sm);
+          font-size: var(--text-body-md);
+          color: var(--color-on-surface);
+          cursor: pointer;
+        }
+        .checkout-mobile-toggle:focus-visible {
+          outline: 1px solid var(--brand-color-accent);
+          outline-offset: 2px;
+        }
+        .checkout-mobile-toggle-chevron {
+          flex-shrink: 0;
+          transition: transform 0.2s;
+        }
+        .checkout-mobile-toggle-chevron.is-open {
+          transform: rotate(180deg);
+        }
+        .checkout-summary-mobile-panel {
+          margin-top: 8px;
+          box-sizing: border-box;
+        }
+        .checkout-line-row {
+          display: flex;
+          gap: 12px;
+          min-width: 0;
+          padding-bottom: 16px;
+          margin-bottom: 16px;
+          border-bottom: 1px solid var(--color-hairline-light);
+        }
+        .checkout-line-row .checkout-line-body {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+        .checkout-line-title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .checkout-coupon-row {
+          display: flex;
+          gap: 8px;
+          min-width: 0;
+          width: 100%;
+        }
+        .checkout-coupon-row input {
+          flex: 1 1 0;
+          min-width: 0;
+          width: 0;
+        }
+        .checkout-coupon-row button {
+          flex: 0 0 auto;
         }
         .form-row-2 {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 14px;
         }
         @media (max-width: 768px) {
-          .checkout-grid { grid-template-columns: 1fr; gap: 32px; }
-          .checkout-summary { position: static; padding: 20px; }
-          .form-row-2 { grid-template-columns: 1fr; }
+          .checkout-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 24px;
+          }
+          .checkout-summary--desktop { display: none !important; }
+          .checkout-summary-mobile-wrap {
+            display: block;
+            grid-row: 1;
+          }
+          .checkout-grid > form { grid-row: 2; }
+          .form-row-2 { grid-template-columns: minmax(0, 1fr); }
         }
-        .ck-input:focus { border-color: var(--color-honey-amber) !important; }
       `}</style>
 
       {/* Header */}
       <div style={{ marginBottom: '40px' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 14px' }}>
+        <p style={{ fontFamily: 'var(--font-body-sm)', fontSize: '11px', letterSpacing: '0.14em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 14px', fontWeight: 600 }}>
           Adım 1 / 1 · Ödeme
         </p>
         <h1 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: 'clamp(28px, 4.5vw, 48px)', fontWeight: 500, lineHeight: 1.1, margin: 0 }}>
@@ -467,8 +564,45 @@ export default function CheckoutClient({
       )}
 
       <div className="checkout-grid">
+        {/* Mobilde formun üstünde — Sipariş özeti · X TL */}
+        <div className="checkout-summary-mobile-wrap">
+          <button
+            type="button"
+            className="checkout-mobile-toggle"
+            aria-expanded={mobileSummaryOpen}
+            onClick={() => setMobileSummaryOpen((open) => !open)}
+          >
+            <span className="min-w-0 truncate">
+              Sipariş özeti ·{' '}
+              <span className="font-semibold tabular-nums">{formatPrice(checkoutTotal)}</span>
+            </span>
+            <ChevronDown
+              className={`checkout-mobile-toggle-chevron h-5 w-5 text-on-surface-variant ${mobileSummaryOpen ? 'is-open' : ''}`}
+              strokeWidth={1.75}
+              aria-hidden
+            />
+          </button>
+          {mobileSummaryOpen ? (
+            <div className="checkout-summary-mobile-panel checkout-summary">
+              <CheckoutOrderSummary
+                validated={validated}
+                appliedCoupon={appliedCoupon}
+                couponInput={couponInput}
+                couponLoading={couponLoading}
+                couponError={couponError}
+                onCouponInputChange={setCouponInput}
+                onApplyCoupon={applyCoupon}
+                onRemoveCoupon={removeCoupon}
+                checkoutTotal={checkoutTotal}
+                couponFieldId="coupon-code-mobile"
+                showHeading={false}
+              />
+            </div>
+          ) : null}
+        </div>
+
         {/* SOL — Form */}
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} noValidate style={{ minWidth: 0 }}>
           {/* İletişim */}
           <section style={{ marginBottom: '40px' }}>
             <h2 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '20px', fontWeight: 500, marginBottom: '20px' }}>
@@ -584,171 +718,429 @@ export default function CheckoutClient({
               border: 'none',
               cursor: submitting ? 'wait' : 'pointer',
             }}>
-            {submitting ? 'Gönderiliyor…' : `Siparişi Tamamla · ${formatPrice(Math.max(0, validated.totals.total - (appliedCoupon?.discount ?? 0)))}`}
+            {submitting ? 'Gönderiliyor…' : `Siparişi Tamamla · ${formatPrice(checkoutTotal)}`}
           </button>
         </form>
 
-        {/* SAĞ — Özet */}
-        <aside className="checkout-summary">
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 20px' }}>
-            Sipariş Özeti
-          </p>
-
-          <div style={{ marginBottom: '24px' }}>
-            {validated.lines.map((line) => (
-              <div key={`${line.productId}:${line.variantId ?? 'base'}`} style={{ display: 'flex', gap: '14px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid var(--color-hairline-light)' }}>
-                <div style={{ width: '60px', height: '75px', flexShrink: 0, backgroundColor: 'var(--color-surface)', position: 'relative' }}>
-                  {line.image ? (
-                    <Image src={line.image} alt={line.name} fill sizes="60px" style={{ objectFit: 'cover' }} />
-                  ) : (
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3A3530', fontSize: '10px' }}>—</div>
-                  )}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '15px', fontWeight: 500, lineHeight: 1.3, margin: '0 0 4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {line.name}
-                  </p>
-                  {line.variantLabel && (
-                    <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '9px', letterSpacing: '0.18em', color: 'var(--color-outline)', textTransform: 'uppercase', margin: '0 0 6px' }}>
-                      {line.variantLabel}
-                    </p>
-                  )}
-                  <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-on-surface)', margin: 0 }}>
-                    {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
-                      <span className="ed-price-compare" style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
-                    ) : null}
-                    {line.quantity} × {formatPrice(line.unitPrice)}
-                    {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
-                  </p>
-                </div>
-                <div style={{ flexShrink: 0 }}>
-                  <p style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '15px', fontWeight: 500, margin: 0 }}>
-                    {formatPrice(line.unitPrice * line.quantity)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--color-hairline-light)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {validated.campaign && validated.campaign.savings > 0 ? (
-              <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
-                  <span>Kampanyasız</span>
-                  <span className="ed-price-compare" style={{ textDecoration: 'line-through' }}>
-                    {formatPrice(validated.totals.subtotal + validated.campaign.savings)}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface)' }}>
-                  <span>{validated.campaign.label} %{validated.campaign.percent}</span>
-                  <span>-{formatPrice(validated.campaign.savings)}</span>
-                </div>
-              </>
-            ) : null}
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
-              <span>Ara Toplam</span>
-              <span>{formatPrice(validated.totals.subtotal)}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-outline)' }}>
-              <span>· içerisinde KDV</span>
-              <span>{formatPrice(validated.totals.taxAmount)}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>
-              <span>Kargo</span>
-              {validated.totals.shippingCost > 0 ? (
-                <span>{formatPrice(validated.totals.shippingCost)}</span>
-              ) : (
-                <span style={{ color: 'var(--color-success)' }}>Ücretsiz</span>
-              )}
-            </div>
-            {validated.shipping && validated.shipping.flat_fee > 0 && validated.shipping.free_threshold > 0 && validated.totals.shippingCost > 0 && (
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--color-on-surface)', margin: 0 }}>
-                · Ücretsiz kargoya {formatPrice(Math.max(0, validated.shipping.free_threshold - validated.totals.subtotal))} kaldı
-              </p>
-            )}
-            {appliedCoupon && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-label-spec)', fontSize: '12px', color: 'var(--color-success)' }}>
-                <span>
-                  İndirim ·{' '}
-                  <span style={{ fontFamily: 'var(--font-label-spec)', letterSpacing: '0.1em' }}>{appliedCoupon.code}</span>
-                </span>
-                <span>-{formatPrice(appliedCoupon.discount)}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Kupon alanı */}
-          <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '16px', paddingTop: '16px' }}>
-            {appliedCoupon ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', border: '1px solid rgba(122,173,139,0.4)', backgroundColor: 'rgba(122,173,139,0.06)' }}>
-                <div style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: '#E5DDC8' }}>
-                  <span style={{ color: 'var(--color-success)', marginRight: '6px' }}>✓</span>
-                  Kupon uygulandı: <strong style={{ color: 'var(--color-on-surface)', letterSpacing: '0.06em' }}>{appliedCoupon.code}</strong>
-                </div>
-                <button
-                  type="button"
-                  onClick={removeCoupon}
-                  aria-label="Kuponu kaldır"
-                  style={{ background: 'transparent', border: 'none', color: 'var(--color-on-surface-variant)', fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', cursor: 'pointer', padding: '4px 6px' }}
-                >
-                  Kaldır
-                </button>
-              </div>
-            ) : (
-              <>
-                <label htmlFor="coupon-code" style={{ display: 'block', fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--color-outline)', marginBottom: '6px' }}>
-                  Kupon kodu (opsiyonel)
-                </label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    id="coupon-code"
-                    className="ck-input"
-                    type="text"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                    placeholder="KUPON"
-                    autoCapitalize="characters"
-                    style={{ ...INPUT_STYLE, padding: '11px 12px', fontFamily: 'var(--font-label-spec)', letterSpacing: '0.1em' }}
-                  />
-                  <button
-                    type="button"
-                    onClick={applyCoupon}
-                    disabled={couponLoading || !couponInput.trim()}
-                    style={{
-                      padding: '0 16px',
-                      backgroundColor: 'transparent',
-                      border: '1px solid var(--color-honey-amber)',
-                      color: 'var(--color-honey-amber)',
-                      fontFamily: 'var(--font-label-spec)',
-                      fontSize: '11px',
-                      letterSpacing: '0.22em',
-                      textTransform: 'uppercase',
-                      whiteSpace: 'nowrap',
-                      cursor: couponLoading || !couponInput.trim() ? 'not-allowed' : 'pointer',
-                      opacity: couponLoading || !couponInput.trim() ? 0.5 : 1,
-                    }}
-                  >
-                    {couponLoading ? '…' : 'Uygula'}
-                  </button>
-                </div>
-                {couponError && (
-                  <p role="alert" style={{ marginTop: '8px', fontSize: '12px', color: 'var(--color-error)', fontFamily: 'var(--font-body-md)' }}>
-                    {couponError}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '20px', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-            <span className="ed-price" style={{ fontFamily: 'var(--font-headline-lg)', fontSize: '28px', fontWeight: 500 }}>
-              {formatPrice(Math.max(0, validated.totals.total - (appliedCoupon?.discount ?? 0)))}
-            </span>
-          </div>
+        {/* SAĞ — Özet (masaüstü) */}
+        <aside className="checkout-summary checkout-summary--desktop">
+          <CheckoutOrderSummary
+            validated={validated}
+            appliedCoupon={appliedCoupon}
+            couponInput={couponInput}
+            couponLoading={couponLoading}
+            couponError={couponError}
+            onCouponInputChange={setCouponInput}
+            onApplyCoupon={applyCoupon}
+            onRemoveCoupon={removeCoupon}
+            checkoutTotal={checkoutTotal}
+            couponFieldId="coupon-code"
+          />
         </aside>
       </div>
     </div>
+  )
+}
+
+function CheckoutOrderSummary({
+  validated,
+  appliedCoupon,
+  couponInput,
+  couponLoading,
+  couponError,
+  onCouponInputChange,
+  onApplyCoupon,
+  onRemoveCoupon,
+  checkoutTotal,
+  couponFieldId = 'coupon-code',
+  showHeading = true,
+}: {
+  validated: {
+    lines: ValidatedLine[]
+    totals: Totals
+    shipping: ShippingInfo | null
+    campaign: CampaignInfo | null
+  }
+  appliedCoupon: AppliedCoupon | null
+  couponInput: string
+  couponLoading: boolean
+  couponError: string | null
+  onCouponInputChange: (v: string) => void
+  onApplyCoupon: () => void
+  onRemoveCoupon: () => void
+  checkoutTotal: number
+  couponFieldId?: string
+  showHeading?: boolean
+}) {
+  const amounts = useMemo(
+    () => summarizeCartAmounts(validated.totals, validated.campaign),
+    [validated.totals, validated.campaign],
+  )
+
+  return (
+    <>
+      {showHeading ? (
+        <p
+          style={{
+            fontFamily: 'var(--font-body-md)',
+            fontSize: '11px',
+            letterSpacing: '0.14em',
+            color: 'var(--color-honey-amber)',
+            textTransform: 'uppercase',
+            margin: '0 0 20px',
+            fontWeight: 600,
+          }}
+        >
+          Sipariş Özeti
+        </p>
+      ) : null}
+
+      <div style={{ marginBottom: '24px' }}>
+        {validated.lines.map((line) => (
+          <div
+            key={`${line.productId}:${line.variantId ?? 'base'}`}
+            className="checkout-line-row"
+          >
+            <div
+              style={{
+                width: '56px',
+                height: '70px',
+                flexShrink: 0,
+                backgroundColor: 'var(--color-surface)',
+                position: 'relative',
+              }}
+            >
+              {line.image ? (
+                <Image src={line.image} alt={line.name} fill sizes="56px" style={{ objectFit: 'cover' }} />
+              ) : (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--color-outline)',
+                    fontSize: '10px',
+                  }}
+                >
+                  —
+                </div>
+              )}
+            </div>
+            <div className="checkout-line-body">
+              <p
+                className="checkout-line-title"
+                style={{
+                  fontFamily: 'var(--font-headline-lg)',
+                  color: 'var(--color-on-surface)',
+                  fontSize: '15px',
+                  fontWeight: 500,
+                  lineHeight: 1.3,
+                  margin: '0 0 4px',
+                }}
+              >
+                {line.name}
+              </p>
+              {line.variantLabel ? (
+                <p
+                  style={{
+                    fontFamily: 'var(--font-body-sm)',
+                    fontSize: '12px',
+                    color: 'var(--color-on-surface-variant)',
+                    margin: '0 0 6px',
+                  }}
+                >
+                  {line.variantLabel}
+                </p>
+              ) : null}
+              <p
+                style={{
+                  fontFamily: 'var(--font-body-sm)',
+                  fontSize: '12px',
+                  color: 'var(--color-on-surface-variant)',
+                  margin: 0,
+                }}
+              >
+                {line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
+                  <span style={{ textDecoration: 'line-through', marginRight: '6px' }}>
+                    {formatPrice(line.listUnitPrice)}
+                  </span>
+                ) : null}
+                {line.quantity} × {formatPrice(line.unitPrice)}
+                {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
+              </p>
+            </div>
+            <div style={{ flexShrink: 0 }}>
+              <p
+                style={{
+                  fontFamily: 'var(--font-headline-sm)',
+                  color: 'var(--color-on-surface)',
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  margin: 0,
+                  whiteSpace: 'nowrap',
+                }}
+                className="tabular-nums"
+              >
+                {formatPrice(line.unitPrice * line.quantity)}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          borderTop: '1px solid var(--color-hairline-light)',
+          paddingTop: '16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+        }}
+      >
+        {amounts.discount > 0 && amounts.discountLabel ? (
+          <>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '12px',
+                fontFamily: 'var(--font-body-md)',
+                fontSize: '13px',
+                color: 'var(--color-on-surface-variant)',
+              }}
+            >
+              <span className="min-w-0">Ürün tutarı</span>
+              <span className="tabular-nums shrink-0">{formatPrice(amounts.productTotal)}</span>
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '12px',
+                fontFamily: 'var(--font-body-md)',
+                fontSize: '13px',
+                color: 'var(--color-on-surface)',
+              }}
+            >
+              <span className="min-w-0">{amounts.discountLabel}</span>
+              <span className="text-discount tabular-nums shrink-0">-{formatPrice(amounts.discount)}</span>
+            </div>
+          </>
+        ) : null}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontFamily: 'var(--font-body-md)',
+            fontSize: '13px',
+            color: 'var(--color-on-surface-variant)',
+          }}
+        >
+          <span>Ara Toplam</span>
+          <span className="tabular-nums shrink-0">{formatPrice(validated.totals.subtotal)}</span>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontFamily: 'var(--font-body-sm)',
+            fontSize: '12px',
+            color: 'var(--color-outline)',
+          }}
+        >
+          <span>· içerisinde KDV</span>
+          <span className="tabular-nums shrink-0">{formatPrice(validated.totals.taxAmount)}</span>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontFamily: 'var(--font-body-md)',
+            fontSize: '13px',
+            color: 'var(--color-on-surface-variant)',
+          }}
+        >
+          <span>Kargo</span>
+          {validated.totals.shippingCost > 0 ? (
+            <span className="tabular-nums shrink-0">{formatPrice(validated.totals.shippingCost)}</span>
+          ) : (
+            <span style={{ color: 'var(--color-success)' }}>Ücretsiz</span>
+          )}
+        </div>
+        {validated.shipping &&
+        validated.shipping.flat_fee > 0 &&
+        validated.shipping.free_threshold > 0 &&
+        validated.totals.shippingCost > 0 ? (
+          <p
+            style={{
+              fontFamily: 'var(--font-body-sm)',
+              fontSize: '12px',
+              color: 'var(--color-on-surface-variant)',
+              margin: 0,
+            }}
+          >
+            · Ücretsiz kargoya{' '}
+            {formatPrice(Math.max(0, validated.shipping.free_threshold - validated.totals.subtotal))}{' '}
+            kaldı
+          </p>
+        ) : null}
+        {appliedCoupon ? (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: '12px',
+              fontFamily: 'var(--font-body-md)',
+              fontSize: '13px',
+              color: 'var(--color-success)',
+            }}
+          >
+            <span className="min-w-0">
+              İndirim · <span>{appliedCoupon.code}</span>
+            </span>
+            <span className="tabular-nums shrink-0">-{formatPrice(appliedCoupon.discount)}</span>
+          </div>
+        ) : null}
+      </div>
+
+      <div
+        style={{
+          borderTop: '1px solid var(--color-hairline-light)',
+          marginTop: '16px',
+          paddingTop: '16px',
+        }}
+      >
+        {appliedCoupon ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              padding: '10px 12px',
+              border: '1px solid var(--color-outline)',
+              backgroundColor: 'var(--color-surface-container-low)',
+            }}
+          >
+            <div style={{ fontFamily: 'var(--font-body-sm)', fontSize: '12px', color: 'var(--color-on-surface)', minWidth: 0 }}>
+              <span style={{ color: 'var(--color-success)', marginRight: '6px' }}>✓</span>
+              Kupon: <strong>{appliedCoupon.code}</strong>
+            </div>
+            <button
+              type="button"
+              onClick={onRemoveCoupon}
+              aria-label="Kuponu kaldır"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--color-on-surface-variant)',
+                fontFamily: 'var(--font-body-sm)',
+                fontSize: '11px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                cursor: 'pointer',
+                padding: '4px 6px',
+                flexShrink: 0,
+              }}
+            >
+              Kaldır
+            </button>
+          </div>
+        ) : (
+          <>
+            <label
+              htmlFor={couponFieldId}
+              style={{
+                display: 'block',
+                fontFamily: 'var(--font-body-sm)',
+                fontSize: '11px',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--color-outline)',
+                marginBottom: '6px',
+              }}
+            >
+              Kupon kodu (opsiyonel)
+            </label>
+            <div className="checkout-coupon-row">
+              <input
+                id={couponFieldId}
+                className="ck-input"
+                type="text"
+                value={couponInput}
+                onChange={(e) => onCouponInputChange(e.target.value.toUpperCase())}
+                placeholder="KUPON"
+                autoCapitalize="characters"
+                style={{ ...INPUT_STYLE, padding: '11px 12px' }}
+              />
+              <button
+                type="button"
+                onClick={onApplyCoupon}
+                disabled={couponLoading || !couponInput.trim()}
+                style={{
+                  padding: '0 12px',
+                  backgroundColor: 'transparent',
+                  border: '1px solid var(--color-honey-amber)',
+                  color: 'var(--color-honey-amber)',
+                  fontFamily: 'var(--font-body-sm)',
+                  fontSize: '11px',
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  whiteSpace: 'nowrap',
+                  cursor: couponLoading || !couponInput.trim() ? 'not-allowed' : 'pointer',
+                  opacity: couponLoading || !couponInput.trim() ? 0.5 : 1,
+                }}
+              >
+                {couponLoading ? '…' : 'Uygula'}
+              </button>
+            </div>
+            {couponError ? (
+              <p role="alert" style={{ marginTop: '8px', fontSize: '12px', color: 'var(--color-error)', fontFamily: 'var(--font-body-md)' }}>
+                {couponError}
+              </p>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      <div
+        style={{
+          borderTop: '1px solid var(--color-hairline-light)',
+          marginTop: '20px',
+          paddingTop: '20px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: '12px',
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'var(--font-body-md)',
+            fontSize: '13px',
+            fontWeight: 600,
+            color: 'var(--color-on-surface)',
+          }}
+        >
+          Toplam
+        </span>
+        <span
+          style={{
+            fontFamily: 'var(--font-headline-lg)',
+            fontSize: 'clamp(22px, 5vw, 28px)',
+            fontWeight: 600,
+          }}
+          className="tabular-nums text-on-surface"
+        >
+          {formatPrice(checkoutTotal)}
+        </span>
+      </div>
+    </>
   )
 }
 
