@@ -14,6 +14,14 @@ import {
 const FOCUSABLE =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
+function layoutBox(el: Element) {
+  const rect = el.getBoundingClientRect()
+  const transform = getComputedStyle(el).transform
+  if (!transform || transform === 'none') return rect
+  const m = new DOMMatrix(transform)
+  return new DOMRect(rect.x - m.m41, rect.y - m.m42, rect.width, rect.height)
+}
+
 function storefrontOverlayOpen(): boolean {
   if (typeof document === 'undefined') return false
   if (document.querySelector('[data-storefront-overlay="open"]')) return true
@@ -53,6 +61,67 @@ export default function CookieConsent() {
     obs.observe(document.body, { childList: true, subtree: true, attributes: true })
     return () => obs.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (!visible || overlayOpen) return
+    const banner = bannerRef.current
+    if (!banner) return
+
+    let frame = 0
+    // Giriş animasyonu translateY olduğu için rect kayar; yerleşimi animasyonsuz kutudan ölç.
+    // Bant, güven şeridine veya sabit başlığa değiyorsa kartın üstüne çıkar. Tasarım aynı kalır.
+    const place = () => {
+      frame = 0
+      banner.style.bottom = ''
+      const vh = window.innerHeight
+      const box = layoutBox(banner)
+      const header = document.getElementById('storefront-fixed-header')
+      const headerBottom = header ? layoutBox(header).bottom : 0
+      const proofEl = document.querySelector('.home-proof')
+      const proof = proofEl ? layoutBox(proofEl) : null
+      const gap = 8
+      let top = box.top
+
+      if (proof && proof.bottom > headerBottom && proof.top < vh && proof.top < box.bottom - 1 && proof.bottom > top + 1) {
+        const aboveProof = proof.top - gap - box.height
+        top = aboveProof >= headerBottom + gap ? aboveProof : headerBottom + gap
+      }
+      if (top < headerBottom + gap) top = headerBottom + gap
+
+      const naturalBottom = vh - box.bottom
+      const nextBottom = vh - (top + box.height)
+      if (nextBottom > naturalBottom + 1) banner.style.bottom = `${Math.round(nextBottom)}px`
+    }
+
+    const schedule = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(place)
+    }
+
+    place()
+    window.addEventListener('resize', schedule, { passive: true })
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('load', schedule)
+    document.fonts?.ready.then(schedule).catch(() => {})
+    const images = [...document.images].filter((img) => !img.complete)
+    images.forEach((img) => img.addEventListener('load', schedule))
+    const ro = new ResizeObserver(schedule)
+    ro.observe(banner)
+    ro.observe(document.documentElement)
+    const proof = document.querySelector('.home-proof')
+    if (proof) ro.observe(proof)
+    banner.addEventListener('animationend', schedule)
+    return () => {
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('load', schedule)
+      images.forEach((img) => img.removeEventListener('load', schedule))
+      banner.removeEventListener('animationend', schedule)
+      ro.disconnect()
+      if (frame) window.cancelAnimationFrame(frame)
+      banner.style.bottom = ''
+    }
+  }, [visible, overlayOpen])
 
   useEffect(() => {
     if (!visible || overlayOpen) return

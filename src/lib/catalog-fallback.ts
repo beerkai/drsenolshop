@@ -27,8 +27,8 @@ export function getFallbackProductBySlug(slug: string): ProductWithRelations | n
     category_id: 'b0b28c3c-b35a-47d1-854e-936524d10114',
     category: {
       id: 'b0b28c3c-b35a-47d1-854e-936524d10114',
-      name: 'Arı Ürünleri > Karışımlar',
-      slug: 'ari-urunleri-karisimlar',
+      name: 'Arı Sütü & Polen',
+      slug: 'ari-sutu-polen',
       parent_id: 'ed835186-8be2-4d02-8ffe-ddcf7dd01c20',
     },
     variants: [
