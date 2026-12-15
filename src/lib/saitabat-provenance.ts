@@ -14,7 +14,7 @@ export function collectionHeroEyebrow(harvestLabel = '2026 Mahsulü'): string {
 
 /** Anasayfa provenance satırı */
 export const SAITABAT_ELEVATION_PROVENANCE_LINE =
-  `Rakım: ${SAITABAT_ELEVATION_M} • Uludağ endemik flora kuşağı`
+  `Rakım: ${SAITABAT_ELEVATION_M} • Uludağ flora kuşağı`
 
 /** Metin içinde eski formatları tek forma çeker (1120m, 1100 Metre vb.) */
 export function normalizeElevationCopy(text: string): string {

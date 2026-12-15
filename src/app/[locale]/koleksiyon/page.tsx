@@ -61,6 +61,7 @@ export default async function KoleksiyonPage() {
             initialSort={sortBy}
             excludeGoldyliumFromCatalog
             catalogScope="honey"
+            showStockFilterCountLine
           />
         </Suspense>
       </main>

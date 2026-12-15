@@ -377,8 +377,15 @@ export function getProductImagesForVariant(
   return matched.length > 0 ? matched : all
 }
 
-/** Varyant etiketi: gramaj/hacim biçimlendirilir; aksi halde label → variant_value */
+/** Sipariş snapshot / DB — ham label (ör. `355 gr.`), main ile aynı */
 export function getVariantLabel(variant: ProductVariant): string {
+  const l = variant.label ?? variant.variant_value
+  if (l != null && String(l).trim() !== '') return String(l).trim()
+  return 'Standart'
+}
+
+/** Vitrin ve ürün sayfası — `355 g`, `30 ml` vb. */
+export function getVariantDisplayLabel(variant: ProductVariant): string {
   const grams = variantSizeGrams(variant)
   if (grams) return formatGrams(grams)
 

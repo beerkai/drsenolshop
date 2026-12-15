@@ -18,7 +18,7 @@ const LEGACY_BASE: Record<string, string> = {
   '2025 Hasadını Keşfet': '2026 Hasadını İnceleyin',
   '2025 Hasadını İnceleyin': '2026 Hasadını İnceleyin',
   'GPS Koor: 40.1683° N, 29.2155° E': 'Konum: 40.1683° K, 29.2155° D',
-  'Rakım: 1100 Metre • Uludağ Endemik Flora Kuşağı': 'Rakım: 1.100 m • Uludağ endemik flora kuşağı',
+  'Rakım: 1100 Metre • Uludağ Endemik Flora Kuşağı': 'Rakım: 1.100 m • Uludağ flora kuşağı',
   'Tek Hasat • Sınırlı Rezerv': 'Yılda Tek Hasat • Sınırlı Sayıda',
   'İşlenmemiş, pastörize edilmemiş, saf flora ile kovan sıcaklığında şişelendi.':
     'Pastörize edilmeden, ısıl işlem görmeden kovan sıcaklığında kavanoza alınır.',
