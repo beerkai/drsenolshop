@@ -380,7 +380,7 @@ export function getProductImagesForVariant(
 /** Sipariş snapshot / DB — ham label (ör. `355 gr.`), main ile aynı */
 export function getVariantLabel(variant: ProductVariant): string {
   const l = variant.label ?? variant.variant_value
-  if (l != null && String(l).trim() !== '') return String(l).trim()
+  if (l != null && String(l).trim() !== '') return String(l)
   return 'Standart'
 }
 
