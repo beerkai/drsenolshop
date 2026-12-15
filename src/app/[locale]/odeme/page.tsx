@@ -16,7 +16,11 @@ export default function OdemePage() {
   return (
     <>
       <Header />
-      <main style={{ backgroundColor: 'var(--color-surface)', minHeight: '70vh' }}>
+      <main
+        className="brand-ui checkout-route"
+        data-brand-preview="drsenol"
+        style={{ backgroundColor: '#FDFBF6', minHeight: '70vh' }}
+      >
         <CheckoutClient />
       </main>
       <Footer />
