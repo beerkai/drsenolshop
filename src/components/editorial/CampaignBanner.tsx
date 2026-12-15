@@ -11,5 +11,8 @@ import { useLocale } from 'next-intl'
 export default function CampaignBanner() {
   const locale = useLocale() as 'tr' | 'en'
   const copy = formatCampaignBarMessages(locale)
-  return <CampaignBar mobile={copy.mobile} desktop={copy.desktop} />
+  const fallback = formatCampaignBarShippingFallback(locale)
+  return (
+    <CampaignBar {...copy} fallbackMobile={fallback.mobile} fallbackDesktop={fallback.desktop} />
+  )
 }
