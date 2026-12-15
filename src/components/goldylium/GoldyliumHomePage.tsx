@@ -9,7 +9,7 @@ import {
   perfumeDisplayName,
   perfumeHeroBlurb,
 } from '@/lib/goldylium-perfume-meta'
-import { getProductImage, findDefaultVariant } from '@/types'
+import { getProductImage } from '@/types'
 import Button from '@/components/brand-ui/Button'
 import './goldylium-home.css'
 
@@ -27,7 +27,6 @@ export default async function GoldyliumHomePage() {
   const heroProduct =
     products.find((p) => p.slug === HERO_SLUG) ?? products[0]
 
-  const heroVariant = heroProduct ? findDefaultVariant(heroProduct.variants ?? []) : null
   const heroImage = heroProduct ? getProductImage(heroProduct) : null
   const heroFamily = heroProduct ? getProductFragranceFamily(heroProduct) : 'Çiçeksi'
   const heroName = heroProduct ? perfumeDisplayName(heroProduct) : 'Flame Petal'
