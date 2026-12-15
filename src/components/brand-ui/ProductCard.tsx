@@ -21,6 +21,8 @@ export type BrandProductCardProps = {
   limitedBatchNote?: string
   /** Set ürün: ayrı ayrı alsanız … */
   savingsLine?: string
+  /** Vitrin dışı küçük etiket (ör. Yeni) */
+  footnote?: string
   outOfStockLabel?: string
   imageSrc: string
   imageAlt: string
@@ -41,6 +43,7 @@ export default function ProductCard({
   productBadge,
   limitedBatchNote,
   savingsLine,
+  footnote,
   outOfStockLabel,
   imageSrc,
   imageAlt,
@@ -62,30 +65,34 @@ export default function ProductCard({
     ? 'font-headline-sm text-body-lg font-semibold text-surface-container-lowest'
     : 'font-headline-sm text-body-lg font-semibold text-on-surface'
   const noteClass = isDark
-    ? 'font-body-sm text-body-sm text-honey-amber'
+    ? 'font-body-sm text-body-sm text-accent'
     : 'font-body-sm text-body-sm text-on-surface-variant'
 
   return (
     <article className={`flex flex-col gap-3 ${className}`}>
       <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} aspect-[4/5]`}>
         {discountLabel ? (
-          <span className="badge-discount absolute left-3 top-3 z-[1] rounded-md px-2 py-1 font-headline-sm text-[0.6875rem] font-medium">
+          <span className="badge-discount absolute left-3 top-3 z-[1] font-nav-caps">
             {discountLabel}
           </span>
         ) : null}
         {productBadge ? (
           <span
-            className={`absolute z-[1] rounded-md bg-surface-container-lowest/95 px-2 py-1 font-nav-caps text-[0.625rem] uppercase tracking-[0.1em] text-on-surface ${
-              discountLabel ? 'left-3 top-11' : 'left-3 top-3'
+            className={`badge-product absolute z-[1] ${
+              discountLabel ? 'left-3 top-10' : 'left-3 top-3'
             }`}
           >
             {productBadge}
           </span>
         ) : null}
+        {footnote && !outOfStockLabel ? (
+          <span className="badge-footnote absolute right-3 top-3 z-[1]">{footnote}</span>
+        ) : null}
         {outOfStockLabel ? (
-          <span className="absolute right-3 top-3 z-[1] rounded-md border border-hairline-light bg-surface-container-lowest/95 px-2 py-1 font-nav-caps text-[0.625rem] uppercase tracking-[0.1em] text-on-surface-variant">
-            {outOfStockLabel}
-          </span>
+          <span className="badge-stock absolute right-3 top-3 z-[1]">{outOfStockLabel}</span>
+        ) : null}
+        {footnote && outOfStockLabel ? (
+          <span className="badge-footnote absolute bottom-3 left-3 z-[1]">{footnote}</span>
         ) : null}
         <Image
           src={imageSrc}
@@ -104,7 +111,7 @@ export default function ProductCard({
               e.stopPropagation()
               onAdd()
             }}
-            className="shadow-brand-floating absolute bottom-3 right-3 z-[2] flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest text-primary transition-transform duration-[var(--brand-duration-fast)] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="shadow-brand-floating btn-card-add absolute bottom-3 right-3 z-[2] flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-[var(--brand-duration-fast)] hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Plus className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </button>

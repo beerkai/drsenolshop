@@ -36,10 +36,10 @@ export default function CatalogFilterSortBar({
           gap: 0.5rem;
         }
         .catalog-toolbar__sort {
-          flex: 1 1 10rem;
-          min-width: 9rem;
-          max-width: 14rem;
-          border: 1px solid var(--color-hairline-light);
+          flex: 1 1 11rem;
+          min-width: 10rem;
+          max-width: 100%;
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-low);
           padding: 0.5rem 0.75rem;
         }
@@ -65,7 +65,7 @@ export default function CatalogFilterSortBar({
           transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .catalog-toolbar__btn--filter {
-          border: 1px solid var(--color-hairline-light);
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-low);
           color: var(--color-on-surface-variant);
         }
@@ -79,20 +79,20 @@ export default function CatalogFilterSortBar({
           color: var(--color-on-primary);
         }
         .catalog-toolbar__btn--stock {
-          border: 1px solid var(--color-hairline-light);
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-low);
           color: var(--color-on-surface-variant);
         }
         .catalog-toolbar__btn--stock.is-on {
-          background: var(--color-charcoal-pure);
-          border-color: var(--color-charcoal-pure);
-          color: var(--color-surface-container-lowest);
+          background: var(--color-primary);
+          border-color: var(--color-primary);
+          color: var(--color-on-primary);
         }
         .catalog-toolbar__btn--stock:not(.is-on):hover {
           color: var(--color-on-surface);
         }
         .catalog-toolbar__panel {
-          border: 1px solid var(--color-hairline-light);
+          border: 1px solid var(--color-outline);
           background: var(--color-surface-container-lowest);
           padding: var(--spacing-space-md);
         }
@@ -104,8 +104,9 @@ export default function CatalogFilterSortBar({
             flex-wrap: nowrap;
           }
           .catalog-toolbar__sort {
-            flex: 0 1 13rem;
-            min-width: 11rem;
+            flex: 0 0 auto;
+            min-width: 16.75rem;
+            max-width: none;
           }
         }
         @media (max-width: 39.99rem) {

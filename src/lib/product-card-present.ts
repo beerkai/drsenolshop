@@ -5,7 +5,7 @@
 
 import type { ProductCardTone } from '@/components/brand-ui/types'
 import type { Product, ProductVariant, ProductWithRelations } from '@/types'
-import { getVariantDisplayLabel } from '@/types'
+import { getVariantDisplayLabel, variantSizeGrams } from '@/types'
 
 const TONES: ProductCardTone[] = ['sand', 'sage', 'lavender', 'honey']
 
@@ -30,11 +30,23 @@ export function getProductCardTone(product: ToneProduct): ProductCardTone {
   return TONES[hash % TONES.length] ?? 'sand'
 }
 
+function variantSortKey(variant: ProductVariant): number {
+  const grams = variantSizeGrams(variant)
+  if (grams !== null) return grams
+  const ml = variant.volume_ml
+  if (ml !== null && ml !== undefined) {
+    const n = Math.round(Number(ml))
+    if (Number.isFinite(n) && n > 0) return n
+  }
+  return Number.POSITIVE_INFINITY
+}
+
 function variantGramLabels(variants: ProductVariant[]): string[] {
   const active = variants.filter((v) => v.is_active !== false)
-  const labels = active.map((v) => getVariantDisplayLabel(v))
+  const sorted = [...active].sort((a, b) => variantSortKey(a) - variantSortKey(b))
   const distinct: string[] = []
-  for (const l of labels) {
+  for (const v of sorted) {
+    const l = getVariantDisplayLabel(v)
     if (!distinct.includes(l)) distinct.push(l)
   }
   return distinct

@@ -26,7 +26,7 @@ import {
 interface ProductCardProps {
   product: ProductWithRelations
   categoryOverride?: string
-  specLabel?: string
+  /** Örn. ana sayfa şeridi: `Yeni` */
   footnote?: string
   priority?: boolean
   variant?: 'light' | 'dark'
@@ -35,6 +35,7 @@ interface ProductCardProps {
 export default function ProductCard({
   product,
   categoryOverride,
+  footnote,
   priority = false,
   variant = 'light',
 }: ProductCardProps) {
@@ -117,6 +118,7 @@ export default function ProductCard({
       productBadge={productBadge}
       limitedBatchNote={limitedBatchNote}
       savingsLine={savingsLine}
+      footnote={footnote}
       outOfStockLabel={!inStock ? labels.outOfStock : undefined}
       imageSrc={primary ?? '/icon.svg'}
       imageAlt={product.name}
@@ -130,7 +132,7 @@ export default function ProductCard({
 
   const shell =
     variant === 'dark' ? (
-      <div className="radius-brand-lg bg-charcoal-pure p-3">{card}</div>
+      <div className="radius-brand-lg bg-primary p-3">{card}</div>
     ) : (
       card
     )
