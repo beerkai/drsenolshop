@@ -5,6 +5,7 @@
 
 import { unstable_cache } from 'next/cache'
 import { getSupabase, getSupabaseAdmin, isSupabaseConfigured } from './supabase'
+import { applyBrandFilter, getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from './shipping-policy'
 
 export interface BankInfo {
@@ -32,21 +33,35 @@ const DEFAULT_SHIPPING: ShippingConfig = {
 /** Public read (anon SELECT açık) */
 export async function getSiteSetting<T = Record<string, unknown>>(key: string): Promise<T | null> {
   if (!isSupabaseConfigured()) return null
-  const { data } = await getSupabase()
-    .from('site_settings')
-    .select('value')
-    .eq('key', key)
-    .maybeSingle()
+  let query = getSupabase().from('site_settings').select('value').eq('key', key)
+  query = applyBrandFilter(query, { scope: 'storefront' })
+  const { data } = await query.maybeSingle()
   return (data?.value as T) ?? null
 }
 
-/** Admin upsert */
+/** Admin upsert — hem eski PK (key) hem 0031 sonrası (brand,key) ile çalışır */
 export async function setSiteSetting(key: string, value: Record<string, unknown>): Promise<boolean> {
   if (!isSupabaseConfigured()) return false
   const supabase = getSupabaseAdmin()
-  const { error } = await supabase
-    .from('site_settings')
-    .upsert({ key, value }, { onConflict: 'key' })
+
+  const scopedBrand = isBrandDbFilterEnabled() ? getBrand() : 'drsenol'
+
+  let error = (
+    await supabase.from('site_settings').upsert(
+      { key, value, brand: scopedBrand },
+      { onConflict: 'brand,key' },
+    )
+  ).error
+
+  if (
+    error &&
+    (/column.*brand|brand.*column|could not find.*brand/i.test(error.message) ||
+      /brand,key|on_conflict/i.test(error.message))
+  ) {
+    const legacy = await supabase.from('site_settings').upsert({ key, value }, { onConflict: 'key' })
+    error = legacy.error
+  }
+
   return !error
 }
 

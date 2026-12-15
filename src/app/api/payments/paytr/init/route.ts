@@ -6,15 +6,10 @@
 
 import { NextResponse } from 'next/server'
 import { getOrderByNumber } from '@/lib/orders'
-import { paytrInitToken, getClientIp, isPaytrConfigured } from '@/lib/paytr'
+import { getBrandConfig, orderShopBrand } from '@/lib/brand'
+import { paytrInitToken, getClientIp, isPaytrConfiguredForBrand } from '@/lib/paytr'
 
 export async function POST(request: Request) {
-  if (!isPaytrConfigured()) {
-    return NextResponse.json(
-      { ok: false, code: 'NOT_CONFIGURED', message: 'PayTR yapılandırılmamış' },
-      { status: 503 }
-    )
-  }
 
   let body: { order_number?: string }
   try {
@@ -34,6 +29,13 @@ export async function POST(request: Request) {
   }
 
   const { order, items } = lookup
+  const brand = orderShopBrand(order)
+  if (!isPaytrConfiguredForBrand(brand)) {
+    return NextResponse.json(
+      { ok: false, code: 'NOT_CONFIGURED', message: 'PayTR yapılandırılmamış' },
+      { status: 503 }
+    )
+  }
   if (order.payment_method !== 'paytr') {
     return NextResponse.json({ ok: false, message: 'Bu sipariş PayTR ile ödenmek üzere oluşturulmadı' }, { status: 400 })
   }
@@ -41,7 +43,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: 'Bu sipariş zaten ödenmiş' }, { status: 409 })
   }
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(request.url).origin
+  const origin =
+    getBrandConfig(brand).siteUrl.replace(/\/$/, '') ||
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
+    new URL(request.url).origin
   const no = encodeURIComponent(order.order_number)
   const result = await paytrInitToken({
     order,

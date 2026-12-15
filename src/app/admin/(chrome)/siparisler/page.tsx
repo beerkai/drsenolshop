@@ -1,5 +1,5 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { listOrders } from '@/lib/admin-data'
+import { listOrders, parseAdminBrandFilter } from '@/lib/admin-data'
 import { RecentOrdersTable } from '@/components/admin/dashboard/RecentOrdersTable'
 import Link from 'next/link'
 import OrdersSearchForm from './OrdersSearchForm'
@@ -14,18 +14,25 @@ const STATUS_FILTERS = [
   { value: 'cancelled',  label: 'İptal' },
 ]
 
-type SP = Promise<{ status?: string; page?: string; q?: string }>
+const BRAND_FILTERS = [
+  { value: '', label: 'Tüm markalar' },
+  { value: 'drsenol', label: 'Dr. Şenol' },
+  { value: 'goldylium', label: 'Goldylium' },
+] as const
+
+type SP = Promise<{ status?: string; page?: string; q?: string; brand?: string }>
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: SP }) {
   await requireAdmin()
   const sp = await searchParams
   const status = sp.status || undefined
   const search = sp.q || ''
+  const brand = parseAdminBrandFilter(sp.brand)
   const page = Math.max(1, Number(sp.page) || 1)
   const limit = 30
   const offset = (page - 1) * limit
 
-  const { orders, total } = await listOrders({ status, search, limit, offset })
+  const { orders, total } = await listOrders({ status, search, brand, limit, offset })
   const totalPages = Math.max(1, Math.ceil(total / limit))
 
   return (
@@ -40,6 +47,26 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
       <OrdersSearchForm initial={search} status={status} />
 
+      <div className="pn-theme-tabs" style={{ marginBottom: '12px' }}>
+        {BRAND_FILTERS.map((f) => {
+          const isActive = (sp.brand ?? '') === f.value
+          const params = new URLSearchParams()
+          if (status) params.set('status', status)
+          if (search) params.set('q', search)
+          if (f.value) params.set('brand', f.value)
+          const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
+          return (
+            <Link
+              key={f.value || 'all'}
+              href={href}
+              className={isActive ? 'pn-theme-tab pn-theme-tab--active' : 'pn-theme-tab'}
+            >
+              {f.label}
+            </Link>
+          )
+        })}
+      </div>
+
       {/* Filtre çubuğu */}
       <div className="pn-theme-tabs" style={{ marginBottom: '20px' }}>
         {STATUS_FILTERS.map((f) => {
@@ -47,6 +74,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           const params = new URLSearchParams()
           if (f.value) params.set('status', f.value)
           if (search) params.set('q', search)
+          if (sp.brand) params.set('brand', sp.brand)
           const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
           return (
             <Link key={f.value || 'all'} href={href}

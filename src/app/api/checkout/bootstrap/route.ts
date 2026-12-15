@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getCurrentCustomer } from '@/lib/customer-auth'
 import { getSupabaseServer } from '@/lib/supabase-server'
+import { getBrand } from '@/lib/brand'
 import { isPaytrConfigured } from '@/lib/paytr'
 import { getBankInfoCached } from '@/lib/site-settings'
 import type { Order } from '@/types'
@@ -53,7 +54,7 @@ export async function GET() {
   const [prefill, bankInfo] = await Promise.all([getCustomerPrefill(), getBankInfoCached()])
   return NextResponse.json({
     prefill,
-    paytrEnabled: isPaytrConfigured(),
+    paytrEnabled: isPaytrConfigured(getBrand()),
     bankTransferEnabled: bankInfo.enabled,
   })
 }

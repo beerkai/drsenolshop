@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabase, getSupabaseAdmin, isSupabaseConfigured } from './supabase'
+import { applyBrandFilter } from '@/lib/brand'
 
 export interface ProductReview {
   id: string
@@ -32,13 +33,15 @@ export interface ReviewStats {
 
 export async function getApprovedReviews(productId: string, limit = 20): Promise<ProductReview[]> {
   if (!isSupabaseConfigured()) return []
-  const { data } = await getSupabase()
+  let query = getSupabase()
     .from('product_reviews')
     .select('*')
     .eq('product_id', productId)
     .eq('is_approved', true)
     .order('created_at', { ascending: false })
     .limit(limit)
+  query = applyBrandFilter(query, { scope: 'storefront' })
+  const { data } = await query
   return (data ?? []) as ProductReview[]
 }
 

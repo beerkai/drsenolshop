@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin } from './supabase'
+import { applyBrandFilter, adminOrdersListSelect, type BrandId, isBrandId } from '@/lib/brand'
 import type { Order, OrderItem, ProductWithRelations } from '@/types'
 
 // ─── Yardımcı: günlük periyot diziye dönüştür ───────────────────
@@ -577,10 +578,11 @@ export interface ListedOrder {
 export async function listOrders(opts: {
   status?: string
   search?: string  // order_number / customer_email / customer_phone / customer_name partial match
+  brand?: BrandId | null
   limit?: number
   offset?: number
 } = {}): Promise<{ orders: ListedOrder[]; total: number }> {
-  const { status, search, limit = 30, offset = 0 } = opts
+  const { status, search, brand: adminBrand, limit = 30, offset = 0 } = opts
   const supabase = getSupabaseAdmin()
 
   // Arama terimi varsa OR koşulu PostgREST formatında: a.ilike.*x*,b.ilike.*x*
@@ -596,20 +598,18 @@ export async function listOrders(opts: {
   const orFilter = search?.trim() ? buildOr(search.trim()) : null
 
   let countQuery = supabase.from('orders').select('id', { count: 'exact', head: true })
+  countQuery = applyBrandFilter(countQuery, { scope: 'admin', adminBrand: adminBrand ?? null })
   if (status) countQuery = countQuery.eq('status', status)
   if (orFilter) countQuery = countQuery.or(orFilter)
   const { count } = await countQuery
 
   let query = supabase
     .from('orders')
-    .select(`
-      id, order_number, status, payment_status, payment_method,
-      customer_name, customer_email, total_amount, created_at,
-      order_items(id)
-    `)
+    .select(adminOrdersListSelect())
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1)
 
+  query = applyBrandFilter(query, { scope: 'admin', adminBrand: adminBrand ?? null })
   if (status) query = query.eq('status', status)
   if (orFilter) query = query.or(orFilter)
 
@@ -675,6 +675,12 @@ export interface ListedProduct {
 }
 
 export type VitrinSortMode = 'harvest' | 'featured' | 'catalog'
+
+export function parseAdminBrandFilter(raw: string | undefined): BrandId | null {
+  const v = raw?.trim().toLowerCase()
+  if (!v || v === 'all') return null
+  return isBrandId(v) ? v : null
+}
 
 export async function listProductsForVitrin(
   mode: VitrinSortMode,

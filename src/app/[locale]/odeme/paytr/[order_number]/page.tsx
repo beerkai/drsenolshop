@@ -4,7 +4,8 @@ import { Link } from '@/i18n/navigation'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { getOrderByNumber } from '@/lib/orders'
-import { isPaytrConfigured } from '@/lib/paytr'
+import { orderShopBrand } from '@/lib/brand'
+import { isPaytrConfiguredForBrand } from '@/lib/paytr'
 import PaytrIframeClient from './PaytrIframeClient'
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default async function PaytrOdemePage({ params }: { params: SP }) {
   if (!lookup) notFound()
 
   const { order } = lookup
-  const configured = isPaytrConfigured()
+  const configured = isPaytrConfiguredForBrand(orderShopBrand(order))
   const alreadyPaid = order.payment_status === 'captured'
 
   return (

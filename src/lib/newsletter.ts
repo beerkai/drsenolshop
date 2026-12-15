@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
+import { applyBrandFilter, getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
 
 export interface NewsletterSubscribeInput {
   email: string
@@ -31,11 +32,9 @@ export async function subscribeNewsletter(input: NewsletterSubscribeInput): Prom
   const supabase = getSupabaseAdmin()
 
   // Önce var mı bak — yoksa ekle, varsa "already" sinyali ver
-  const { data: existing } = await supabase
-    .from('newsletter_subscribers')
-    .select('id, is_active')
-    .eq('email', email)
-    .maybeSingle()
+  let existingQuery = supabase.from('newsletter_subscribers').select('id, is_active').eq('email', email)
+  existingQuery = applyBrandFilter(existingQuery, { scope: 'storefront' })
+  const { data: existing } = await existingQuery.maybeSingle()
 
   if (existing) {
     // Daha önce abone olmuş ama unsubscribe etmişse yeniden aktive et
@@ -48,13 +47,16 @@ export async function subscribeNewsletter(input: NewsletterSubscribeInput): Prom
     return { ok: true, already: true }
   }
 
-  const { error } = await supabase
-    .from('newsletter_subscribers')
-    .insert({
-      email,
-      source: input.source?.slice(0, 60) || null,
-      ip_address: input.ip_address?.slice(0, 60) || null,
-    })
+  const insertRow: Record<string, unknown> = {
+    email,
+    source: input.source?.slice(0, 60) || null,
+    ip_address: input.ip_address?.slice(0, 60) || null,
+  }
+  if (isBrandDbFilterEnabled()) {
+    insertRow.brand = getBrand()
+  }
+
+  const { error } = await supabase.from('newsletter_subscribers').insert(insertRow)
 
   if (error) {
     // race condition: bu arada başka istek aynı email'i ekledi — kullanıcıya başarı dön
