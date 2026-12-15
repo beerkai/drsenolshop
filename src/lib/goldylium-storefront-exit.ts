@@ -38,15 +38,29 @@ export const GOLDYLIUM_PERFUME_PRODUCT_SLUGS = [
 
 const GOLDYLIUM_PERFUME_SLUG_SET = new Set<string>(GOLDYLIUM_PERFUME_PRODUCT_SLUGS)
 
-/** Kozmetik kök + alt kategoriler — DB, yoksa fallback */
-export async function loadGoldyliumCategorySlugs(): Promise<string[]> {
+async function fetchGoldyliumCategorySlugsFromDb(): Promise<string[]> {
+  const all = await getAllCategories()
+  const root = all.find((c) => c.slug === GOLDYLIUM_CATALOG_ROOT_SLUG)
+  if (!root) return [...GOLDYLIUM_CATEGORY_SLUGS_FALLBACK]
+  const childSlugs = all.filter((c) => c.parent_id === root.id).map((c) => c.slug)
+  if (childSlugs.length === 0) return [...GOLDYLIUM_CATEGORY_SLUGS_FALLBACK]
+  return [root.slug, ...childSlugs]
+}
+
+/** Kozmetik kök + alt kategoriler — DB, yoksa fallback (build redirect için timeout opsiyonel) */
+export async function loadGoldyliumCategorySlugs(options?: { timeoutMs?: number }): Promise<string[]> {
   try {
-    const all = await getAllCategories()
-    const root = all.find((c) => c.slug === GOLDYLIUM_CATALOG_ROOT_SLUG)
-    if (!root) return [...GOLDYLIUM_CATEGORY_SLUGS_FALLBACK]
-    const childSlugs = all.filter((c) => c.parent_id === root.id).map((c) => c.slug)
-    if (childSlugs.length === 0) return [...GOLDYLIUM_CATEGORY_SLUGS_FALLBACK]
-    return [root.slug, ...childSlugs]
+    const task = fetchGoldyliumCategorySlugsFromDb()
+    if (options?.timeoutMs != null) {
+      const ms = options.timeoutMs
+      return await Promise.race([
+        task,
+        new Promise<string[]>((_, reject) => {
+          setTimeout(() => reject(new Error('goldylium category slug load timeout')), ms)
+        }),
+      ])
+    }
+    return await task
   } catch {
     return [...GOLDYLIUM_CATEGORY_SLUGS_FALLBACK]
   }
@@ -76,6 +90,16 @@ function categorySlugsForRedirects(slugsFromDb: string[]): string[] {
   return [...new Set([...slugsFromDb, ...GOLDYLIUM_CATEGORY_SLUGS_FALLBACK, ...LEGACY_GOLDYLIUM_CATEGORY_SLUGS])]
 }
 
+/** Mağaza API / sitemap — DB + fallback + legacy gizli slug birleşimi */
+export async function getStorefrontHiddenCategorySlugSet(): Promise<Set<string>> {
+  const slugs = await resolveGoldyliumCategorySlugs()
+  return new Set(categorySlugsForRedirects(slugs))
+}
+
+export function unionStorefrontHiddenCategorySlugs(slugsFromDb: readonly string[]): Set<string> {
+  return new Set(categorySlugsForRedirects([...slugsFromDb]))
+}
+
 /** next.config redirects() için TR + EN kalıcı yönlendirmeler */
 export async function buildGoldyliumExitRedirects(): Promise<
   Array<{
@@ -84,7 +108,9 @@ export async function buildGoldyliumExitRedirects(): Promise<
     statusCode: 301
   }>
 > {
-  const categorySlugs = categorySlugsForRedirects(await loadGoldyliumCategorySlugs())
+  const categorySlugs = categorySlugsForRedirects(
+    await loadGoldyliumCategorySlugs({ timeoutMs: 5000 }),
+  )
   const destTr = GOLDYLIUM_EXIT_REDIRECT_PATH
   const destEn = `/en${GOLDYLIUM_EXIT_REDIRECT_PATH}`
   const out: Array<{ source: string; destination: string; statusCode: 301 }> = []
@@ -125,15 +151,5 @@ export function isGoldyliumStorefrontHref(href: string): boolean {
   for (const slug of GOLDYLIUM_PERFUME_PRODUCT_SLUGS) {
     if (checkSlug(slug)) return true
   }
-  return false
-}
-
-/** Mağaza API: kozmetik ağacına özgü istek mi? */
-export async function isGoldyliumStorefrontCatalogRequest(
-  categorySlug: string | undefined,
-  categoryTree: string | undefined,
-): Promise<boolean> {
-  if (categoryTree === GOLDYLIUM_CATALOG_ROOT_SLUG) return true
-  if (categorySlug && (await isGoldyliumCategorySlug(categorySlug))) return true
   return false
 }

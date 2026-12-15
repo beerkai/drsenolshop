@@ -4,7 +4,7 @@ import { getSiteUrl } from '@/lib/site-url'
 import { listPublishedMirasJournalPosts } from '@/lib/miras-journal'
 import { getGoldyliumCategoryIds } from '@/lib/goldylium-catalog'
 import {
-  getGoldyliumCategorySlugSet,
+  getStorefrontHiddenCategorySlugSet,
   isGoldyliumPerfumeProductSlug,
 } from '@/lib/goldylium-storefront-exit'
 
@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const supabase = getSupabase()
 
-  const goldyliumCategorySlugs = await getGoldyliumCategorySlugSet()
+  const goldyliumCategorySlugs = await getStorefrontHiddenCategorySlugSet()
   const goldyliumCategoryIds = new Set(await getGoldyliumCategoryIds())
 
   const [{ data: categories }, { data: products }] = await Promise.all([

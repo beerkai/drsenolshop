@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   const categorySlug = searchParams.get('category') || undefined
   const categoryTree = searchParams.get('categoryTree') || undefined
   const { GOLDYLIUM_CATALOG_ROOT_SLUG } = await import('@/lib/goldylium-catalog')
-  const { isGoldyliumStorefrontCatalogRequest } = await import('@/lib/goldylium-storefront-exit')
+  const { evaluateStorefrontProductsApiQuery } = await import('@/lib/storefront-products-api')
   const inStockOnly = searchParams.get('inStock') === '1'
   const sortBy = parseGridSort(searchParams.get('sort'))
   const limit = parseInt(searchParams.get('limit') || '12', 10)
@@ -16,10 +16,9 @@ export async function GET(req: NextRequest) {
   const search = searchParams.get('q')?.trim() || searchParams.get('search')?.trim() || undefined
 
   try {
-    const inGoldyliumScope = await isGoldyliumStorefrontCatalogRequest(categorySlug, categoryTree)
+    const gate = await evaluateStorefrontProductsApiQuery(categorySlug, categoryTree)
 
-    // Mağaza vitrini: parfüm/kozmetik ağacına doğrudan istek boş döner (admin getProducts kullanır)
-    if (inGoldyliumScope) {
+    if (gate === 'return_empty') {
       return NextResponse.json({ products: [], total: 0 })
     }
 
