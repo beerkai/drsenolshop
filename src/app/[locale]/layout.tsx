@@ -50,6 +50,7 @@ const sourceSerif4 = Source_Serif_4({
   variable: '--font-source-serif-4',
   display: 'swap',
   weight: ['400', '600'],
+  style: ['normal', 'italic'],
   preload: false,
 });
 
@@ -108,6 +109,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      data-brand="drsenol"
       data-campaign={isCampaignActive() ? '1' : undefined}
       className={`${inter.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${sourceSerif4.variable}`}
     >

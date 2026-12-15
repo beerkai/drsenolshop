@@ -1,7 +1,10 @@
 'use client'
 
 import CampaignBar from '@/components/brand-ui/CampaignBar'
-import { formatCampaignBarMessages } from '@/lib/campaign-bar-copy'
+import {
+  formatCampaignBarMessages,
+  formatCampaignBarShippingFallback,
+} from '@/lib/campaign-bar-copy'
 import { useLocale } from 'next-intl'
 
 /** Üst şerit — CampaignBar sarmalayıcı (eski import yolları için). */

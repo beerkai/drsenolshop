@@ -9,6 +9,9 @@ export type CartTriggerButtonProps = {
   className?: string
   badgeClassName?: string
   icon?: ReactNode
+  /** Rozet yerine "Sepet (3)" gibi metin (masaüstü). */
+  countInLabel?: boolean
+  labelPrefix?: string
 }
 
 /** Sepet çekmecesini açar; odak `#${CART_TRIGGER_ID}` ile kapanışta eşleşir. */
@@ -17,6 +20,8 @@ export default function CartTriggerButton({
   className,
   badgeClassName,
   icon,
+  countInLabel = false,
+  labelPrefix = 'Sepet',
 }: CartTriggerButtonProps) {
   const { itemCount, openCart, isOpen } = useCart()
 
@@ -30,10 +35,23 @@ export default function CartTriggerButton({
       className={className}
     >
       {icon ?? <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />}
-      {label}
-      <span className={badgeClassName} aria-hidden>
-        {itemCount}
-      </span>
+      {countInLabel ? (
+        <>
+          <span className="hidden sm:inline">
+            {labelPrefix} ({itemCount})
+          </span>
+          <span className={`${badgeClassName ?? ''} sm:hidden`} aria-hidden>
+            {itemCount}
+          </span>
+        </>
+      ) : (
+        <>
+          {label}
+          <span className={badgeClassName} aria-hidden>
+            {itemCount}
+          </span>
+        </>
+      )}
     </button>
   )
 }

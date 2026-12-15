@@ -6,7 +6,7 @@ import { Menu, Search, User } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import CartTriggerButton from '@/components/cart/CartTriggerButton'
 import EditorialSearchOverlay from '@/components/editorial/EditorialSearchOverlay'
-import EditorialWordmark from '@/components/editorial/EditorialWordmark'
+import BrandWordmark from '@/components/brand-ui/BrandWordmark'
 import { getEditorialImageUrl } from '@/lib/images'
 import CampaignBar from '@/components/brand-ui/CampaignBar'
 import Nav from '@/components/brand-ui/Nav'
@@ -19,9 +19,10 @@ export type SiteHeaderProps = {
   content: EditorialHeaderContent
   nav: SiteNavItem[]
   campaignBar: CampaignBarMessages
+  shippingFallback: Pick<CampaignBarMessages, 'mobile' | 'desktop'>
 }
 
-export default function SiteHeader({ content, nav, campaignBar }: SiteHeaderProps) {
+export default function SiteHeader({ content, nav, campaignBar, shippingFallback }: SiteHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const mobileMenuId = 'storefront-mobile-menu'
@@ -30,10 +31,10 @@ export default function SiteHeader({ content, nav, campaignBar }: SiteHeaderProp
   return (
     <div className="brand-ui contents" data-brand-preview="drsenol">
       <header className="fixed left-0 right-0 top-0 z-50 bg-[var(--brand-color-surface)]/95 backdrop-blur-md">
-        <CampaignBar mobile={campaignBar.mobile} desktop={campaignBar.desktop} />
+        <CampaignBar {...campaignBar} fallbackMobile={shippingFallback.mobile} fallbackDesktop={shippingFallback.desktop} />
 
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 border-b border-[var(--brand-color-outline)] px-[var(--brand-container-padding)] lg:h-[4.5rem]">
-          <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-initial lg:gap-8">
+        <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[var(--brand-color-outline)] px-[var(--brand-container-padding)] lg:h-[4.5rem]">
+          <div className="flex min-w-0 items-center gap-2 justify-self-start">
             <button
               type="button"
               className="flex h-10 w-10 shrink-0 items-center justify-center text-on-surface lg:hidden"
@@ -45,7 +46,7 @@ export default function SiteHeader({ content, nav, campaignBar }: SiteHeaderProp
               <Menu className="h-5 w-5" strokeWidth={1.5} />
             </button>
 
-            <Link href="/" className="shrink-0 lg:mr-2" aria-label="Dr. Şenol — anasayfa">
+            <Link href="/" className="shrink-0" aria-label="Dr. Şenol — anasayfa">
               {content.logo ? (
                 <Image
                   src={getEditorialImageUrl(content.logo.src)}
@@ -55,14 +56,14 @@ export default function SiteHeader({ content, nav, campaignBar }: SiteHeaderProp
                   className="h-8 w-auto object-contain"
                 />
               ) : (
-                <EditorialWordmark text={content.wordmark?.text} year={content.wordmark?.year} />
+                <BrandWordmark />
               )}
             </Link>
-
-            <Nav items={nav} className="hidden min-w-0 lg:block" />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-5">
+          <Nav items={nav} className="hidden min-w-0 justify-self-center lg:block" />
+
+          <div className="flex shrink-0 items-center justify-self-end gap-2 sm:gap-3 lg:gap-5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -87,13 +88,11 @@ export default function SiteHeader({ content, nav, campaignBar }: SiteHeaderProp
             </Link>
 
             <CartTriggerButton
-              label={
-                <span className="hidden font-nav-caps text-[0.6875rem] uppercase tracking-[0.14em] sm:inline">
-                  {content.cartLabel}
-                </span>
-              }
+              countInLabel
+              labelPrefix={content.cartLabel}
+              label={null}
               className="flex items-center gap-1.5 text-on-surface-variant transition-colors hover:text-on-surface"
-              badgeClassName="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-color-accent)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--brand-color-on-accent)]"
+              badgeClassName="inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-[var(--brand-color-cart-badge-bg)] px-1 font-body-sm text-[0.625rem] font-medium leading-none text-[var(--brand-color-cart-badge-text)]"
             />
           </div>
         </div>
