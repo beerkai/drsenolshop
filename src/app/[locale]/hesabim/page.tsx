@@ -32,8 +32,8 @@ const STATUS_LABEL: Record<string, string> = {
 
 const STATUS_COLOR: Record<string, string> = {
   pending: 'var(--color-on-surface-variant)',
-  paid: 'var(--color-honey-amber)',
-  preparing: 'var(--color-honey-amber)',
+  paid: 'var(--color-honey-amber-text)',
+  preparing: 'var(--color-honey-amber-text)',
   shipped: 'var(--color-success)',
   delivered: 'var(--color-success)',
   cancelled: 'var(--color-error)',
@@ -136,7 +136,7 @@ export default async function HesabimPage() {
                   Favorilerim
                 </Link>
                 {me.isAdmin && (
-                  <Link href="/admin" style={{ ...pillBtnStyle, borderColor: 'var(--color-honey-amber)', color: 'var(--color-honey-amber)' }}>
+                  <Link href="/admin" style={{ ...pillBtnStyle, borderColor: 'var(--color-secondary)', color: 'var(--color-honey-amber-text)' }}>
                     Admin Paneli
                   </Link>
                 )}
@@ -215,7 +215,7 @@ function EmptyState() {
         textAlign: 'center',
       }}
     >
-      <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.28em', textTransform: 'uppercase', color: 'var(--color-honey-amber)', margin: '0 0 16px' }}>
+      <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.28em', textTransform: 'uppercase', color: 'var(--color-honey-amber-text)', margin: '0 0 16px' }}>
         Henüz sipariş yok
       </p>
       <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '14px', lineHeight: 1.7, margin: '0 auto 24px', maxWidth: '420px' }}>
@@ -283,12 +283,12 @@ function OrderCard({ order, email }: { order: Order; email: string }) {
       {order.tracking_number && (
         <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--color-hairline-light)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', color: 'var(--color-on-surface-variant)' }}>
           <span style={{ color: 'var(--color-outline)', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Kargo No · </span>
-          <span style={{ color: 'var(--color-honey-amber)', letterSpacing: '0.05em' }}>{order.tracking_number}</span>
+          <span style={{ color: 'var(--color-honey-amber-text)', letterSpacing: '0.05em' }}>{order.tracking_number}</span>
         </div>
       )}
 
       <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-        <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--color-honey-amber)' }}>
+        <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--color-honey-amber-text)' }}>
           Detayları gör →
         </span>
         <ReorderButton orderNumber={order.order_number} />
@@ -304,7 +304,7 @@ const crumbDim: React.CSSProperties = {
 const crumbSep: React.CSSProperties = { color: 'var(--color-hairline-light)', fontSize: '10px' }
 const crumbActive: React.CSSProperties = {
   fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.18em',
-  color: 'var(--color-honey-amber)', textTransform: 'uppercase',
+  color: 'var(--color-honey-amber-text)', textTransform: 'uppercase',
 }
 
 const pillBtnStyle: React.CSSProperties = {

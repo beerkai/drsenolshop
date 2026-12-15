@@ -109,5 +109,4 @@
 /* Statik / blog / hesap sayfaları — gövde Inter yerine DM Sans */
 .brand-ui.static-page-brand {
   --color-hairline-light: var(--brand-color-outline);
-  --color-honey-amber-text: #8a5c32;
 }

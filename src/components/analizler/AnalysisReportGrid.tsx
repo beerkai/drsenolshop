@@ -53,7 +53,7 @@ export default function AnalysisReportGrid({ slots }: { slots: AnalysisSlot[] })
           font-size: 11px;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: #8a5c32;
+          color: var(--color-honey-amber-text);
         }
         .analiz-slot-title {
           margin: 8px 0 0;

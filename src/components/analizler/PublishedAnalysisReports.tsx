@@ -101,7 +101,7 @@ const styles = `
     font-size: 11px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #8a5c32;
+    color: var(--color-honey-amber-text);
   }
   .analiz-pub-intro {
     margin: 6px 0 0;
@@ -198,13 +198,13 @@ const styles = `
     display: inline-block;
     padding: 8px 16px;
     border-radius: 9999px;
-    border: 1px solid var(--brand-color-primary, var(--color-on-surface));
-    background: var(--brand-color-primary, var(--color-on-surface));
+    border: 1px solid var(--color-primary);
+    background: var(--color-primary);
     font-family: var(--font-nav-caps), 'DM Sans', sans-serif;
     font-size: 11px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--brand-color-on-primary, var(--color-surface-container-lowest));
+    color: var(--color-on-primary);
     text-decoration: none;
   }
   .analiz-pub-btn:hover { opacity: 0.92; }

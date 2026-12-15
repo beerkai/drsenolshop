@@ -79,10 +79,10 @@ export default async function OrderPage({ params }: Props) {
 
           {/* Üst — başarı */}
           <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-            <div style={{ width: '60px', height: '60px', margin: '0 auto 20px', border: '1px solid var(--color-honey-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
-              <span style={{ color: 'var(--color-honey-amber)', fontSize: '24px' }}>✓</span>
+            <div style={{ width: '60px', height: '60px', margin: '0 auto 20px', border: '1px solid var(--color-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
+              <span style={{ color: 'var(--color-honey-amber-text)', fontSize: '24px' }}>✓</span>
             </div>
-            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 14px' }}>
+            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 14px' }}>
               Teşekkürler
             </p>
             <h1 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 500, lineHeight: 1.1, margin: '0 0 12px' }}>
@@ -101,7 +101,7 @@ export default async function OrderPage({ params }: Props) {
           {/* PayTR pending — kart ile ödeme CTA'sı */}
           {isPaytr && order.status === 'pending' && (
             <div style={{ backgroundColor: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: '28px', marginBottom: '32px' }}>
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 16px' }}>
+              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 16px' }}>
                 Kart ile Ödeme
               </p>
               <h2 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: '22px', fontWeight: 500, lineHeight: 1.2, margin: '0 0 12px' }}>
@@ -117,7 +117,7 @@ export default async function OrderPage({ params }: Props) {
                   alignItems: 'center',
                   gap: '10px',
                   padding: '14px 28px',
-                  backgroundColor: 'var(--color-charcoal-pure)',
+                  backgroundColor: 'var(--color-primary)',
                   color: 'var(--color-surface)',
                   fontFamily: 'var(--font-label-spec)',
                   fontSize: '11px',
@@ -135,12 +135,12 @@ export default async function OrderPage({ params }: Props) {
           {/* Banka bilgileri — havale ise */}
           {isBankTransfer && order.status === 'pending' && (
             <div style={{ backgroundColor: 'var(--color-surface-container-low)', border: '1px solid var(--color-hairline-light)', padding: '28px', marginBottom: '32px' }}>
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 16px' }}>
+              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 16px' }}>
                 Banka Bilgileri
               </p>
               <p style={{ color: 'var(--color-on-surface-variant)', fontSize: '14px', lineHeight: 1.7, marginBottom: '20px' }}>
                 Aşağıdaki hesaba <strong style={{ color: 'var(--color-on-surface)' }}>{formatPrice(Number(order.total_amount))}</strong> tutarında havale/EFT gönderin.
-                Açıklamaya <strong style={{ color: 'var(--color-honey-amber)' }}>{order.order_number}</strong> yazmayı unutmayın.
+                Açıklamaya <strong style={{ color: 'var(--color-honey-amber-text)' }}>{order.order_number}</strong> yazmayı unutmayın.
               </p>
               {hasBankInfo ? (
                 <div style={{ borderTop: '1px solid var(--color-hairline-light)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -158,7 +158,7 @@ export default async function OrderPage({ params }: Props) {
 
           {/* Sipariş özeti */}
           <div style={{ backgroundColor: 'var(--color-surface-container-low)', padding: '28px', marginBottom: '32px' }}>
-            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 20px' }}>
+            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 20px' }}>
               Ürünler
             </p>
 
@@ -207,7 +207,7 @@ export default async function OrderPage({ params }: Props) {
 
           {/* İletişim — maskeli/açık */}
           <div style={{ backgroundColor: 'var(--color-surface-container-low)', padding: '28px', marginBottom: '32px' }}>
-            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 14px' }}>
+            <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 14px' }}>
               İletişim
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -221,7 +221,7 @@ export default async function OrderPage({ params }: Props) {
           {/* Teslimat adresi */}
           {ship && (
             <div style={{ backgroundColor: 'var(--color-surface-container-low)', padding: '28px', marginBottom: '32px' }}>
-              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber)', textTransform: 'uppercase', margin: '0 0 20px' }}>
+              <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 20px' }}>
                 Teslimat
               </p>
               <p style={{ color: 'var(--color-on-surface)', fontSize: '15px', lineHeight: 1.7, margin: 0 }}>
@@ -236,7 +236,7 @@ export default async function OrderPage({ params }: Props) {
           {/* Durum + Devam + İptal */}
           <div style={{ textAlign: 'center', paddingTop: '8px' }}>
             <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface-variant)', textTransform: 'uppercase', marginBottom: '24px' }}>
-              Durum: <span style={{ color: 'var(--color-honey-amber)' }}>{STATUS_LABEL[order.status] ?? order.status}</span>
+              Durum: <span style={{ color: 'var(--color-honey-amber-text)' }}>{STATUS_LABEL[order.status] ?? order.status}</span>
             </p>
             <Link href="/koleksiyon" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '14px 28px', border: '1px solid var(--color-hairline-light)', color: 'var(--color-on-surface)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.25em', textTransform: 'uppercase', textDecoration: 'none' }}>
               Alışverişe Devam Et →

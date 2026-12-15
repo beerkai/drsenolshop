@@ -41,7 +41,7 @@ export function List({ items }: { items: string[] }) {
     <ul className="my-space-md flex flex-col gap-space-sm">
       {items.map((item, i) => (
         <li key={i} className="flex gap-space-sm font-body-lg text-body-lg text-on-surface-variant">
-          <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8a5c32]" />
+          <span aria-hidden className="static-bullet mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full" />
           <span>{item}</span>
         </li>
       ))}

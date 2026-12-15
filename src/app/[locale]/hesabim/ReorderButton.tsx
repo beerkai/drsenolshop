@@ -76,7 +76,7 @@ export default function ReorderButton({ orderNumber }: { orderNumber: string }) 
           padding: '8px 14px',
           backgroundColor: 'transparent',
           border: '1px solid var(--color-hairline-light)',
-          color: 'var(--color-honey-amber)',
+          color: 'var(--color-honey-amber-text)',
           fontFamily: 'var(--font-label-spec)',
           fontSize: '10px',
           letterSpacing: '0.22em',

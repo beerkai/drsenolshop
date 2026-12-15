@@ -57,7 +57,7 @@ export default async function GirisPage({ searchParams }: { searchParams: SP }) 
 }
 
 function Notice({ tone, children }: { tone: 'success' | 'error'; children: React.ReactNode }) {
-  const border = tone === 'success' ? '#8a5c32' : 'var(--color-error)'
+  const border = tone === 'success' ? 'var(--color-honey-amber-text)' : 'var(--color-error)'
   return (
     <div
       role="alert"

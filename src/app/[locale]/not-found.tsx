@@ -42,7 +42,7 @@ export default function NotFound() {
             </p>
 
             <p
-              className="font-headline-lg text-[clamp(7.5rem,25vw,15rem)] font-normal italic leading-[0.9] tracking-[-0.02em] text-accent opacity-90"
+              className="font-headline-lg text-[clamp(7.5rem,25vw,15rem)] font-normal italic leading-[0.9] tracking-[-0.02em] text-secondary opacity-90"
               aria-hidden
             >
               404

@@ -35,7 +35,7 @@ export default function AuthShell({ eyebrow, title, subtitle, children }: Props)
                 ) : null}
               </div>
 
-              <div className="static-card border p-space-lg">{children}</div>
+              <div className="static-card static-card--warm p-space-lg">{children}</div>
             </div>
           </div>
         </main>
