@@ -3,8 +3,8 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabase, isSupabaseConfigured } from './supabase'
-import { applyBrandFilter, legacyGoldyliumCatalogScope } from '@/lib/brand'
-import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/catalog-scope'
+import { applyBrandFilter, legacyGoldyliumCatalogScope } from './brand'
+import { GOLDYLIUM_CATALOG_ROOT_SLUG } from './catalog-scope'
 import type { Category, CategoryWithChildren } from '@/types'
 
 // ───────────────────────────────────────────────────────────────
