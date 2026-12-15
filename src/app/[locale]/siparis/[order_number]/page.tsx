@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import BrandUiPageRoot from '@/components/BrandUiPageRoot'
 import { getOrderByNumber } from '@/lib/orders'
 import { getBankInfo } from '@/lib/site-settings'
 import { getSupabaseServer } from '@/lib/supabase-server'
@@ -72,6 +73,7 @@ export default async function OrderPage({ params }: Props) {
   return (
     <>
       <Header />
+      <BrandUiPageRoot>
       <main style={{ backgroundColor: 'var(--color-surface)', minHeight: '70vh' }}>
         <div className="px-margin" style={{ maxWidth: '900px', margin: '0 auto', paddingTop: '48px', paddingBottom: '96px' }}>
 
@@ -196,7 +198,7 @@ export default async function OrderPage({ params }: Props) {
               <SummaryRow label="Kargo" value={Number(order.shipping_cost ?? 0) > 0 ? formatPrice(Number(order.shipping_cost)) : 'Ücretsiz'} highlight={Number(order.shipping_cost ?? 0) === 0} />
               <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '8px', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <span style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-                <span className="ed-price" style={{ fontFamily: 'var(--font-headline-lg)', fontSize: '26px', fontWeight: 500 }}>
+                <span className="ed-price static-price font-headline-md" style={{ fontSize: '26px', fontWeight: 500 }}>
                   {formatPrice(Number(order.total_amount))}
                 </span>
               </div>
@@ -253,6 +255,7 @@ export default async function OrderPage({ params }: Props) {
 
         </div>
       </main>
+      </BrandUiPageRoot>
       <Footer />
     </>
   )

@@ -49,17 +49,8 @@ export default function IletisimPage() {
             href={SITE_DIRECTIONS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: 'inline-block',
-              marginTop: '14px',
-              padding: '8px 14px',
-              border: '1px solid var(--color-honey-amber)',
-              color: 'var(--color-honey-amber)',
-              textDecoration: 'none',
-              fontSize: '11px',
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-            }}
+            className="static-btn-secondary static-meta"
+            style={{ display: 'inline-block', marginTop: '14px', textTransform: 'uppercase' }}
           >
             <span lang="en">Google</span>
             {' '}ile yol tarifi alın
@@ -71,7 +62,8 @@ export default function IletisimPage() {
             href={SITE_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }}
+            className="static-info-link"
+            style={{ textDecoration: 'none' }}
           >
             {SITE_WHATSAPP_DISPLAY}
           </a>
@@ -81,17 +73,17 @@ export default function IletisimPage() {
 
         <InfoBox title="E-posta">
           Genel:{' '}
-          <a href={mailto(SITE_EMAILS.hello)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
+          <a href={mailto(SITE_EMAILS.hello)} className="static-info-link" style={{ textDecoration: 'none' }} lang="en">
             {SITE_EMAILS.hello}
           </a>
           <br />
           Destek:{' '}
-          <a href={mailto(SITE_EMAILS.destek)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
+          <a href={mailto(SITE_EMAILS.destek)} className="static-info-link" style={{ textDecoration: 'none' }} lang="en">
             {SITE_EMAILS.destek}
           </a>
           <br />
           Sipariş:{' '}
-          <a href={mailto(SITE_EMAILS.siparis)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
+          <a href={mailto(SITE_EMAILS.siparis)} className="static-info-link" style={{ textDecoration: 'none' }} lang="en">
             {SITE_EMAILS.siparis}
           </a>
         </InfoBox>
@@ -104,7 +96,8 @@ export default function IletisimPage() {
           href={INSTAGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: 'var(--color-honey-amber)', textDecoration: 'none', marginRight: '24px' }}
+          className="static-info-link"
+          style={{ textDecoration: 'none', marginRight: '24px' }}
           lang="en"
         >
           {INSTAGRAM_HANDLE}
@@ -113,7 +106,8 @@ export default function IletisimPage() {
           href="https://youtube.com/@drsenol"
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }}
+          className="static-info-link"
+          style={{ textDecoration: 'none' }}
           lang="en"
         >
           YouTube

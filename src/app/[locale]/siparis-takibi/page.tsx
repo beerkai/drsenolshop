@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import BrandUiPageRoot from '@/components/BrandUiPageRoot'
 import { getOrderByNumber } from '@/lib/orders'
 import { formatPrice } from '@/types'
 
@@ -60,6 +61,7 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
   return (
     <>
       <Header />
+      <BrandUiPageRoot>
       <main style={{ background: 'var(--color-surface)', minHeight: '70vh' }}>
         {/* Breadcrumb */}
         <nav
@@ -183,6 +185,7 @@ export default async function SiparisTakibiPage({ searchParams }: { searchParams
           </section>
         )}
       </main>
+      </BrandUiPageRoot>
       <Footer />
     </>
   )
@@ -372,7 +375,7 @@ function OrderResultPanel({ order, items }: { order: Order; items: OrderItem[] }
           <SumRow label="Kargo" value={Number(order.shipping_cost ?? 0) > 0 ? formatPrice(Number(order.shipping_cost)) : 'Ücretsiz'} highlight={Number(order.shipping_cost ?? 0) === 0} />
           <div style={{ borderTop: '1px solid var(--color-hairline-light)', marginTop: '8px', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span className="font-label-spec" style={{ fontSize: '11px', letterSpacing: '0.22em', color: 'var(--color-on-surface)', textTransform: 'uppercase' }}>Toplam</span>
-            <span className="ed-price font-headline-lg" style={{ fontSize: '24px', fontWeight: 500 }}>
+            <span className="ed-price static-price font-headline-md" style={{ fontSize: '24px', fontWeight: 500 }}>
               {formatPrice(Number(order.total_amount))}
             </span>
           </div>

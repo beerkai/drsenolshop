@@ -31,6 +31,10 @@
   --font-headline-md: var(--brand-font-display);
   --font-headline-lg: var(--brand-font-display);
   --font-nav-caps: var(--brand-font-ui);
+  --font-body-lg: var(--brand-font-ui);
+  --font-editorial-caption: var(--brand-font-ui);
+  --font-label-spec: var(--brand-font-ui);
+  --font-price-tag: var(--brand-font-ui);
 
   --text-body-md: var(--brand-text-base);
   --text-body-sm: var(--brand-text-sm);
@@ -100,4 +104,10 @@
 
 .brand-ui .shadow-brand-floating {
   box-shadow: var(--brand-shadow-floating);
+}
+
+/* Statik / blog / hesap sayfaları — gövde Inter yerine DM Sans */
+.brand-ui.static-page-brand {
+  --color-hairline-light: var(--brand-color-outline);
+  --color-honey-amber-text: #8a5c32;
 }
