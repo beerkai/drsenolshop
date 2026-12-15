@@ -7,9 +7,36 @@
 // taşımak zorunda — aynı desen global-error.tsx'te de var.
 // ═══════════════════════════════════════════════════════════════
 
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { getBrand } from '@/lib/brand/get-brand'
 
-export default function RootNotFound() {
+export function generateMetadata(): Metadata {
+  if (getBrand() === 'goldylium') {
+    return { title: 'Sayfa bulunamadı · Goldylium', robots: { index: false, follow: false } }
+  }
+  return { robots: { index: false, follow: false } }
+}
+
+export default async function RootNotFound() {
+  if (getBrand() === 'goldylium') {
+    const [{ default: GoldyliumRootNotFound }, fonts] = await Promise.all([
+      import('@/components/goldylium/GoldyliumRootNotFound'),
+      import('@/lib/fonts/goldylium-fonts'),
+    ])
+    return (
+      <html
+        lang="tr"
+        data-brand="goldylium"
+        className={`${fonts.goldyliumDisplay.variable} ${fonts.goldyliumSans.variable}`}
+      >
+        <body>
+          <GoldyliumRootNotFound />
+        </body>
+      </html>
+    )
+  }
+
   return (
     <html lang="tr">
       <body

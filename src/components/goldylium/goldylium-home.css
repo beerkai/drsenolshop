@@ -1,0 +1,170 @@
+.goldylium-hero {
+  display: flex;
+  flex-wrap: wrap;
+  background: #fafbf9;
+}
+
+.goldylium-hero__copy {
+  flex: 1 1 20rem;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 6vw, 3.5rem);
+  max-width: 34rem;
+  background: #fafbf9;
+}
+
+.goldylium-hero__eyebrow {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: #745b1b;
+  text-transform: uppercase;
+}
+
+.goldylium-hero__title {
+  font-family: var(--brand-font-display);
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  margin: 1.25rem 0;
+  color: var(--brand-color-on-surface);
+}
+
+.goldylium-hero__title em {
+  color: #745b1b;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.goldylium-hero__lede {
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
+  max-width: 22rem;
+  margin: 1rem 0 1.5rem;
+  color: #0c2039;
+}
+
+.goldylium-hero__visual-wrap {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--gl-photo-bg);
+  box-shadow: inset 0 0 0 1px #cfb17c;
+  overflow: hidden;
+}
+
+.goldylium-hero__visual {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: clamp(13.5rem, 36vw, 17rem);
+  overflow: hidden;
+  background: var(--gl-photo-bg);
+}
+
+.goldylium-hero__caption {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  text-align: right;
+  border-top: 1px solid #cfb17c66;
+  font-size: var(--brand-text-sm);
+  letter-spacing: 0.04em;
+  background: var(--gl-photo-bg);
+}
+
+.goldylium-hero__caption a {
+  color: #305579;
+  text-decoration: none;
+}
+
+.goldylium-hero__caption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 48rem) {
+  .goldylium-hero__visual-wrap {
+    margin-inline: clamp(1rem, 4vw, 1.25rem);
+    border-radius: var(--brand-radius-lg);
+  }
+}
+
+.goldylium-collection {
+  padding: clamp(2.75rem, 6vw, 4.5rem) clamp(1.25rem, 6vw, 3rem);
+  border-top: none;
+}
+
+.goldylium-collection__eyebrow {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: #745b1b;
+}
+
+.goldylium-collection__title {
+  font-family: var(--brand-font-display);
+  font-size: clamp(2rem, 4vw, 4.25rem);
+  margin: 0.75rem 0 1.5rem;
+  line-height: 1.12;
+  font-weight: 500;
+}
+
+.goldylium-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.goldylium-filters button {
+  border-radius: var(--brand-radius-pill);
+  border: 1px solid #c7d1dc;
+  padding: 0.55rem 1rem;
+  min-height: 2.75rem;
+  font-size: var(--brand-text-sm);
+  background: transparent;
+  color: var(--brand-color-on-surface);
+}
+
+.goldylium-filters button[aria-pressed='true'] {
+  background: var(--brand-color-primary);
+  color: var(--brand-color-on-primary);
+  border-color: var(--brand-color-primary);
+}
+
+.goldylium-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem 1rem;
+}
+
+@media (min-width: 40rem) {
+  .goldylium-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .goldylium-hero {
+    flex-wrap: nowrap;
+    background: #eaf0f5;
+  }
+
+  .goldylium-hero__copy {
+    flex: 0 1 36rem;
+  }
+
+  .goldylium-hero__visual-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: clamp(22rem, 32vw, 30rem);
+  }
+
+  .goldylium-hero__visual {
+    min-height: 0;
+  }
+
+  .goldylium-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

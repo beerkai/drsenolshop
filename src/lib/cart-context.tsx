@@ -30,6 +30,8 @@ export interface CartItem {
   slug: string
   image: string | null
   price: number
+  /** Kampanyasız liste fiyatı. Yoksa çekmece yalnızca satış fiyatını gösterir. */
+  listPrice?: number
   variantLabel: string | null
   quantity: number
   /** Bu kalem için izin verilen üst adet. Eski sepetlerde yoksa 150 kabul edilir. */

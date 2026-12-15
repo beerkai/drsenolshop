@@ -1,75 +1,10 @@
-import { Suspense } from 'react'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
-import CategoryHero from '@/components/category/CategoryHero'
-import CategoryPageClient from '@/app/[locale]/koleksiyon/CategoryPageClient'
-import { getProducts } from '@/lib/products'
-import { getCategoryBySlug, getCategoryWithProductCount } from '@/lib/categories'
-import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
-import { withCanonical } from '@/lib/seo'
+import { redirect } from 'next/navigation'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
-export const revalidate = 3600
-export const dynamic = 'force-static'
-
-export const metadata = withCanonical('/goldylium', {
-  title: 'Goldylium Parfüm',
-  description: 'Goldylium parfümleri — kadın, erkek ve unisex kokular.',
-})
-
-export default async function GoldyliumPage() {
-  const inStockOnly = true
-  const sortBy = 'newest' as const
-
-  const category = await getCategoryBySlug(GOLDYLIUM_CATALOG_ROOT_SLUG)
-
-  const [{ products, total }, allCategories, treeTotal] = await Promise.all([
-    getProducts({
-      categorySubtreeRootSlug: GOLDYLIUM_CATALOG_ROOT_SLUG,
-      isActive: true,
-      inStockOnly,
-      limit: 12,
-      orderBy: sortBy,
-    }),
-    getCategoryWithProductCount(),
-    getProducts({
-      categorySubtreeRootSlug: GOLDYLIUM_CATALOG_ROOT_SLUG,
-      isActive: true,
-      limit: 1,
-    }),
-  ])
-
-  const description =
-    category?.description ||
-    'Goldylium parfüm koleksiyonu — Saitabat\'tan ilham alan kokular.'
-
-  return (
-    <>
-      <Header />
-      <main className="min-h-screen w-full bg-surface">
-        <CategoryHero
-          title="Goldylium"
-          titleAccent="Parfüm"
-          titleAccentLang="en"
-          titleLang="en"
-          description={description}
-          totalProducts={total}
-          categorySlug={GOLDYLIUM_CATALOG_ROOT_SLUG}
-        />
-        <Suspense fallback={<div className="min-h-[400px] bg-surface" aria-hidden />}>
-          <CategoryPageClient
-            initialProducts={products}
-            initialTotal={total}
-            categories={allCategories}
-            activeCategorySlug={GOLDYLIUM_CATALOG_ROOT_SLUG}
-            totalAllProducts={treeTotal.total}
-            initialInStockOnly={inStockOnly}
-            initialSort={sortBy}
-            categoryTreeRootSlug={GOLDYLIUM_CATALOG_ROOT_SLUG}
-            catalogScope="perfume"
-          />
-        </Suspense>
-      </main>
-      <Footer />
-    </>
-  )
+/** goldylium.com vitrininde koleksiyon; drsenol.shop'ta next.config 301 */
+export default function GoldyliumLegacyPath() {
+  if (isGoldyliumStorefront()) {
+    redirect('/koleksiyon')
+  }
+  redirect('/kategori/signature')
 }

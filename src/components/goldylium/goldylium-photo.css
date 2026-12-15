@@ -1,0 +1,47 @@
+/* Parfüm görselleri — img 100% contain, slug bazlı scale/ty (--gl-photo-*) */
+
+.goldylium-hero__visual,
+.goldylium-product__media,
+.goldylium-chrome article [class*='aspect-'] {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.goldylium-hero__visual {
+  min-height: clamp(13.5rem, 36vw, 17rem) !important;
+}
+
+.goldylium-product__media {
+  min-height: 20rem !important;
+}
+
+.goldylium-chrome .gl-photo-layout-card34 {
+  overflow: hidden;
+}
+
+.goldylium-hero__visual img,
+.goldylium-product__media-img,
+.goldylium-chrome article [class*='aspect-'] img,
+.goldylium-chrome .gl-photo-layout-card34 img {
+  position: absolute !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 0 !important;
+  background-color: var(--gl-photo-bg) !important;
+  transform: translateY(var(--gl-photo-ty, -12%)) scale(var(--gl-photo-scale, 1.35)) !important;
+  transform-origin: center center;
+}
+
+.goldylium-chrome .gl-photo-layout-card34:hover img,
+.goldylium-chrome article:hover [class*='aspect-'] img {
+  transform: translateY(var(--gl-photo-ty, -12%)) scale(var(--gl-photo-scale, 1.35)) !important;
+}

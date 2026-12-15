@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import { getLegalCompany } from '@/lib/legal-info'
 import { P, Eyebrow, InfoBox } from '@/components/StaticContent'
 import {
   INSTAGRAM_HANDLE,
@@ -18,16 +20,32 @@ export const dynamic = 'force-static'
 
 export const metadata: Metadata = withCanonical('/iletisim', {
   title: 'İletişim',
-  description: 'Sipariş, destek ve genel sorular için iletişim bilgileri. Saitabat, Bursa.',
+  description: isGoldyliumStorefront()
+    ? 'Sipariş ve destek için Goldylium iletişim bilgileri.'
+    : 'Sipariş, destek ve genel sorular için iletişim bilgileri. Saitabat, Bursa.',
 })
 
 export default function IletisimPage() {
+  const gold = isGoldyliumStorefront()
+  const co = getLegalCompany()
+  const emails = gold
+    ? {
+        hello: co.email || 'hello@goldylium.com',
+        destek: 'destek@goldylium.com',
+        siparis: 'siparis@goldylium.com',
+      }
+    : SITE_EMAILS
+
   return (
     <StaticPageLayout
       eyebrow="Yardım · İletişim"
       title="Bize"
       titleAccent="ulaşın."
-      intro="Saitabat'tan, iş günlerinde en kısa sürede dönüyoruz."
+      intro={
+        gold
+          ? 'İş günlerinde en kısa sürede dönüyoruz.'
+          : "Saitabat'tan, iş günlerinde en kısa sürede dönüyoruz."
+      }
       breadcrumbs={[{ label: 'İletişim' }]}
     >
       <Eyebrow>İletişim Bilgileri</Eyebrow>
@@ -41,9 +59,15 @@ export default function IletisimPage() {
         }}
       >
         <InfoBox title="Adres">
-          {SITE_ADDRESS_LINE}
-          <br />
-          {SITE_ADDRESS_LOCALITY}
+          {gold ? (
+            co.address
+          ) : (
+            <>
+              {SITE_ADDRESS_LINE}
+              <br />
+              {SITE_ADDRESS_LOCALITY}
+            </>
+          )}
           <br />
           <a
             href={SITE_DIRECTIONS_URL}
@@ -66,39 +90,46 @@ export default function IletisimPage() {
           </a>
         </InfoBox>
 
+        {gold && !co.phone ? null : (
         <InfoBox title="Telefon">
           <a
-            href={SITE_WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={gold ? `tel:${co.phone.replace(/\D/g, '')}` : SITE_WHATSAPP_URL}
+            target={gold ? undefined : '_blank'}
+            rel={gold ? undefined : 'noopener noreferrer'}
             style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }}
           >
-            {SITE_WHATSAPP_DISPLAY}
+            {gold ? co.phone : SITE_WHATSAPP_DISPLAY}
           </a>
-          <br />
-          <span style={{ fontSize: '12px', color: 'var(--color-outline)' }}>WhatsApp ile yazın</span>
+          {gold ? null : (
+            <>
+              <br />
+              <span style={{ fontSize: '12px', color: 'var(--color-on-surface-variant)' }}>WhatsApp ile yazın</span>
+            </>
+          )}
         </InfoBox>
+        )}
 
         <InfoBox title="E-posta">
           Genel:{' '}
-          <a href={mailto(SITE_EMAILS.hello)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
-            {SITE_EMAILS.hello}
+          <a href={mailto(emails.hello)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
+            {emails.hello}
           </a>
           <br />
           Destek:{' '}
-          <a href={mailto(SITE_EMAILS.destek)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
-            {SITE_EMAILS.destek}
+          <a href={mailto(emails.destek)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
+            {emails.destek}
           </a>
           <br />
           Sipariş:{' '}
-          <a href={mailto(SITE_EMAILS.siparis)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
-            {SITE_EMAILS.siparis}
+          <a href={mailto(emails.siparis)} style={{ color: 'var(--color-honey-amber)', textDecoration: 'none' }} lang="en">
+            {emails.siparis}
           </a>
         </InfoBox>
 
       </div>
 
-      <Eyebrow>Sosyal Medya</Eyebrow>
+      {gold ? null : <Eyebrow>Sosyal Medya</Eyebrow>}
+      {gold ? null : (
       <P>
         <a
           href={INSTAGRAM_URL}
@@ -119,6 +150,7 @@ export default function IletisimPage() {
           YouTube
         </a>
       </P>
+      )}
     </StaticPageLayout>
   )
 }

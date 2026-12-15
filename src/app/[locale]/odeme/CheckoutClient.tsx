@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
 import { formatPrice } from '@/types'
+import { getBrand } from '@/lib/brand'
 
 interface ValidatedLine {
   productId: string
@@ -163,24 +164,32 @@ export default function CheckoutClient({
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [paymentsBootstrapLoaded, setPaymentsBootstrapLoaded] = useState(false)
+  const paymentsAvailable = paytrEnabled || bankTransferEnabled
+  const showPaymentsClosedNotice = paymentsBootstrapLoaded && !paymentsAvailable
 
   useEffect(() => {
     let cancelled = false
     fetch('/api/checkout/bootstrap')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (cancelled || !data) return
-        if (data.prefill) {
+        if (cancelled) return
+        if (data?.prefill) {
           setPrefill(data.prefill)
           setForm(buildInitial(data.prefill))
         }
-        const paytr = Boolean(data.paytrEnabled)
-        const bank = Boolean(data.bankTransferEnabled)
-        setPaytrEnabled(paytr)
-        setBankTransferEnabled(bank)
-        setPaymentMethod(paytr ? 'paytr' : 'bank_transfer')
+        if (data) {
+          const paytr = Boolean(data.paytrEnabled)
+          const bank = Boolean(data.bankTransferEnabled)
+          setPaytrEnabled(paytr)
+          setBankTransferEnabled(bank)
+          setPaymentMethod(paytr ? 'paytr' : 'bank_transfer')
+        }
       })
       .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setPaymentsBootstrapLoaded(true)
+      })
     return () => {
       cancelled = true
     }
@@ -550,6 +559,23 @@ export default function CheckoutClient({
                 desc="Sipariş oluşturulduktan sonra banka bilgileri e-posta ile size iletilir. Ödemeniz onaylandıktan sonra kargoya verilir."
               />
             )}
+
+            {showPaymentsClosedNotice && (
+              <p
+                role="status"
+                style={{
+                  padding: '14px 16px',
+                  border: '1px solid var(--color-hairline-light)',
+                  backgroundColor: 'var(--color-surface-container-low)',
+                  color: 'var(--color-on-surface)',
+                  fontSize: '14px',
+                  lineHeight: 1.55,
+                  margin: 0,
+                }}
+              >
+                Online ödeme yakında. Şu an sipariş oluşturma kapalıdır.
+              </p>
+            )}
           </section>
 
           {/* Mesafeli satış sözleşmesi onayı (tüketici hakkı bildirimi) */}
@@ -571,7 +597,7 @@ export default function CheckoutClient({
             </div>
           )}
 
-          <button type="submit" disabled={submitting}
+          <button type="submit" disabled={submitting || showPaymentsClosedNotice}
             style={{
               width: '100%',
               padding: '20px',
@@ -618,6 +644,11 @@ export default function CheckoutClient({
                       <span className="ed-price-compare" style={{ textDecoration: 'line-through', marginRight: '6px' }}>{formatPrice(line.listUnitPrice)}</span>
                     ) : null}
                     {line.quantity} × {formatPrice(line.unitPrice)}
+                    {getBrand() === 'goldylium' && line.listUnitPrice && line.listUnitPrice > line.unitPrice ? (
+                      <span style={{ marginLeft: '6px', fontWeight: 600, color: '#745B1B' }}>
+                        %{Math.round((1 - line.unitPrice / line.listUnitPrice) * 100)}
+                      </span>
+                    ) : null}
                     {line.campaignLabel ? ` · ${line.campaignLabel}` : ''}
                   </p>
                 </div>

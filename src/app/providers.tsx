@@ -4,7 +4,7 @@ import { CartProvider } from '@/lib/cart-context'
 import { WishlistProvider } from '@/lib/wishlist-context'
 import { ProductLabelsProvider } from '@/lib/product-labels-context'
 import { defaultProductLabels, type ProductLabels } from '@/lib/cms/product-labels'
-import CartDrawer from '@/components/brand-ui/CartDrawer'
+import StorefrontCartDrawer from '@/components/StorefrontCartDrawer'
 
 export function Providers({
   children,
@@ -18,7 +18,7 @@ export function Providers({
       <WishlistProvider>
         <CartProvider>
           {children}
-          <CartDrawer />
+          <StorefrontCartDrawer />
         </CartProvider>
       </WishlistProvider>
     </ProductLabelsProvider>

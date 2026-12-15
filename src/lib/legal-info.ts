@@ -6,6 +6,9 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { SITE_OPEN_ADDRESS, SITE_WHATSAPP_DISPLAY } from '@/lib/site-contact'
+import { getBrand } from '@/lib/brand/get-brand'
+import { getBrandConfig } from '@/lib/brand/config'
+import { getSiteUrl } from '@/lib/site-url'
 
 export interface LegalCompanyInfo {
   legal_name: string         // Resmi ticari unvan
@@ -26,6 +29,23 @@ function val(envKey: string, fallback = ''): string {
 }
 
 export function getLegalCompany(): LegalCompanyInfo {
+  if (getBrand() === 'goldylium') {
+    const cfg = getBrandConfig('goldylium')
+    return {
+      legal_name: val('NEXT_PUBLIC_GOLDYLIUM_LEGAL_NAME', cfg.legalNamePlaceholder),
+      trade_name: val('NEXT_PUBLIC_GOLDYLIUM_BRAND_NAME', cfg.displayName),
+      tax_office: val('NEXT_PUBLIC_GOLDYLIUM_TAX_OFFICE', val('NEXT_PUBLIC_TAX_OFFICE')),
+      tax_number: val('NEXT_PUBLIC_GOLDYLIUM_TAX_NUMBER', val('NEXT_PUBLIC_TAX_NUMBER')),
+      mersis: val('NEXT_PUBLIC_GOLDYLIUM_MERSIS_NO', val('NEXT_PUBLIC_MERSIS_NO')),
+      address: val('NEXT_PUBLIC_GOLDYLIUM_COMPANY_ADDRESS', val('NEXT_PUBLIC_COMPANY_ADDRESS', SITE_OPEN_ADDRESS)),
+      city_country: val('NEXT_PUBLIC_COMPANY_CITY', 'Bursa, Türkiye'),
+      email: val('NEXT_PUBLIC_GOLDYLIUM_CONTACT_EMAIL', cfg.contactEmailPlaceholder),
+      phone: val('NEXT_PUBLIC_GOLDYLIUM_CONTACT_PHONE'),
+      kep: val('NEXT_PUBLIC_GOLDYLIUM_KEP_ADDRESS'),
+      website: getSiteUrl(),
+    }
+  }
+
   return {
     legal_name: val('NEXT_PUBLIC_LEGAL_NAME', 'Dr. Şenol'),
     trade_name: val('NEXT_PUBLIC_BRAND_NAME', 'Dr. Şenol Shop'),

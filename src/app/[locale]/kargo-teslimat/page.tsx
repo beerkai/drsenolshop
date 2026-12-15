@@ -6,6 +6,7 @@ import { getShippingConfigCached } from '@/lib/site-settings'
 import { shippingCopy, SHIPPING_CUTOFF, SHIPPING_WINDOW } from '@/lib/shipping-copy'
 import { SITE_EMAILS, mailto } from '@/lib/site-contact'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const metadata: Metadata = withCanonical('/kargo-teslimat', {
   title: 'Kargo ve Teslimat',
@@ -14,13 +15,19 @@ export const metadata: Metadata = withCanonical('/kargo-teslimat', {
 
 export default async function KargoTeslimatPage() {
   const copy = shippingCopy(await getShippingConfigCached())
+  const gold = isGoldyliumStorefront()
+  const contactEmail = gold ? 'destek@goldylium.com' : SITE_EMAILS.destek
 
   return (
     <StaticPageLayout
       eyebrow="Yardım · Kargo & Teslimat"
-      title="Kovan kapınızda,"
-      titleAccent="sağlam ve hızlı."
-      intro="Cam kavanozlar ısı korumalı, kırılmaya karşı güçlendirilmiş ambalajla yola çıkar."
+      title={gold ? 'Kapınıza,' : 'Kovan kapınızda,'}
+      titleAccent={gold ? 'özenle paketlenmiş.' : 'sağlam ve hızlı.'}
+      intro={
+        gold
+          ? 'Parfüm şişeleri kırılmaya karşı destekli kutuda gönderilir.'
+          : 'Cam kavanozlar ısı korumalı, kırılmaya karşı güçlendirilmiş ambalajla yola çıkar.'
+      }
       breadcrumbs={[{ label: 'Kargo & Teslimat' }]}
     >
       <Eyebrow>Kargo Süresi</Eyebrow>
@@ -39,11 +46,11 @@ export default async function KargoTeslimatPage() {
       <List items={copy.items} />
 
       <Eyebrow>Ambalaj</Eyebrow>
-      <H2>Isı korumalı paket</H2>
+      <H2>{gold ? 'Koruyucu paket' : 'Isı korumalı paket'}</H2>
       <P>
-        Cam kavanozlar, kırılmaya karşı iç destekli kutuda ve sıcaklık dalgalanmasına karşı
-        yalıtımlı olarak paketlenir. Soğuk zincir gerektiren apiterapi ürünleri ayrı protokolle
-        gönderilir. Teslimatta ambalaj hasarlıysa kuryenin yanında tutanak tutturmanızı ve
+        {gold
+          ? 'Şişeler kırılmaya karşı iç destekli kutuda paketlenir. Teslimatta ambalaj hasarlıysa kuryenin yanında tutanak tutturmanızı ve'
+          : 'Cam kavanozlar, kırılmaya karşı iç destekli kutuda ve sıcaklık dalgalanmasına karşı yalıtımlı olarak paketlenir. Soğuk zincir gerektiren apiterapi ürünleri ayrı protokolle gönderilir. Teslimatta ambalaj hasarlıysa kuryenin yanında tutanak tutturmanızı ve'}
         fotoğrafla{' '}
         <Link href="/iade-degisim" style={{ color: 'var(--color-honey-amber)', textDecoration: 'underline' }}>
           iade & değişim
@@ -65,8 +72,8 @@ export default async function KargoTeslimatPage() {
         {' '}sayfasından da durumu kontrol edebilirsiniz.
         <br />
         Destek:{' '}
-        <a href={mailto(SITE_EMAILS.destek)} style={{ color: 'var(--color-honey-amber)' }} lang="en">
-          {SITE_EMAILS.destek}
+        <a href={mailto(contactEmail)} style={{ color: 'var(--color-honey-amber)' }} lang="en">
+          {contactEmail}
         </a>
       </InfoBox>
     </StaticPageLayout>

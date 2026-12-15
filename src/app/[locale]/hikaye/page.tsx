@@ -4,16 +4,24 @@ import { withCanonical } from '@/lib/seo'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import MirasJournalSection from '@/components/miras/MirasJournalSection'
 import { P, H2, Eyebrow, Quote, InfoBox } from '@/components/StaticContent'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import { hideHoneyRouteOnGoldylium } from '@/lib/goldylium-honey-routes'
 
 export const dynamic = 'force-static'
 
-export const metadata: Metadata = withCanonical('/hikaye', {
+export async function generateMetadata(): Promise<Metadata> {
+  if (isGoldyliumStorefront()) {
+    return { title: 'Sayfa bulunamadı', robots: { index: false, follow: false } }
+  }
+  return withCanonical('/hikaye', {
   title: 'Hikâyemiz',
   description:
     "1985'ten bu yana Saitabat Köyü'nde üç kuşaktır süren, bilimle buluşan arıcılık.",
 })
+}
 
 export default function HikayemizPage() {
+  hideHoneyRouteOnGoldylium()
   return (
     <StaticPageLayout
       eyebrow="Marka · Hikâyemiz"

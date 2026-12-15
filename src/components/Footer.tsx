@@ -9,6 +9,8 @@
 
 import EditorialFooter from '@/components/editorial/EditorialFooter'
 import EditorialMobileNav from '@/components/editorial/EditorialMobileNav'
+import GoldyliumFooter from '@/components/goldylium/GoldyliumFooter'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 import { getHomeContent } from '@/lib/cms/home-content'
 import type { EditorialFooterContent, EditorialMobileNavItem } from '@/types/editorial-home'
 
@@ -20,6 +22,10 @@ interface Props {
 }
 
 export default async function Footer({ content, mobileNav, hideMobileNav = true }: Props) {
+  if (isGoldyliumStorefront()) {
+    return <GoldyliumFooter />
+  }
+
   const cms = content && mobileNav ? null : (await getHomeContent()).editorial
 
   return (

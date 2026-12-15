@@ -6,10 +6,13 @@ import Footer from '@/components/Footer'
 import AuthShell from '@/components/auth/AuthShell'
 import RegisterForm from './RegisterForm'
 import { getCurrentCustomer } from '@/lib/customer-auth'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const metadata: Metadata = {
   title: 'Hesap Oluştur',
-  description: 'Dr. Şenol hesabınızı oluşturun.',
+  description: isGoldyliumStorefront()
+    ? 'Goldylium hesabınızı oluşturun.'
+    : 'Dr. Şenol hesabınızı oluşturun.',
   robots: { index: false, follow: false },
 }
 

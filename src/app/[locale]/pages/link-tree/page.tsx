@@ -10,6 +10,8 @@ import {
   SITE_WHATSAPP_URL,
   mailto,
 } from '@/lib/site-contact'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import { hideHoneyRouteOnGoldylium } from '@/lib/goldylium-honey-routes'
 
 // Kavanoz QR'ları bu yolu basılıyor — pathname değişmez.
 const PATH = '/pages/link-tree'
@@ -154,6 +156,9 @@ function copyFor(locale: Locale): Copy {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (isGoldyliumStorefront()) {
+    return { title: 'Sayfa bulunamadı', robots: { index: false, follow: false } }
+  }
   const locale = await getLocale()
   const copy = copyFor(locale)
   const canonical = locale === 'en' ? `/en${PATH}` : PATH
@@ -177,6 +182,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LinkTreePage() {
+  hideHoneyRouteOnGoldylium()
   const locale = await getLocale()
   const copy = copyFor(locale)
 

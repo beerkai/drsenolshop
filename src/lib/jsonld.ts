@@ -15,6 +15,8 @@ import {
   isProductInStock,
 } from '@/types'
 import { getCampaignConfig, isCampaignActive } from './campaign'
+import { getBrand } from './brand/get-brand'
+import { getBrandConfig } from './brand/config'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
 
@@ -36,6 +38,28 @@ function stripHtml(html: string | null | undefined): string {
 
 export function organizationLd(): Record<string, unknown> {
   const co = getLegalCompany()
+  if (getBrand() === 'goldylium') {
+    const brandName = getBrandConfig('goldylium').displayName
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': `${SITE_URL}#organization`,
+      name: brandName,
+      legalName: co.legal_name,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`,
+      email: co.email,
+      ...(co.phone ? { telephone: co.phone } : {}),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: co.address,
+        addressLocality: 'Bursa',
+        addressCountry: 'TR',
+      },
+      sameAs: [],
+    }
+  }
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -60,6 +84,18 @@ export function organizationLd(): Record<string, unknown> {
 }
 
 export function websiteLd(): Record<string, unknown> {
+  if (getBrand() === 'goldylium') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}#website`,
+      url: SITE_URL,
+      name: 'Goldylium',
+      inLanguage: 'tr-TR',
+      publisher: { '@id': `${SITE_URL}#organization` },
+    }
+  }
+
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -129,7 +165,10 @@ export function productLd(product: ProductWithRelations): Record<string, unknown
     image: image ? [image] : [],
     sku: product.sku ?? product.id,
     url,
-    brand: { '@type': 'Brand', name: 'Dr. Şenol' },
+    brand: {
+      '@type': 'Brand',
+      name: getBrand() === 'goldylium' ? 'Goldylium' : 'Dr. Şenol',
+    },
     category: product.category?.name ?? undefined,
     offers,
   }

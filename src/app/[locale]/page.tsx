@@ -17,12 +17,21 @@ import { getInstagramFeedPosts } from '@/lib/instagram/feed'
 import { getHomeHtmlBlocks } from '@/lib/cms/home-html-blocks'
 import { withCanonical } from '@/lib/seo'
 import type { Metadata } from 'next'
-
-export const metadata: Metadata = withCanonical('/', {
-  title: 'Ham bal ve Superblend',
-  description:
-    "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi.",
-})
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import GoldyliumHomePage from '@/components/goldylium/GoldyliumHomePage'
+export async function generateMetadata(): Promise<Metadata> {
+  if (isGoldyliumStorefront()) {
+    return withCanonical('/', {
+      title: { absolute: 'Parfüm seçkisi · Goldylium' },
+      description: 'Goldylium parfüm koleksiyonu — kadın, erkek ve unisex kokular.',
+    })
+  }
+  return withCanonical('/', {
+    title: 'Ham bal ve Superblend',
+    description:
+      "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi.",
+  })
+}
 
 // Tema ve vitrin saatte bir yenilenir. force-static: çerez okunmuyor;
 // Workers ücretsiz planda her ziyaretçi sayfayı baştan üretmesin.
@@ -32,6 +41,10 @@ export const dynamic = 'force-static'
 // GoldyliumSpotlightSection (Apiterapi placeholder) anasayfada kapalı.
 
 export default async function HomePage() {
+  if (isGoldyliumStorefront()) {
+    return <GoldyliumHomePage />
+  }
+
   const [{ hero, editorial: cms, curated }, htmlBlocks, instagramPosts] = await Promise.all([
     getHomeContent(),
     getHomeHtmlBlocks(),

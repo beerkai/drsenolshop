@@ -187,6 +187,7 @@ export default function CategoryPageClient({
           sortBy={sortBy}
           isMobile={isMobile}
           onTotalChange={handleTotalChange}
+          goldyliumPerfumePhotos={scope === 'perfume'}
         />
       </div>
     </div>

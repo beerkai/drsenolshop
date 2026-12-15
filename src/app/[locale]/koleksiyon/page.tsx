@@ -7,16 +7,29 @@ import { getProducts } from '@/lib/products'
 import { getCategoryWithProductCount } from '@/lib/categories'
 import { GOLDYLIUM_CATALOG_ROOT_SLUG } from '@/lib/goldylium-catalog'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import GoldyliumCollectionPage from '@/components/goldylium/GoldyliumCollectionPage'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
 
-export const metadata = withCanonical('/koleksiyon', {
-  title: 'Koleksiyon',
-  description: 'Ham bal ve Superblend karışımları: tüm ürünler.',
-})
+export async function generateMetadata() {
+  if (isGoldyliumStorefront()) {
+    return withCanonical('/koleksiyon', {
+      title: 'Parfüm koleksiyonu',
+      description: 'Goldylium parfüm seçkisi — kadın, erkek ve unisex.',
+    })
+  }
+  return withCanonical('/koleksiyon', {
+    title: 'Koleksiyon',
+    description: 'Ham bal ve Superblend karışımları: tüm ürünler.',
+  })
+}
 
 export default async function KoleksiyonPage() {
+  if (isGoldyliumStorefront()) {
+    return <GoldyliumCollectionPage />
+  }
   const inStockOnly = true
   const sortBy = 'newest' as const
 

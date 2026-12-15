@@ -3,15 +3,23 @@ import { Link } from '@/i18n/navigation'
 import { withCanonical } from '@/lib/seo'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { P, H2, Eyebrow, Quote, InfoBox, List } from '@/components/StaticContent'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
+import { hideHoneyRouteOnGoldylium } from '@/lib/goldylium-honey-routes'
 
 export const dynamic = 'force-static'
 
-export const metadata: Metadata = withCanonical('/bilim-yaklasimimiz', {
+export async function generateMetadata(): Promise<Metadata> {
+  if (isGoldyliumStorefront()) {
+    return { title: 'Sayfa bulunamadı', robots: { index: false, follow: false } }
+  }
+  return withCanonical('/bilim-yaklasimimiz', {
   title: 'Bilim Yaklaşımımız',
   description: 'Yayımlanan analiz raporları ve bal analizinde sık bakılan değerler hakkında genel bilgi.',
 })
+}
 
 export default function BilimYaklasimimizPage() {
+  hideHoneyRouteOnGoldylium()
   return (
     <StaticPageLayout
       eyebrow="Marka · Bilim Yaklaşımımız"

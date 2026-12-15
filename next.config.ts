@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildGoldyliumExitRedirects } from "./src/lib/goldylium-storefront-exit";
+import { shouldApplyGoldyliumExitRedirects } from "./src/lib/brand/storefront";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const disableSentry = process.env.DISABLE_SENTRY === "1";
@@ -34,8 +35,11 @@ const nextConfig: NextConfig = {
     '/**': ['node_modules/pg/**', 'node_modules/pg-native/**', 'node_modules/sharp/**'],
   },
   async redirects() {
+    const exitRedirects = shouldApplyGoldyliumExitRedirects()
+      ? await buildGoldyliumExitRedirects()
+      : [];
     return [
-      ...(await buildGoldyliumExitRedirects()),
+      ...exitRedirects,
       { source: '/analiz-raporlari', destination: '/analizler', permanent: true },
       { source: '/hikaye/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/sepet', destination: '/', permanent: false },

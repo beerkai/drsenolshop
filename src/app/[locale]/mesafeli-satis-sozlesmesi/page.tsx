@@ -4,6 +4,7 @@ import LegalCompanyCard from '@/components/LegalCompanyCard'
 import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
 import { withCanonical } from '@/lib/seo'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const dynamic = 'force-static'
 
@@ -83,7 +84,9 @@ export default function MesafeliSatisSozlesmesiPage() {
         items={[
           'Tüketicinin istekleri veya kişisel ihtiyaçları doğrultusunda hazırlanan mallar',
           'Çabuk bozulabilen veya son kullanma tarihi geçebilecek mallar',
-          'Tesliminden sonra ambalaj, bant, mühür, paket gibi koruyucu unsurları açılmış olan; sağlık veya hijyen açısından iadesi uygun olmayan ürünler (açılmış bal kavanozu, damlalık, bakım ürünü)',
+          isGoldyliumStorefront()
+            ? 'Tesliminden sonra ambalaj, bant, mühür, paket gibi koruyucu unsurları açılmış olan; sağlık veya hijyen açısından iadesi uygun olmayan ürünler (açılmış parfüm)'
+            : 'Tesliminden sonra ambalaj, bant, mühür, paket gibi koruyucu unsurları açılmış olan; sağlık veya hijyen açısından iadesi uygun olmayan ürünler (açılmış bal kavanozu, damlalık, bakım ürünü)',
           'Elektronik ortamda anında ifa edilen hizmetler veya tüketiciye anında teslim edilen gayri maddi mallar',
         ]}
       />

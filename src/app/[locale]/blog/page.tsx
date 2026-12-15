@@ -8,11 +8,17 @@ import {
 } from '@/lib/miras-journal'
 import { withCanonical } from '@/lib/seo'
 import { getSiteUrl } from '@/lib/site-url'
+import { hideHoneyRouteOnGoldylium } from '@/lib/goldylium-honey-routes'
+import { isGoldyliumStorefront } from '@/lib/brand/storefront'
 
 export const revalidate = 86400
 export const dynamic = 'force-static'
 
-export const metadata: Metadata = withCanonical('/blog', {
+export async function generateMetadata(): Promise<Metadata> {
+  if (isGoldyliumStorefront()) {
+    return { title: 'Sayfa bulunamadı', robots: { index: false, follow: false } }
+  }
+  return withCanonical('/blog', {
   title: 'Blog',
   description:
     'Ham bal, analiz raporları, saklama, Superblend ve hediye rehberleri. Saitabat kökenli içerikler; sağlık vaadi yok, bilim ve mutfak odağı.',
@@ -24,9 +30,11 @@ export const metadata: Metadata = withCanonical('/blog', {
       'application/rss+xml': `${getSiteUrl()}/feed.xml`,
     },
   },
-})
+  })
+}
 
 export default function BlogPage() {
+  hideHoneyRouteOnGoldylium()
   const published = listPublishedMirasJournalPosts()
 
   return (
