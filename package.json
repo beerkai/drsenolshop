@@ -10,6 +10,7 @@
     "build:cf": "DISABLE_SENTRY=1 NEXT_IMAGE_UNOPTIMIZED=1 opennextjs-cloudflare build",
     "preview:cf": "DISABLE_SENTRY=1 NEXT_IMAGE_UNOPTIMIZED=1 opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "test:campaign-pricing": "tsx scripts/test-campaign-pricing.ts",
+    "test:paytr-brand": "tsx scripts/test-paytr-brand.ts",
     "test:supabase": "tsx scripts/test-supabase.ts",
     "migrate:images": "tsx scripts/migrate-images.ts",
     "test:images": "tsx scripts/test-images.ts",

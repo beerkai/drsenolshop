@@ -24,6 +24,8 @@ function toFiniteNumber(value: unknown, fallback: number): number {
 export interface Category {
   id: string
   slug: string
+  /** Kiracı marka (drsenol | goldylium) */
+  brand?: string | null
   name: string
   description: string | null
   parent_id: string | null
@@ -97,7 +99,7 @@ export interface Product {
   category_id: string | null
   images: string[] | null // TEXT[] — URL listesi
 
-  // Yeni v0.2.0 kolonlar
+  // Kiracı mağaza markası (drsenol | goldylium) — migration 0031
   brand: string | null
   short_desc: string | null
   long_desc: string | null // Yeni uzun açıklama
@@ -161,6 +163,8 @@ export type PaymentMethod = 'bank_transfer' | 'paytr' | 'iyzico' | 'stripe' | 'c
 export interface Order {
   id: string
   order_number: string
+  /** Kiracı marka (drsenol | goldylium) */
+  brand?: string | null
   status: OrderStatus
   customer_email: string
   customer_phone: string | null

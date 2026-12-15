@@ -5,6 +5,7 @@
 
 import { unstable_cache } from 'next/cache'
 import { getSupabase, getSupabaseAdmin, isSupabaseConfigured } from './supabase'
+import { applyBrandFilter, getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from './shipping-policy'
 
 export interface BankInfo {
@@ -32,11 +33,9 @@ const DEFAULT_SHIPPING: ShippingConfig = {
 /** Public read (anon SELECT açık) */
 export async function getSiteSetting<T = Record<string, unknown>>(key: string): Promise<T | null> {
   if (!isSupabaseConfigured()) return null
-  const { data } = await getSupabase()
-    .from('site_settings')
-    .select('value')
-    .eq('key', key)
-    .maybeSingle()
+  let query = getSupabase().from('site_settings').select('value').eq('key', key)
+  query = applyBrandFilter(query, { scope: 'storefront' })
+  const { data } = await query.maybeSingle()
   return (data?.value as T) ?? null
 }
 
@@ -44,9 +43,13 @@ export async function getSiteSetting<T = Record<string, unknown>>(key: string): 
 export async function setSiteSetting(key: string, value: Record<string, unknown>): Promise<boolean> {
   if (!isSupabaseConfigured()) return false
   const supabase = getSupabaseAdmin()
-  const { error } = await supabase
-    .from('site_settings')
-    .upsert({ key, value }, { onConflict: 'key' })
+  const row: Record<string, unknown> = { key, value }
+  if (isBrandDbFilterEnabled()) {
+    row.brand = getBrand()
+  }
+  const { error } = await supabase.from('site_settings').upsert(row, {
+    onConflict: isBrandDbFilterEnabled() ? 'brand,key' : 'key',
+  })
   return !error
 }
 

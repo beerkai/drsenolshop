@@ -1,14 +1,14 @@
 // ═══════════════════════════════════════════════════════════════
 // PayTR bildirim (callback) işleyicisi — sunucu tarafı
-// ─ Hash doğrulanır
-// ─ Başarılıysa: paid + captured işaretle, stok düş, kupon konsumpsiyonu,
-//   sipariş onay maili + Telegram bildir
-// ─ Başarısızsa: payment_status='failed', not ekle
-// ─ Idempotent: aynı merchant_oid için tekrar gelirse no-op
 // ═══════════════════════════════════════════════════════════════
 
 import { after } from 'next/server'
-import { verifyPaytrCallback, isPaytrConfigured } from '@/lib/paytr'
+import {
+  getPaytrCredentialsForBrand,
+  isPaytrConfiguredForBrand,
+  rejectPaytrTestModeCallback,
+  verifyPaytrCallbackWithCredentials,
+} from '@/lib/paytr'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendOrderConfirmation } from '@/lib/email'
 import {
@@ -20,6 +20,7 @@ import {
 } from '@/lib/telegram'
 import { decrementOrderStock, consumeCouponForOrder } from '@/lib/stock'
 import { retryWithoutMissingColumns } from '@/lib/order-schema-fallback'
+import { brandNotificationPrefix, orderShopBrand } from '@/lib/brand'
 import { formatPrice } from '@/types'
 import type { Order, OrderItem } from '@/types'
 
@@ -42,7 +43,7 @@ async function findOrderByMerchantOid(merchantOid: string): Promise<{ order: Ord
     const { data: candidates } = await supabase
       .from('orders')
       .select('*')
-      .like('order_number', 'DS-%')
+      .or('order_number.like.DS-%,order_number.like.GL-%')
       .order('created_at', { ascending: false })
       .limit(200)
     const found = (candidates ?? []).find(
@@ -64,26 +65,17 @@ async function findOrderByMerchantOid(merchantOid: string): Promise<{ order: Ord
 
 /** PayTR form-urlencoded POST gövdesini işler; yanıt "OK" plain text olmalı */
 export async function handlePaytrCallback(request: Request): Promise<Response> {
-  if (!isPaytrConfigured()) {
-    return plain('OK', 200)
-  }
-
   const text = await request.text()
   const params = new URLSearchParams(text)
   const form: Record<string, string> = {}
   params.forEach((v, k) => { form[k] = v })
 
-  if (!verifyPaytrCallback(form)) {
-    console.error('[paytr/callback] hash doğrulanamadı', { merchant_oid: form.merchant_oid })
-    return plain('PAYTR notification failed: bad hash', 400)
+  if (rejectPaytrTestModeCallback(form)) {
+    console.error('[paytr/callback] prod ortamında test_mode=1 reddedildi', { merchant_oid: form.merchant_oid })
+    return plain('PAYTR notification failed: test mode', 400)
   }
 
   const merchantOid = form.merchant_oid
-  const status = form.status
-  const totalAmount = form.total_amount
-  const failReasonCode = form.failed_reason_code
-  const failReasonMsg = form.failed_reason_msg
-
   if (!merchantOid) return plain('OK', 200)
 
   const lookup = await findOrderByMerchantOid(merchantOid)
@@ -93,9 +85,27 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
   }
 
   const { order, items } = lookup
-  const supabase = getSupabaseAdmin()
+  const brand = orderShopBrand(order)
 
-  // Idempotency: zaten captured ise tekrar işlem yapma
+  if (!isPaytrConfiguredForBrand(brand)) {
+    console.error('[paytr/callback] merchant yapılandırılmamış', { brand, merchantOid })
+    return plain('OK', 200)
+  }
+
+  const cred = getPaytrCredentialsForBrand(brand)
+  if (!cred || !verifyPaytrCallbackWithCredentials(form, cred)) {
+    console.error('[paytr/callback] hash doğrulanamadı', { merchant_oid: merchantOid, brand })
+    return plain('PAYTR notification failed: bad hash', 400)
+  }
+
+  const status = form.status
+  const totalAmount = form.total_amount
+  const failReasonCode = form.failed_reason_code
+  const failReasonMsg = form.failed_reason_msg
+
+  const supabase = getSupabaseAdmin()
+  const tag = brandNotificationPrefix(order)
+
   if (order.payment_status === 'captured' && status === 'success') {
     return plain('OK', 200)
   }
@@ -128,7 +138,6 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
 
     const next = saved.data as Order
 
-    // Stok düşümü ve kupon konsumpsiyonu (her ikisi de idempotent)
     await decrementOrderStock(next, items)
     await consumeCouponForOrder(next.id)
 
@@ -136,7 +145,7 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
       const paid = next
       after(() => {
         broadcastTelegramMessage(
-          `<b>PayTR · Ödeme alındı</b>\n` +
+          `${tag}<b>PayTR · Ödeme alındı</b>\n` +
           `Sipariş: <code>${escapeHtml(paid.order_number)}</code>\n` +
           `Tutar: <b>${escapeHtml(formatPrice(paid.total_amount))}</b>\n` +
           `Müşteri: ${escapeHtml(paid.customer_name)}\n` +
@@ -146,8 +155,6 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
       })
     }
 
-    // Sipariş onay maili — PayTR için /api/orders'ta atlanmıştı, burada
-    // tek bir mail (status update + confirmation çift mail olmasın).
     ;(async () => {
       try {
         const mail = await sendOrderConfirmation({
@@ -184,7 +191,7 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
       const reason = [failReasonCode, failReasonMsg].filter(Boolean).join(' ')
       after(() => {
         broadcastTelegramMessage(
-          `<b>PayTR · Ödeme başarısız</b>\n` +
+          `${tag}<b>PayTR · Ödeme başarısız</b>\n` +
           `Sipariş: <code>${escapeHtml(failedOrder.order_number)}</code>\n` +
           `Müşteri: ${escapeHtml(failedOrder.customer_name)}\n` +
           (reason ? `Sebep: ${escapeHtml(reason)}` : '')

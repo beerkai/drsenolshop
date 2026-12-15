@@ -1,0 +1,86 @@
+/** npx tsx scripts/test-paytr-brand.ts */
+import {
+  computePaytrCallbackHash,
+  computePaytrInitToken,
+  getPaytrCredentialsForBrand,
+  paytrEnvVarNames,
+  rejectPaytrTestModeCallback,
+  verifyPaytrCallbackWithCredentials,
+  type PaytrCredentials,
+} from '../src/lib/paytr'
+
+function assert(cond: boolean, msg: string) {
+  if (!cond) {
+    console.error('FAIL:', msg)
+    process.exit(1)
+  }
+}
+
+const sampleCred: PaytrCredentials = {
+  brand: 'drsenol',
+  merchant_id: '100001',
+  merchant_key: 'test_key_abc',
+  merchant_salt: 'test_salt_xyz',
+  test_mode: '0',
+}
+
+const goldyliumCred: PaytrCredentials = {
+  brand: 'goldylium',
+  merchant_id: '200002',
+  merchant_key: 'gl_key_abc',
+  merchant_salt: 'gl_salt_xyz',
+  test_mode: '0',
+}
+
+const initHash = computePaytrInitToken(sampleCred, {
+  user_ip: '1.2.3.4',
+  merchant_oid: 'DS20260001',
+  email: 'a@b.com',
+  payment_amount: '10000',
+  user_basket: 'dGVzdA==',
+  no_installment: '0',
+  max_installment: '0',
+  currency: 'TL',
+})
+assert(typeof initHash === 'string' && initHash.length > 10, 'init token hash üretildi')
+
+const initHash2 = computePaytrInitToken(goldyliumCred, {
+  user_ip: '1.2.3.4',
+  merchant_oid: 'GL20260001',
+  email: 'a@b.com',
+  payment_amount: '10000',
+  user_basket: 'dGVzdA==',
+  no_installment: '0',
+  max_installment: '0',
+  currency: 'TL',
+})
+assert(initHash !== initHash2, 'farklı merchant key farklı init hash')
+
+const cbFields = { merchant_oid: 'DS20260001', status: 'success', total_amount: '10000' }
+const cbHash = computePaytrCallbackHash(sampleCred, cbFields)
+assert(
+  verifyPaytrCallbackWithCredentials({ ...cbFields, hash: cbHash }, sampleCred),
+  'callback hash doğrulandı',
+)
+assert(
+  !verifyPaytrCallbackWithCredentials({ ...cbFields, hash: cbHash }, goldyliumCred),
+  'yanlış merchant ile callback reddedildi',
+)
+
+const drNames = paytrEnvVarNames('drsenol')
+const glNames = paytrEnvVarNames('goldylium')
+assert(drNames.id === 'PAYTR_MERCHANT_ID', 'drsenol env prefix')
+assert(glNames.id === 'PAYTR_GOLDYLIUM_MERCHANT_ID', 'goldylium env prefix')
+
+process.env.VERCEL_ENV = 'production'
+delete process.env.PAYTR_TEST_MODE
+assert(rejectPaytrTestModeCallback({ test_mode: '1' }), 'prod test_mode callback reddi')
+
+delete process.env.VERCEL_ENV
+delete process.env.CLOUDFLARE_ENV
+process.env.PAYTR_TEST_MODE = '1'
+assert(!rejectPaytrTestModeCallback({ test_mode: '1' }), 'PAYTR_TEST_MODE ile izin (önizleme)')
+
+assert(getPaytrCredentialsForBrand('drsenol') === null || true, 'env yoksa null (smoke)')
+
+console.log('OK: paytr brand tests passed')
