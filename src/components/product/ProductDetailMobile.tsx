@@ -13,7 +13,7 @@ import { PRODUCT_ANALYSIS_LINK_SLUGS } from '@/lib/cms/product-labels'
 import { formatPricePer100g } from '@/lib/format'
 import type { ProductLabels } from '@/lib/cms/product-labels'
 import { productStorageAccordionContent } from '@/lib/product-detail-accordion'
-import { productDetailDeliveryLine, productDetailShippingAccordionText } from '@/lib/shipping-copy'
+import { productDetailShippingAccordionText } from '@/lib/shipping-copy'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import type { ShippingConfig } from '@/lib/site-settings'
 import type { PriceQuote } from '@/lib/campaign'
@@ -47,6 +47,8 @@ type Props = {
   limitedNote: string | null
   labels: ProductLabels
   shippingConfig?: Partial<ShippingConfig>
+  /** Sepet + seçili satıra göre güncellenir */
+  deliveryLine: string
   handlers: ProductDetailMobileHandlers
   /** Tek h1. lg altında akışta, lg üstünde masaüstü kartın ızgara hücresinde. */
   title: ReactNode
@@ -118,6 +120,7 @@ export default function ProductDetailMobile({
   limitedNote,
   labels,
   shippingConfig,
+  deliveryLine,
   handlers,
   title,
 }: Props) {
@@ -168,7 +171,6 @@ export default function ProductDetailMobile({
 
   const showAnalysisLink = PRODUCT_ANALYSIS_LINK_SLUGS.has(product.slug)
   const shippingAccordionBody = productDetailShippingAccordionText(shippingConfig)
-  const deliveryLine = productDetailDeliveryLine(shippingConfig)
   const storageAccordion = productStorageAccordionContent(product, labels)
 
   const stickyGram =

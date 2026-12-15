@@ -12,7 +12,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
+import { Truck } from 'lucide-react'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
+import {
+  previewSubtotalForShipping,
+  productDetailDeliveryLineForSubtotal,
+} from '@/lib/product-shipping-preview'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import ProductDetailMobile from '@/components/product/ProductDetailMobile'
@@ -46,7 +51,7 @@ export default function ProductDetailClient({
   batchLabel,
   shippingConfig,
 }: ProductDetailClientProps) {
-  const { dispatch, openCart } = useCart()
+  const { dispatch, openCart, items: cartItems } = useCart()
   const labels = useProductLabels()
 
   const variants = (product.variants ?? []).filter((v) => v.is_active !== false)
@@ -95,6 +100,17 @@ export default function ProductDetailClient({
     () => getProductImagesForVariant(product, selectedVariant).map((src) => getOptimizedImageUrl(src)),
     [product, selectedVariant]
   )
+  const deliveryLine = useMemo(() => {
+    const subtotal = previewSubtotalForShipping(
+      cartItems,
+      product.id,
+      selectedVariant?.id ?? null,
+      currentPrice,
+      quantity,
+    )
+    return productDetailDeliveryLineForSubtotal(subtotal, shippingConfig)
+  }, [cartItems, product.id, selectedVariant?.id, currentPrice, quantity, shippingConfig])
+
   const categoryName = product.category?.name ?? 'Koleksiyon'
   const categorySlug = product.category?.slug ?? null
   const provenanceEyebrow =
@@ -363,6 +379,7 @@ export default function ProductDetailClient({
         ctaLabel={mobileCtaLabel}
         labels={labels}
         shippingConfig={shippingConfig}
+        deliveryLine={deliveryLine}
         handlers={{
           selectedVariantId,
           onSelectVariant: setSelectedVariantId,
@@ -520,6 +537,11 @@ export default function ProductDetailClient({
               >
                 WhatsApp ile sorun
               </a>
+
+              <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant">
+                <Truck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                <span>{deliveryLine}</span>
+              </p>
               </div>
             </div>
           </div>
