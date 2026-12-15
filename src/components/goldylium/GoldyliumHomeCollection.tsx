@@ -104,7 +104,7 @@ export default function GoldyliumHomeCollection({ products }: { products: Produc
                   textUnderlineOffset: '4px',
                 }}
               >
-                {perfumeDisplayName(product)} — incele
+                {perfumeDisplayName(product)} — İncele
               </Link>
             </article>
           )
