@@ -10,12 +10,18 @@ import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-polic
 import { formatPrice } from '@/types'
 
 interface Props {
+  labReportUrl: string | null
   limitedBatchLabel: string | null
   originLocation: string | null
   className?: string
 }
 
-export default function ProductTrustPanel({ limitedBatchLabel, originLocation, className = '' }: Props) {
+export default function ProductTrustPanel({
+  labReportUrl,
+  limitedBatchLabel,
+  originLocation,
+  className = '',
+}: Props) {
   const note = limitedBatchLabel?.trim() || null
   const origin = originLocation?.trim() || null
 
@@ -27,7 +33,36 @@ export default function ProductTrustPanel({ limitedBatchLabel, originLocation, c
         <p className="mb-space-md font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber">
           Satın almadan önce
         </p>
-        <ul className="grid grid-cols-1 gap-px bg-hairline-light sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-px bg-hairline-light sm:grid-cols-2 lg:grid-cols-4">
+          <li className="bg-surface-container-low p-space-md">
+            <p className="mb-1 font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface">
+              Laboratuvar
+            </p>
+            <p className="font-body-sm text-body-sm text-on-surface-variant">
+              Elimizdeki akredite laboratuvar raporları analizler sayfasında yayımlanır.
+            </p>
+            <p className="mt-space-sm font-editorial-caption text-editorial-caption">
+              {labReportUrl ? (
+                <a
+                  href={labReportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-on-surface underline decoration-honey-amber underline-offset-4"
+                >
+                  Bu ürünün analiz belgesi
+                </a>
+              ) : (
+                <Link href="/analizler" className="text-on-surface underline decoration-honey-amber underline-offset-4">
+                  Yayımlanan analizler
+                </Link>
+              )}
+              {' · '}
+              <Link href="/bilim-yaklasimimiz" className="text-on-surface underline decoration-honey-amber underline-offset-4">
+                Bilim yaklaşımımız
+              </Link>
+            </p>
+          </li>
+
           <li className="bg-surface-container-low p-space-md">
             <p className="mb-1 font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface">
               Dr. Şenol

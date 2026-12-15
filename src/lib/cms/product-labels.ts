@@ -40,7 +40,7 @@ export const defaultProductLabels: ProductLabels = {
   addedToCart: 'Sepete Eklendi ✓',
   outOfStock: 'Tükendi',
   variantPricePlaceholder: 'Seçeneğe göre',
-  variantHeading: 'Gramaj',
+  variantHeading: 'Gramaj / Boyut',
   variantNote: '',
   variantSelected: 'Seçili',
   variantAvailable: 'Mevcut',

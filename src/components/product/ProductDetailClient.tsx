@@ -18,7 +18,6 @@ import type { ProductWithRelations } from '@/types'
 import ProductDetailMobile from '@/components/product/ProductDetailMobile'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
 import type { ShippingConfig } from '@/lib/site-settings'
-import { productHeroBlurb } from '@/lib/product-description'
 import { stockScarcityLabel } from '@/lib/campaign'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import { getOptimizedImageUrl } from '@/lib/images'
@@ -98,7 +97,6 @@ export default function ProductDetailClient({
   )
   const categoryName = product.category?.name ?? 'Koleksiyon'
   const categorySlug = product.category?.slug ?? null
-  const heroBlurb = productHeroBlurb(product)
   const provenanceEyebrow =
     product.origin_location?.trim().toUpperCase() || 'SAİTABAT / BURSA'
 
@@ -312,8 +310,9 @@ export default function ProductDetailClient({
         images={images}
         categoryName={categoryName}
         categorySlug={categorySlug}
-        heroBlurb={heroBlurb}
         provenanceEyebrow={provenanceEyebrow}
+        scarcity={scarcity}
+        limitedNote={limitedNote}
         orderedVariants={orderedVariants}
         selectedVariant={selectedVariant}
         currentPrice={currentPrice}
@@ -463,11 +462,7 @@ export default function ProductDetailClient({
                 <h1 className="font-headline-lg text-headline-lg leading-tight text-charcoal-pure">
                   {product.name}
                 </h1>
-                {heroBlurb ? (
-                  <p className="font-body-md text-body-md text-on-surface-variant">
-                    {heroBlurb}
-                  </p>
-                ) : null}
+                <p className="font-body-sm text-body-sm text-on-surface-variant">{categoryName}</p>
               </div>
 
               <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">
@@ -510,11 +505,11 @@ export default function ProductDetailClient({
                     <span className="font-nav-caps text-nav-caps uppercase tracking-widest text-on-surface">
                       {labels.variantHeading}
                     </span>
-                    {labels.variantNote.trim() ? (
-                      <span className="font-label-spec text-[11px] text-on-surface-variant">
-                        {selectedVariant ? labels.variantSelected : labels.variantNote}
-                      </span>
-                    ) : null}
+                    <span className="font-label-spec text-[11px] text-on-surface-variant">
+                      {selectedVariant
+                        ? labels.variantSelected
+                        : labels.variantNote.trim() || null}
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-space-xs">

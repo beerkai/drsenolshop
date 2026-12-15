@@ -26,6 +26,15 @@ export default function CookieConsent() {
     }
   }, [])
 
+  useEffect(() => {
+    const root = document.documentElement
+    if (visible) root.dataset.cookieBanner = '1'
+    else delete root.dataset.cookieBanner
+    return () => {
+      delete root.dataset.cookieBanner
+    }
+  }, [visible])
+
   function accept() {
     try { window.localStorage.setItem(STORAGE_KEY, 'accepted') } catch {}
     setVisible(false)

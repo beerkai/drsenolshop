@@ -103,7 +103,7 @@ export const enProductLabels: ProductLabels = {
   addedToCart: 'Added to Cart ✓',
   outOfStock: 'Sold Out',
   variantPricePlaceholder: 'Varies by option',
-  variantHeading: 'Weight',
+  variantHeading: 'Weight / Size',
   variantNote: '',
   variantSelected: 'Selected',
   variantAvailable: 'Available',

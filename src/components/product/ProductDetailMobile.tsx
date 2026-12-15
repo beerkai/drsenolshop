@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Source_Serif_4 } from 'next/font/google'
 import { ArrowLeft, ShoppingBag, Truck } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import Accordion from '@/components/brand-ui/Accordion'
@@ -13,20 +12,13 @@ import ProductPriceRow from '@/components/product/ProductPriceRow'
 import { PRODUCT_ANALYSIS_LINK_SLUGS } from '@/lib/cms/product-labels'
 import { formatPricePer100g } from '@/lib/format'
 import type { ProductLabels } from '@/lib/cms/product-labels'
+import { productStorageAccordionContent } from '@/lib/product-detail-accordion'
 import { productDetailDeliveryLine, productDetailShippingAccordionText } from '@/lib/shipping-copy'
+import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import type { ShippingConfig } from '@/lib/site-settings'
 import type { PriceQuote } from '@/lib/campaign'
+import { formatPrice, getVariantDisplayLabel, getVariantStock, variantSizeGrams } from '@/types'
 import type { ProductVariant, ProductWithRelations } from '@/types'
-import { getVariantDisplayLabel, getVariantStock, variantSizeGrams } from '@/types'
-
-const displaySerif = Source_Serif_4({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-source-serif-4',
-  display: 'swap',
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-  preload: false,
-})
 
 export type ProductDetailMobileHandlers = {
   selectedVariantId: string | null
@@ -43,7 +35,6 @@ type Props = {
   images: string[]
   categoryName: string
   categorySlug: string | null
-  heroBlurb: string | null
   provenanceEyebrow: string
   orderedVariants: ProductVariant[]
   selectedVariant: ProductVariant | null
@@ -52,9 +43,25 @@ type Props = {
   inStock: boolean
   maxQty: number
   ctaLabel: string
+  scarcity: string | null
+  limitedNote: string | null
   labels: ProductLabels
   shippingConfig?: Partial<ShippingConfig>
   handlers: ProductDetailMobileHandlers
+}
+
+function useCookieBannerOpen(): boolean {
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    const read = () => setOpen(document.documentElement.dataset.cookieBanner === '1')
+    read()
+    const obs = new MutationObserver(read)
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-cookie-banner'] })
+    return () => obs.disconnect()
+  }, [])
+
+  return open
 }
 
 export default function ProductDetailMobile({
@@ -62,7 +69,6 @@ export default function ProductDetailMobile({
   images,
   categoryName,
   categorySlug,
-  heroBlurb,
   provenanceEyebrow,
   orderedVariants,
   selectedVariant,
@@ -71,6 +77,8 @@ export default function ProductDetailMobile({
   inStock,
   maxQty,
   ctaLabel,
+  scarcity,
+  limitedNote,
   labels,
   shippingConfig,
   handlers,
@@ -87,6 +95,7 @@ export default function ProductDetailMobile({
 
   const purchaseCtaRef = useRef<HTMLDivElement>(null)
   const [stickyBarVisible, setStickyBarVisible] = useState(false)
+  const cookieBannerOpen = useCookieBannerOpen()
   const galleryId = useId()
   const imageCount = images.length
   const safeIndex = imageCount > 0 ? Math.min(activeImageIndex, imageCount - 1) : 0
@@ -121,8 +130,50 @@ export default function ProductDetailMobile({
   const showAnalysisLink = PRODUCT_ANALYSIS_LINK_SLUGS.has(product.slug)
   const shippingAccordionBody = productDetailShippingAccordionText(shippingConfig)
   const deliveryLine = productDetailDeliveryLine(shippingConfig)
+  const storageAccordion = productStorageAccordionContent(product, labels)
+
+  const stickyGram =
+    selectedVariant ? getVariantDisplayLabel(selectedVariant) : null
+  const stickyPrice = currentPrice > 0 ? formatPrice(currentPrice) : ''
 
   const backHref = categorySlug ? `/kategori/${categorySlug}` : '/koleksiyon'
+  const showSticky = stickyBarVisible && !cookieBannerOpen
+
+  const accordionItems = [
+    ...(storageAccordion
+      ? [
+          {
+            id: 'storage',
+            title: storageAccordion.title,
+            content: storageAccordion.content,
+          },
+        ]
+      : []),
+    {
+      id: 'shipping',
+      title: labels.accordionShippingTitle,
+      content: (
+        <>
+          <p>{shippingAccordionBody}</p>
+          <p className="mt-3">
+            <Link
+              href="/kargo-teslimat"
+              className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
+            >
+              Kargo ve teslimat
+            </Link>
+            {' · '}
+            <Link
+              href="/iade-degisim"
+              className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
+            >
+              İade ve değişim
+            </Link>
+          </p>
+        </>
+      ),
+    },
+  ]
 
   useEffect(() => {
     const el = purchaseCtaRef.current
@@ -153,19 +204,19 @@ export default function ProductDetailMobile({
       observer.disconnect()
       desktop.removeEventListener('change', syncDesktop)
     }
-  }, [purchaseCtaRef, product.id])
+  }, [product.id])
 
   return (
     <div
-      className={`brand-ui pb-[calc(var(--editorial-mobile-nav-height)+1rem+env(safe-area-inset-bottom,0px))] lg:hidden ${displaySerif.variable}`}
+      className="brand-ui pb-[calc(var(--editorial-mobile-nav-height,0px)+0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
       data-brand-preview="drsenol"
     >
       <style>{`
         .pdm-gallery-main {
           position: relative;
           width: 100%;
-          max-height: min(36vh, 280px);
-          aspect-ratio: 5 / 4;
+          max-height: min(28vh, 210px);
+          aspect-ratio: 4 / 3;
           overflow: hidden;
           border-radius: var(--brand-radius-xl, 0.75rem);
           background: var(--brand-color-surface-card-sand, #f0ebe3);
@@ -174,7 +225,7 @@ export default function ProductDetailMobile({
           position: fixed;
           left: 0;
           right: 0;
-          bottom: calc(var(--editorial-mobile-nav-height) + env(safe-area-inset-bottom, 0px));
+          bottom: calc(var(--editorial-mobile-nav-height, 0px) + env(safe-area-inset-bottom, 0px));
           z-index: 45;
           transform: translateY(110%);
           pointer-events: none;
@@ -189,30 +240,48 @@ export default function ProductDetailMobile({
           transform: translateY(0);
           pointer-events: auto;
         }
+        .pdm-breadcrumb-name {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          min-width: 0;
+        }
+        .pdm-sticky-qty button {
+          width: 2rem;
+          height: 2rem;
+        }
+        .pdm-sticky-qty span {
+          min-width: 1.5rem;
+          font-size: 0.875rem;
+        }
       `}</style>
 
       <nav
-        className="mb-3 flex items-center gap-2 px-responsive font-body-sm text-body-sm text-on-surface-variant"
+        className="mb-2 flex min-w-0 items-center gap-1.5 px-responsive font-body-sm text-body-sm text-on-surface-variant"
         aria-label="Ürün konumu"
       >
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1 text-on-surface"
+          className="inline-flex shrink-0 items-center gap-1 text-on-surface"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           <span className="sr-only">Geri</span>
         </Link>
-        <span aria-hidden className="text-on-surface-variant">
+        <span aria-hidden className="shrink-0 text-on-surface-variant">
           /
         </span>
-        <Link href={backHref} className="hover:text-on-surface">
+        <Link href={backHref} className="max-w-[38%] shrink-0 truncate hover:text-on-surface">
           {categoryName}
         </Link>
-        <span aria-hidden>/</span>
-        <span className="ed-caption-truncate font-medium text-on-surface">{product.name}</span>
+        <span aria-hidden className="shrink-0">
+          /
+        </span>
+        <span className="pdm-breadcrumb-name min-w-0 flex-1 font-medium text-on-surface">
+          {product.name}
+        </span>
       </nav>
 
-      <div className="px-responsive flex flex-col gap-5 pb-4">
+      <div className="px-responsive flex flex-col gap-2.5 pb-3">
         {imageCount > 0 ? (
           <div className="pdm-gallery-main" aria-roledescription="carousel" aria-label="Ürün görselleri">
             {activeSrc ? (
@@ -223,7 +292,7 @@ export default function ProductDetailMobile({
                 fill
                 priority={safeIndex === 0}
                 sizes="(max-width: 64rem) 92vw, 380px"
-                className="object-contain p-4"
+                className="object-contain p-3"
               />
             ) : null}
             {hasDiscount ? (
@@ -258,28 +327,28 @@ export default function ProductDetailMobile({
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <p className="font-nav-caps text-editorial-caption uppercase tracking-[0.14em] text-accent">
-            <span className="mr-2 inline-block h-px w-6 align-middle bg-accent" aria-hidden />
+            <span className="mr-2 inline-block h-px w-5 align-middle bg-accent" aria-hidden />
             {provenanceEyebrow}
           </p>
-          <h1 className="font-headline-lg text-headline-lg leading-tight text-primary">
-            {product.name}
-          </h1>
-          {heroBlurb ? (
-            <p className="font-body-md text-body-md text-on-surface-variant">{heroBlurb}</p>
-          ) : null}
+          <p className="font-headline-lg text-headline-lg leading-tight text-primary">{product.name}</p>
         </div>
 
-        <ProductPriceRow
-          price={pricePayload}
-          size="card"
-          layout="productDetail"
-          unitPricePer100g={unitPer100}
-          showDiscountBadge={false}
-          isSetBundle={priceData?.isSetBundle}
-          separatePurchaseTotal={priceData?.separatePurchaseTotal}
-        />
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <ProductPriceRow
+            price={pricePayload}
+            size="card"
+            layout="productDetail"
+            unitPricePer100g={unitPer100}
+            showDiscountBadge={false}
+            isSetBundle={priceData?.isSetBundle}
+            separatePurchaseTotal={priceData?.separatePurchaseTotal}
+          />
+          <span className="font-editorial-caption text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">
+            KDV dahil
+          </span>
+        </div>
 
         {sizeOptions.length > 1 && selectedVariantId ? (
           <SizeChips
@@ -289,11 +358,11 @@ export default function ProductDetailMobile({
               onSelectVariant(id)
               onQuantityChange(1)
             }}
-            name={labels.variantHeading}
+            name="Gramaj"
           />
         ) : null}
 
-        <div ref={purchaseCtaRef} className="flex items-center gap-3">
+        <div ref={purchaseCtaRef} className="flex items-center gap-2.5">
           <QuantityStepper
             value={quantity}
             min={1}
@@ -312,69 +381,71 @@ export default function ProductDetailMobile({
           </Button>
         </div>
 
+        <div className="flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant">
+          {scarcity ? (
+            <p className="font-label-spec text-[10px] uppercase tracking-[0.1em] text-on-surface">
+              {scarcity}
+            </p>
+          ) : null}
+          {limitedNote ? <p>{limitedNote}</p> : null}
+          {showAnalysisLink ? (
+            <p>
+              <Link
+                href="/analizler"
+                className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
+              >
+                {labels.analysisListLink}
+              </Link>
+            </p>
+          ) : null}
+          <a
+            href={SITE_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
+          >
+            WhatsApp ile sorun
+          </a>
+        </div>
+
         <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant">
           <Truck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
           <span>{deliveryLine}</span>
         </p>
 
-        {showAnalysisLink ? (
-          <p className="font-body-sm text-body-sm">
-            <Link
-              href="/analizler"
-              className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
-            >
-              {labels.analysisListLink}
-            </Link>
-          </p>
-        ) : null}
-
-        <Accordion
-          items={[
-            {
-              id: 'storage',
-              title: labels.accordionStorageTitle,
-              content: labels.accordionStorageBody,
-            },
-            {
-              id: 'shipping',
-              title: labels.accordionShippingTitle,
-              content: (
-                <>
-                  <p>{shippingAccordionBody}</p>
-                  <p className="mt-3">
-                    <Link
-                      href="/kargo-teslimat"
-                      className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
-                    >
-                      Kargo ve teslimat
-                    </Link>
-                    {' · '}
-                    <Link
-                      href="/iade-degisim"
-                      className="text-primary underline decoration-[var(--brand-color-outline)] underline-offset-4"
-                    >
-                      İade ve değişim
-                    </Link>
-                  </p>
-                </>
-              ),
-            },
-          ]}
-        />
+        <Accordion items={accordionItems} />
       </div>
 
       <div
-        className={`pdm-sticky-bar ${stickyBarVisible ? 'is-visible' : ''}`}
+        className={`pdm-sticky-bar ${showSticky ? 'is-visible' : ''}`}
         role="region"
         aria-label="Hızlı satın alma"
-        aria-hidden={!stickyBarVisible}
+        aria-hidden={!showSticky}
       >
-        <div className="mx-auto flex max-w-lg items-center gap-3">
-          <QuantityStepper value={quantity} min={1} max={maxQty} onChange={onQuantityChange} />
+        <div className="mx-auto flex max-w-lg items-center gap-1.5">
+          <div className="min-w-0 flex-1">
+            {stickyGram ? (
+              <span className="block font-editorial-caption text-[10px] uppercase tracking-wide text-on-surface-variant">
+                {stickyGram}
+              </span>
+            ) : null}
+            {stickyPrice ? (
+              <span className="block font-body-sm text-body-sm font-medium tabular-nums text-on-surface whitespace-nowrap">
+                {stickyPrice}
+              </span>
+            ) : null}
+          </div>
+          <QuantityStepper
+            value={quantity}
+            min={1}
+            max={maxQty}
+            onChange={onQuantityChange}
+            className="pdm-sticky-qty shrink-0"
+          />
           <Button
             type="button"
             variant="primary"
-            className="min-h-11 flex-1"
+            className="min-h-10 shrink-0 px-3 text-sm"
             disabled={!inStock}
             onClick={onAddToCart}
           >
