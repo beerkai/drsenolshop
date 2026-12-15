@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { ArrowLeft, ShoppingBag, Truck } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
@@ -48,6 +48,8 @@ type Props = {
   labels: ProductLabels
   shippingConfig?: Partial<ShippingConfig>
   handlers: ProductDetailMobileHandlers
+  /** Tek h1. lg altında akışta, lg üstünde masaüstü kartın ızgara hücresinde. */
+  title: ReactNode
 }
 
 /** Header yüksekliği SiteHeader'daki StorefrontHeaderHeight (--header-h) ile ölçülür.
@@ -117,6 +119,7 @@ export default function ProductDetailMobile({
   labels,
   shippingConfig,
   handlers,
+  title,
 }: Props) {
   const {
     selectedVariantId,
@@ -244,7 +247,7 @@ export default function ProductDetailMobile({
 
   return (
     <div
-      className="pdm-root brand-ui pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
+      className="pdm-root brand-ui pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:contents"
       data-brand-preview="drsenol"
     >
       <style>{`
@@ -304,7 +307,7 @@ export default function ProductDetailMobile({
         }
       `}</style>
 
-      <nav className="mb-1 flex min-w-0 items-center px-responsive" aria-label="Ürün konumu">
+      <nav className="mb-1 flex min-w-0 items-center px-responsive lg:hidden" aria-label="Ürün konumu">
         <Link
           href={backHref}
           className="inline-flex h-10 items-center gap-1.5 text-on-surface"
@@ -315,61 +318,59 @@ export default function ProductDetailMobile({
         </Link>
       </nav>
 
-      <div className="px-responsive flex flex-col gap-2.5 pb-3">
-        {imageCount > 0 ? (
-          <div className="pdm-gallery-main" aria-roledescription="carousel" aria-label="Ürün görselleri">
-            {activeSrc ? (
-              <Image
-                key={`${selectedVariantId ?? 'base'}-${safeIndex}-${activeSrc}`}
-                src={activeSrc}
-                alt={`${product.name} — görsel ${safeIndex + 1}`}
-                fill
-                priority={safeIndex === 0}
-                sizes="(max-width: 64rem) 92vw, 380px"
-                className="object-contain p-3"
-              />
-            ) : null}
-            {hasDiscount ? (
-              <span className="badge-discount absolute left-3 top-3 z-[2] rounded-md px-2 py-1 font-label-spec text-[11px] font-medium">
-                -%{pricePayload!.discount}
-              </span>
-            ) : null}
-          </div>
-        ) : (
-          <div className="pdm-gallery-main" />
-        )}
+      <div className="px-responsive flex flex-col gap-2.5 pb-3 lg:contents">
+        <div className="flex flex-col gap-2.5 lg:hidden">
+          {imageCount > 0 ? (
+            <div className="pdm-gallery-main" aria-roledescription="carousel" aria-label="Ürün görselleri">
+              {activeSrc ? (
+                <Image
+                  key={`${selectedVariantId ?? 'base'}-${safeIndex}-${activeSrc}`}
+                  src={activeSrc}
+                  alt={`${product.name} — görsel ${safeIndex + 1}`}
+                  fill
+                  priority={safeIndex === 0}
+                  sizes="(max-width: 64rem) 92vw, 380px"
+                  className="object-contain p-3"
+                />
+              ) : null}
+              {hasDiscount ? (
+                <span className="badge-discount absolute left-3 top-3 z-[2] rounded-md px-2 py-1 font-label-spec text-[11px] font-medium">
+                  -%{pricePayload!.discount}
+                </span>
+              ) : null}
+            </div>
+          ) : (
+            <div className="pdm-gallery-main" />
+          )}
 
-        {imageCount > 1 ? (
-          <div
-            className="flex justify-center gap-1.5"
-            role="tablist"
-            aria-label="Görsel seçimi"
-          >
-            {images.map((_, i) => (
-              <button
-                key={`${galleryId}-dot-${i}`}
-                type="button"
-                role="tab"
-                aria-selected={i === safeIndex}
-                aria-label={`Görsel ${i + 1}`}
-                onClick={() => onActiveImageIndexChange(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === safeIndex ? 'w-5 bg-primary' : 'w-1.5 bg-[var(--brand-color-outline)]'
-                }`}
-              />
-            ))}
-          </div>
-        ) : null}
+          {imageCount > 1 ? (
+            <div className="flex justify-center gap-1.5" role="tablist" aria-label="Görsel seçimi">
+              {images.map((_, i) => (
+                <button
+                  key={`${galleryId}-dot-${i}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === safeIndex}
+                  aria-label={`Görsel ${i + 1}`}
+                  onClick={() => onActiveImageIndexChange(i)}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === safeIndex ? 'w-5 bg-primary' : 'w-1.5 bg-[var(--brand-color-outline)]'
+                  }`}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
 
-        <div className="flex flex-col gap-1.5">
-          <p className="font-nav-caps text-editorial-caption uppercase tracking-[0.14em] text-accent-eyebrow">
+        <div className="flex flex-col gap-1.5 lg:contents">
+          <p className="font-nav-caps text-editorial-caption uppercase tracking-[0.14em] text-accent-eyebrow lg:hidden">
             <span className="mr-2 inline-block h-px w-5 align-middle bg-accent" aria-hidden />
             {provenanceEyebrow}
           </p>
-          <h1 className="m-0 font-headline-lg text-headline-lg leading-tight text-primary">
-            {product.name}
-          </h1>
+          {title}
         </div>
+
+        <div className="flex flex-col gap-2.5 lg:hidden">
 
         <div className="flex w-full flex-col gap-1">
           <div className="flex items-start justify-between gap-3">
@@ -454,10 +455,11 @@ export default function ProductDetailMobile({
           <Truck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
           <span>{deliveryLine}</span>
         </p>
+        </div>
       </div>
 
       <div
-        className={`pdm-sticky-bar ${showSticky ? 'is-visible' : ''}`}
+        className={`pdm-sticky-bar lg:hidden ${showSticky ? 'is-visible' : ''}`}
         role="region"
         aria-label="Hızlı satın alma"
         aria-hidden={!showSticky}

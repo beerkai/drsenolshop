@@ -305,33 +305,6 @@ export default function ProductDetailClient({
           }
         `}</style>
 
-      <ProductDetailMobile
-        product={product}
-        images={images}
-        categoryName={categoryName}
-        categorySlug={categorySlug}
-        provenanceEyebrow={provenanceEyebrow}
-        scarcity={scarcity}
-        limitedNote={limitedNote}
-        orderedVariants={orderedVariants}
-        selectedVariant={selectedVariant}
-        currentPrice={currentPrice}
-        priceData={priceData}
-        inStock={inStock}
-        maxQty={maxQty}
-        ctaLabel={mobileCtaLabel}
-        labels={labels}
-        shippingConfig={shippingConfig}
-        handlers={{
-          selectedVariantId,
-          onSelectVariant: setSelectedVariantId,
-          quantity,
-          onQuantityChange: setQuantity,
-          activeImageIndex,
-          onActiveImageIndexChange: setActiveImageIndex,
-          onAddToCart: handleAddToCart,
-        }}
-      />
 
       <div className="hidden lg:block">
       {/* ── Breadcrumb / durum şeridi ─────────────────────────── */}
@@ -358,95 +331,40 @@ export default function ProductDetailClient({
         </div>
       </div>
 
-      {/* ── Ana tuval ─────────────────────────────────────────── */}
-      <div className="ed-section-inner py-space-lg lg:py-space-xl lg:pb-space-xl">
-        {/* Mobilde flex kolon: galeri → fiyat paneli; lg grid */}
-        <div className="flex flex-col items-stretch gap-space-lg lg:grid lg:grid-cols-12 lg:gap-space-xl">
-          <div className="lg:col-span-7">
-            {images.length > 0 ? (
-              <>
-                <div className="pdc-gallery" aria-label="Ürün görselleri">
-                  <div className="pdc-gallery-main">
-                    {activeImageSrc ? (
-                      <Image
-                        key={`${selectedVariantId ?? 'default'}-${safeImageIndex}-${activeImageSrc}`}
-                        src={activeImageSrc}
-                        alt={`${product.name} — görsel ${safeImageIndex + 1}`}
-                        fill
-                        priority={safeImageIndex === 0}
-                        sizes="(max-width: 64rem) 90vw, 55vw"
-                        className="object-contain p-space-md"
-                      />
-                    ) : null}
-                    {imageCount > 1 ? (
-                      <>
-                        <span className="pdc-gallery-counter" aria-live="polite">
-                          {safeImageIndex + 1} / {imageCount}
-                        </span>
-                        <button
-                          type="button"
-                          className="pdc-gallery-nav pdc-gallery-nav--prev"
-                          onClick={goPrevImage}
-                          aria-label="Önceki görsel"
-                        >
-                          ‹
-                        </button>
-                        <button
-                          type="button"
-                          className="pdc-gallery-nav pdc-gallery-nav--next"
-                          onClick={goNextImage}
-                          aria-label="Sonraki görsel"
-                        >
-                          ›
-                        </button>
-                      </>
-                    ) : null}
-                    {safeImageIndex === 0 && batchLabel ? (
-                      <span className="absolute bottom-3 left-3 z-[2] bg-charcoal-pure/80 px-2 py-1 font-label-spec text-[10px] uppercase tracking-widest text-surface-container-lowest">
-                        {batchLabel}
-                      </span>
-                    ) : null}
-                  </div>
+      </div>
 
-                  {imageCount > 1 ? (
-                    <div
-                      ref={thumbStripRef}
-                      className="pdc-gallery-thumbs"
-                      role="tablist"
-                      aria-label="Görsel seçimi"
-                    >
-                      {images.map((src, i) => (
-                        <button
-                          key={`thumb-${src}-${i}`}
-                          type="button"
-                          role="tab"
-                          aria-selected={i === safeImageIndex}
-                          aria-label={`Görsel ${i + 1}`}
-                          data-thumb-active={i === safeImageIndex ? 'true' : 'false'}
-                          className={`pdc-gallery-thumb ${i === safeImageIndex ? 'is-active' : ''}`}
-                          onClick={() => setActiveImageIndex(i)}
-                        >
-                          <Image
-                            src={src}
-                            alt=""
-                            fill
-                            sizes="64px"
-                            className="object-contain p-1"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              </>
-            ) : (
-              <div className="aspect-[4/5] w-full border border-hairline-light bg-surface-container-low" />
-            )}
-          </div>
-
-          <div className="flex flex-col gap-space-lg lg:col-span-5 lg:sticky lg:top-[calc(var(--header-h,var(--editorial-header-stack))+0.75rem)]">
-            <div className="flex flex-col gap-space-md border border-hairline-light bg-surface-container-lowest p-space-lg lg:p-space-xl">
-              <div className="flex items-center justify-between gap-space-sm">
+      {/* Tek h1 her genişlikte görünür; lg'de sağ sütun, altında mobil akış. */}
+      <div className="max-lg:contents ed-section-inner lg:grid lg:grid-cols-12 lg:items-start lg:gap-space-xl lg:py-space-xl lg:pb-space-xl">
+      <ProductDetailMobile
+        product={product}
+        images={images}
+        categoryName={categoryName}
+        categorySlug={categorySlug}
+        provenanceEyebrow={provenanceEyebrow}
+        scarcity={scarcity}
+        limitedNote={limitedNote}
+        orderedVariants={orderedVariants}
+        selectedVariant={selectedVariant}
+        currentPrice={currentPrice}
+        priceData={priceData}
+        inStock={inStock}
+        maxQty={maxQty}
+        ctaLabel={mobileCtaLabel}
+        labels={labels}
+        shippingConfig={shippingConfig}
+        handlers={{
+          selectedVariantId,
+          onSelectVariant: setSelectedVariantId,
+          quantity,
+          onQuantityChange: setQuantity,
+          activeImageIndex,
+          onActiveImageIndexChange: setActiveImageIndex,
+          onAddToCart: handleAddToCart,
+        }}
+        title={
+          <div className="pdp-buy max-lg:contents lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:min-w-0 lg:self-start lg:sticky lg:top-[calc(var(--header-h,var(--editorial-header-stack))+0.75rem)]">
+            <div className="max-lg:contents lg:flex lg:flex-col lg:gap-space-md lg:border lg:border-hairline-light lg:bg-surface-container-lowest lg:p-space-xl">
+              <div className="hidden items-center justify-between gap-space-sm lg:flex">
                 <span className="ed-caption-truncate font-nav-caps text-nav-caps uppercase tracking-[0.2em] text-on-surface-variant">
                   {provenanceLine}
                 </span>
@@ -458,10 +376,11 @@ export default function ProductDetailClient({
                 ) : null}
               </div>
 
-              <p className="m-0 font-headline-lg text-headline-lg leading-tight text-charcoal-pure">
+              <h1 className="m-0 font-headline-lg text-headline-lg leading-tight text-primary lg:text-charcoal-pure">
                 {product.name}
-              </p>
+              </h1>
 
+              <div className="hidden lg:flex lg:flex-col lg:gap-space-md">
               <div className="flex flex-wrap items-end gap-x-space-sm gap-y-1 pt-space-xs">
                 <ProductPriceRow
                   price={
@@ -590,10 +509,93 @@ export default function ProductDetailClient({
               >
                 WhatsApp ile sorun
               </a>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        }
+      />
+
+          <div className="hidden lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:block lg:min-w-0">
+            {images.length > 0 ? (
+              <>
+                <div className="pdc-gallery" aria-label="Ürün görselleri">
+                  <div className="pdc-gallery-main">
+                    {activeImageSrc ? (
+                      <Image
+                        key={`${selectedVariantId ?? 'default'}-${safeImageIndex}-${activeImageSrc}`}
+                        src={activeImageSrc}
+                        alt={`${product.name} — görsel ${safeImageIndex + 1}`}
+                        fill
+                        priority={safeImageIndex === 0}
+                        sizes="(max-width: 64rem) 90vw, 55vw"
+                        className="object-contain p-space-md"
+                      />
+                    ) : null}
+                    {imageCount > 1 ? (
+                      <>
+                        <span className="pdc-gallery-counter" aria-live="polite">
+                          {safeImageIndex + 1} / {imageCount}
+                        </span>
+                        <button
+                          type="button"
+                          className="pdc-gallery-nav pdc-gallery-nav--prev"
+                          onClick={goPrevImage}
+                          aria-label="Önceki görsel"
+                        >
+                          ‹
+                        </button>
+                        <button
+                          type="button"
+                          className="pdc-gallery-nav pdc-gallery-nav--next"
+                          onClick={goNextImage}
+                          aria-label="Sonraki görsel"
+                        >
+                          ›
+                        </button>
+                      </>
+                    ) : null}
+                    {safeImageIndex === 0 && batchLabel ? (
+                      <span className="absolute bottom-3 left-3 z-[2] bg-charcoal-pure/80 px-2 py-1 font-label-spec text-[10px] uppercase tracking-widest text-surface-container-lowest">
+                        {batchLabel}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {imageCount > 1 ? (
+                    <div
+                      ref={thumbStripRef}
+                      className="pdc-gallery-thumbs"
+                      role="tablist"
+                      aria-label="Görsel seçimi"
+                    >
+                      {images.map((src, i) => (
+                        <button
+                          key={`thumb-${src}-${i}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={i === safeImageIndex}
+                          aria-label={`Görsel ${i + 1}`}
+                          data-thumb-active={i === safeImageIndex ? 'true' : 'false'}
+                          className={`pdc-gallery-thumb ${i === safeImageIndex ? 'is-active' : ''}`}
+                          onClick={() => setActiveImageIndex(i)}
+                        >
+                          <Image
+                            src={src}
+                            alt=""
+                            fill
+                            sizes="64px"
+                            className="object-contain p-1"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </>
+            ) : (
+              <div className="aspect-[4/5] w-full border border-hairline-light bg-surface-container-low" />
+            )}
+          </div>
       </div>
     </div>
   )
