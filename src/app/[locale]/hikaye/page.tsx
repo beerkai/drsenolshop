@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { withCanonical } from '@/lib/seo'
 import StaticPageLayout from '@/components/StaticPageLayout'
@@ -20,6 +21,19 @@ export default function HikayemizPage() {
       title="Bir köy, bir laboratuvar,"
       titleAccent="kırk yıl."
       intro="Saitabat Köyü'nde 1985'te başlayan bir hikâye. Üç kuşak boyunca süren bir tutku."
+      introAfter={
+        <div className="relative mt-5 aspect-[5/4] w-full overflow-hidden radius-brand-lg sm:mt-7 sm:aspect-[3/2]">
+          <Image
+            src="/images/drsenol/hikaye.webp"
+            alt="Dağların eteklerinde birlikte petek inceleyen iki arıcının temsili görünümü"
+            fill
+            sizes="(min-width: 792px) 760px, calc(100vw - 32px)"
+            className="object-cover"
+            style={{ objectPosition: '42% 50%' }}
+            loading="eager"
+          />
+        </div>
+      }
       breadcrumbs={[{ label: 'Hikâyemiz' }]}
       below={<MirasJournalSection />}
     >
