@@ -2,7 +2,15 @@
 
 import Link from 'next/link'
 import type { EditorialFooterContent } from '@/types/editorial-home'
-import { bindContactEmailAddresses, INSTAGRAM_HANDLE, INSTAGRAM_URL, mailto, SITE_EMAILS } from '@/lib/site-contact'
+import {
+  bindContactEmailAddresses,
+  HEPSIBURADA_STORE_URL,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  mailto,
+  SITE_EMAILS,
+  TRENDYOL_STORE_URL,
+} from '@/lib/site-contact'
 import EditorialFooterNewsletter from '@/components/editorial/EditorialFooterNewsletter'
 import EditorialFooterLanguageSwitch from '@/components/editorial/EditorialFooterLanguageSwitch'
 import { Container } from '@/components/brand-ui'
@@ -69,8 +77,8 @@ export default function SiteFooter({ content }: SiteFooterProps) {
                 {instagramLabel}
               </Link>
             </p>
-            {isEnglishStorefrontHidden() ? (
-              <p className="mt-4 font-body-sm text-body-sm">
+            <div className="mt-4 flex flex-col gap-2 font-body-sm text-body-sm">
+              {isEnglishStorefrontHidden() ? (
                 <a
                   href="https://goldylium.com"
                   target="_blank"
@@ -79,8 +87,26 @@ export default function SiteFooter({ content }: SiteFooterProps) {
                 >
                   Parfümler <span lang="en">Goldylium</span>&apos;da
                 </a>
-              </p>
-            ) : null}
+              ) : null}
+              <a
+                href={TRENDYOL_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-footer-muted transition-colors hover:text-[var(--brand-color-footer-text)]"
+                lang="en"
+              >
+                Trendyol
+              </a>
+              <a
+                href={HEPSIBURADA_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-footer-muted transition-colors hover:text-[var(--brand-color-footer-text)]"
+                lang="en"
+              >
+                Hepsiburada
+              </a>
+            </div>
           </div>
 
           {content.columns.slice(1, 3).map((col) => {
