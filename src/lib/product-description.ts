@@ -31,6 +31,22 @@ function stripHtml(html: string): string {
     .trim()
 }
 
+/**
+ * Başlık, paragraf ve içerik kutusu ayrı bloktur. </p> ile bölmek h1'i
+ * alt başlığa, content-item'ları da sonraki paragrafa yapıştırır.
+ */
+function extractContentBlocks(html: string): string[] {
+  const block =
+    /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>|<p\b[^>]*>([\s\S]*?)<\/p>|<div\b[^>]*\bcontent-item\b[^>]*>([\s\S]*?)<\/div>/gi
+  const texts: string[] = []
+  for (const match of html.matchAll(block)) {
+    const inner = match[2] ?? match[3] ?? match[4] ?? ''
+    const text = stripHtml(inner)
+    if (text.length > 10) texts.push(text)
+  }
+  return texts
+}
+
 /** HTML yapısına göre paragraflar; tek blokta nokta ile bölme yapılmaz */
 export function productDescriptionParagraphs(htmlOrText: string): string[] {
   const raw = removeNonContentMarkup(htmlOrText).trim()
@@ -38,6 +54,9 @@ export function productDescriptionParagraphs(htmlOrText: string): string[] {
 
   const hasHtml = /<[a-z][\s\S]*>/i.test(raw)
   if (hasHtml) {
+    const separated = extractContentBlocks(raw)
+    if (separated.length > 0) return separated
+
     const blocks = raw
       .replace(/<br\s*\/?>/gi, '\n')
       .split(/<\/p>\s*/i)
