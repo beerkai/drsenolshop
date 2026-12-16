@@ -78,14 +78,17 @@ const SAITABAT_MOBILE: HomeHeroImage = {
   height: 675,
 }
 
+/** CDN önbelleği — yalnız yılbaşı header görselleri (?v= ile ikisi aynı). */
+const KIS_HEADER_ASSET_VERSION = '20261216'
+
 const KIS_DESKTOP: HomeHeroImage = {
-  src: '/headers/yilbasi-desktop.webp',
+  src: `/headers/yilbasi-desktop.webp?v=${KIS_HEADER_ASSET_VERSION}`,
   width: 2400,
   height: 1000,
 }
 
 const KIS_MOBILE: HomeHeroImage = {
-  src: '/headers/yilbasi-mobile.webp',
+  src: `/headers/yilbasi-mobile.webp?v=${KIS_HEADER_ASSET_VERSION}`,
   width: 960,
   height: 1200,
 }
@@ -218,11 +221,12 @@ const COPY: Record<HomeHeroLocale, Record<HomeHeroId, Copy>> = {
       titleAccent: 'tatlı bir başlangıç.',
       accentInline: false,
       subtitle: 'Kahvaltıyı paylaşacağınız kişiye bu kez en sevdiği balı hediye edin.',
-      primaryHref: '/koleksiyon',
+      primaryHref: '/urun/kis-isigi-yilbasi',
       primaryLabel: 'Seçkiyi keşfet',
       secondaryHref: '/kategori/bal',
       secondaryLabel: 'Tüm ballar',
-      imageAlt: 'Sıcak ışıklar arasında Dr. Şenol balları ve Signature kavanozları',
+      imageAlt:
+        'Dr. Şenol Kış Işığı seçkisindeki Superblend 5, Matcha Blend, Wild Saffron Blend ve Vitalis Chestnut+ kavanozları',
     },
     matcha: {
       eyebrow: 'Signature Series · 355 g',
@@ -272,11 +276,12 @@ const COPY: Record<HomeHeroLocale, Record<HomeHeroId, Copy>> = {
       titleAccent: 'to the new year.',
       accentInline: false,
       subtitle: 'Give someone their favourite honey to share at breakfast.',
-      primaryHref: '/koleksiyon',
+      primaryHref: '/urun/kis-isigi-yilbasi',
       primaryLabel: 'Explore the selection',
       secondaryHref: '/kategori/bal',
       secondaryLabel: 'All honeys',
-      imageAlt: 'Dr. Şenol honeys and Signature jars in warm light',
+      imageAlt:
+        'Dr. Şenol Kış Işığı seçkisindeki Superblend 5, Matcha Blend, Wild Saffron Blend ve Vitalis Chestnut+ kavanozları',
     },
     matcha: {
       eyebrow: 'Signature Series · 355 g',
