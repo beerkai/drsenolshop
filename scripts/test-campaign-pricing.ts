@@ -52,4 +52,21 @@ assert(deeperShelf.current === 600, 'deeper shelf discount kept')
 const after = priceFromListAndDiscount(2000, 1700, Date.parse('2027-01-02T12:00:00+03:00'), BUNDLE)
 assert(after.current === 1700 && after.isSetBundle === true, 'after campaign set keeps its own price')
 
+const klasikIntro = priceFromListAndDiscount(2700, null, NOW, 'klasik-tanisma-paketi')
+assert(
+  klasikIntro.current === 1890 && klasikIntro.original === 2700 && klasikIntro.discount === 30 && klasikIntro.campaignLabel !== null,
+  'klasik tanışma 30%',
+)
+const dagIntro = priceFromListAndDiscount(4400, null, NOW, 'dag-ve-orman-tanisma-paketi')
+assert(dagIntro.current === 3080 && dagIntro.original === 4400 && dagIntro.discount === 30, 'dağ tanışma 30%')
+const introStacked = priceFromListAndDiscount(2700, 1500, NOW, 'klasik-tanisma-paketi')
+assert(introStacked.current === 1500, 'tanışma paketinde ikinci indirim binmez')
+const klasikIntroAfter = priceFromListAndDiscount(
+  2700,
+  null,
+  Date.parse('2027-01-01T00:00:00+03:00'),
+  'klasik-tanisma-paketi',
+)
+assert(klasikIntroAfter.current === 2700 && klasikIntroAfter.campaignLabel === null, 'klasik tanışma kampanya bitince liste')
+
 console.log('OK: campaign pricing assertions passed')
