@@ -21,6 +21,7 @@ import { bundleSavingsFromProduct } from '@/lib/bundle-savings'
 import {
   findDefaultVariant,
   formatPrice,
+  getDisplayDiscountPercent,
   getProductImage,
   getProductImages,
   getProductStartingPrice,
@@ -71,7 +72,9 @@ export default function ProductCard({
     priceQuote.original > priceQuote.current &&
     priceQuote.discount > 0
 
-  const discountLabel = hasDiscount ? `-%${priceQuote.discount}` : undefined
+  const discountLabel = hasDiscount
+    ? `-%${getDisplayDiscountPercent(priceQuote)}`
+    : undefined
   const price =
     priceQuote && priceQuote.current > 0
       ? formatPrice(priceQuote.current)
