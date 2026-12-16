@@ -84,7 +84,17 @@ assert(saitabat.mobile?.src === '/headers/saitabat-mobile.webp', 'mobil saitabat
 assert(saitabat.mobile?.width === 1200 && saitabat.mobile?.height === 675, 'saitabat mobil ölçü')
 assert(!srcsOf('saitabat').some((s) => s.includes('yilbasi') || s.includes('matcha') || s.includes('signature')), 'saitabat başka görsel taşımaz')
 assert(!srcsOf('kis').some((s) => s.includes('/thumbs/')), 'hero thumb kullanmaz')
-assert(srcsOf('kis').join(',') === '/headers/yilbasi-desktop.webp,/headers/yilbasi-mobile.webp', 'yalnız kış görselleri')
+const kis = getHomeHeroSpec('kis', 'tr')
+assert(kis.primaryHref === '/urun/kis-isigi-yilbasi', 'kis birincil seçki ürünü')
+assert(
+  kis.imageAlt.includes('Superblend 5') && kis.imageAlt.includes('Vitalis Chestnut+'),
+  'kis alt metni dört kavanoz',
+)
+assert(
+  srcsOf('kis').join(',') === `${kis.desktop.src},${kis.mobile?.src}`,
+  'yalnız kış görselleri (sürüm parametresi)',
+)
+assert(kis.desktop.src.includes('?v=') && kis.mobile?.src.includes('?v='), 'kis CDN sürümü')
 assert(srcsOf('matcha').join(',') === '/headers/matcha-desktop.webp,/headers/matcha-mobile.webp', 'matcha çifti')
 assert(srcsOf('signature').join(',') === '/headers/signature-desktop.webp,/headers/signature-mobile.webp', 'signature çifti')
 assert(new Set([...srcsOf('saitabat'), ...srcsOf('kis'), ...srcsOf('matcha'), ...srcsOf('signature')]).size === 8, 'dört açılış ayrı dosya')
