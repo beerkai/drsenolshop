@@ -9,6 +9,7 @@ export default function EditorialFooterLanguageSwitch({ onDark = false }: { onDa
   const pathname = usePathname()
   const isEn = locale === 'en'
   const hideEn = isEnglishStorefrontHidden()
+  if (hideEn) return null
   const activeClass = onDark
     ? 'font-semibold text-[var(--brand-color-footer-text)] underline decoration-1 underline-offset-4'
     : 'font-semibold text-on-surface underline decoration-1 underline-offset-4'
@@ -31,20 +32,16 @@ export default function EditorialFooterLanguageSwitch({ onDark = false }: { onDa
       >
         TR
       </Link>
-      {hideEn ? null : (
-        <>
-          <span className={onDark ? 'text-[var(--brand-color-footer-muted)]' : 'text-outline-variant'}>/</span>
-          <Link
-            href={pathname}
-            locale="en"
-            lang="en"
-            aria-current={isEn ? 'true' : undefined}
-            className={isEn ? activeClass : inactiveClass}
-          >
-            EN
-          </Link>
-        </>
-      )}
+      <span className={onDark ? 'text-[var(--brand-color-footer-muted)]' : 'text-outline-variant'}>/</span>
+      <Link
+        href={pathname}
+        locale="en"
+        lang="en"
+        aria-current={isEn ? 'true' : undefined}
+        className={isEn ? activeClass : inactiveClass}
+      >
+        EN
+      </Link>
     </div>
   )
 }

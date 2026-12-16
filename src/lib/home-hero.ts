@@ -67,39 +67,51 @@ export type HomeHeroResolveOptions = {
 }
 
 const SAITABAT_DESKTOP: HomeHeroImage = {
-  src: '/banners/og-default_1200x630.jpg',
-  width: 1200,
-  height: 630,
+  src: '/headers/saitabat-desktop.webp',
+  width: 2400,
+  height: 1032,
 }
 
 const SAITABAT_MOBILE: HomeHeroImage = {
-  src: '/blog/ham-bal-cesitleri-turkiye-rehberi/cover-ham-bal-cesitleri_1600x900.webp',
+  src: '/headers/saitabat-mobile.webp',
   width: 1200,
   height: 675,
 }
 
 const KIS_DESKTOP: HomeHeroImage = {
-  src: '/banners/xmas-hero-desktop_1600.webp',
-  width: 1600,
-  height: 667,
+  src: '/headers/yilbasi-desktop.webp',
+  width: 2400,
+  height: 1000,
 }
 
 const KIS_MOBILE: HomeHeroImage = {
-  src: '/banners/xmas-hero-mobile_960.webp',
+  src: '/headers/yilbasi-mobile.webp',
   width: 960,
   height: 1200,
 }
 
-const MATCHA_IMAGE: HomeHeroImage = {
-  src: '/images/home/matcha.webp',
-  width: 1280,
-  height: 1600,
+const MATCHA_DESKTOP: HomeHeroImage = {
+  src: '/headers/matcha-desktop.webp',
+  width: 2880,
+  height: 1498,
 }
 
-const SIGNATURE_IMAGE: HomeHeroImage = {
-  src: '/blog/superblend-kullanim-cover.webp',
+const MATCHA_MOBILE: HomeHeroImage = {
+  src: '/headers/matcha-mobile.webp',
+  width: 1600,
+  height: 2000,
+}
+
+const SIGNATURE_DESKTOP: HomeHeroImage = {
+  src: '/headers/signature-desktop.webp',
+  width: 2400,
+  height: 750,
+}
+
+const SIGNATURE_MOBILE: HomeHeroImage = {
+  src: '/headers/signature-mobile.webp',
   width: 1200,
-  height: 375,
+  height: 504,
 }
 
 function readEnvFlag(name: string): string | undefined {
@@ -197,7 +209,7 @@ const COPY: Record<HomeHeroLocale, Record<HomeHeroId, Copy>> = {
       primaryLabel: 'Balları keşfet',
       secondaryHref: '/hikaye',
       secondaryLabel: 'Hikâyemiz',
-      imageAlt: 'Saitabat’ta bir çayırda kestane, çam ve lavanta balı kavanozları',
+      imageAlt: 'Çiçekler arasında Dr. Şenol bal kavanozları',
     },
     kis: {
       eyebrow: 'Yılbaşı seçkisi',
@@ -298,8 +310,8 @@ const COPY: Record<HomeHeroLocale, Record<HomeHeroId, Copy>> = {
 const IMAGES: Record<HomeHeroId, { desktop: HomeHeroImage; mobile: HomeHeroImage | null }> = {
   saitabat: { desktop: SAITABAT_DESKTOP, mobile: SAITABAT_MOBILE },
   kis: { desktop: KIS_DESKTOP, mobile: KIS_MOBILE },
-  matcha: { desktop: MATCHA_IMAGE, mobile: null },
-  signature: { desktop: SIGNATURE_IMAGE, mobile: null },
+  matcha: { desktop: MATCHA_DESKTOP, mobile: MATCHA_MOBILE },
+  signature: { desktop: SIGNATURE_DESKTOP, mobile: SIGNATURE_MOBILE },
 }
 
 export function getHomeHeroSpec(id: HomeHeroId, locale: HomeHeroLocale = 'tr'): HomeHeroSpec {
@@ -328,7 +340,11 @@ export function resolveHomeOpening(
 }
 
 export const STORY_CARD_IMAGES = {
-  flora: SAITABAT_MOBILE,
+  flora: {
+    src: '/blog/ham-bal-cesitleri-turkiye-rehberi/cover-ham-bal-cesitleri_1600x900.webp',
+    width: 1200,
+    height: 675,
+  },
   analiz: {
     src: '/blog/gercek-bal-nasil-anlasilir-laboratuvar/cover-bal-ve-analiz-raporu_1600x900.webp',
     width: 1200,

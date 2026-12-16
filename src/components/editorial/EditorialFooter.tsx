@@ -5,6 +5,7 @@ import type { EditorialFooterContent } from '@/types/editorial-home'
 import { bindContactEmailAddresses, INSTAGRAM_HANDLE, INSTAGRAM_URL, mailto, SITE_EMAILS } from '@/lib/site-contact'
 import EditorialFooterNewsletter from './EditorialFooterNewsletter'
 import EditorialFooterLanguageSwitch from './EditorialFooterLanguageSwitch'
+import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
 
 const FALLBACK_LEGAL_LINKS: EditorialFooterContent['legalLinks'] = [
   { label: 'KVKK Aydınlatma Metni', href: '/kvkk-aydinlatma' },
@@ -168,8 +169,12 @@ export default function EditorialFooter({ content, padForMobileNav = false }: Ed
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-space-md">
-            <EditorialFooterLanguageSwitch />
-            <span className="font-editorial-caption text-editorial-caption text-outline-variant">|</span>
+            {isEnglishStorefrontHidden() ? null : (
+              <>
+                <EditorialFooterLanguageSwitch />
+                <span className="font-editorial-caption text-editorial-caption text-outline-variant">|</span>
+              </>
+            )}
             {currencyEnabled ? (
               <>
                 <div className="flex items-center gap-space-xs font-label-spec text-label-spec text-on-surface-variant">

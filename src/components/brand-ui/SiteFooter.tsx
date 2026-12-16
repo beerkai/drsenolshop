@@ -176,10 +176,10 @@ export default function SiteFooter({ content }: SiteFooterProps) {
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <EditorialFooterLanguageSwitch onDark />
+            {isEnglishStorefrontHidden() ? null : <EditorialFooterLanguageSwitch onDark />}
             {currencyEnabled ? (
               <>
-                <span className="text-footer-muted opacity-40">|</span>
+                {isEnglishStorefrontHidden() ? null : <span className="text-footer-muted opacity-40">|</span>}
                 <div className="flex items-center gap-2 font-body-sm text-[0.75rem] text-footer-muted">
                   <button type="button" className="font-medium text-[var(--brand-color-footer-text)] underline decoration-1 underline-offset-4">
                     {content.currency.primary}
@@ -191,7 +191,9 @@ export default function SiteFooter({ content }: SiteFooterProps) {
                 </div>
               </>
             ) : null}
-            <span className="text-footer-muted opacity-40">|</span>
+            {isEnglishStorefrontHidden() && !currencyEnabled ? null : (
+              <span className="text-footer-muted opacity-40">|</span>
+            )}
             <p className="font-body-sm text-[0.75rem] text-footer-muted">{content.tagline}</p>
           </div>
         </div>

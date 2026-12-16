@@ -247,29 +247,34 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
 .home-opening__hero {
   position: relative;
   isolation: isolate;
+  display: grid;
   overflow: hidden;
   background: var(--shade);
   color: var(--ink);
 }
 
-.home-opening__hero picture,
-.home-opening__hero picture img,
-.home-opening__shade {
-  position: absolute;
-  inset: 0;
+.home-opening__hero picture {
+  position: relative;
+  z-index: 0;
+  display: block;
+  grid-area: 1 / 1;
   width: 100%;
-  height: 100%;
-  z-index: -2;
-  object-fit: cover;
   max-width: none;
+  align-self: start;
 }
 
 .home-opening__hero picture img {
-  object-position: 50% 51%;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
 }
 
 .home-opening__shade {
-  z-index: -1;
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  pointer-events: none;
   background: linear-gradient(90deg, #102619ef, #142717c9 26%, #132b195e 49%, transparent 63%);
 }
 
@@ -279,9 +284,13 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
 }
 
 .home-opening__copy {
+  position: relative;
+  z-index: 2;
   display: flex;
+  grid-area: 1 / 1;
   align-items: center;
-  min-height: clamp(525px, 43vw, 750px);
+  align-self: center;
+  min-height: 0;
   padding: 55px 0;
 }
 
@@ -392,19 +401,10 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
   display: none;
 }
 
-.home-opening--matcha .home-opening__hero picture {
-  left: 57%;
-  width: 43%;
-  background: #102316;
-}
-
-.home-opening--matcha .home-opening__hero picture img {
-  object-fit: cover;
-  object-position: center 48%;
-}
-
 .home-opening--matcha .home-opening__copy {
-  min-height: clamp(530px, 52vw, 920px);
+  width: min(52%, 760px);
+  margin-left: max(4vw, calc((100% - min(88%, 1390px)) / 2));
+  margin-right: auto;
 }
 
 .home-opening--matcha .home-opening__hero h1 {
@@ -426,23 +426,21 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
   background: linear-gradient(90deg, #fae3c1 0%, #fae3c1ea 22%, transparent 41%);
 }
 
-.home-opening--signature .home-opening__hero picture img {
-  object-fit: cover;
-  object-position: right center;
-}
-
 .home-opening--signature .home-opening__copy {
-  min-height: clamp(420px, 32vw, 620px);
-  padding: 38px 0;
+  width: min(28%, 420px);
+  margin-left: max(4vw, calc((100% - min(88%, 1390px)) / 2));
+  margin-right: auto;
+  padding: 28px 0;
 }
 
 .home-opening--signature .home-opening__hero h1 {
+  max-width: 100%;
   margin-top: 15px;
-  font-size: clamp(55px, 5.4vw, 103px);
+  font-size: clamp(48px, 4.6vw, 92px);
 }
 
 .home-opening--signature .home-opening__hero p {
-  max-width: min(420px, 32vw);
+  max-width: 100%;
   margin: 17px 0 24px;
 }
 
@@ -552,6 +550,19 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
   object-fit: cover;
 }
 
+.home-signature-strip {
+  display: block;
+  width: 100%;
+  background: #f7dbb8;
+}
+
+.home-signature-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
 .home-next__grid svg {
   float: right;
   width: 22px;
@@ -651,8 +662,13 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
   .home-opening--kis .home-opening__copy,
   .home-opening--matcha .home-opening__copy,
   .home-opening--signature .home-opening__copy {
+    position: relative;
+    inset: auto;
+    align-self: auto;
+    width: min(91%, 1390px);
+    margin: 0 auto;
     min-height: 0;
-    padding: 28px 0 8px;
+    padding: 28px 0 18px;
     order: 1;
   }
 
@@ -707,46 +723,36 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
     position: relative;
     inset: auto;
     order: 2;
-    z-index: 0;
     width: 100%;
-    height: 56.25vw;
+    height: auto;
+    margin: 0;
     background: none;
   }
 
-  .home-opening__hero picture img {
-    position: absolute;
-    object-position: center 50%;
+  .home-opening__hero picture img,
+  .home-opening--matcha .home-opening__hero picture img,
+  .home-opening--signature .home-opening__hero picture img {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
   }
 
   .home-opening--kis .home-opening__hero picture {
-    height: 81vw;
-  }
-
-  .home-opening--kis .home-opening__hero picture img {
-    object-position: center bottom;
-  }
-
-  .home-opening--matcha .home-opening__hero picture {
-    left: auto;
-    height: 108vw;
-    background: none;
-  }
-
-  .home-opening--matcha .home-opening__hero picture img {
-    object-fit: cover;
-    object-position: center 42%;
-  }
-
-  .home-opening--signature .home-opening__hero picture {
-    height: 42vw;
+    aspect-ratio: 100 / 81;
     overflow: hidden;
   }
 
-  .home-opening--signature .home-opening__hero picture img {
-    width: 151%;
+  .home-opening--kis .home-opening__hero picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     max-width: none;
-    left: -51%;
     object-fit: cover;
+    object-position: center bottom;
   }
 
   .home-opening--signature .home-opening__hero h1 br {
@@ -810,36 +816,40 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
   }
 }
 
-@media (min-width: 761px) and (max-width: 1240px) {
+/* 761–1200: kısa açılışlarda metin fotoğrafın üstünde, etiketlerin dışında kalır. */
+@media (min-width: 761px) and (max-width: 1200px) {
+  .home-opening--saitabat .home-opening__hero,
+  .home-opening--kis .home-opening__hero,
   .home-opening--signature .home-opening__hero {
     display: flex;
     flex-direction: column;
   }
 
+  .home-opening--saitabat .home-opening__shade,
+  .home-opening--kis .home-opening__shade,
   .home-opening--signature .home-opening__shade {
     display: none;
   }
 
-  .home-opening--signature .home-opening__hero picture {
-    position: relative;
-    order: 2;
-    inset: auto;
-    width: 115%;
-    height: auto;
-    margin-left: -15%;
-    aspect-ratio: 3.2;
-  }
-
+  .home-opening--saitabat .home-opening__copy,
+  .home-opening--kis .home-opening__copy,
   .home-opening--signature .home-opening__copy {
-    min-height: 0;
-    padding: 34px 0 0;
+    position: relative;
+    order: 1;
+    width: min(88%, 1390px);
+    margin: 0 auto;
+    padding: 36px 0 28px;
   }
 
-  .home-opening--signature .home-opening__hero h1 br {
-    display: none;
+  .home-opening--saitabat .home-opening__hero picture,
+  .home-opening--kis .home-opening__hero picture,
+  .home-opening--signature .home-opening__hero picture {
+    order: 2;
+    width: 100%;
   }
 
-  .home-opening--signature .home-opening__hero h1 i::before {
-    content: ' ';
+  .home-opening--signature .home-opening__hero h1 {
+    max-width: 12ch;
   }
 }
+

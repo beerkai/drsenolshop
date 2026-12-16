@@ -4,6 +4,7 @@ import HomeBrandHero from '@/components/home/HomeBrandHero'
 import HomeTrustStrip from '@/components/home/HomeTrustStrip'
 import HomeStoryBridge from '@/components/home/HomeStoryBridge'
 import HomeProductGridSection from '@/components/home/HomeProductGridSection'
+import HomeSignatureStrip from '@/components/home/HomeSignatureStrip'
 import HomeJournalSection from '@/components/home/HomeJournalSection'
 import HomeInstagramSection from '@/components/home/HomeInstagramSection'
 import { getHomeContent } from '@/lib/cms/home-content'
@@ -83,6 +84,7 @@ export default async function HomePage() {
           viewAllLabel={copy.honey.viewAll}
           products={honeyProducts}
         />
+        <HomeSignatureStrip locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeProductGridSection
           id="signature"
           eyebrow={copy.signature.eyebrow}
