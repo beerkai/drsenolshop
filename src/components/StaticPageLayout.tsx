@@ -23,6 +23,8 @@ interface StaticPageLayoutProps {
   title: string
   titleAccent?: string
   intro?: string
+  /** Giriş paragrafının hemen altı, başlık kolonu (max 760px) içinde */
+  introAfter?: ReactNode
   breadcrumbs?: StaticBreadcrumbItem[]
   /** Sayfa başlığının üstüne basılan opsiyonel bant */
   topNotice?: ReactNode
@@ -36,6 +38,7 @@ export default function StaticPageLayout({
   title,
   titleAccent,
   intro,
+  introAfter,
   breadcrumbs,
   topNotice,
   below,
@@ -106,6 +109,7 @@ export default function StaticPageLayout({
                     {intro}
                   </p>
                 ) : null}
+                {introAfter}
               </div>
             </div>
           </header>

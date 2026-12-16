@@ -1,6 +1,6 @@
+import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import type { EditorialJournalContent } from '@/types/editorial-home'
-import EditorialPicture from '@/components/editorial/EditorialPicture'
 import PublishedAnalysisReports from '@/components/analizler/PublishedAnalysisReports'
 import { ANALYSIS_ARCHIVE_LINK, ANALYSIS_ARCHIVE_LINK_EN } from '@/lib/published-analysis-reports'
 import { Container } from '@/components/brand-ui'
@@ -22,10 +22,13 @@ export default async function HomeJournalSection({ content }: { content: Editori
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="relative lg:col-span-6">
             <div className="relative aspect-[4/5] w-full overflow-hidden radius-brand-lg bg-surface-container">
-              <EditorialPicture
-                image={content.image}
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
+              <Image
+                src="/images/drsenol/petek.webp"
+                alt="Altın renkli petek gözlerinin üzerinde bir bal arısı"
+                fill
+                sizes="(min-width: 1200px) 552px, (min-width: 1024px) calc(50vw - 48px), 100vw"
+                className="object-cover object-center"
+                loading="lazy"
               />
             </div>
             <div className="absolute -bottom-3 right-0 hidden max-w-[17rem] rounded-brand-lg border border-[var(--brand-color-outline)] bg-surface p-5 shadow-brand-floating sm:block">
