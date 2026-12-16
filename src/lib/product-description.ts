@@ -2,8 +2,23 @@
 // Ürün açıklaması — HTML → paragraflar (Dr. Şenol gibi kısaltmalar korunur)
 // ═══════════════════════════════════════════════════════════════
 
-function stripHtml(html: string): string {
+/**
+ * Belge iskeleti ile gömülü stil/betik. Etiket silinince CSS metni kalmasın.
+ * Geri alma: bu fonksiyonu ve çağrılarını kaldırmak sızıntıyı geri getirir.
+ * Kayıtlı açıklama değişmez; veritabanı geri alması gerekmez.
+ */
+export function removeNonContentMarkup(html: string): string {
   return html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, ' ')
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, ' ')
+}
+
+function stripHtml(html: string): string {
+  return removeNonContentMarkup(html)
     .replace(/<[^>]+>/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -18,7 +33,7 @@ function stripHtml(html: string): string {
 
 /** HTML yapısına göre paragraflar; tek blokta nokta ile bölme yapılmaz */
 export function productDescriptionParagraphs(htmlOrText: string): string[] {
-  const raw = htmlOrText.trim()
+  const raw = removeNonContentMarkup(htmlOrText).trim()
   if (!raw) return []
 
   const hasHtml = /<[a-z][\s\S]*>/i.test(raw)
