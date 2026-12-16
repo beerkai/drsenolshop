@@ -2,11 +2,8 @@
 // Supabase yokken vitrin önizlemesi — yalnızca geliştirme / derleme
 // ═══════════════════════════════════════════════════════════════
 
-import {
-  SIGNATURE_BUNDLE_DEFINITIONS,
-  signatureBundleImagePaths,
-  signatureBundleShelfPrice,
-} from '@/lib/signature-bundles'
+import { resolveSignatureBundleDiscountPrice } from '@/lib/signature-bundle-pricing'
+import { SIGNATURE_BUNDLE_DEFINITIONS, signatureBundleImagePaths } from '@/lib/signature-bundles'
 import type { ProductWithRelations } from '@/types'
 
 const PRIMARY_BUNDLE_SLUG = 'signature-collection-7-in-1'
@@ -14,7 +11,7 @@ const PRIMARY_BUNDLE_SLUG = 'signature-collection-7-in-1'
 function fallbackProductForDefinition(
   def: (typeof SIGNATURE_BUNDLE_DEFINITIONS)[number],
 ): ProductWithRelations {
-  const sale = signatureBundleShelfPrice(def.listPrice, def.shelfDiscountPercent)
+  const sale = resolveSignatureBundleDiscountPrice(def.listPrice, def.slug, Date.now())
   return {
     id: def.productId,
     name: def.name,
@@ -48,7 +45,7 @@ function fallbackProductForDefinition(
         variant_value: 'Standart',
         variant_type: 'Standart',
         price: def.listPrice,
-        discount_price: sale,
+        discount_price: sale ?? null,
         stock_quantity: 100,
         is_active: true,
         is_default: true,

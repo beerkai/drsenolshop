@@ -1,5 +1,23 @@
 -- Signature Series paketleri (2026-12-16) — Berkay tarafından Supabase SQL Editor
 -- Idempotent; canlıya almadan önce görselleri CDN products bucket'a yükleyin.
+--
+-- Fiyat notu (uygulama kodu):
+--   Botanik / Kovan / Orman / 7-in-1: DB discount_price kampanya dönemi indirimidir;
+--   31 Ara 2026 23:59:59 +03 sonrası storefront + sepet + sipariş src/lib/signature-bundle-pricing.ts
+--   ile yalnızca liste fiyatını kullanır (discount_price NULL gibi davranır).
+--   Liste fiyatları: 7-in-1 18.400 | Botanik 6.700 | Kovan 5.800 | Orman 5.900 TL.
+--   Kış Işığı: %40 shelf 31 Oca 2027 23:59:59 +03'e kadar (kod); sonra listeleme kapanır.
+--
+-- İsteğe bağlı (1 Oca 2027+): dört pakette DB discount_price temizliği (raporlama için):
+/*
+UPDATE product_variants SET discount_price = NULL, updated_at = NOW()
+WHERE product_id IN (
+  'd4a8b211-6e2f-4a91-b3c0-8f1e2d3c4b5a',
+  'd4a8b211-6e2f-4a91-b3c0-8f1e2d3c4b5b',
+  'd4a8b211-6e2f-4a91-b3c0-8f1e2d3c4b5c',
+  'd4a8b211-6e2f-4a91-b3c0-8f1e2d3c4b5d'
+);
+*/
 BEGIN;
 
 -- signature-collection-7-in-1

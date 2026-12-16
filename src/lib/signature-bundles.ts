@@ -30,7 +30,7 @@ export type SignatureBundleDefinition = {
   headline: string
   description: string
   listPrice: number
-  /** Onaylı paket indirimi; yılbaşı %30 ile çift uygulanmaz (discount_price olarak DB'de) */
+  /** Onaylı paket indirimi (%); uygulama tarih penceresini signature-bundle-pricing belirler */
   shelfDiscountPercent: number
   jarCount: number
   components: SignatureBundleComponent[]
