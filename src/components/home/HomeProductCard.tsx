@@ -74,7 +74,7 @@ export default function HomeProductCard({
     <article className="flex flex-col gap-3">
       <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}>
         {discountLabel ? (
-          <span className="badge-discount absolute left-3 top-3 rounded-md px-2 py-1 font-headline-sm text-[0.6875rem] font-medium">
+          <span className="badge-discount pointer-events-none absolute left-3 top-3 z-[2] rounded-md px-2 py-1 font-headline-sm text-[0.6875rem] font-medium">
             {discountLabel}
           </span>
         ) : null}
