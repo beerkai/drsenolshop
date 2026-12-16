@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getAllCategories } from './categories'
+import { INTRO_CATEGORY_SLUG } from '@/lib/intro-packages'
 import { getStorefrontHiddenCategorySlugSet } from './goldylium-storefront-exit'
 
 export type StorefrontProductsApiGate = 'return_empty' | 'proceed'
@@ -32,5 +33,6 @@ export async function evaluateStorefrontProductsApiQuery(
     getAllCategories(),
   ])
   const known = new Set(categories.map((c) => c.slug))
+  known.add(INTRO_CATEGORY_SLUG)
   return evaluateStorefrontProductsApiQuerySync(categorySlug, categoryTree, hiddenSlugs, known)
 }

@@ -11,6 +11,8 @@ import {
   getVariantPrice,
 } from '@/types'
 import { getOptimizedImageUrl } from '@/lib/images'
+import { INTRO_FREE_SHIPPING_LABEL, introImageAlt, isIntroPackageSlug } from '@/lib/intro-packages'
+import { SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 import { getProductCardMetaLine } from '@/lib/product-card-present'
 import type { ProductCardTone } from '@/components/brand-ui/types'
 
@@ -23,6 +25,8 @@ export type HomeProductCardModel = {
   discountLabel?: string
   imageSrc: string
   imageAlt: string
+  shippingNote?: string
+  squareFrame?: boolean
   tone: ProductCardTone
   product: ProductWithRelations
 }
@@ -47,6 +51,9 @@ export function toHomeProductCardModel(
 
   const hasDiscount =
     quote.original !== null && quote.original > quote.current && quote.discount > 0
+  const listForShipping =
+    quote.original && quote.original > quote.current ? quote.original : quote.current
+  const squareFrame = isIntroPackageSlug(product.slug)
 
   return {
     slug: product.slug,
@@ -55,8 +62,11 @@ export function toHomeProductCardModel(
     price: formatPrice(quote.current),
     compareAtPrice: hasDiscount && quote.original ? formatPrice(quote.original) : undefined,
     discountLabel: hasDiscount ? `-%${quote.discount}` : undefined,
-    imageSrc: getOptimizedImageUrl(src),
-    imageAlt: product.name,
+    imageSrc: squareFrame ? src : getOptimizedImageUrl(src),
+    imageAlt: introImageAlt(src) ?? product.name,
+    shippingNote:
+      squareFrame && listForShipping >= SHIPPING_FREE_THRESHOLD ? INTRO_FREE_SHIPPING_LABEL : undefined,
+    squareFrame,
     tone: TONES[index % TONES.length] ?? 'sand',
     product,
   }

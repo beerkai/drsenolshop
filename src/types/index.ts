@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { priceFromListAndDiscount, type PriceQuote } from '@/lib/campaign'
+import { INTRO_PACK_LABEL } from '@/lib/intro-packages'
 import { formatGrams, formatVolumeMl, normalizeVariantLabelText } from '@/lib/format'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
 import { getImageUrl } from '@/lib/images'
@@ -403,6 +404,9 @@ export function getVariantLabel(variant: ProductVariant): string {
 
 /** Vitrin ve ürün sayfası — `355 g`, `30 ml` vb. */
 export function getVariantDisplayLabel(variant: ProductVariant): string {
+  const rawLabel = `${variant.label ?? ''} ${variant.variant_value ?? ''}`
+  if (rawLabel.includes(INTRO_PACK_LABEL)) return INTRO_PACK_LABEL
+
   const grams = variantSizeGrams(variant)
   if (grams) return formatGrams(grams)
 

@@ -13,19 +13,30 @@ import {
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { withCanonical } from '@/lib/seo'
 import { categoryHeroEyebrowForSlug } from '@/lib/category-hero-eyebrow'
+import { INTRO_CATEGORY_NAME, INTRO_CATEGORY_SLUG } from '@/lib/intro-packages'
+import { listIntroStorefrontProducts } from '@/lib/intro-package-catalog'
 
 export const revalidate = 60
 export const dynamic = 'force-static'
 
 export async function generateStaticParams() {
-  if (!isSupabaseConfigured()) return []
+  if (!isSupabaseConfigured()) return [{ slug: INTRO_CATEGORY_SLUG }]
   const categories = await getAllCategories()
-  return categories.map((c) => ({ slug: c.slug }))
+  const slugs = categories.map((c) => c.slug)
+  if (!slugs.includes(INTRO_CATEGORY_SLUG)) slugs.push(INTRO_CATEGORY_SLUG)
+  return slugs.map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const category = await getCategoryBySlug(slug)
+  if (!category && slug === INTRO_CATEGORY_SLUG) {
+    return withCanonical(`/kategori/${INTRO_CATEGORY_SLUG}`, {
+      title: INTRO_CATEGORY_NAME,
+      description:
+        'Klasik Tanışma Paketi ve Dağ ve Orman Tanışma Paketi. Her biri 3 × 355 g, siyah özel kutuda.',
+    })
+  }
   if (!category) {
     return { title: 'Kategori Bulunamadı · Dr. Şenol Shop' }
   }
@@ -45,6 +56,40 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const sortBy = 'newest' as const
 
   const category = await getCategoryBySlug(slug)
+
+  if (!category && slug === INTRO_CATEGORY_SLUG) {
+    const products = (await listIntroStorefrontProducts()).filter((product) => (product.stock_quantity ?? 0) > 0)
+    const allCategories = isSupabaseConfigured() ? await getCategoryWithProductCount() : []
+    return (
+      <>
+        <Header />
+        <main className="brand-ui min-h-screen w-full bg-surface">
+          <CategoryHero
+            title={INTRO_CATEGORY_NAME}
+            description="Üç adet 355 g kavanoz, 1.065 g net. Altın petek desenli siyah kutu pakete dahildir."
+            totalProducts={products.length}
+            titleLang="tr"
+            categorySlug={INTRO_CATEGORY_SLUG}
+          />
+          <Suspense fallback={<div className="min-h-[400px] bg-surface" aria-hidden />}>
+            <CategoryPageClient
+              initialProducts={products}
+              initialTotal={products.length}
+              categories={allCategories}
+              activeCategorySlug={slug}
+              totalAllProducts={products.length}
+              scopeTotalUnfiltered={products.length}
+              initialInStockOnly={inStockOnly}
+              initialSort={sortBy}
+              catalogScope="honey"
+              showStockFilterCountLine
+            />
+          </Suspense>
+        </main>
+        <Footer />
+      </>
+    )
+  }
 
   if (!category) {
     notFound()

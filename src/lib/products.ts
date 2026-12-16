@@ -18,6 +18,16 @@ import { getBundleComponentRefs } from '@/lib/bundle-composition'
 import { resolveBundleSeparatePurchaseTotals } from '@/lib/bundle-savings'
 import { filterAndRankProductsBySearch } from '@/lib/turkish-search'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
+import { INTRO_CATEGORY_SLUG } from '@/lib/intro-packages'
+import {
+  getIntroStorefrontProduct,
+  introOnlyProductResult,
+  listIntroStorefrontProducts,
+  introProductsForMissingIds,
+  mergeIntroIntoProductList,
+  presentIntroProducts,
+  shouldListIntroPackages,
+} from '@/lib/intro-package-catalog'
 import {
   findDefaultVariant,
   type Category,
@@ -210,8 +220,11 @@ async function fetchProductsBySlugs(slugs: string[]): Promise<ProductWithRelatio
 
 export async function getProducts(options: GetProductsOptions = {}): Promise<GetProductsResult> {
   if (!isSupabaseConfigured()) {
-    console.warn('[getProducts] Supabase ortam değişkenleri eksik; boş liste dönülüyor.')
-    return { products: [], total: 0 }
+    if (!shouldListIntroPackages(options)) {
+      console.warn('[getProducts] Supabase ortam değişkenleri eksik; boş liste dönülüyor.')
+      return { products: [], total: 0 }
+    }
+    return introOnlyProductResult(options)
   }
 
   const supabase = getSupabase()
@@ -263,6 +276,16 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     catQuery = applyBrandFilter(catQuery, { scope: 'storefront' })
     const { data: cat } = await catQuery.maybeSingle()
     if (cat) categoryId = cat.id
+    if (categorySlug === INTRO_CATEGORY_SLUG && !categoryId) {
+      return introOnlyProductResult({
+        ...options,
+        categorySlug,
+        inStockOnly,
+        limit,
+        offset,
+        search,
+      })
+    }
   } else if (categorySubtreeRootSlug) {
     if (categorySubtreeRootSlug === GOLDYLIUM_CATALOG_ROOT_SLUG) {
       const ids = await getGoldyliumCategoryIds()
@@ -441,7 +464,13 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     }
 
     const enrichedStock = await enrichBundleSeparatePurchaseTotals(collected)
-    return { products: enrichedStock, total }
+    return mergeIntroIntoProductList(enrichedStock, total, {
+      ...options,
+      inStockOnly,
+      limit,
+      offset,
+      search,
+    })
   }
 
   let sortMode: 'primary' | 'fallback' = 'primary'
@@ -464,7 +493,13 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
   }
 
   const products = await enrichBundleSeparatePurchaseTotals(rows.map(transformProductData))
-  return { products, total }
+  return mergeIntroIntoProductList(products, total, {
+    ...options,
+    inStockOnly,
+    limit,
+    offset,
+    search,
+  })
 }
 
 // ───────────────────────────────────────────────────────────────
@@ -473,6 +508,8 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
 
 export async function getProductBySlug(slug: string): Promise<ProductWithRelations | null> {
   if (!isSupabaseConfigured()) {
+    const intro = await getIntroStorefrontProduct(slug)
+    if (intro) return intro
     const { getFallbackProductBySlug } = await import('@/lib/catalog-fallback')
     const fallback = getFallbackProductBySlug(slug)
     if (fallback) return fallback
@@ -499,12 +536,14 @@ export async function getProductBySlug(slug: string): Promise<ProductWithRelatio
     return null
   }
 
-  if (!data) return null
+  if (!data) return getIntroStorefrontProduct(slug)
 
   const [enriched] = await enrichBundleSeparatePurchaseTotals([
     transformProductData(data as ProductQueryResult),
   ])
-  return enriched ?? null
+  if (!enriched) return null
+  const [presented] = await presentIntroProducts([enriched])
+  return presented ?? null
 }
 
 // ───────────────────────────────────────────────────────────────
@@ -527,7 +566,11 @@ export async function getProductsByCategory(
 // ───────────────────────────────────────────────────────────────
 
 export async function getProductsByIds(ids: string[]): Promise<ProductWithRelations[]> {
-  if (!isSupabaseConfigured() || ids.length === 0) return []
+  if (ids.length === 0) return []
+  if (!isSupabaseConfigured()) {
+    const catalog = await listIntroStorefrontProducts()
+    return catalog.filter((product) => ids.includes(product.id))
+  }
 
   const { data, error } = await getSupabase()
     .from('products')
@@ -543,7 +586,9 @@ export async function getProductsByIds(ids: string[]): Promise<ProductWithRelati
     return []
   }
 
-  return (data as ProductQueryResult[]).map(transformProductData)
+  const rows = (data as ProductQueryResult[]).map(transformProductData)
+  const extras = await introProductsForMissingIds(ids, rows)
+  return presentIntroProducts([...rows, ...extras])
 }
 
 /**
@@ -551,7 +596,11 @@ export async function getProductsByIds(ids: string[]): Promise<ProductWithRelati
  * Workers CPU'sunu şişirmesin. Fiyat fonksiyonlarının okuduğu kolonlar durur.
  */
 export async function getProductsForCart(ids: string[]): Promise<ProductWithRelations[]> {
-  if (!isSupabaseConfigured() || ids.length === 0) return []
+  if (ids.length === 0) return []
+  if (!isSupabaseConfigured()) {
+    const catalog = await listIntroStorefrontProducts()
+    return catalog.filter((product) => ids.includes(product.id))
+  }
 
   let cartQuery = getSupabase()
     .from('products')
@@ -567,7 +616,9 @@ export async function getProductsForCart(ids: string[]): Promise<ProductWithRela
     return []
   }
 
-  return (data as unknown as ProductQueryResult[]).map(transformProductData)
+  const rows = (data as unknown as ProductQueryResult[]).map(transformProductData)
+  const extras = await introProductsForMissingIds(ids, rows)
+  return presentIntroProducts([...rows, ...extras])
 }
 
 /** Sepet doğrulama: ürün kiracı markası mağaza ile uyumlu mu */

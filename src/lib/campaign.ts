@@ -6,6 +6,7 @@
 // Paket / exclude slug da kampanyaya dahil; sette kendi discount_price daha düşükse o kalır.
 // ═══════════════════════════════════════════════════════════════
 
+import { isIntroPackageSlug } from '@/lib/intro-packages'
 import {
   getCampaignExcludeSlugs,
   isBundleProductSlug,
@@ -128,6 +129,17 @@ export function priceFromListAndDiscount(
   const excluded = !isCampaignActive(now, config) && (isSet || isCampaignExcludedSlug(productSlug))
   const shelf = shelfUnitPrice(price, discountPrice)
   const hasShelfDiscount = shelf < price
+
+  // Tanışma paketinin liste fiyatı bileşen listelerinin toplamıdır.
+  // Yılbaşı yüzdesi uygulanmaz; yönetim discount_price ile indirim seçebilir.
+  if (isIntroPackageSlug(productSlug)) {
+    return {
+      current: shelf,
+      original: hasShelfDiscount ? price : null,
+      discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
+      campaignLabel: null,
+    }
+  }
 
   if (excluded) {
     return {

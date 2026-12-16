@@ -1,5 +1,7 @@
 import Image from 'next/image'
 import { Plus } from 'lucide-react'
+import PackagePhoto from '@/components/product/PackagePhoto'
+import { packageImageSrcSet } from '@/lib/intro-packages'
 import { Link } from '@/i18n/navigation'
 import type { ProductCardTone } from './types'
 
@@ -22,6 +24,10 @@ export type BrandProductCardProps = {
   limitedBatchNote?: string
   /** Set ürün: ayrı ayrı alsanız … */
   savingsLine?: string
+  /** Tanışma paketi — "Ücretsiz kargo" */
+  shippingNote?: string
+  /** Kare fotoğrafı kırpmadan göstermek için */
+  imageFrame?: 'portrait' | 'square'
   /** Vitrin dışı küçük etiket (ör. Yeni) */
   footnote?: string
   outOfStockLabel?: string
@@ -47,6 +53,8 @@ export default function ProductCard({
   productBadge,
   limitedBatchNote,
   savingsLine,
+  shippingNote,
+  imageFrame = 'portrait',
   footnote,
   outOfStockLabel,
   imageSrc,
@@ -100,6 +108,14 @@ export default function ProductCard({
       {footnote && outOfStockLabel ? (
         <span className="badge-footnote absolute bottom-3 left-3 z-[1]">{footnote}</span>
       ) : null}
+      {packageImageSrcSet(imageSrc) ? (
+        <PackagePhoto
+          src={imageSrc}
+          alt={imageAlt}
+          sizes="(max-width: 640px) 50vw, 360px"
+          priority={imagePriority}
+        />
+      ) : (
       <Image
         src={imageSrc}
         alt={imageAlt}
@@ -108,11 +124,12 @@ export default function ProductCard({
         sizes="(max-width: 640px) 50vw, 280px"
         className="object-contain p-6"
       />
+      )}
     </>
   )
 
   const imageShell = (
-    <div className={`relative aspect-[4/5] overflow-hidden radius-brand-lg ${toneClass[tone]}`}>
+    <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${imageFrame === 'square' ? 'aspect-square' : 'aspect-[4/5]'}`}>
       {productHref ? (
         <Link
           href={productHref}
@@ -160,6 +177,7 @@ export default function ProductCard({
         ) : null}
       </p>
       {savingsLine ? <p className={`${noteClass} mt-0.5`}>{savingsLine}</p> : null}
+      {shippingNote ? <p className={`${noteClass} mt-0.5`}>{shippingNote}</p> : null}
     </div>
   )
 

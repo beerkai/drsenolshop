@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation'
 import ProductCard from '@/components/ProductCard'
 import { isSeasonalThemeActive } from '@/lib/campaign'
 import { getSeckiExcludeSlugs } from '@/lib/seasonal-config'
+import { isIntroPackageSlug } from '@/lib/intro-packages'
 import { getSeckiSectionBanner } from '@/lib/seasonal-banners'
 import { getProducts } from '@/lib/products'
 import { isSupabaseConfigured } from '@/lib/supabase'
@@ -23,7 +24,9 @@ export default async function HomeSeasonalSelection() {
       limit: 16,
       orderBy: 'newest',
     })
-    products = raw.filter((p) => !exclude.has(p.slug.trim().toLowerCase())).slice(0, 4)
+    products = raw
+      .filter((p) => !exclude.has(p.slug.trim().toLowerCase()) && !isIntroPackageSlug(p.slug))
+      .slice(0, 4)
   }
 
   return (

@@ -15,6 +15,7 @@ import {
   isProductInStock,
 } from '@/types'
 import { getCampaignConfig, isCampaignActive } from './campaign'
+import { isIntroPackageSlug } from '@/lib/intro-packages'
 import { ORGANIZATION_LOGO_PATH } from './home-hero'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
@@ -79,7 +80,8 @@ function offerLd(
   now = Date.now(),
 ): Record<string, unknown> {
   const config = getCampaignConfig()
-  const campaign = isCampaignActive(now, config) ? config : null
+  const campaign =
+    isCampaignActive(now, config) && !isIntroPackageSlug(product.slug) ? config : null
   const priceValidUntil = campaign ? campaign.endsAt.slice(0, 10) : undefined
   return {
     '@type': 'Offer',
@@ -96,7 +98,8 @@ function offerLd(
 }
 
 export function productLd(product: ProductWithRelations, now = Date.now()): Record<string, unknown> {
-  const image = getProductImage(product)
+  const rawImage = getProductImage(product)
+  const image = rawImage && rawImage.startsWith('/') ? `${SITE_URL}${rawImage}` : rawImage
   const description = stripHtml(getProductDescription(product) || product.short_desc)
   const price = getProductStartingPrice(product, now)
   const inStock = isProductInStock(product)

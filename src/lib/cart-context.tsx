@@ -104,6 +104,7 @@ interface CartContextValue {
   subtotal: number
   validation: CartValidationSnapshot | null
   validationLoading: boolean
+  validationError: string | null
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -114,6 +115,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false)
   const [validation, setValidation] = useState<CartValidationSnapshot | null>(null)
   const [validationLoading, setValidationLoading] = useState(false)
+  const [validationError, setValidationError] = useState<string | null>(null)
   const itemsRef = useRef(items)
   itemsRef.current = items
 
@@ -161,7 +163,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     })
       .then((res) => res.json())
       .then((data) => {
-        if (!data?.ok || !Array.isArray(data.lines)) return
+        if (!data?.ok || !Array.isArray(data.lines)) {
+          if (data?.code === 'OUT_OF_STOCK' && typeof data.message === 'string') {
+            setValidationError(data.message)
+          }
+          return
+        }
+        setValidationError(null)
         dispatch({
           type: 'REPRICE',
           lines: data.lines.map((line: { productId: string; variantId: string | null; unitPrice: number }) => ({
@@ -204,6 +212,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       subtotal,
       validation,
       validationLoading,
+      validationError,
     }}>
       {children}
     </CartContext.Provider>

@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import type { ProductCardTone } from '@/components/brand-ui/types'
+import { introPackageMetaLine, isIntroPackageSlug } from '@/lib/intro-packages'
 import type { Product, ProductVariant, ProductWithRelations } from '@/types'
 import { getVariantDisplayLabel, variantSizeGrams } from '@/types'
 
@@ -57,6 +58,8 @@ export function getProductCardMetaLine(
   product: ProductWithRelations,
   categoryOverride?: string | null
 ): string {
+  if (isIntroPackageSlug(product.slug)) return introPackageMetaLine()
+
   const category = (categoryOverride ?? product.category?.name ?? '').trim()
   const grams = variantGramLabels(product.variants ?? [])
   let sizePart = ''
