@@ -54,7 +54,7 @@ export default function BilimYaklasimimizPage() {
       <P>
         Laboratuvar belgeleri{' '}
         <Link href="/analizler" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
-          analizler
+          Analiz arşivi
         </Link>
         {' '}sayfasında PDF olarak yer alır.
       </P>

@@ -2,11 +2,14 @@
 
 import { useLocale } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
+import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
 
 export default function EditorialFooterLanguageSwitch({ onDark = false }: { onDark?: boolean }) {
   const locale = useLocale()
   const pathname = usePathname()
   const isEn = locale === 'en'
+  const hideEn = isEnglishStorefrontHidden()
+  if (hideEn) return null
   const activeClass = onDark
     ? 'font-semibold text-[var(--brand-color-footer-text)] underline decoration-1 underline-offset-4'
     : 'font-semibold text-on-surface underline decoration-1 underline-offset-4'

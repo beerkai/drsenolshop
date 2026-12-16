@@ -4,7 +4,8 @@
 // Kategori şeridi — ürün grubuna göre (ana kategori + alt şerit)
 // ═══════════════════════════════════════════════════════════════
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { isLikelyEnglish } from '@/lib/text-lang'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import type { Category } from '@/types'
@@ -59,6 +60,14 @@ export default function CategoryFilters({
     setCanScrollRight(max > 4 && el.scrollLeft < max - 4)
   }, [])
 
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el || !activeCategorySlug) return
+    const active = el.querySelector<HTMLElement>(`a[href*="/kategori/${activeCategorySlug}"]`)
+    active?.scrollIntoView({ inline: 'center', block: 'nearest' })
+    requestAnimationFrame(refreshScrollHints)
+  }, [activeCategorySlug, refreshScrollHints])
+
   const scrollByChunk = (dir: -1 | 1) => {
     const el = scrollRef.current
     if (!el) return
@@ -104,10 +113,12 @@ export default function CategoryFilters({
           {categories.map((c) => {
             const active = activeCategorySlug === c.slug
             const childActive = (c.children ?? []).some((ch) => ch.slug === activeCategorySlug)
+            const chipLang = isLikelyEnglish(c.name) ? 'en' : undefined
             return (
               <Link
                 key={c.slug}
                 href={`/kategori/${c.slug}`}
+                lang={chipLang}
                 className={`${CHIP_BASE} ${active || childActive ? CHIP_ON : CHIP_OFF}`}
               >
                 {c.name}

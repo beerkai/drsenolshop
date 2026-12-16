@@ -2,6 +2,7 @@
 // Marka yapılandırması — vitrin, sipariş, ödeme, SEO
 // ═══════════════════════════════════════════════════════════════
 
+import { SITE_EMAILS, SITE_WHATSAPP_DISPLAY } from '../site-contact'
 import type { BrandId } from './types'
 
 export interface BrandPalette {
@@ -40,8 +41,8 @@ export const BRAND_CONFIG: Record<BrandId, BrandConfig> = {
     siteUrl: DR_SENOL_SITE,
     defaultLocale: 'tr',
     orderNumberPrefix: 'DS',
-    contactEmailPlaceholder: 'hello@drsenol.shop',
-    contactPhonePlaceholder: '+90 536 379 42 99',
+    contactEmailPlaceholder: SITE_EMAILS.hello,
+    contactPhonePlaceholder: SITE_WHATSAPP_DISPLAY,
     paytrEnvPrefix: 'PAYTR',
     sitemapBaseUrl: DR_SENOL_SITE,
     palette: {

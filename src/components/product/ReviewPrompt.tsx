@@ -13,8 +13,9 @@ export default function ReviewPrompt({ productId, productPath }: { productId: st
   useEffect(() => {
     let cancel = false
     fetch('/api/auth/customer/session')
-      .then((res) => {
-        if (!cancel) setState(res.ok ? 'ready' : 'guest')
+      .then(async (res) => {
+        const data = await res.json().catch(() => null)
+        if (!cancel) setState(data?.ok === true ? 'ready' : 'guest')
       })
       .catch(() => {
         if (!cancel) setState('guest')

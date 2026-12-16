@@ -12,8 +12,9 @@ import {
 } from '@/lib/catalog-scope'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { withCanonical } from '@/lib/seo'
+import { categoryHeroEyebrowForSlug } from '@/lib/category-hero-eyebrow'
 
-export const revalidate = 3600
+export const revalidate = 60
 export const dynamic = 'force-static'
 
 export async function generateStaticParams() {
@@ -55,15 +56,23 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const inPerfume = isGoldyliumCatalogSlug(allCategories, slug)
   const isPerfumeRoot = slug === GOLDYLIUM_CATALOG_ROOT_SLUG
 
-  const [{ products, total }, catalogTotal] = await Promise.all([
+  const scopeQuery = isPerfumeRoot
+    ? { categorySubtreeRootSlug: GOLDYLIUM_CATALOG_ROOT_SLUG }
+    : { categorySlug: slug }
+
+  const [{ products, total }, scopeUnfiltered, catalogTotal] = await Promise.all([
     getProducts({
-      ...(isPerfumeRoot
-        ? { categorySubtreeRootSlug: GOLDYLIUM_CATALOG_ROOT_SLUG }
-        : { categorySlug: slug }),
+      ...scopeQuery,
       isActive: true,
       inStockOnly,
       limit: 12,
       orderBy: sortBy,
+    }),
+    getProducts({
+      ...scopeQuery,
+      isActive: true,
+      inStockOnly: false,
+      limit: 1,
     }),
     inPerfume
       ? getProducts({
@@ -85,7 +94,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         <CategoryHero
           title={category.name}
           description={category.description || undefined}
-          totalProducts={total}
+          totalProducts={scopeUnfiltered.total}
+          eyebrow={categoryHeroEyebrowForSlug(category.slug)}
           titleLang={isEnglishCategory ? 'en' : 'tr'}
           categorySlug={category.slug}
         />
@@ -96,10 +106,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
             categories={allCategories}
             activeCategorySlug={slug}
             totalAllProducts={catalogTotal.total}
+            scopeTotalUnfiltered={scopeUnfiltered.total}
             initialInStockOnly={inStockOnly}
             initialSort={sortBy}
             catalogScope={inPerfume ? 'perfume' : 'honey'}
             categoryTreeRootSlug={isPerfumeRoot ? GOLDYLIUM_CATALOG_ROOT_SLUG : null}
+            showStockFilterCountLine
           />
         </Suspense>
       </main>

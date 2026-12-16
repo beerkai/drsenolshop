@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getLocale, type Locale } from '@/lib/i18n/locale'
+import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
 import {
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
@@ -163,10 +164,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: copy.metaDescription,
     alternates: {
       canonical,
-      languages: {
-        tr: PATH,
-        en: `/en${PATH}`,
-      },
+      languages: isEnglishStorefrontHidden()
+        ? { tr: PATH }
+        : { tr: PATH, en: `/en${PATH}` },
     },
     openGraph: {
       title: copy.metaTitle,
@@ -378,24 +378,26 @@ export default async function LinkTreePage() {
       `}</style>
 
       <div className="lt-inner">
-        <nav className="lt-lang" aria-label={copy.langLabel}>
-          <Link
-            href={PATH}
-            hrefLang="tr"
-            lang="tr"
-            aria-current={locale === 'tr' ? 'page' : undefined}
-          >
-            TR
-          </Link>
-          <Link
-            href={`/en${PATH}`}
-            hrefLang="en"
-            lang="en"
-            aria-current={locale === 'en' ? 'page' : undefined}
-          >
-            EN
-          </Link>
-        </nav>
+        {isEnglishStorefrontHidden() ? null : (
+          <nav className="lt-lang" aria-label={copy.langLabel}>
+            <Link
+              href={PATH}
+              hrefLang="tr"
+              lang="tr"
+              aria-current={locale === 'tr' ? 'page' : undefined}
+            >
+              TR
+            </Link>
+            <Link
+              href={`/en${PATH}`}
+              hrefLang="en"
+              lang="en"
+              aria-current={locale === 'en' ? 'page' : undefined}
+            >
+              EN
+            </Link>
+          </nav>
+        )}
 
         <Link href={localePath('/', locale)} className="lt-brand" aria-label="Dr. Şenol">
           <span className="lt-name" lang="tr">

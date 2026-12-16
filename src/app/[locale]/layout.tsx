@@ -27,7 +27,7 @@ const dmSans = DM_Sans({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-dm-sans',
   display: 'swap',
-  weight: ['300', '400'],
+  weight: ['300', '400', '500', '600'],
 });
 
 const sourceSerif4 = Source_Serif_4({
@@ -65,10 +65,11 @@ export async function generateMetadata({
     },
     icons: {
       icon: [
-        { url: '/icon.svg', type: 'image/svg+xml' },
-        { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/brand/drsenol-icon.svg', type: 'image/svg+xml' },
+        { url: '/brand/drsenol-icon-32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/brand/drsenol-icon-16.png', sizes: '16x16', type: 'image/png' },
       ],
-      apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+      apple: [{ url: '/brand/drsenol-icon.png' }],
     },
   });
 }

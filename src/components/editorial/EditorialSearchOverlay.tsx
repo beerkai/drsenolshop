@@ -31,6 +31,7 @@ export default function EditorialSearchOverlay({
   const [results, setResults] = useState<ProductWithRelations[]>([])
   const [loading, setLoading] = useState(false)
   const [activeIdx, setActiveIdx] = useState(0)
+  const fetchSeq = useRef(0)
 
   useEffect(() => {
     if (!open) return
@@ -58,24 +59,23 @@ export default function EditorialSearchOverlay({
       return
     }
 
-    let alive = true
+    const seq = ++fetchSeq.current
     setLoading(true)
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(`/api/products?q=${encodeURIComponent(q)}&limit=8`)
-        if (!alive) return
         const data = await res.json()
+        if (seq !== fetchSeq.current) return
         setResults(Array.isArray(data?.products) ? data.products : [])
         setActiveIdx(0)
       } catch {
-        if (alive) setResults([])
+        if (seq === fetchSeq.current) setResults([])
       } finally {
-        if (alive) setLoading(false)
+        if (seq === fetchSeq.current) setLoading(false)
       }
     }, 220)
 
     return () => {
-      alive = false
       clearTimeout(timer)
     }
   }, [query])
@@ -160,9 +160,18 @@ export default function EditorialSearchOverlay({
               Aranıyor…
             </p>
           ) : showNoResult ? (
-            <p className="font-body-md text-body-md text-on-surface-variant">
-              &ldquo;{query.trim()}&rdquo; için sonuç bulunamadı.
-            </p>
+            <div className="flex flex-col gap-space-sm">
+              <p className="font-body-md text-body-md text-on-surface-variant">
+                &ldquo;{query.trim()}&rdquo; için sonuç bulunamadı.
+              </p>
+              <Link
+                href="/koleksiyon"
+                onClick={close}
+                className="font-body-md text-body-md text-primary underline decoration-hairline-light underline-offset-4"
+              >
+                Tüm koleksiyona göz atın
+              </Link>
+            </div>
           ) : (
             <ul className="flex flex-col gap-1" role="listbox" aria-label="Arama sonuçları">
               {results.map((product, i) => {

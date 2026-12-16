@@ -6,7 +6,7 @@
 
 export interface PublishedAnalysisReport {
   id: string
-  /** Ürün adı */
+  /** Ürün adı / tür */
   product: string
   productEn: string
   lab: string
@@ -19,8 +19,30 @@ export interface PublishedAnalysisReport {
   thumbSrc: string
   pages: number
   sizeLabel: string
-  /** Rapordan alınan öne çıkan değerler (TR / EN) */
+  /**
+   * Güncel parti / lot kaydı yok. true olursa arşiv uyarısı basılmaz;
+   * bu üç 2021 belgesinde parti bağı yoktur.
+   */
+  batchLinked: boolean
+  /** Rapordan alınan öne çıkan değerler — yalnız analiz bölümü ve /analizler */
   highlights: { label: string; labelEn: string; value: string }[]
+}
+
+/** Parti bağı olmayan 10.06.2021 belgelerinin kapsam cümlesi. Kelimeler sabit. */
+export const ANALYSIS_ARCHIVE_NOTE =
+  'Arşiv raporu · 10.06.2021 · Yalnızca incelenen numune için geçerlidir.'
+
+export const ANALYSIS_ARCHIVE_NOTE_EN =
+  'Archive report · 10.06.2021 · Valid only for the tested sample.'
+
+/** Genel bağlantı. Nav etiketi “Analizler” ayrı kalır. */
+export const ANALYSIS_ARCHIVE_LINK = 'Analiz arşivi'
+export const ANALYSIS_ARCHIVE_LINK_EN = 'Analysis archive'
+
+const PRODUCT_SLUG_TO_REPORT_ID: Record<string, string> = {
+  'cicek-bali': 'cicek-bali-4634-21',
+  'kestane-bali': 'kestane-bali-4632-21',
+  'cam-bali': 'cam-bali-4635-21',
 }
 
 export const publishedAnalysisReports: PublishedAnalysisReport[] = [
@@ -37,6 +59,7 @@ export const publishedAnalysisReports: PublishedAnalysisReport[] = [
     thumbSrc: '/analizler/cicek-bali-nanolab-4634-21-2021-thumb.webp',
     pages: 4,
     sizeLabel: '1,6 MB',
+    batchLinked: false,
     highlights: [
       { label: 'Rutubet', labelEn: 'Moisture', value: '%11,04' },
       { label: 'Şeker', labelEn: 'Sugar', value: '%69,79' },
@@ -56,6 +79,7 @@ export const publishedAnalysisReports: PublishedAnalysisReport[] = [
     thumbSrc: '/analizler/kestane-bali-nanolab-4632-21-2021-thumb.webp',
     pages: 4,
     sizeLabel: '1,6 MB',
+    batchLinked: false,
     highlights: [
       { label: 'Rutubet', labelEn: 'Moisture', value: '%12,84' },
       { label: 'Şeker', labelEn: 'Sugar', value: '%65,09' },
@@ -75,6 +99,7 @@ export const publishedAnalysisReports: PublishedAnalysisReport[] = [
     thumbSrc: '/analizler/cam-bali-nanolab-4635-21-2021-thumb.webp',
     pages: 4,
     sizeLabel: '1,6 MB',
+    batchLinked: false,
     highlights: [
       { label: 'Rutubet', labelEn: 'Moisture', value: '%12,59' },
       { label: 'Şeker', labelEn: 'Sugar', value: '%58,76' },
@@ -82,3 +107,28 @@ export const publishedAnalysisReports: PublishedAnalysisReport[] = [
     ],
   },
 ]
+
+export type AnalysisLocale = 'tr' | 'en'
+
+export function archiveReportForProductSlug(slug: string): PublishedAnalysisReport | null {
+  const id = PRODUCT_SLUG_TO_REPORT_ID[slug]
+  if (!id) return null
+  return publishedAnalysisReports.find((report) => report.id === id) ?? null
+}
+
+export function isPublishedArchivePdf(href: string | null | undefined): boolean {
+  if (!href) return false
+  const path = href.split('?')[0]
+  return publishedAnalysisReports.some((report) => report.pdfHref === path)
+}
+
+/** Ürün sayfası: tür, tarih, rapor no. Sayısal rapor içeriği burada yok. */
+export function archiveCitation(report: PublishedAnalysisReport, locale: AnalysisLocale = 'tr') {
+  const name = locale === 'en' ? report.productEn : report.product
+  const reportLabel = locale === 'en' ? 'Report No' : 'Rapor No'
+  return {
+    identity: `${name} · ${report.date} · ${reportLabel} ${report.reportNo}`,
+    note: report.batchLinked ? null : locale === 'en' ? ANALYSIS_ARCHIVE_NOTE_EN : ANALYSIS_ARCHIVE_NOTE,
+    link: locale === 'en' ? ANALYSIS_ARCHIVE_LINK_EN : ANALYSIS_ARCHIVE_LINK,
+  }
+}

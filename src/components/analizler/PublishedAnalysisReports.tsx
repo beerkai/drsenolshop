@@ -1,5 +1,9 @@
 import type { Locale } from '@/lib/i18n/types'
-import { publishedAnalysisReports } from '@/lib/published-analysis-reports'
+import {
+  ANALYSIS_ARCHIVE_NOTE,
+  ANALYSIS_ARCHIVE_NOTE_EN,
+  publishedAnalysisReports,
+} from '@/lib/published-analysis-reports'
 
 interface Props {
   locale?: Locale
@@ -63,6 +67,9 @@ export default function PublishedAnalysisReports({ locale = 'tr', variant = 'gri
                   {t.report} {r.reportNo} · {r.date}
                 </p>
                 <h3 className="analiz-pub-title">{name}</h3>
+                {r.batchLinked ? null : (
+                  <p className="analiz-pub-scope">{en ? ANALYSIS_ARCHIVE_NOTE_EN : ANALYSIS_ARCHIVE_NOTE}</p>
+                )}
                 <p className="analiz-pub-lab">
                   {r.lab} · {r.accreditation}
                 </p>
@@ -160,6 +167,13 @@ const styles = `
     font-size: 20px;
     font-weight: 500;
     line-height: 1.2;
+    color: var(--color-on-surface);
+  }
+  .analiz-pub-scope {
+    margin: 0;
+    font-family: var(--font-body-md), sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
     color: var(--color-on-surface);
   }
   .analiz-pub-lab {

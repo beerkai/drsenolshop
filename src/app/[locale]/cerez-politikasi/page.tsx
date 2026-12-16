@@ -39,7 +39,7 @@ export default function CerezPolitikasiPage() {
         items={[
           'Oturum yönetimi (kimlik doğrulama çerezleri)',
           'Sepet içeriği (tarayıcı deposu — çerez değil, benzer amaç)',
-          'Güvenlik ve sahteciliği önleme token&apos;ları',
+          "Güvenlik ve sahteciliği önleme token'ları",
         ]}
       />
 

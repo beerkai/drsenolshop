@@ -2,11 +2,20 @@ import { Link } from '@/i18n/navigation'
 import type { EditorialJournalContent } from '@/types/editorial-home'
 import EditorialPicture from '@/components/editorial/EditorialPicture'
 import PublishedAnalysisReports from '@/components/analizler/PublishedAnalysisReports'
+import { ANALYSIS_ARCHIVE_LINK, ANALYSIS_ARCHIVE_LINK_EN } from '@/lib/published-analysis-reports'
 import { Container } from '@/components/brand-ui'
 import { getLocale } from '@/lib/i18n/locale'
 
+function archiveCtaLabel(href: string, stored: string, locale: 'tr' | 'en'): string {
+  const path = href.replace(/\/$/, '')
+  const isArchive = path === '/analizler' || path.endsWith('/analizler')
+  if (!isArchive) return stored
+  return locale === 'en' ? ANALYSIS_ARCHIVE_LINK_EN : ANALYSIS_ARCHIVE_LINK
+}
+
 export default async function HomeJournalSection({ content }: { content: EditorialJournalContent }) {
   const locale = await getLocale()
+  const localeKey = locale === 'en' ? 'en' : 'tr'
   return (
     <section className="w-full border-y border-[var(--brand-color-outline)] bg-surface-container-low py-12 lg:py-16">
       <Container>
@@ -46,7 +55,7 @@ export default async function HomeJournalSection({ content }: { content: Editori
                 href={content.primaryCta.href}
                 className="radius-brand-pill inline-flex items-center justify-center bg-primary px-6 py-3.5 font-headline-sm text-headline-sm text-on-primary transition-colors hover:bg-[var(--brand-color-primary-hover)]"
               >
-                {content.primaryCta.label}
+                {archiveCtaLabel(content.primaryCta.href, content.primaryCta.label, localeKey)}
               </Link>
               <Link
                 href={content.secondaryCta.href}

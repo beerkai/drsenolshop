@@ -6,6 +6,7 @@
 @import "../styles/tokens/tokens-brand-drsenol.css";
 @import "../styles/tokens/tokens-brand-goldylium.css";
 @import "../styles/tokens/brand-ui-scope.css";
+@import "../styles/storefront-opening.css";
 
 /* Ekran okuyucu — görsel başlık tekrarında tek H1 kalır */
 .sr-only {
@@ -114,8 +115,9 @@
   --spacing-space-xl: 3rem;
 
   /* Sabit header (kampanya şeridi + nav) — hero / spacer üst boşluğu */
-  --editorial-header-stack: 6.875rem;
-  --editorial-header-stack-mobile: 6.25rem;
+  /* Duyuru 34 + menü 86 masaüstü; 30 + 63 mobil */
+  --editorial-header-stack: 7.5rem;
+  --editorial-header-stack-mobile: 5.8125rem;
   --header-h: var(--editorial-header-stack-mobile);
   /* Alt sekme çubuğu yok; ürün yapışkan çubuğu kendi payını bırakır. */
   --editorial-mobile-nav-height: 0px;

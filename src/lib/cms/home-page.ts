@@ -4,6 +4,8 @@
 
 import type { HeroProps } from '@/types/hero'
 import type { EditorialHomeContent } from '@/types/editorial-home'
+import { ANALYSIS_ARCHIVE_LINK } from '@/lib/published-analysis-reports'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_EMAILS } from '@/lib/site-contact'
 import { HEADER_ANNOUNCEMENT_TR } from '@/lib/shipping-policy'
 import { SAITABAT_ELEVATION_M, SAITABAT_ELEVATION_PROVENANCE_LINE } from '@/lib/saitabat-provenance'
 
@@ -259,7 +261,7 @@ export const editorialHomeContent: EditorialHomeContent = {
       { value: SAITABAT_ELEVATION_M, label: 'Saitabat Rakımı', accent: true },
       { value: '3', label: 'Yayımlanan Analiz Raporu' },
     ],
-    primaryCta: { label: 'Analiz Raporlarını İncele', href: '/analizler' },
+    primaryCta: { label: ANALYSIS_ARCHIVE_LINK, href: '/analizler' },
     secondaryCta: { label: 'Saitabat Köyünü Tanıyın →', href: '/saitabat-koyu' },
   },
   goldylium: {
@@ -319,10 +321,10 @@ export const editorialHomeContent: EditorialHomeContent = {
   },
   instagram: {
     eyebrow: 'Bizi Takip Edin',
-    title: "Instagram'da @drsenol.shop",
+    title: `Instagram'da ${INSTAGRAM_HANDLE}`,
     followLink: {
       label: "Instagram'da takip edin",
-      href: 'https://instagram.com/drsenol.shop',
+      href: INSTAGRAM_URL,
     },
     // Stitch / AIDA stok görselleri buraya konmaz. Kareler
     // src/lib/instagram/static-posts.ts üzerinden gelir.
@@ -372,7 +374,7 @@ export const editorialHomeContent: EditorialHomeContent = {
       },
       {
         title: 'Bülten',
-        body: 'Hasat bültenleri ve sınırlı üretim duyuruları için abone olun. Genel sorularınız için hello@drsenol.shop adresine yazabilirsiniz.',
+        body: `Hasat bültenleri ve sınırlı üretim duyuruları için abone olun. Genel sorularınız için ${SITE_EMAILS.hello} adresine yazabilirsiniz.`,
       },
     ],
     footerNewsletter: { placeholder: 'E-posta adresiniz', submitLabel: 'Gönder' },
@@ -387,12 +389,12 @@ export const editorialHomeContent: EditorialHomeContent = {
       { label: 'Ön Bilgilendirme Formu', href: '/on-bilgilendirme-formu' },
     ],
     contactEmails: [
-      { label: 'Genel', address: 'hello@drsenol.shop' },
-      { label: 'Destek', address: 'destek@drsenol.shop' },
-      { label: 'Sipariş', address: 'siparis@drsenol.shop' },
+      { label: 'Genel', address: SITE_EMAILS.hello },
+      { label: 'Destek', address: SITE_EMAILS.destek },
+      { label: 'Sipariş', address: SITE_EMAILS.siparis },
     ],
     copyright: '© 1985–2026 Dr. Şenol Natural Honey. Saitabat, Bursa.',
-    instagramHandle: { label: '@drsenol.shop', href: 'https://instagram.com/drsenol.shop' },
+    instagramHandle: { label: INSTAGRAM_HANDLE, href: INSTAGRAM_URL },
     currency: { enabled: false, primary: 'TRY (₺)', secondary: 'EUR (€)' },
     tagline: 'Saf doğa, titiz bilim',
   },

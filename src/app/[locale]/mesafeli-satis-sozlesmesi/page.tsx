@@ -3,6 +3,7 @@ import StaticPageLayout from '@/components/StaticPageLayout'
 import LegalCompanyCard from '@/components/LegalCompanyCard'
 import { P, H2, Eyebrow, List } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
+import { DISTANCE_SALES_GENERAL_TERMS } from '@/lib/distance-sales-terms'
 import { withCanonical } from '@/lib/seo'
 
 export const dynamic = 'force-static'
@@ -54,15 +55,7 @@ export default function MesafeliSatisSozlesmesiPage() {
 
       <Eyebrow>Madde 4</Eyebrow>
       <H2>Genel hükümler</H2>
-      <List
-        items={[
-          'Alıcı, sözleşme konusu ürünün temel nitelikleri, satış fiyatı, ödeme şekli ve teslimata ilişkin tüm ön bilgileri okuyup elektronik ortamda onayladığını kabul ve beyan eder',
-          'Sözleşme konusu ürün, yasal 30 günlük süreyi aşmamak koşulu ile her bir ürün için Alıcı&apos;nın yerleşim yerinin uzaklığına bağlı olarak ön bilgiler içinde açıklanan süre içinde Alıcı veya gösterdiği adresteki kişi/kuruluşa teslim edilir',
-          'Sözleşme konusu ürünün teslimatı için sözleşmenin elektronik ortamda onaylanmış olması ve satış bedelinin Alıcı&apos;nın tercih ettiği ödeme şekli ile ödenmiş olması şarttır',
-          'Ürünün tesliminden sonra Alıcı&apos;ya ait kredi kartının Alıcı&apos;nın kusurundan kaynaklanmayan bir şekilde yetkisiz kişilerce haksız veya hukuka aykırı olarak kullanılması nedeniyle ilgili banka veya finans kuruluşunun ürün bedelini Satıcı&apos;ya ödememesi halinde, Alıcı&apos;nın kendisine teslim edilmiş olması kaydıyla ürünü 3 (üç) gün içinde Satıcı&apos;ya iade etmesi zorunludur. Bu halde kargo giderleri Alıcı&apos;ya aittir',
-          'Mücbir sebepler veya nakliyeyi engelleyen hava muhalefeti, ulaşım kesintisi gibi olağanüstü durumlar nedeni ile sözleşme konusu ürün süresi içinde teslim edilemez ise, durum Alıcı&apos;ya bildirilir; Alıcı siparişin iptal edilmesini, sözleşme konusu ürünün varsa emsali ile değiştirilmesini, ve/veya teslimat süresinin engelleyici durumun ortadan kalkmasına kadar ertelenmesini talep edebilir',
-        ]}
-      />
+      <List items={[...DISTANCE_SALES_GENERAL_TERMS]} />
 
       <Eyebrow>Madde 5</Eyebrow>
       <H2>Cayma hakkı</H2>

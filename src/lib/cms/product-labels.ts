@@ -6,6 +6,8 @@
 // bundle'a sızmasın diye home-content.ts'e bağımlı değildir.
 // ═══════════════════════════════════════════════════════════════
 
+import { ANALYSIS_ARCHIVE_LINK } from '@/lib/published-analysis-reports'
+
 /** Çiçek / kestane / çam — ürün sayfasında yalnızca analizler sayfasına kısa bağlantı */
 export const PRODUCT_ANALYSIS_LINK_SLUGS = new Set(['cicek-bali', 'kestane-bali', 'cam-bali'])
 
@@ -48,7 +50,7 @@ export const defaultProductLabels: ProductLabels = {
   accordionStorageBody:
     'Ham bal; oda sıcaklığında, doğrudan güneş ışığından uzak ve kuru bir yerde, sıkı kapaklı cam kapta saklanmalıdır. Buzdolabına koymayın. Kristalleşme doğaldır.',
   accordionShippingTitle: 'Kargo ve iade',
-  analysisListLink: 'Yayımlanan analizler',
+  analysisListLink: ANALYSIS_ARCHIVE_LINK,
   emptyTitle: 'Bu filtrelerle ürün bulunamadı.',
   emptyHint: 'Filtreleri temizleyip tekrar deneyin.',
 }

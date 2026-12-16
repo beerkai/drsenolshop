@@ -15,6 +15,7 @@ import {
   isProductInStock,
 } from '@/types'
 import { getCampaignConfig, isCampaignActive } from './campaign'
+import { ORGANIZATION_LOGO_PATH } from './home-hero'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
 
@@ -43,7 +44,7 @@ export function organizationLd(): Record<string, unknown> {
     name: co.trade_name,
     legalName: co.legal_name,
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
+    logo: `${SITE_URL}${ORGANIZATION_LOGO_PATH}`,
     email: co.email,
     ...(co.phone ? { telephone: co.phone } : {}),
     address: {
@@ -75,8 +76,10 @@ function offerLd(
   product: ProductWithRelations,
   current: number,
   inStock: boolean,
+  now = Date.now(),
 ): Record<string, unknown> {
-  const campaign = isCampaignActive() ? getCampaignConfig() : null
+  const config = getCampaignConfig()
+  const campaign = isCampaignActive(now, config) ? config : null
   const priceValidUntil = campaign ? campaign.endsAt.slice(0, 10) : undefined
   return {
     '@type': 'Offer',
@@ -92,19 +95,19 @@ function offerLd(
   }
 }
 
-export function productLd(product: ProductWithRelations): Record<string, unknown> {
+export function productLd(product: ProductWithRelations, now = Date.now()): Record<string, unknown> {
   const image = getProductImage(product)
   const description = stripHtml(getProductDescription(product) || product.short_desc)
-  const price = getProductStartingPrice(product)
+  const price = getProductStartingPrice(product, now)
   const inStock = isProductInStock(product)
   const url = `${SITE_URL}/urun/${product.slug}`
 
   const variantOffers = (product.variants ?? [])
     .filter((variant) => variant.is_active !== false)
     .map((variant) => {
-      const quote = getVariantPrice(variant, Date.now(), product.slug)
+      const quote = getVariantPrice(variant, now, product.slug)
       if (!quote.current || quote.current <= 0) return null
-      return offerLd(product, quote.current, getVariantStock(variant) > 0)
+      return offerLd(product, quote.current, getVariantStock(variant) > 0, now)
     })
     .filter((offer): offer is Record<string, unknown> => offer !== null)
 
@@ -119,7 +122,12 @@ export function productLd(product: ProductWithRelations): Record<string, unknown
           offerCount: variantOffers.length,
           offers: variantOffers,
         }
-      : offerLd(product, variantOffers.length === 1 ? Number(variantOffers[0].price) : (price?.current ?? 0), inStock)
+      : offerLd(
+          product,
+          variantOffers.length === 1 ? Number(variantOffers[0].price) : (price?.current ?? 0),
+          inStock,
+          now,
+        )
 
   return {
     '@context': 'https://schema.org',
@@ -177,7 +185,7 @@ export function blogPostingLd(input: {
       '@type': 'Organization',
       name: 'Dr. Şenol',
       '@id': `${SITE_URL}#organization`,
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.svg` },
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}${ORGANIZATION_LOGO_PATH}` },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
     inLanguage: 'tr-TR',

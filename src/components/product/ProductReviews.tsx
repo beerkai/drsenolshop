@@ -123,15 +123,9 @@ export default function ProductReviews({
           {/* Sağ: yorum listesi */}
           <div className="lg:col-span-8">
             {reviews.length === 0 ? (
-              <div className="border border-dashed border-hairline-light px-space-lg py-space-xl">
-                <p className="font-headline-sm text-headline-sm font-light text-on-surface">
-                  Henüz yayımlanmış bir değerlendirme yok.
-                </p>
-                <p className="mt-space-sm max-w-prose font-body-sm text-body-sm text-on-surface-variant">
-                  Bu bölüm boş başlar. Yalnızca gerçek siparişlerden gelen ve onaylanan yorumlar burada görünür;
-                  örnek puan veya uydurma yorum eklenmez.
-                </p>
-              </div>
+              <p className="border border-dashed border-hairline-light px-space-lg py-space-lg font-body-md text-body-md text-on-surface-variant">
+                Henüz değerlendirme yok.
+              </p>
             ) : (
               <ul className="flex flex-col">
                 {reviews.map((r) => (

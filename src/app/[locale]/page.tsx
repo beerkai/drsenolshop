@@ -2,8 +2,9 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import HomeBrandHero from '@/components/home/HomeBrandHero'
 import HomeTrustStrip from '@/components/home/HomeTrustStrip'
+import HomeStoryBridge from '@/components/home/HomeStoryBridge'
 import HomeProductGridSection from '@/components/home/HomeProductGridSection'
-import HomeGoldyliumBridgeSection from '@/components/home/HomeGoldyliumBridgeSection'
+import HomeSignatureStrip from '@/components/home/HomeSignatureStrip'
 import HomeJournalSection from '@/components/home/HomeJournalSection'
 import HomeInstagramSection from '@/components/home/HomeInstagramSection'
 import { getHomeContent } from '@/lib/cms/home-content'
@@ -14,18 +15,35 @@ import { defaultHomeCuratedSettings } from '@/lib/cms/home-curated-defaults'
 import { getInstagramFeedPosts } from '@/lib/instagram/feed'
 import { getLocale } from '@/lib/i18n/locale'
 import { withCanonical } from '@/lib/seo'
+import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = withCanonical('/', {
-  title: 'Ham bal ve Superblend',
-  description:
-    "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi.",
-})
+const HOME_TITLE = 'Dr. Şenol | Ham Bal & Signature Serisi'
+const HOME_DESCRIPTION =
+  "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi."
 
-export const revalidate = 3600
+export async function generateMetadata(): Promise<Metadata> {
+  if (!isEnglishStorefrontHidden()) {
+    return withCanonical('/', {
+      title: 'Ham bal ve Superblend',
+      description: HOME_DESCRIPTION,
+    })
+  }
+  return withCanonical('/', {
+    title: { absolute: HOME_TITLE },
+    description: HOME_DESCRIPTION,
+    openGraph: { title: HOME_TITLE },
+    twitter: { title: HOME_TITLE },
+  })
+}
+
+// Kampanya bitişinde açılış ve fiyat JSON-LD’si en geç 60 sn içinde yenilenir.
+// İstemci, sınır anında görseli bekletmeden Saitabat’a alır (home-hero.ts).
+export const revalidate = 60
 export const dynamic = 'force-static'
 
-// GoldyliumSpotlightSection + HomeGoldyliumCatalogTeaser — dosyalar korunur; vitrin bu sayfada kapalı.
+// Goldylium tanıtımı vitrinde yok (301). Bağlantı altbilgide, goldylium.com'a.
+// HomeGoldyliumBridgeSection dosyası durur, bu sayfada basılmaz.
 
 export default async function HomePage() {
   const locale = await getLocale()
@@ -50,8 +68,9 @@ export default async function HomePage() {
       <Header content={cms.header} />
 
       <main className="flex w-full flex-col">
-        <HomeBrandHero copy={copy.hero} />
+        <HomeBrandHero locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeTrustStrip copy={copy.trust} />
+        <HomeStoryBridge locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeProductGridSection
           id="ham-bal"
           eyebrow={copy.honey.eyebrow}
@@ -65,6 +84,7 @@ export default async function HomePage() {
           viewAllLabel={copy.honey.viewAll}
           products={honeyProducts}
         />
+        <HomeSignatureStrip locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeProductGridSection
           id="signature"
           eyebrow={copy.signature.eyebrow}
@@ -73,7 +93,6 @@ export default async function HomePage() {
           viewAllLabel={copy.signature.viewAll}
           products={signatureProducts}
         />
-        <HomeGoldyliumBridgeSection copy={copy.goldylium} />
         <HomeJournalSection content={cms.journal} />
         <HomeInstagramSection content={cms.instagram} posts={instagramPosts} />
       </main>

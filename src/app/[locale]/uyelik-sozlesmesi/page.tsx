@@ -58,9 +58,9 @@ export default function UyelikSozlesmesiPage() {
       <List
         items={[
           'Hizmeti makul özen ve dikkat çerçevesinde sunmak',
-          'Kişisel verileri KVKK ve Gizlilik Politikası&apos;na uygun işlemek',
+          "Kişisel verileri KVKK ve Gizlilik Politikası'na uygun işlemek",
           'Üyenin talebi halinde hesabı kapatmak ve verileri yasal saklama süreleri dışında silmek',
-          'Sözleşme şartlarında önemli bir değişiklik olursa Üye&apos;ye bildirim yapmak',
+          "Sözleşme şartlarında önemli bir değişiklik olursa Üye'ye bildirim yapmak",
         ]}
       />
 

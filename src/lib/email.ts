@@ -6,6 +6,7 @@
 
 import type { Order, OrderItem } from '@/types'
 import { formatPrice } from '@/types'
+import { SITE_EMAILS } from '@/lib/site-contact'
 import type { BankInfo } from './site-settings'
 
 interface EmailResult {
@@ -23,7 +24,7 @@ interface EmailConfig {
 
 function getConfig(): EmailConfig | null {
   const apiKey = process.env.RESEND_API_KEY?.trim()
-  const fromAddress = process.env.RESEND_FROM_EMAIL?.trim() || 'siparis@drsenol.shop'
+  const fromAddress = process.env.RESEND_FROM_EMAIL?.trim() || SITE_EMAILS.siparis
   const fromName = process.env.RESEND_FROM_NAME?.trim() || 'Dr. Şenol Shop'
   const replyTo = process.env.RESEND_REPLY_TO?.trim()
   if (!apiKey) return null

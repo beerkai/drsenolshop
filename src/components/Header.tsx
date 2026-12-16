@@ -28,7 +28,13 @@ export default async function Header({ content, underlap = false }: Props) {
 
   return (
     <>
-      <SiteHeader content={resolved} nav={nav} campaignBar={campaignBar} shippingFallback={shippingFallback} />
+      <SiteHeader
+        content={resolved}
+        nav={nav}
+        campaignBar={campaignBar}
+        shippingFallback={shippingFallback}
+        locale={locale === 'en' ? 'en' : 'tr'}
+      />
       {underlap ? null : <div aria-hidden className="ed-header-spacer" />}
     </>
   )

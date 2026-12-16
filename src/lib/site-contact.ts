@@ -26,3 +26,27 @@ export const SITE_WHATSAPP_URL = 'https://wa.me/905363794299'
 export function mailto(email: string): string {
   return `mailto:${email}`
 }
+
+/** Footer ve formların kullandığı üç adres — sıra: genel, destek, sipariş. */
+export const SITE_CONTACT_EMAIL_ORDER = [
+  SITE_EMAILS.hello,
+  SITE_EMAILS.destek,
+  SITE_EMAILS.siparis,
+] as const
+
+/**
+ * CMS satırlarının etiketini korur, adresi bu modüldeki değere bağlar.
+ * Üçten farklı uzunlukta gelirse mevcut Türkçe etiketlere düşer.
+ */
+export function bindContactEmailAddresses<T extends { label: string; address: string }>(
+  rows: readonly T[],
+): T[] {
+  if (rows.length === SITE_CONTACT_EMAIL_ORDER.length) {
+    return rows.map((row, i) => ({ ...row, address: SITE_CONTACT_EMAIL_ORDER[i] }))
+  }
+  return [
+    { label: 'Genel', address: SITE_EMAILS.hello },
+    { label: 'Destek', address: SITE_EMAILS.destek },
+    { label: 'Sipariş', address: SITE_EMAILS.siparis },
+  ] as T[]
+}

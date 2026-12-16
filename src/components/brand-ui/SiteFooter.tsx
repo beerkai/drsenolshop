@@ -2,10 +2,13 @@
 
 import Link from 'next/link'
 import type { EditorialFooterContent } from '@/types/editorial-home'
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, mailto } from '@/lib/site-contact'
+import { bindContactEmailAddresses, INSTAGRAM_HANDLE, INSTAGRAM_URL, mailto, SITE_EMAILS } from '@/lib/site-contact'
 import EditorialFooterNewsletter from '@/components/editorial/EditorialFooterNewsletter'
 import EditorialFooterLanguageSwitch from '@/components/editorial/EditorialFooterLanguageSwitch'
 import { Container } from '@/components/brand-ui'
+import SignatureMark from '@/components/brand-ui/SignatureMark'
+import { HOME_LINK_LABEL } from '@/lib/home-hero'
+import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
 
 const FALLBACK_LEGAL_LINKS: EditorialFooterContent['legalLinks'] = [
   { label: 'KVKK Aydınlatma Metni', href: '/kvkk-aydinlatma' },
@@ -17,9 +20,9 @@ const FALLBACK_LEGAL_LINKS: EditorialFooterContent['legalLinks'] = [
 ]
 
 const FALLBACK_EMAILS: EditorialFooterContent['contactEmails'] = [
-  { label: 'Genel', address: 'hello@drsenol.shop' },
-  { label: 'Destek', address: 'destek@drsenol.shop' },
-  { label: 'Sipariş', address: 'siparis@drsenol.shop' },
+  { label: 'Genel', address: SITE_EMAILS.hello },
+  { label: 'Destek', address: SITE_EMAILS.destek },
+  { label: 'Sipariş', address: SITE_EMAILS.siparis },
 ]
 
 type SiteFooterProps = {
@@ -30,7 +33,9 @@ export default function SiteFooter({ content }: SiteFooterProps) {
   const notesColumn = content.columns[3]
   const brandColumn = content.columns[0]
   const legalLinks = content.legalLinks?.length ? content.legalLinks : FALLBACK_LEGAL_LINKS
-  const contactEmails = content.contactEmails?.length ? content.contactEmails : FALLBACK_EMAILS
+  const contactEmails = bindContactEmailAddresses(
+    content.contactEmails?.length ? content.contactEmails : FALLBACK_EMAILS,
+  )
   const instagramLabel = content.instagramHandle.label.includes('@')
     ? content.instagramHandle.label
     : INSTAGRAM_HANDLE
@@ -44,6 +49,9 @@ export default function SiteFooter({ content }: SiteFooterProps) {
       <Container className="py-12 lg:py-14">
         <div className="grid grid-cols-1 gap-10 border-b border-[var(--brand-color-outline)]/25 pb-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
           <div className="min-w-0">
+            <Link href="/" className="storefront-logo-link mb-4" aria-label={HOME_LINK_LABEL}>
+              <SignatureMark tone="cream" className="storefront-logo storefront-logo--footer" />
+            </Link>
             <span className="mb-4 block font-headline-sm text-headline-sm text-[var(--brand-color-footer-text)]">
               {brandColumn?.title ?? 'Dr. Şenol'}
             </span>
@@ -61,6 +69,18 @@ export default function SiteFooter({ content }: SiteFooterProps) {
                 {instagramLabel}
               </Link>
             </p>
+            {isEnglishStorefrontHidden() ? (
+              <p className="mt-4 font-body-sm text-body-sm">
+                <a
+                  href="https://goldylium.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-footer-muted transition-colors hover:text-[var(--brand-color-footer-text)]"
+                >
+                  Parfümler <span lang="en">Goldylium</span>&apos;da
+                </a>
+              </p>
+            ) : null}
           </div>
 
           {content.columns.slice(1, 3).map((col) => {
@@ -156,10 +176,10 @@ export default function SiteFooter({ content }: SiteFooterProps) {
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <EditorialFooterLanguageSwitch onDark />
+            {isEnglishStorefrontHidden() ? null : <EditorialFooterLanguageSwitch onDark />}
             {currencyEnabled ? (
               <>
-                <span className="text-footer-muted opacity-40">|</span>
+                {isEnglishStorefrontHidden() ? null : <span className="text-footer-muted opacity-40">|</span>}
                 <div className="flex items-center gap-2 font-body-sm text-[0.75rem] text-footer-muted">
                   <button type="button" className="font-medium text-[var(--brand-color-footer-text)] underline decoration-1 underline-offset-4">
                     {content.currency.primary}
@@ -171,7 +191,9 @@ export default function SiteFooter({ content }: SiteFooterProps) {
                 </div>
               </>
             ) : null}
-            <span className="text-footer-muted opacity-40">|</span>
+            {isEnglishStorefrontHidden() && !currencyEnabled ? null : (
+              <span className="text-footer-muted opacity-40">|</span>
+            )}
             <p className="font-body-sm text-[0.75rem] text-footer-muted">{content.tagline}</p>
           </div>
         </div>

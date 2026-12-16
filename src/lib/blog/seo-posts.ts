@@ -289,7 +289,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
         heading: 'Diğer ürünlerle eşleştirme',
         paragraphs: [
           'Sade aroma isteyenler karışımdan önce veya sonra [[Süzme Çiçek Balı|/urun/cicek-bali]] ile tat profilini karşılaştırabilir. Kestane sevenler [[Vitalis Chestnut+|/urun/vitalis-chestnut]] hattına bakabilir; bu ürünler farklı formülasyonlardır.',
-          'Superblend kategorisine [[koleksiyon|/koleksiyon]] üzerinden veya [[Superblend kategori başlığı|/kategori/ari-urunleri-karisimlar]] altından ulaşabilirsiniz.',
+          'Superblend ürünlerine [[koleksiyon|/koleksiyon]] üzerinden veya [[Arı sütü ve polen|/kategori/ari-sutu-polen]] kategorisinden ulaşabilirsiniz.',
         ],
       },
       {

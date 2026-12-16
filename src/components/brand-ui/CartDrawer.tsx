@@ -186,10 +186,10 @@ export default function CartDrawer() {
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--brand-color-outline)] px-5 py-4">
           <h2
             id={titleId}
-            className="font-headline-lg text-headline-md font-semibold text-on-surface"
+            className="cart-drawer-title text-[1.75rem] leading-tight text-on-surface"
           >
             Sepetim{' '}
-            <span className="text-accent tabular-nums" aria-label={`${itemCount} ürün`}>
+            <span className="tabular-nums text-[#3e4a44]" aria-label={`${itemCount} ürün`}>
               ({itemCount})
             </span>
           </h2>
@@ -197,7 +197,7 @@ export default function CartDrawer() {
             ref={closeRef}
             type="button"
             onClick={closeCart}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-color-accent)]"
+            className="storefront-tool text-on-surface"
             aria-label="Sepeti kapat"
           >
             <X className="h-5 w-5" strokeWidth={1.75} aria-hidden />
