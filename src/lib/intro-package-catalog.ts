@@ -166,7 +166,9 @@ function buildCatalogProduct(
     origin_location: 'Saitabat / Bursa',
     certifications: null,
     lab_values: null,
-    tags: ['tanisma-paketi'],
+    // Müşteri etiketi değil. Arama ad ve slug kullanır; ürün sayfası tags'i
+    // "Ürün Hakkında" altında basar. İç işaret burada durursa TANİSMA-PAKETİ görünür.
+    tags: null,
     meta_title: pkg.name,
     meta_description: pkg.description,
     view_count: 0,
@@ -243,6 +245,7 @@ export function presentIntroProduct(
     is_active: product.is_active,
     category_id: product.category_id ?? catalog.category_id,
     category: product.category?.slug ? product.category : catalog.category,
+    tags: product.tags ?? null,
     variants: [variant],
     default_variant: variant,
   }

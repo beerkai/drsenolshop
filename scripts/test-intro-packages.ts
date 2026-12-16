@@ -16,10 +16,12 @@ import {
   introPackageStockMoves,
   sellableIntroPackageQuantity,
 } from '../src/lib/intro-package-stock'
+import { presentIntroProduct } from '../src/lib/intro-package-catalog'
 import { isBundleProductSlug } from '../src/lib/seasonal-config'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '../src/lib/shipping-policy'
 import { standardShippingCost } from '../src/lib/standard-shipping'
 import type { ShippingConfig } from '../src/lib/site-settings'
+import type { ProductWithRelations } from '../src/types'
 
 const NOW = Date.parse('2026-12-16T12:00:00+03:00')
 const shipping: ShippingConfig = {
@@ -119,6 +121,19 @@ assert(!firstComponentStockConflict(demand, { ...full, 'cam-bali': 3 }), 'yeterl
 const moves = introPackageStockMoves(klasik.slug, 2)
 assert(moves.length === 3 && moves.every((m) => m.grams === 355 && m.quantity === 2), 'düşüm yalnız bileşenlerde bir kez')
 assert(!moves.some((m) => m.slug === klasik.slug), 'paket satırı ayrıca düşülmez')
+
+const presented = presentIntroProduct(
+  { id: 'db', slug: klasik.slug, tags: null, variants: [], tax_rate: 1, is_active: true } as unknown as ProductWithRelations,
+  {},
+)
+assert(presented.tags == null || presented.tags.length === 0, 'iç etiket müşteriye çıkmaz')
+assert(presented.long_desc === klasik.description, 'açıklama aynı kalır')
+const keptTag = presentIntroProduct(
+  { id: 'db', slug: dag.slug, tags: ['laboratuvar'], variants: [], tax_rate: 1, is_active: true } as unknown as ProductWithRelations,
+  {},
+)
+assert(keptTag.tags?.[0] === 'laboratuvar', 'kayıtlı etiket korunur')
+assert(!(presented.tags ?? []).includes('tanisma-paketi'), 'katalog iç etiketi yayılmaz')
 
 for (const pkg of INTRO_PACKAGES) {
   const urls = introPackageGalleryUrls(pkg)
