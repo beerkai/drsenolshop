@@ -15,15 +15,19 @@ import {
   isProductInStock,
 } from '@/types'
 import { getCampaignConfig, isCampaignActive } from './campaign'
+import { isIntroPackageSlug } from '@/lib/intro-packages'
 import { ORGANIZATION_LOGO_PATH } from './home-hero'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
+import { productDescriptionParagraphs, removeNonContentMarkup } from './product-description'
 
 const SITE_URL = getSiteUrl()
 
 function stripHtml(html: string | null | undefined): string {
   if (!html) return ''
-  return html
+  const blocks = productDescriptionParagraphs(html)
+  if (blocks.length > 0) return blocks.join('\n')
+  return removeNonContentMarkup(html)
     .replace(/<[^>]+>/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -79,7 +83,8 @@ function offerLd(
   now = Date.now(),
 ): Record<string, unknown> {
   const config = getCampaignConfig()
-  const campaign = isCampaignActive(now, config) ? config : null
+  const campaign =
+    isCampaignActive(now, config) && !isIntroPackageSlug(product.slug) ? config : null
   const priceValidUntil = campaign ? campaign.endsAt.slice(0, 10) : undefined
   return {
     '@type': 'Offer',
@@ -96,7 +101,8 @@ function offerLd(
 }
 
 export function productLd(product: ProductWithRelations, now = Date.now()): Record<string, unknown> {
-  const image = getProductImage(product)
+  const rawImage = getProductImage(product)
+  const image = rawImage && rawImage.startsWith('/') ? `${SITE_URL}${rawImage}` : rawImage
   const description = stripHtml(getProductDescription(product) || product.short_desc)
   const price = getProductStartingPrice(product, now)
   const inStock = isProductInStock(product)

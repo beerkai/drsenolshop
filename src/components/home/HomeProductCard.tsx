@@ -2,6 +2,8 @@
 
 import Image from 'next/image'
 import { Plus } from 'lucide-react'
+import PackagePhoto from '@/components/product/PackagePhoto'
+import { packageImageSrcSet } from '@/lib/intro-packages'
 import { Link } from '@/i18n/navigation'
 import type { HomeProductCardModel } from '@/lib/home-product-card-model'
 import {
@@ -35,6 +37,8 @@ export default function HomeProductCard({
   discountLabel,
   imageSrc,
   imageAlt,
+  shippingNote,
+  squareFrame,
   tone,
 }: Props) {
   const { dispatch, openCart } = useCart()
@@ -68,13 +72,16 @@ export default function HomeProductCard({
 
   return (
     <article className="flex flex-col gap-3">
-      <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} aspect-[4/5]`}>
+      <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}>
         {discountLabel ? (
           <span className="badge-discount absolute left-3 top-3 rounded-md px-2 py-1 font-headline-sm text-[0.6875rem] font-medium">
             {discountLabel}
           </span>
         ) : null}
         <Link href={`/urun/${slug}`} className="absolute inset-0 z-[1]" aria-label={name}>
+          {packageImageSrcSet(imageSrc) ? (
+            <PackagePhoto src={imageSrc} alt={imageAlt} sizes="(max-width: 640px) 50vw, 360px" />
+          ) : (
           <Image
             src={imageSrc}
             alt={imageAlt}
@@ -82,6 +89,7 @@ export default function HomeProductCard({
             sizes="(max-width: 640px) 50vw, 280px"
             className="object-contain p-6"
           />
+          )}
         </Link>
         {variant && getVariantStock(variant) > 0 ? (
           <button
@@ -111,6 +119,9 @@ export default function HomeProductCard({
             </span>
           ) : null}
         </p>
+        {shippingNote ? (
+          <p className="font-body-sm text-body-sm text-on-surface-variant">{shippingNote}</p>
+        ) : null}
       </div>
     </article>
   )

@@ -17,6 +17,8 @@ import {
 } from '@/lib/cart-totals'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 import { SHIPPING_WINDOW } from '@/lib/shipping-copy'
+import { INTRO_FREE_SHIPPING_LABEL, isIntroPackageSlug, packageImageSrcSet } from '@/lib/intro-packages'
+import PackagePhoto from '@/components/product/PackagePhoto'
 import { formatPrice } from '@/lib/format'
 import FreeShippingProgress from './FreeShippingProgress'
 import PriceBreakdown from './PriceBreakdown'
@@ -50,6 +52,7 @@ export default function CartDrawer() {
     itemCount,
     validation,
     validationLoading,
+    validationError,
   } = useCart()
 
   const amounts = useMemo(() => {
@@ -231,6 +234,9 @@ export default function CartDrawer() {
                     className="relative block h-[4.5rem] w-[3.75rem] shrink-0 overflow-hidden rounded-lg bg-surface-container-low"
                   >
                     {item.image ? (
+                      packageImageSrcSet(item.image) ? (
+                        <PackagePhoto src={item.image} alt={item.name} sizes="72px" />
+                      ) : (
                       <Image
                         src={item.image}
                         alt={item.name}
@@ -238,6 +244,7 @@ export default function CartDrawer() {
                         sizes="60px"
                         className="object-cover"
                       />
+                      )
                     ) : null}
                   </Link>
 
@@ -252,6 +259,11 @@ export default function CartDrawer() {
                     {item.variantLabel ? (
                       <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
                         {item.variantLabel}
+                      </p>
+                    ) : null}
+                    {isIntroPackageSlug(item.slug) ? (
+                      <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+                        {INTRO_FREE_SHIPPING_LABEL}
                       </p>
                     ) : null}
 
@@ -303,6 +315,12 @@ export default function CartDrawer() {
                 }
                 captionBelow={hasFreeShipping ? 'Ücretsiz kargo kazandınız.' : undefined}
               />
+            ) : null}
+
+            {validationError ? (
+              <p className="mb-3 font-body-sm text-body-sm" style={{ color: '#8C3A3A' }} role="alert">
+                {validationError}
+              </p>
             ) : null}
 
             <p className="mb-4 flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">

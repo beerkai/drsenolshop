@@ -14,10 +14,7 @@ import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { Truck } from 'lucide-react'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
-import {
-  previewSubtotalForShipping,
-  productDetailDeliveryLineForSubtotal,
-} from '@/lib/product-shipping-preview'
+import { productDetailDeliveryLineForSelection } from '@/lib/product-shipping-preview'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import ProductDetailMobile from '@/components/product/ProductDetailMobile'
@@ -26,6 +23,8 @@ import type { ShippingConfig } from '@/lib/site-settings'
 import { stockScarcityLabel } from '@/lib/campaign'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
 import { getOptimizedImageUrl } from '@/lib/images'
+import { introImageAlt, isIntroPackageSlug, packageImageSrcSet } from '@/lib/intro-packages'
+import PackagePhoto from '@/components/product/PackagePhoto'
 import { getProductPageHeading } from '@/lib/product-page-heading'
 import {
   findDefaultVariant,
@@ -101,16 +100,30 @@ export default function ProductDetailClient({
     () => getProductImagesForVariant(product, selectedVariant).map((src) => getOptimizedImageUrl(src)),
     [product, selectedVariant]
   )
+  const listUnitPrice =
+    priceData?.original && priceData.original > currentPrice ? priceData.original : currentPrice
   const deliveryLine = useMemo(() => {
-    const subtotal = previewSubtotalForShipping(
+    return productDetailDeliveryLineForSelection({
       cartItems,
-      product.id,
-      selectedVariant?.id ?? null,
-      currentPrice,
+      productId: product.id,
+      variantId: selectedVariant?.id ?? null,
+      slug: product.slug,
+      unitPrice: currentPrice,
+      listUnitPrice,
       quantity,
-    )
-    return productDetailDeliveryLineForSubtotal(subtotal, shippingConfig)
-  }, [cartItems, product.id, selectedVariant?.id, currentPrice, quantity, shippingConfig])
+      config: shippingConfig,
+    })
+  }, [
+    cartItems,
+    product.id,
+    product.slug,
+    selectedVariant?.id,
+    currentPrice,
+    listUnitPrice,
+    quantity,
+    shippingConfig,
+  ])
+  const squarePack = isIntroPackageSlug(product.slug)
 
   const categoryName = product.category?.name ?? 'Koleksiyon'
   const categorySlug = product.category?.slug ?? null
@@ -189,6 +202,10 @@ export default function ProductDetailClient({
             overflow: hidden;
             border: 1px solid var(--color-hairline-light);
             background: var(--color-surface-container-low);
+          }
+          .product-detail-root .pdc-gallery-main.is-square-pack img,
+          .product-detail-root .pdc-gallery-thumb.is-square-pack img {
+            padding: 0 !important;
           }
           .product-detail-root .pdc-gallery-nav {
             position: absolute;
@@ -567,8 +584,17 @@ export default function ProductDetailClient({
             {images.length > 0 ? (
               <>
                 <div className="pdc-gallery" aria-label="Ürün görselleri">
-                  <div className="pdc-gallery-main">
+                  <div className={`pdc-gallery-main${squarePack ? ' is-square-pack' : ''}`}>
                     {activeImageSrc ? (
+                      packageImageSrcSet(activeImageSrc) ? (
+                        <PackagePhoto
+                          key={`${selectedVariantId ?? 'default'}-${safeImageIndex}-${activeImageSrc}`}
+                          src={activeImageSrc}
+                          alt={introImageAlt(activeImageSrc) ?? `${product.name} — görsel ${safeImageIndex + 1}`}
+                          sizes="(max-width: 64rem) 90vw, 28rem"
+                          priority={safeImageIndex === 0}
+                        />
+                      ) : (
                       <Image
                         key={`${selectedVariantId ?? 'default'}-${safeImageIndex}-${activeImageSrc}`}
                         src={activeImageSrc}
@@ -578,6 +604,7 @@ export default function ProductDetailClient({
                         sizes="(max-width: 64rem) 90vw, 55vw"
                         className="object-contain p-space-md"
                       />
+                      )
                     ) : null}
                     {imageCount > 1 ? (
                       <>
@@ -624,9 +651,16 @@ export default function ProductDetailClient({
                           aria-selected={i === safeImageIndex}
                           aria-label={`Görsel ${i + 1}`}
                           data-thumb-active={i === safeImageIndex ? 'true' : 'false'}
-                          className={`pdc-gallery-thumb ${i === safeImageIndex ? 'is-active' : ''}`}
+                          className={`pdc-gallery-thumb ${i === safeImageIndex ? 'is-active' : ''}${squarePack ? ' is-square-pack' : ''}`}
                           onClick={() => setActiveImageIndex(i)}
                         >
+                          {packageImageSrcSet(src) ? (
+                            <PackagePhoto
+                              src={src}
+                              alt=""
+                              sizes="64px"
+                            />
+                          ) : (
                           <Image
                             src={src}
                             alt=""
@@ -634,6 +668,7 @@ export default function ProductDetailClient({
                             sizes="64px"
                             className="object-contain p-1"
                           />
+                          )}
                         </button>
                       ))}
                     </div>

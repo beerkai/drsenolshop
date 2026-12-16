@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
+import PackagePhoto from '@/components/product/PackagePhoto'
+import { introImageAlt, isIntroPackageSlug, packageImageSrcSet } from '@/lib/intro-packages'
 import { ArrowLeft, ShoppingBag, Truck } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import Accordion from '@/components/brand-ui/Accordion'
@@ -282,6 +284,13 @@ export default function ProductDetailMobile({
           transform: scale(1.08);
           transform-origin: center center;
         }
+        .pdm-gallery-main.is-square-pack {
+          max-height: none;
+        }
+        .pdm-gallery-main.is-square-pack img {
+          padding: 0 !important;
+          transform: none;
+        }
         .pdm-sticky-bar {
           position: fixed;
           left: 0;
@@ -331,8 +340,21 @@ export default function ProductDetailMobile({
       <div className="px-responsive flex flex-col gap-2.5 pb-3 lg:contents">
         <div className="flex flex-col gap-2.5 lg:hidden">
           {imageCount > 0 ? (
-            <div className="pdm-gallery-main" aria-roledescription="carousel" aria-label="Ürün görselleri">
+            <div
+              className={`pdm-gallery-main${isIntroPackageSlug(product.slug) ? ' is-square-pack' : ''}`}
+              aria-roledescription="carousel"
+              aria-label="Ürün görselleri"
+            >
               {activeSrc ? (
+                packageImageSrcSet(activeSrc) ? (
+                  <PackagePhoto
+                    key={`${selectedVariantId ?? 'base'}-${safeIndex}-${activeSrc}`}
+                    src={activeSrc}
+                    alt={introImageAlt(activeSrc) ?? `${product.name} — görsel ${safeIndex + 1}`}
+                    sizes="(max-width: 64rem) 92vw, 380px"
+                    priority={safeIndex === 0}
+                  />
+                ) : (
                 <Image
                   key={`${selectedVariantId ?? 'base'}-${safeIndex}-${activeSrc}`}
                   src={activeSrc}
@@ -342,6 +364,7 @@ export default function ProductDetailMobile({
                   sizes="(max-width: 64rem) 92vw, 380px"
                   className="object-contain"
                 />
+                )
               ) : null}
               {hasDiscount ? (
                 <span className="badge-discount absolute left-3 top-3 z-[2] rounded-md px-2 py-1 font-label-spec text-[11px] font-medium">

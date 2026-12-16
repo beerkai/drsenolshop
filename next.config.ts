@@ -81,6 +81,11 @@ const nextConfig: NextConfig = {
         source: '/admin-sw.js',
         headers: [{ key: 'Cache-Control', value: 'no-store' }],
       },
+      {
+        // Tanışma paketi kareleri sürüm klasöründe. Yeni kutu = yeni klasör, eski URL önbellekte kalmaz.
+        source: '/paketler/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
     ]
   },
   images: {

@@ -12,7 +12,15 @@ import type { Order, OrderItem } from '@/types'
 import type { CheckoutLine } from './cart-totals'
 import { calculateTotals } from './cart-totals'
 import { getProductsForCart } from './products'
-import { getShippingConfig, calculateShipping, getBankInfo } from './site-settings'
+import { getShippingConfig, getBankInfo } from './site-settings'
+import { standardShippingCost } from './standard-shipping'
+import { load355StockMap } from './intro-package-catalog'
+import { isIntroPackageSlug } from './intro-packages'
+import {
+  componentUnitsDemanded,
+  firstComponentStockConflict,
+  type ComponentDemandLine,
+} from './intro-package-stock'
 import { validateCoupon, incrementCouponUsage } from './coupons'
 import { retryWithoutMissingColumns } from './order-schema-fallback'
 import { MAX_CUSTOMER_ORDER_QTY } from './order-qty'
@@ -23,6 +31,7 @@ import {
   getVariantStock,
   getProductImage,
   getVariantLabel,
+  variantSizeGrams,
 } from '@/types'
 
 export interface ShippingAddress {
@@ -85,6 +94,7 @@ export async function validateCartItems(
   const productMap = new Map(products.map((p) => [p.id, p]))
 
   const lines: CheckoutLine[] = []
+  const demandLines: ComponentDemandLine[] = []
 
   for (const item of items) {
     const product = productMap.get(item.productId)
@@ -147,6 +157,12 @@ export async function validateCartItems(
       }
     }
 
+    demandLines.push({
+      slug: product.slug,
+      quantity: item.quantity,
+      grams: variant ? variantSizeGrams(variant) : null,
+    })
+
     lines.push({
       productId: product.id,
       variantId: variant?.id ?? null,
@@ -160,6 +176,19 @@ export async function validateCartItems(
       taxRate: Number(product.tax_rate ?? 0),
       quantity: item.quantity,
     })
+  }
+
+  const demand = componentUnitsDemanded(demandLines)
+  if (Object.keys(demand).length > 0) {
+    const stock355 = await load355StockMap()
+    const conflict = firstComponentStockConflict(demand, stock355)
+    if (conflict) {
+      return {
+        ok: false,
+        code: 'OUT_OF_STOCK',
+        message: `Yetersiz stok: ${conflict.name} 355 g`,
+      }
+    }
   }
 
   return { ok: true, lines }
@@ -198,7 +227,16 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   // 3) Totals hesapla — kargo site_settings'ten okunur
   const draftTotals = calculateTotals(validated.lines, { shippingCost: 0 })
   const shippingConfig = await getShippingConfig()
-  const shippingCost = calculateShipping(draftTotals.subtotal, shippingConfig)
+  const shippingCost = standardShippingCost(
+    validated.lines.map((line) => ({
+      slug: line.slug,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      listUnitPrice: line.listUnitPrice,
+    })),
+    draftTotals.subtotal,
+    shippingConfig,
+  )
 
   // Kupon doğrulama — server-side (client'tan gelen tutar güvenilmez)
   let discountAmount = 0
@@ -216,6 +254,26 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
 
   // 4) DB insert — orders + order_items
   const supabase = getSupabaseAdmin()
+
+  const introIds = [
+    ...new Set(
+      validated.lines.filter((line) => isIntroPackageSlug(line.slug)).map((line) => line.productId),
+    ),
+  ]
+  if (introIds.length > 0) {
+    const { data: existingPackages, error: packageLookupError } = await supabase
+      .from('products')
+      .select('id')
+      .in('id', introIds)
+    const found = new Set((existingPackages ?? []).map((row) => row.id as string))
+    if (packageLookupError || introIds.some((id) => !found.has(id))) {
+      return {
+        ok: false,
+        code: 'PRODUCT_NOT_FOUND',
+        message: 'Tanışma paketi satış kaydı henüz açılmadı. Sipariş oluşturulmadı.',
+      }
+    }
+  }
 
   const paymentMethod = input.payment_method ?? 'bank_transfer'
   const shopBrand = getBrand()

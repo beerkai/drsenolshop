@@ -18,6 +18,8 @@ import { customerOrderCap, useCart } from '@/lib/cart-context'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import { bundleSavingsFromProduct } from '@/lib/bundle-savings'
+import { INTRO_FREE_SHIPPING_LABEL, introImageAlt, isIntroPackageSlug } from '@/lib/intro-packages'
+import { SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 import {
   findDefaultVariant,
   formatPrice,
@@ -83,6 +85,14 @@ export default function ProductCard({
 
   const productBadge = product.badge?.trim() || undefined
   const limitedBatchNote = product.limited_batch_label?.trim() || undefined
+  const listForShipping =
+    priceQuote?.original && priceQuote.original > priceQuote.current
+      ? priceQuote.original
+      : priceQuote?.current ?? 0
+  const shippingNote =
+    isIntroPackageSlug(product.slug) && listForShipping >= SHIPPING_FREE_THRESHOLD
+      ? INTRO_FREE_SHIPPING_LABEL
+      : undefined
   const bundleCopy = bundleSavingsFromProduct(product, priceQuote)
   const savingsLine = bundleCopy.savingsLine
   const bundleTagline =
@@ -140,7 +150,9 @@ export default function ProductCard({
       footnote={footnote}
       outOfStockLabel={!inStock ? labels.outOfStock : undefined}
       imageSrc={primary ?? '/icon.svg'}
-      imageAlt={product.name}
+      imageAlt={introImageAlt(images[0]) ?? product.name}
+      imageFrame={isIntroPackageSlug(product.slug) ? 'square' : 'portrait'}
+      shippingNote={shippingNote}
       tone={tone}
       canQuickAdd={canQuickAdd}
       imagePriority={priority}

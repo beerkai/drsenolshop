@@ -14,6 +14,8 @@ type Props = {
   viewAllLabel: string
   products: ProductWithRelations[]
   emptyMessage?: string
+  /** Tanışma paketleri iki geniş kart; diğer ızgaralar dört kolon. */
+  columns?: 2 | 4
 }
 
 export default function HomeProductGridSection({
@@ -24,6 +26,7 @@ export default function HomeProductGridSection({
   viewAllLabel,
   products,
   emptyMessage,
+  columns = 4,
 }: Props) {
   const cards = products
     .map((product, index) => toHomeProductCardModel(product, index))
@@ -52,7 +55,11 @@ export default function HomeProductGridSection({
             {emptyMessage ?? 'Bu bölüm için listelenecek ürün bulunamadı.'}
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:gap-8">
+          <div
+            className={`grid grid-cols-2 gap-4 sm:gap-6 lg:gap-8 ${
+              columns === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-4'
+            }`}
+          >
             {cards.map((card) => (
               <HomeProductCard key={card.slug} {...card} />
             ))}

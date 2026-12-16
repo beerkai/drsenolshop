@@ -10,6 +10,8 @@ import HomeInstagramSection from '@/components/home/HomeInstagramSection'
 import { getHomeContent } from '@/lib/cms/home-content'
 import { getHomeBrandCopy } from '@/lib/home-brand-copy'
 import { getCuratedBlockProducts } from '@/lib/home-curated-products'
+import { listIntroStorefrontProducts } from '@/lib/intro-package-catalog'
+import { INTRO_CATEGORY_NAME, INTRO_CATEGORY_SLUG } from '@/lib/intro-packages'
 import { getHomeFeaturedHoneyProducts } from '@/lib/home-featured-honey'
 import { defaultHomeCuratedSettings } from '@/lib/cms/home-curated-defaults'
 import { getInstagramFeedPosts } from '@/lib/instagram/feed'
@@ -58,9 +60,10 @@ export default async function HomePage() {
     ? curated.signature
     : defaultHomeCuratedSettings.signature
 
-  const [honeyProducts, signatureProducts] = await Promise.all([
+  const [honeyProducts, signatureProducts, introPackages] = await Promise.all([
     getHomeFeaturedHoneyProducts(),
     getCuratedBlockProducts({ ...signatureConfig, categorySlug: 'signature', limit: 4 }),
+    listIntroStorefrontProducts(),
   ])
 
   return (
@@ -92,6 +95,15 @@ export default async function HomePage() {
           viewAllHref="/kategori/signature"
           viewAllLabel={copy.signature.viewAll}
           products={signatureProducts}
+        />
+        <HomeProductGridSection
+          id="tanisma-paketleri"
+          eyebrow="PAKETLER"
+          title={<span lang="tr">{INTRO_CATEGORY_NAME}</span>}
+          viewAllHref={`/kategori/${INTRO_CATEGORY_SLUG}`}
+          viewAllLabel="Paketleri gör"
+          products={introPackages}
+          columns={2}
         />
         <HomeJournalSection content={cms.journal} />
         <HomeInstagramSection content={cms.instagram} posts={instagramPosts} />

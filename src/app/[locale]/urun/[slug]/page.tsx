@@ -29,13 +29,18 @@ export const dynamicParams = true
 export async function generateStaticParams() {
   if (!isSupabaseConfigured()) {
     const { listFallbackProductSlugs } = await import('@/lib/catalog-fallback')
-    return listFallbackProductSlugs().map((slug) => ({ slug }))
+    const { introPackageSlugs } = await import('@/lib/intro-packages')
+    return [...new Set([...listFallbackProductSlugs(), ...introPackageSlugs()])].map((slug) => ({ slug }))
   }
   const { data } = await getSupabase().from('products').select('slug').eq('is_active', true)
-  return (data ?? [])
+  const slugs = (data ?? [])
     .map((row) => row.slug)
     .filter((slug): slug is string => typeof slug === 'string' && slug.length > 0)
-    .map((slug) => ({ slug }))
+  const { introPackageSlugs } = await import('@/lib/intro-packages')
+  for (const slug of introPackageSlugs()) {
+    if (!slugs.includes(slug)) slugs.push(slug)
+  }
+  return slugs.map((slug) => ({ slug }))
 }
 
 type Props = { params: Promise<{ slug: string }> }
