@@ -36,6 +36,22 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...(await buildGoldyliumExitRedirects()),
+      // Pasif 6-in-1 ürün URL'leri → güncel 7-in-1 sayfası
+      {
+        source: '/urun/signature-collection-6-in-1',
+        destination: '/urun/signature-collection-7-in-1',
+        permanent: true,
+      },
+      {
+        source: '/tr/urun/signature-collection-6-in-1',
+        destination: '/urun/signature-collection-7-in-1',
+        permanent: true,
+      },
+      {
+        source: '/en/urun/signature-collection-6-in-1',
+        destination: '/en/urun/signature-collection-7-in-1',
+        permanent: true,
+      },
       { source: '/analiz-raporlari', destination: '/analizler', permanent: true },
       { source: '/hikaye/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/sepet', destination: '/', permanent: false },
@@ -45,6 +61,10 @@ const nextConfig: NextConfig = {
         destination: process.env.NEXT_PUBLIC_BRAND?.trim().toLowerCase() === 'goldylium' ? '/en' : '/',
         permanent: false,
       },
+      // Kavanoz QR'ları hâlâ /pages/link-tree basıyor — kanonik /links
+      { source: '/pages/link-tree', destination: '/links', permanent: true },
+      { source: '/tr/pages/link-tree', destination: '/links', permanent: true },
+      { source: '/en/pages/link-tree', destination: '/en/links', permanent: true },
     ]
   },
   async headers() {

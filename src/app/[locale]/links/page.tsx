@@ -14,8 +14,8 @@ import {
   mailto,
 } from '@/lib/site-contact'
 
-// Kavanoz QR'ları bu yolu basılıyor — pathname değişmez.
-const PATH = '/pages/link-tree'
+// Kanonik link-in-bio yolu; kavanoz QR'ları /pages/link-tree basıyor (next.config redirect).
+const PATH = '/links'
 
 function localePath(path: string, locale: Locale): string {
   return locale === 'en' ? `/en${path}` : path
