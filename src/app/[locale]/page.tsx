@@ -14,20 +14,34 @@ import { defaultHomeCuratedSettings } from '@/lib/cms/home-curated-defaults'
 import { getInstagramFeedPosts } from '@/lib/instagram/feed'
 import { getLocale } from '@/lib/i18n/locale'
 import { withCanonical } from '@/lib/seo'
+import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = withCanonical('/', {
-  title: 'Ham bal ve Superblend',
-  description:
-    "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi.",
-})
+const HOME_TITLE = 'Dr. Şenol | Ham Bal & Signature Serisi'
+const HOME_DESCRIPTION =
+  "Saitabat Köyü'nden laboratuvar analizli ham bal ve Superblend karışımları. Dr. Şenol, Bal Bilimcisi."
+
+export async function generateMetadata(): Promise<Metadata> {
+  if (!isEnglishStorefrontHidden()) {
+    return withCanonical('/', {
+      title: 'Ham bal ve Superblend',
+      description: HOME_DESCRIPTION,
+    })
+  }
+  return withCanonical('/', {
+    title: { absolute: HOME_TITLE },
+    description: HOME_DESCRIPTION,
+    openGraph: { title: HOME_TITLE },
+    twitter: { title: HOME_TITLE },
+  })
+}
 
 // Kampanya bitişinde açılış ve fiyat JSON-LD’si en geç 60 sn içinde yenilenir.
 // İstemci, sınır anında görseli bekletmeden Saitabat’a alır (home-hero.ts).
 export const revalidate = 60
 export const dynamic = 'force-static'
 
-// Goldylium tanıtımı vitrinde yok (301). Altbilgiye taşıma kalan karar.
+// Goldylium tanıtımı vitrinde yok (301). Bağlantı altbilgide, goldylium.com'a.
 // HomeGoldyliumBridgeSection dosyası durur, bu sayfada basılmaz.
 
 export default async function HomePage() {

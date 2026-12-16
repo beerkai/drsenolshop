@@ -8,6 +8,7 @@ import EditorialFooterLanguageSwitch from '@/components/editorial/EditorialFoote
 import { Container } from '@/components/brand-ui'
 import SignatureMark from '@/components/brand-ui/SignatureMark'
 import { HOME_LINK_LABEL } from '@/lib/home-hero'
+import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
 
 const FALLBACK_LEGAL_LINKS: EditorialFooterContent['legalLinks'] = [
   { label: 'KVKK Aydınlatma Metni', href: '/kvkk-aydinlatma' },
@@ -68,6 +69,18 @@ export default function SiteFooter({ content }: SiteFooterProps) {
                 {instagramLabel}
               </Link>
             </p>
+            {isEnglishStorefrontHidden() ? (
+              <p className="mt-4 font-body-sm text-body-sm">
+                <a
+                  href="https://goldylium.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-footer-muted transition-colors hover:text-[var(--brand-color-footer-text)]"
+                >
+                  Parfümler <span lang="en">Goldylium</span>&apos;da
+                </a>
+              </p>
+            ) : null}
           </div>
 
           {content.columns.slice(1, 3).map((col) => {

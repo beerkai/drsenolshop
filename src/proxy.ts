@@ -20,6 +20,7 @@ import createIntlMiddleware from 'next-intl/middleware'
 import { findAdminByEmailFallback, isActiveAdmin } from '@/lib/admin-whitelist'
 import { getSiteUrl } from '@/lib/site-url'
 import { routing } from '@/i18n/routing'
+import { turkishPathForHiddenEnglish } from '@/lib/i18n/english-storefront'
 
 const intlMiddleware = createIntlMiddleware(routing)
 
@@ -104,6 +105,16 @@ export async function proxy(request: NextRequest) {
   if (aliasHosts.has(bareHost)) {
     const dest = new URL(pathname + request.nextUrl.search, getSiteUrl())
     return NextResponse.redirect(dest, 308)
+  }
+
+  // drsenol: /en ve bozuk /en/en, /tr/en yığınları tek 308 ile Türkçe yola.
+  const hiddenEnglish = turkishPathForHiddenEnglish(pathname)
+  if (hiddenEnglish) {
+    const dest = request.nextUrl.clone()
+    dest.pathname = hiddenEnglish
+    const redirect = NextResponse.redirect(dest, 308)
+    redirect.cookies.set('NEXT_LOCALE', 'tr', { path: '/', maxAge: 60 * 60 * 24 * 365 })
+    return redirect
   }
 
   // ── 0) ADMIN-ONLY HOST → mağaza canonical site'a (drsenol.shop) ─

@@ -112,7 +112,9 @@ export async function buildGoldyliumExitRedirects(): Promise<
     await loadGoldyliumCategorySlugs({ timeoutMs: 5000 }),
   )
   const destTr = GOLDYLIUM_EXIT_REDIRECT_PATH
-  const destEn = `/en${GOLDYLIUM_EXIT_REDIRECT_PATH}`
+  // drsenol'da EN ara adresi kalkar; hedef aynı Türkçe 301 (/kategori/signature).
+  const englishHidden = process.env.NEXT_PUBLIC_BRAND?.trim().toLowerCase() !== 'goldylium'
+  const destEn = englishHidden ? destTr : `/en${GOLDYLIUM_EXIT_REDIRECT_PATH}`
   const out: Array<{ source: string; destination: string; statusCode: 301 }> = []
 
   const addPair = (path: string) => {

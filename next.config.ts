@@ -40,7 +40,11 @@ const nextConfig: NextConfig = {
       { source: '/hikaye/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/sepet', destination: '/', permanent: false },
       { source: '/tr/sepet', destination: '/tr', permanent: false },
-      { source: '/en/sepet', destination: '/en', permanent: false },
+      {
+        source: '/en/sepet',
+        destination: process.env.NEXT_PUBLIC_BRAND?.trim().toLowerCase() === 'goldylium' ? '/en' : '/',
+        permanent: false,
+      },
     ]
   },
   async headers() {
