@@ -19,12 +19,13 @@ import { isIntroPackageSlug } from '@/lib/intro-packages'
 import { ORGANIZATION_LOGO_PATH } from './home-hero'
 import { getLegalCompany } from './legal-info'
 import { getSiteUrl } from './site-url'
+import { removeNonContentMarkup } from './product-description'
 
 const SITE_URL = getSiteUrl()
 
 function stripHtml(html: string | null | undefined): string {
   if (!html) return ''
-  return html
+  return removeNonContentMarkup(html)
     .replace(/<[^>]+>/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
