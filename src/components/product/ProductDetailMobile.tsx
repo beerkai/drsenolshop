@@ -9,6 +9,8 @@ import Button from '@/components/brand-ui/Button'
 import QuantityStepper from '@/components/brand-ui/QuantityStepper'
 import SizeChips from '@/components/brand-ui/SizeChips'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
+import KisIsigiProductPromo from '@/components/product/KisIsigiProductPromo'
+import { isKisIsigiBundle } from '@/lib/signature-bundles'
 import ArchiveReportCitation from '@/components/analizler/ArchiveReportCitation'
 import { PRODUCT_ANALYSIS_LINK_SLUGS } from '@/lib/cms/product-labels'
 import { formatPricePer100g } from '@/lib/format'
@@ -391,11 +393,15 @@ export default function ProductDetailMobile({
               showDiscountBadge={false}
               isSetBundle={priceData?.isSetBundle}
               separatePurchaseTotal={priceData?.separatePurchaseTotal}
+              bundleSlug={product.slug}
             />
             <span className="shrink-0 pt-0.5 font-editorial-caption text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">
               KDV dahil
             </span>
           </div>
+          {isKisIsigiBundle(product.slug) && pricePayload && pricePayload.discount > 0 ? (
+            <KisIsigiProductPromo discountPercent={pricePayload.discount} />
+          ) : null}
           {unitPer100 ? (
             <p className="m-0 font-body-sm text-body-sm tabular-nums text-on-surface-variant">{unitPer100}</p>
           ) : null}

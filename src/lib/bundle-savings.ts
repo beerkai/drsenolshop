@@ -3,7 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { roundMoney } from '@/lib/campaign'
-import { getBundleComponentRefs, BUNDLE_SET_TAGLINE_TR } from '@/lib/bundle-composition'
+import { bundleSetTaglineForSlug, getBundleComponentRefs } from '@/lib/bundle-composition'
 import {
   findDefaultVariant,
   getVariantPrice,
@@ -63,7 +63,9 @@ export type BundleSavingsCopy = {
 export function bundleSavingsCopy(
   bundleUnitPrice: number,
   separatePurchaseTotal: number | null | undefined,
+  bundleSlug?: string | null,
 ): BundleSavingsCopy {
+  const tagline = bundleSetTaglineForSlug(bundleSlug)
   const separate =
     separatePurchaseTotal !== null &&
     separatePurchaseTotal !== undefined &&
@@ -75,14 +77,14 @@ export function bundleSavingsCopy(
     return {
       separatePurchaseTotal: separate,
       savingsLine: undefined,
-      bundleTagline: BUNDLE_SET_TAGLINE_TR,
+      bundleTagline: tagline,
     }
   }
 
   return {
     separatePurchaseTotal: separate,
     savingsLine: `Ayrı ayrı alsanız ${formatPrice(separate)}`,
-    bundleTagline: BUNDLE_SET_TAGLINE_TR,
+    bundleTagline: tagline,
   }
 }
 
@@ -100,5 +102,5 @@ export function bundleSavingsFromProduct(
       ? (priceQuote as { separatePurchaseTotal?: number | null }).separatePurchaseTotal
       : null)
 
-  return bundleSavingsCopy(priceQuote.current, separate ?? null)
+  return bundleSavingsCopy(priceQuote.current, separate ?? null, product.slug)
 }

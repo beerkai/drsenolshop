@@ -6,6 +6,8 @@
 import { priceFromListAndDiscount, type PriceQuote } from '@/lib/campaign'
 import { formatGrams, formatVolumeMl, normalizeVariantLabelText } from '@/lib/format'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
+import { getSignatureBundleBySlug } from '@/lib/signature-bundles'
+import { resolveSignatureBundleDiscountPrice } from '@/lib/signature-bundle-pricing'
 import { getImageUrl } from '@/lib/images'
 
 export { formatPrice, formatGrams, formatVolumeMl } from '@/lib/format'
@@ -430,7 +432,10 @@ export function getVariantPrice(
   const price = toFiniteNumber(variant.price, 0)
   const dpRaw = variant.discount_price
   const dp = dpRaw !== null && dpRaw !== undefined ? toFiniteNumber(dpRaw, NaN) : NaN
-  const discountPrice = !Number.isNaN(dp) ? dp : null
+  let discountPrice = !Number.isNaN(dp) ? dp : null
+  if (productSlug && getSignatureBundleBySlug(productSlug)) {
+    discountPrice = resolveSignatureBundleDiscountPrice(price, productSlug, now)
+  }
   const quote = priceFromListAndDiscount(price, discountPrice, now, productSlug)
   if (isBundleProductSlug(productSlug)) {
     return {

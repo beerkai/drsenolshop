@@ -1,4 +1,4 @@
-import { BUNDLE_SET_TAGLINE_TR } from '@/lib/bundle-composition'
+import { bundleSetTaglineForSlug } from '@/lib/bundle-composition'
 import { bundleSavingsCopy } from '@/lib/bundle-savings'
 import { formatPrice } from '@/types'
 
@@ -17,6 +17,7 @@ interface ProductPriceRowProps {
   showDiscountBadge?: boolean
   isSetBundle?: boolean
   separatePurchaseTotal?: number | null
+  bundleSlug?: string | null
   /** Koyu kart zemini — fiyat kemik, eski fiyat soluk krem */
   tone?: 'light' | 'dark'
   /** Gramajlı ürünlerde sağda birim fiyat */
@@ -32,6 +33,7 @@ export default function ProductPriceRow({
   showDiscountBadge = true,
   isSetBundle = false,
   separatePurchaseTotal = null,
+  bundleSlug = null,
   tone = 'light',
   unitPricePer100g = null,
   layout = 'stack',
@@ -59,7 +61,7 @@ export default function ProductPriceRow({
 
   const hasDiscount = price.original !== null && price.original > price.current && price.discount > 0
   const bundleCopy = isSetBundle
-    ? bundleSavingsCopy(price.current, separatePurchaseTotal)
+    ? bundleSavingsCopy(price.current, separatePurchaseTotal, bundleSlug)
     : null
 
   const priceLine = (
@@ -118,7 +120,7 @@ export default function ProductPriceRow({
               : 'font-body-sm text-body-sm text-on-surface-variant'
           }
         >
-          {bundleCopy.bundleTagline ?? BUNDLE_SET_TAGLINE_TR}
+          {bundleCopy.bundleTagline ?? bundleSetTaglineForSlug(bundleSlug)}
         </span>
       ) : null}
     </div>

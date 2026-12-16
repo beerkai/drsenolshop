@@ -11,6 +11,14 @@ export { MAX_CUSTOMER_ORDER_QTY, customerOrderCap } from '@/lib/order-qty'
 /** Sepet simgesi — çekmece kapanınca odak buraya döner */
 export const CART_TRIGGER_ID = 'storefront-cart-trigger'
 
+export type CartLineRemovalNotice = {
+  productId: string
+  variantId: string | null
+  name: string
+  message: string
+  suggestHref?: string
+}
+
 export type CartValidationSnapshot = {
   totals: CartTotals
   shipping: {
@@ -20,6 +28,7 @@ export type CartValidationSnapshot = {
     courier_name?: string
   }
   campaign: CartCampaignSummary | null
+  removed?: CartLineRemovalNotice[]
 }
 
 export interface CartItem {
@@ -152,6 +161,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       productId: item.productId,
       variantId: item.variantId,
       quantity: item.quantity,
+      name: item.name,
     }))
     fetch('/api/cart/validate', {
       method: 'POST',
@@ -170,11 +180,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             unitPrice: line.unitPrice,
           })),
         })
+        if (Array.isArray(data.removed) && data.removed.length > 0) {
+          for (const row of data.removed as CartLineRemovalNotice[]) {
+            const id = `${row.productId}:${row.variantId ?? 'base'}`
+            dispatch({ type: 'REMOVE', id })
+          }
+          setIsOpen(true)
+        }
         if (data.totals && data.shipping) {
           setValidation({
             totals: data.totals,
             shipping: data.shipping,
             campaign: data.campaign ?? null,
+            removed: Array.isArray(data.removed) ? data.removed : [],
           })
         }
       })

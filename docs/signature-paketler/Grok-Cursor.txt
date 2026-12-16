@@ -1,0 +1,20 @@
+DR. ŞENOL   /   SIGNATURE SERIES
+Ürün sayfaları için uygulama notları   •   16 Aralık 2026
+
+Teslim içeriği
+Signature-Paketler.json dosyasını mağazanın kendi şemasına eşleyin. Beş taslakta ürün açıklamaları, adetler, görsel yolları, alternatif metinler, önerilen adresler ve tekil ürünlerin sitede görünen SKU değerleri bulunur. SKU değerlerini mağaza kayıtlarıyla doğrulayın. Yeni paketlere benzersiz kodlar verin. Yayın öncesinde taslakları işletmeye gösterin.
+
+Fiyat
+Tüm rakamlar KDV dâhil TL cinsindendir. Sistemin kuruş kullandığı alanlarda dönüştürme yapın. Her bileşenden bir kavanoz alın. Liste tutarı için bileşenlerin kampanya öncesi fiyatlarını toplayın. Paketlere ek ücret, indirim veya karşılaştırma fiyatı tanımlanmadı. İndirim alanları kararı bekliyor. Sitenin mevcut %30 yılbaşı kuralının, bileşen kampanyalarının veya sepet kuponlarının paketlere otomatik yansımadığını doğrulayın. Onaylanan oranı yalnızca bir kez uygulayın. Ürün sayfası, sepet, ödeme ve yapılandırılmış veri fiyatlarını karşılaştırın.
+
+Yediliye geçiş
+Önceki paketin sayfası https://drsenol.shop/urun/signature-collection-6-in-1
+Önerilen adres https://drsenol.shop/urun/signature-collection-7-in-1
+Yeni ürün onaylanıp yayına alındığında eski paketin satışını kapatın ve eski ürün bağlantısını 301 ile yeni adrese yönlendirin. Eski siparişlerin içeriğini ve tutarını koruyun. Açık sepetlerde altılı paketi müşterinin onayı olmadan yediliye çevirmeyin. Menü, arama, koleksiyon kartı, öneriler, SEO başlığı, canonical, paylaşım görseli, Product JSON-LD ve site haritasını güncelleyin.
+
+Stok ve dönem
+Aynı kavanoz farklı paketlerde yer alır. Satılabilir adet için bileşenlerin mevcut stoklarına bakın, satışta ilgili stokları birlikte düşürün. İptal ve iadeleri test edin. Yedili paket için kutu ölçüsünü, sevkiyat ağırlığını ve kargo maliyetini teyit edin. Görsellerde fiziksel hediye kutusu vaat edilmiyor.
+Kış Işığı yalnızca yılbaşı dönemine aittir. Başlangıç ve bitiş onaylanana kadar taslak kalsın. Tarihleri Europe/Istanbul saat diliminde değerlendirin. Süre dolunca listelemeyi ve yeni siparişi kapatın, geçmiş siparişleri koruyun.
+
+Görsel kullanımı
+Her pakette 01 stüdyo ana ürün fotoğrafı, 02 temalı sahne, 03 yazılı kapak, 04 içerik kartıdır. 05 Story yalnızca sosyal medya içindir. Yedili galerisine 06 Matcha ve 07 tadım kartlarını ekleyin. 08 banner masaüstü içindir. Kare fotoğraflar 1950 × 1950, Story 1080 × 1920, banner 2400 × 900 pikseldir. Web için webp klasöründeki dosyaları, arşiv için JPG’leri kullanın. İçerik kartındaki bilgileri ürün metninde de gösterin. Görsellerdeki etiketi veya yazıları kırpmayın.

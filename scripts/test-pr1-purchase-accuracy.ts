@@ -74,13 +74,14 @@ const mockComponents: ProductWithRelations[] = [
 const separateSum = computeBundleSeparatePurchaseTotal(mockComponents, NOW)
 assert(separateSum !== null && separateSum > 0, 'bileşen toplamı hesaplanır')
 
-const bundlePrice = 9870 // set discount_price kampanyada aynı kalır
+const bundlePrice = 12880 // 7'li paket örnek satış fiyatı (kampanyada aynı kalır)
 const withCampaignSeparate = computeBundleSeparatePurchaseTotal(mockComponents, NOW)!
-const zeroSavings = bundleSavingsCopy(bundlePrice, withCampaignSeparate)
+const zeroSavings = bundleSavingsCopy(bundlePrice, withCampaignSeparate, 'signature-collection-6-in-1')
+assert(bundleSavingsCopy(4690, null, 'botanik-uclu').bundleTagline === '3 kavanoz bir arada', 'dinamik etiket')
 // Kampanyalı bileşen toplamı list fiyatından düşük; paket fiyatıyla karşılaştır
 if (withCampaignSeparate <= bundlePrice + 0.01) {
   assert(!zeroSavings.savingsLine, 'fark yoksa Ayrı ayrı cümlesi gizli')
-  assert(zeroSavings.bundleTagline === '6 kavanoz bir arada', 'etiket kalır')
+  assert(zeroSavings.bundleTagline === '6 kavanoz bir arada', '6lı etiket kalır')
 } else {
   assert(!!zeroSavings.savingsLine, 'pozitif farkta tasarruf satırı')
 }

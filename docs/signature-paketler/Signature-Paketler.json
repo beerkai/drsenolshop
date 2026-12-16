@@ -1,0 +1,352 @@
+{
+  "status": "draft",
+  "sourceDate": "2026-12-16",
+  "currency": "TRY",
+  "priceUnit": "TL",
+  "vatIncluded": true,
+  "oldCollection": {
+    "name": "Eski altılı seçki",
+    "text": "",
+    "id": "01aa86f6-65ac-487e-a77a-dbf5d6f25d78",
+    "url": "https://drsenol.shop/urun/signature-collection-6-in-1",
+    "price": 17200
+  },
+  "bundles": [
+    {
+      "name": "Signature Collection 7-in-1",
+      "subtitle": "7 Kavanoz Bir Arada",
+      "slugSuggestion": "signature-collection-7-in-1",
+      "seasonal": false,
+      "activeFrom": null,
+      "activeUntil": null,
+      "headline": "Yedi imza, tek koleksiyon.",
+      "description": "Matcha Blend’in katılmasıyla Signature Collection yedi çeşide ulaştı. Üç botanik karışımı, iki Superblend’i, Vitalis Chestnut+ ve Highland Propolis’i bir arada deneyin.",
+      "listPrice": 18400,
+      "discountPercent": null,
+      "salePrice": null,
+      "jarCount": 7,
+      "items": [
+        {
+          "name": "Vitalis Chestnut+",
+          "quantity": 1,
+          "sourceSku": "be76e6e6-9059-4013-85b3-fc3fa8f1e3af",
+          "listPrice": 3600,
+          "sourceUrl": "https://drsenol.shop/urun/vitalis-chestnut"
+        },
+        {
+          "name": "Superblend 3",
+          "quantity": 1,
+          "sourceSku": "9f1259bf-6255-4a8d-9561-36a223fafd46",
+          "listPrice": 2600,
+          "sourceUrl": "https://drsenol.shop/urun/superblend-3"
+        },
+        {
+          "name": "Highland Propolis",
+          "quantity": 1,
+          "sourceSku": "09866364-fd78-4819-8a39-b7b51b030986",
+          "listPrice": 2300,
+          "sourceUrl": "https://drsenol.shop/urun/highland-propolis"
+        },
+        {
+          "name": "Ginger & Flora",
+          "quantity": 1,
+          "sourceSku": "c56e38d3-5c42-4a80-b623-6b00ee0a4b85",
+          "listPrice": 2200,
+          "sourceUrl": "https://drsenol.shop/urun/ginger-flora"
+        },
+        {
+          "name": "Matcha Blend",
+          "quantity": 1,
+          "sourceSku": "b45b93db-d65e-4f54-9749-88e9a24816cb",
+          "listPrice": 1200,
+          "sourceUrl": "https://drsenol.shop/urun/matcha-blend"
+        },
+        {
+          "name": "Wild Saffron Blend",
+          "quantity": 1,
+          "sourceSku": "3f5ccb99-4c72-411a-aca9-7f9955ef5274",
+          "listPrice": 3300,
+          "sourceUrl": "https://drsenol.shop/urun/wild-saffron-blend"
+        },
+        {
+          "name": "Superblend 5",
+          "quantity": 1,
+          "sourceSku": "3506cae1-21c7-47c3-b0ca-6f2aad9875c9",
+          "listPrice": 3200,
+          "sourceUrl": "https://drsenol.shop/urun/superblend-5"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "01-signature-collection-7-in-1/webp/01-studyo.webp",
+          "jpg": "01-signature-collection-7-in-1/01-studyo.jpg",
+          "alt": "Dr. Şenol Signature Collection 7-in-1 paketinde Vitalis Chestnut+, Superblend 3, Highland Propolis, Ginger & Flora, Matcha Blend, Wild Saffron Blend, Superblend 5"
+        },
+        {
+          "src": "01-signature-collection-7-in-1/webp/02-sahne.webp",
+          "jpg": "01-signature-collection-7-in-1/02-sahne.jpg",
+          "alt": "Dr. Şenol Signature Collection 7-in-1 – İki sıra hâlinde yedi kavanoz"
+        },
+        {
+          "src": "01-signature-collection-7-in-1/webp/03-kapak.webp",
+          "jpg": "01-signature-collection-7-in-1/03-kapak.jpg",
+          "alt": "Signature Collection 7-in-1 – 7 kavanoz bir arada"
+        },
+        {
+          "src": "01-signature-collection-7-in-1/webp/04-icerik.webp",
+          "jpg": "01-signature-collection-7-in-1/04-icerik.jpg",
+          "alt": "Signature Collection 7-in-1 paket içeriği – Vitalis Chestnut+, Superblend 3, Highland Propolis, Ginger & Flora, Matcha Blend, Wild Saffron Blend, Superblend 5"
+        },
+        {
+          "src": "01-signature-collection-7-in-1/webp/06-matcha.webp",
+          "jpg": "01-signature-collection-7-in-1/06-matcha.jpg",
+          "alt": "Signature Collection’ın yeni çeşidi Matcha Blend"
+        },
+        {
+          "src": "01-signature-collection-7-in-1/webp/07-tadim.webp",
+          "jpg": "01-signature-collection-7-in-1/07-tadim.jpg",
+          "alt": "Yedi kavanoz için önerilen tadım sırası"
+        }
+      ],
+      "story": "01-signature-collection-7-in-1/05-story.jpg",
+      "banner": "01-signature-collection-7-in-1/webp/08-banner.webp"
+    },
+    {
+      "name": "Botanik Üçlü",
+      "subtitle": "Matcha, Zencefil ve Safran",
+      "slugSuggestion": "botanik-uclu",
+      "seasonal": false,
+      "activeFrom": null,
+      "activeUntil": null,
+      "headline": "Üç bitki, üç ayrı tat.",
+      "description": "İki çiçek balı karışımıyla başlayın. Matcha Blend’in hafif otsu tadını Ginger & Flora’nın zencefilli aromasıyla karşılaştırın. Tadıma kekik balı ve safranı buluşturan Wild Saffron Blend ile devam edin.",
+      "listPrice": 6700,
+      "discountPercent": null,
+      "salePrice": null,
+      "jarCount": 3,
+      "items": [
+        {
+          "name": "Matcha Blend",
+          "quantity": 1,
+          "sourceSku": "b45b93db-d65e-4f54-9749-88e9a24816cb",
+          "listPrice": 1200,
+          "sourceUrl": "https://drsenol.shop/urun/matcha-blend"
+        },
+        {
+          "name": "Ginger & Flora",
+          "quantity": 1,
+          "sourceSku": "c56e38d3-5c42-4a80-b623-6b00ee0a4b85",
+          "listPrice": 2200,
+          "sourceUrl": "https://drsenol.shop/urun/ginger-flora"
+        },
+        {
+          "name": "Wild Saffron Blend",
+          "quantity": 1,
+          "sourceSku": "3f5ccb99-4c72-411a-aca9-7f9955ef5274",
+          "listPrice": 3300,
+          "sourceUrl": "https://drsenol.shop/urun/wild-saffron-blend"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "02-botanik-uclu/webp/01-studyo.webp",
+          "jpg": "02-botanik-uclu/01-studyo.jpg",
+          "alt": "Dr. Şenol Botanik Üçlü paketinde Matcha Blend, Ginger & Flora, Wild Saffron Blend"
+        },
+        {
+          "src": "02-botanik-uclu/webp/02-sahne.webp",
+          "jpg": "02-botanik-uclu/02-sahne.jpg",
+          "alt": "Dr. Şenol Botanik Üçlü – Matcha, zencefil ve safranla üç kavanoz"
+        },
+        {
+          "src": "02-botanik-uclu/webp/03-kapak.webp",
+          "jpg": "02-botanik-uclu/03-kapak.jpg",
+          "alt": "Botanik Üçlü – 3 kavanoz bir arada"
+        },
+        {
+          "src": "02-botanik-uclu/webp/04-icerik.webp",
+          "jpg": "02-botanik-uclu/04-icerik.jpg",
+          "alt": "Botanik Üçlü paket içeriği – Matcha Blend, Ginger & Flora, Wild Saffron Blend"
+        }
+      ],
+      "story": "02-botanik-uclu/05-story.jpg",
+      "banner": null
+    },
+    {
+      "name": "Kovan İkilisi",
+      "subtitle": "Superblend 3 ve Superblend 5",
+      "slugSuggestion": "kovan-ikilisi",
+      "seasonal": false,
+      "activeFrom": null,
+      "activeUntil": null,
+      "headline": "Üçten beşe.",
+      "description": "Superblend 3’te ham bal, polen ve arı sütü bir arada. Superblend 5 aynı üç bileşene propolis ve arı ekmeğini ekliyor. İki tarifi yan yana tatmak isteyenler için.",
+      "listPrice": 5800,
+      "discountPercent": null,
+      "salePrice": null,
+      "jarCount": 2,
+      "items": [
+        {
+          "name": "Superblend 3",
+          "quantity": 1,
+          "sourceSku": "9f1259bf-6255-4a8d-9561-36a223fafd46",
+          "listPrice": 2600,
+          "sourceUrl": "https://drsenol.shop/urun/superblend-3"
+        },
+        {
+          "name": "Superblend 5",
+          "quantity": 1,
+          "sourceSku": "3506cae1-21c7-47c3-b0ca-6f2aad9875c9",
+          "listPrice": 3200,
+          "sourceUrl": "https://drsenol.shop/urun/superblend-5"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "03-kovan-ikilisi/webp/01-studyo.webp",
+          "jpg": "03-kovan-ikilisi/01-studyo.jpg",
+          "alt": "Dr. Şenol Kovan İkilisi paketinde Superblend 3, Superblend 5"
+        },
+        {
+          "src": "03-kovan-ikilisi/webp/02-sahne.webp",
+          "jpg": "03-kovan-ikilisi/02-sahne.jpg",
+          "alt": "Dr. Şenol Kovan İkilisi – Petek yanında Superblend 3 ve Superblend 5"
+        },
+        {
+          "src": "03-kovan-ikilisi/webp/03-kapak.webp",
+          "jpg": "03-kovan-ikilisi/03-kapak.jpg",
+          "alt": "Kovan İkilisi – 2 kavanoz bir arada"
+        },
+        {
+          "src": "03-kovan-ikilisi/webp/04-icerik.webp",
+          "jpg": "03-kovan-ikilisi/04-icerik.jpg",
+          "alt": "Kovan İkilisi paket içeriği – Superblend 3, Superblend 5"
+        }
+      ],
+      "story": "03-kovan-ikilisi/05-story.jpg",
+      "banner": null
+    },
+    {
+      "name": "Orman İkilisi",
+      "subtitle": "Kestane ve Dağ Balı Karışımları",
+      "slugSuggestion": "orman-ikilisi",
+      "seasonal": false,
+      "activeFrom": null,
+      "activeUntil": null,
+      "headline": "Kestaneden yaylaya.",
+      "description": "Vitalis Chestnut+’ta kestane balına arı sütü eşlik ediyor. Highland Propolis’te ise dağ balı propolisle buluşuyor. İki farklı balın karakterini aynı sofrada keşfedin.",
+      "listPrice": 5900,
+      "discountPercent": null,
+      "salePrice": null,
+      "jarCount": 2,
+      "items": [
+        {
+          "name": "Vitalis Chestnut+",
+          "quantity": 1,
+          "sourceSku": "be76e6e6-9059-4013-85b3-fc3fa8f1e3af",
+          "listPrice": 3600,
+          "sourceUrl": "https://drsenol.shop/urun/vitalis-chestnut"
+        },
+        {
+          "name": "Highland Propolis",
+          "quantity": 1,
+          "sourceSku": "09866364-fd78-4819-8a39-b7b51b030986",
+          "listPrice": 2300,
+          "sourceUrl": "https://drsenol.shop/urun/highland-propolis"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "04-orman-ikilisi/webp/01-studyo.webp",
+          "jpg": "04-orman-ikilisi/01-studyo.jpg",
+          "alt": "Dr. Şenol Orman İkilisi paketinde Vitalis Chestnut+, Highland Propolis"
+        },
+        {
+          "src": "04-orman-ikilisi/webp/02-sahne.webp",
+          "jpg": "04-orman-ikilisi/02-sahne.jpg",
+          "alt": "Dr. Şenol Orman İkilisi – Dağ manzarası önünde iki kavanoz"
+        },
+        {
+          "src": "04-orman-ikilisi/webp/03-kapak.webp",
+          "jpg": "04-orman-ikilisi/03-kapak.jpg",
+          "alt": "Orman İkilisi – 2 kavanoz bir arada"
+        },
+        {
+          "src": "04-orman-ikilisi/webp/04-icerik.webp",
+          "jpg": "04-orman-ikilisi/04-icerik.jpg",
+          "alt": "Orman İkilisi paket içeriği – Vitalis Chestnut+, Highland Propolis"
+        }
+      ],
+      "story": "04-orman-ikilisi/05-story.jpg",
+      "banner": null
+    },
+    {
+      "name": "Kış Işığı – Yılbaşı Seçkisi",
+      "subtitle": "Yılbaşı Seçkisi",
+      "slugSuggestion": "kis-isigi-yilbasi",
+      "seasonal": true,
+      "activeFrom": null,
+      "activeUntil": null,
+      "headline": "Yeni yıla dört tatla.",
+      "description": "Yılbaşı sofrası için dört farklı kavanoz seçtik. Matcha Blend ve Wild Saffron Blend’in bitkisel aromalarına Superblend 5 ve kestane ballı Vitalis Chestnut+ eşlik ediyor. Bu dörtlü yalnızca yılbaşı döneminde sunulacak.",
+      "listPrice": 11300,
+      "discountPercent": null,
+      "salePrice": null,
+      "jarCount": 4,
+      "items": [
+        {
+          "name": "Matcha Blend",
+          "quantity": 1,
+          "sourceSku": "b45b93db-d65e-4f54-9749-88e9a24816cb",
+          "listPrice": 1200,
+          "sourceUrl": "https://drsenol.shop/urun/matcha-blend"
+        },
+        {
+          "name": "Wild Saffron Blend",
+          "quantity": 1,
+          "sourceSku": "3f5ccb99-4c72-411a-aca9-7f9955ef5274",
+          "listPrice": 3300,
+          "sourceUrl": "https://drsenol.shop/urun/wild-saffron-blend"
+        },
+        {
+          "name": "Superblend 5",
+          "quantity": 1,
+          "sourceSku": "3506cae1-21c7-47c3-b0ca-6f2aad9875c9",
+          "listPrice": 3200,
+          "sourceUrl": "https://drsenol.shop/urun/superblend-5"
+        },
+        {
+          "name": "Vitalis Chestnut+",
+          "quantity": 1,
+          "sourceSku": "be76e6e6-9059-4013-85b3-fc3fa8f1e3af",
+          "listPrice": 3600,
+          "sourceUrl": "https://drsenol.shop/urun/vitalis-chestnut"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "05-kis-isigi-yilbasi/webp/01-studyo.webp",
+          "jpg": "05-kis-isigi-yilbasi/01-studyo.jpg",
+          "alt": "Dr. Şenol Kış Işığı – Yılbaşı Seçkisi paketinde Matcha Blend, Wild Saffron Blend, Superblend 5, Vitalis Chestnut+"
+        },
+        {
+          "src": "05-kis-isigi-yilbasi/webp/02-sahne.webp",
+          "jpg": "05-kis-isigi-yilbasi/02-sahne.jpg",
+          "alt": "Dr. Şenol Kış Işığı – Yılbaşı Seçkisi – Çam dalları ve yılbaşı süsleriyle dört kavanoz"
+        },
+        {
+          "src": "05-kis-isigi-yilbasi/webp/03-kapak.webp",
+          "jpg": "05-kis-isigi-yilbasi/03-kapak.jpg",
+          "alt": "Kış Işığı – Yılbaşı Seçkisi – 4 kavanoz bir arada"
+        },
+        {
+          "src": "05-kis-isigi-yilbasi/webp/04-icerik.webp",
+          "jpg": "05-kis-isigi-yilbasi/04-icerik.jpg",
+          "alt": "Kış Işığı – Yılbaşı Seçkisi paket içeriği – Matcha Blend, Wild Saffron Blend, Superblend 5, Vitalis Chestnut+"
+        }
+      ],
+      "story": "05-kis-isigi-yilbasi/05-story.jpg",
+      "banner": null
+    }
+  ]
+}
