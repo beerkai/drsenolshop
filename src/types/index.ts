@@ -5,10 +5,24 @@
 
 import { priceFromListAndDiscount, type PriceQuote } from '@/lib/campaign'
 import { formatGrams, formatVolumeMl, normalizeVariantLabelText } from '@/lib/format'
+import { getSignatureBundleBySlug } from '@/lib/signature-bundles'
+import { resolveSignatureBundleDiscountPrice } from '@/lib/signature-bundle-pricing'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
 import { getImageUrl } from '@/lib/images'
 
 export { formatPrice, formatGrams, formatVolumeMl } from '@/lib/format'
+
+/** Rozet: çizili fiyat ↔ satış fiyatından yüzde (kart ile PDP tutarlı) */
+export function getDisplayDiscountPercent(quote: PriceQuote): number {
+  if (
+    quote.original !== null &&
+    quote.original > quote.current &&
+    quote.current > 0
+  ) {
+    return Math.round(((quote.original - quote.current) / quote.original) * 100)
+  }
+  return quote.discount
+}
 
 // ───────────────────────────────────────────────────────────────
 // Sayı güvenliği (Supabase NUMERIC bazen string döner; çökmez)
@@ -441,7 +455,10 @@ export function getVariantPrice(
   const price = toFiniteNumber(variant.price, 0)
   const dpRaw = variant.discount_price
   const dp = dpRaw !== null && dpRaw !== undefined ? toFiniteNumber(dpRaw, NaN) : NaN
-  const discountPrice = !Number.isNaN(dp) ? dp : null
+  let discountPrice = !Number.isNaN(dp) ? dp : null
+  if (productSlug && getSignatureBundleBySlug(productSlug)) {
+    discountPrice = resolveSignatureBundleDiscountPrice(price, productSlug, now)
+  }
   const quote = priceFromListAndDiscount(price, discountPrice, now, productSlug)
   if (isBundleProductSlug(productSlug)) {
     return {

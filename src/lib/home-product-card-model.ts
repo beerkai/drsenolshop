@@ -6,6 +6,7 @@ import type { ProductWithRelations } from '@/types'
 import {
   findDefaultVariant,
   formatPrice,
+  getDisplayDiscountPercent,
   getProductImages,
   getProductStartingPrice,
   getVariantPrice,
@@ -54,7 +55,7 @@ export function toHomeProductCardModel(
     sizeLabel,
     price: formatPrice(quote.current),
     compareAtPrice: hasDiscount && quote.original ? formatPrice(quote.original) : undefined,
-    discountLabel: hasDiscount ? `-%${quote.discount}` : undefined,
+    discountLabel: hasDiscount ? `-%${getDisplayDiscountPercent(quote)}` : undefined,
     imageSrc: getOptimizedImageUrl(src),
     imageAlt: product.name,
     tone: TONES[index % TONES.length] ?? 'sand',

@@ -36,6 +36,21 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...(await buildGoldyliumExitRedirects()),
+      {
+        source: '/urun/signature-collection-6-in-1',
+        destination: '/urun/signature-collection-7-in-1',
+        permanent: true,
+      },
+      {
+        source: '/tr/urun/signature-collection-6-in-1',
+        destination: '/urun/signature-collection-7-in-1',
+        permanent: true,
+      },
+      {
+        source: '/en/urun/signature-collection-6-in-1',
+        destination: '/en/urun/signature-collection-7-in-1',
+        permanent: true,
+      },
       { source: '/analiz-raporlari', destination: '/analizler', permanent: true },
       { source: '/hikaye/:slug', destination: '/blog/:slug', permanent: true },
       { source: '/sepet', destination: '/', permanent: false },
