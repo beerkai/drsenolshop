@@ -378,16 +378,16 @@ export default async function LinkTreePage() {
       `}</style>
 
       <div className="lt-inner">
-        <nav className="lt-lang" aria-label={copy.langLabel}>
-          <Link
-            href={PATH}
-            hrefLang="tr"
-            lang="tr"
-            aria-current={locale === 'tr' ? 'page' : undefined}
-          >
-            TR
-          </Link>
-          {isEnglishStorefrontHidden() ? null : (
+        {isEnglishStorefrontHidden() ? null : (
+          <nav className="lt-lang" aria-label={copy.langLabel}>
+            <Link
+              href={PATH}
+              hrefLang="tr"
+              lang="tr"
+              aria-current={locale === 'tr' ? 'page' : undefined}
+            >
+              TR
+            </Link>
             <Link
               href={`/en${PATH}`}
               hrefLang="en"
@@ -396,8 +396,8 @@ export default async function LinkTreePage() {
             >
               EN
             </Link>
-          )}
-        </nav>
+          </nav>
+        )}
 
         <Link href={localePath('/', locale)} className="lt-brand" aria-label="Dr. Şenol">
           <span className="lt-name" lang="tr">
