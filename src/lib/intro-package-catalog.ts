@@ -200,6 +200,20 @@ export async function introOnlyProductResult(
   return { products: products.slice(offset, offset + limit), total: products.length }
 }
 
+/**
+ * Tanışma paketinin kendi stok kolonu boş olabilir. Kategori sayfasının
+ * stok filtresi bu durumda null dönerse çağıran normal ürün kuralını kullanır.
+ * true/false yalnız bu paketler içindir ve 355 g bileşen stoğuna bakar.
+ */
+export function introPackageInStockFromComponents(
+  slug: string | null | undefined,
+  stock355: Record<string, number>,
+): boolean | null {
+  const pkg = getIntroPackage(slug)
+  if (!pkg) return null
+  return sellableIntroPackageQuantity(pkg, stock355) > 0
+}
+
 export async function listIntroStorefrontProducts(): Promise<ProductWithRelations[]> {
   const stock = await load355StockMap()
   return INTRO_PACKAGES.map((pkg) => buildCatalogProduct(pkg, stock))

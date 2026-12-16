@@ -18,11 +18,13 @@ import { getBundleComponentRefs } from '@/lib/bundle-composition'
 import { resolveBundleSeparatePurchaseTotals } from '@/lib/bundle-savings'
 import { filterAndRankProductsBySearch } from '@/lib/turkish-search'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
-import { INTRO_CATEGORY_SLUG } from '@/lib/intro-packages'
+import { INTRO_CATEGORY_SLUG, isIntroPackageSlug } from '@/lib/intro-packages'
 import {
   getIntroStorefrontProduct,
   introOnlyProductResult,
+  introPackageInStockFromComponents,
   listIntroStorefrontProducts,
+  load355StockMap,
   introProductsForMissingIds,
   mergeIntroIntoProductList,
   presentIntroProducts,
@@ -336,14 +338,27 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
   if (inStockOnly) {
     let stockCountQuery = supabase
       .from('products')
-      .select('stock_quantity, variants:product_variants(stock, stock_quantity, is_active)')
+      .select('slug, stock_quantity, variants:product_variants(stock, stock_quantity, is_active)')
     if (isActive !== undefined) stockCountQuery = stockCountQuery.eq('is_active', isActive)
     if (isFeatured !== undefined) stockCountQuery = stockCountQuery.eq('is_featured', isFeatured)
     if (isNew !== undefined) stockCountQuery = stockCountQuery.eq('is_new', isNew)
     stockCountQuery = applyCategoryFilters(stockCountQuery)
     if (search) stockCountQuery = stockCountQuery.ilike('name', `%${search}%`)
     const { data: allForCount } = await stockCountQuery
-    total = (allForCount ?? []).filter(isInStock).length
+    const stockRows = (allForCount ?? []) as Array<{
+      slug?: string | null
+      stock_quantity?: number | null
+      variants?: Array<{ stock?: number | null; stock_quantity?: number | null; is_active?: boolean | null }> | null
+    }>
+    const hasIntro = stockRows.some((row) => isIntroPackageSlug(row.slug))
+    const componentStock = hasIntro ? await load355StockMap() : null
+    total = stockRows.filter((row) => {
+      const fromComponents = componentStock
+        ? introPackageInStockFromComponents(row.slug, componentStock)
+        : null
+      if (fromComponents !== null) return fromComponents
+      return isInStock(row)
+    }).length
   } else {
     let countQuery = supabase.from('products').select('id', { count: 'exact', head: true })
     if (isActive !== undefined) countQuery = countQuery.eq('is_active', isActive)
@@ -422,6 +437,7 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
   if (inStockOnly) {
     const collected: ProductWithRelations[] = []
     const seenIds = new Set<string>()
+    let componentStockForList: Record<string, number> | null = null
     let skipped = 0
     let dbOffset = 0
     const chunk = Math.max(limit * 4, 36)
@@ -447,7 +463,10 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
 
       for (const row of rows) {
         const product = transformProductData(row)
-        if (!isInStock(product)) continue
+        if (isIntroPackageSlug(product.slug)) {
+          if (!componentStockForList) componentStockForList = await load355StockMap()
+          if (introPackageInStockFromComponents(product.slug, componentStockForList) !== true) continue
+        } else if (!isInStock(product)) continue
         if (seenIds.has(product.id)) continue
         if (skipped < offset) {
           skipped++

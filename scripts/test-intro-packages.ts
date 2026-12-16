@@ -16,7 +16,7 @@ import {
   introPackageStockMoves,
   sellableIntroPackageQuantity,
 } from '../src/lib/intro-package-stock'
-import { presentIntroProduct } from '../src/lib/intro-package-catalog'
+import { introPackageInStockFromComponents, presentIntroProduct } from '../src/lib/intro-package-catalog'
 import { isBundleProductSlug } from '../src/lib/seasonal-config'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '../src/lib/shipping-policy'
 import { standardShippingCost } from '../src/lib/standard-shipping'
@@ -105,6 +105,15 @@ const full: Record<string, number> = {}
 for (const component of [...klasik.components, ...dag.components]) full[component.slug] = 4
 assert(sellableIntroPackageQuantity(klasik, full) === 4, 'dört paket kadar stok')
 assert(sellableIntroPackageQuantity(klasik, { ...full, 'cam-bali': 0 }) === 0, 'çam bitince paket 0')
+assert(
+  introPackageInStockFromComponents(klasik.slug, full) === true,
+  'paket satırı stoğu boş olsa da bileşen varken stokta',
+)
+assert(
+  introPackageInStockFromComponents(klasik.slug, { ...full, 'cam-bali': 0 }) === false,
+  'bileşen bitince kategori stok filtresi paketi eler',
+)
+assert(introPackageInStockFromComponents('kekik-bali', full) === null, 'diğer ürün kendi stok kuralında kalır')
 assert(sellableIntroPackageQuantity(klasik, { ...full, 'cam-bali': 1 }) === 1, 'en düşük bileşen')
 
 const demand = componentUnitsDemanded([
