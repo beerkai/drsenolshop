@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
         destination: process.env.NEXT_PUBLIC_BRAND?.trim().toLowerCase() === 'goldylium' ? '/en' : '/',
         permanent: false,
       },
+      // Kavanoz QR'ları hâlâ /pages/link-tree basıyor — kanonik /links
+      { source: '/pages/link-tree', destination: '/links', permanent: true },
+      { source: '/tr/pages/link-tree', destination: '/links', permanent: true },
+      { source: '/en/pages/link-tree', destination: '/en/links', permanent: true },
     ]
   },
   async headers() {
