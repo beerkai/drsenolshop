@@ -94,7 +94,10 @@ assert(
   srcsOf('kis').join(',') === `${kis.desktop.src},${kis.mobile?.src}`,
   'yalnız kış görselleri (sürüm parametresi)',
 )
-assert(kis.desktop.src.includes('?v=') && kis.mobile?.src.includes('?v='), 'kis CDN sürümü')
+assert(
+  kis.desktop.src.includes('?v=') && kis.mobile?.src.includes('?v=') === true,
+  'kis CDN sürümü',
+)
 assert(srcsOf('matcha').join(',') === '/headers/matcha-desktop.webp,/headers/matcha-mobile.webp', 'matcha çifti')
 assert(srcsOf('signature').join(',') === '/headers/signature-desktop.webp,/headers/signature-mobile.webp', 'signature çifti')
 assert(new Set([...srcsOf('saitabat'), ...srcsOf('kis'), ...srcsOf('matcha'), ...srcsOf('signature')]).size === 8, 'dört açılış ayrı dosya')
