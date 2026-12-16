@@ -322,11 +322,22 @@ export function getVariantImageKeys(variant: ProductVariant): string[] {
     if (Number.isFinite(n) && n > 0) keys.add(String(n))
   }
 
-  const text = [variant.label, variant.variant_value, variant.sku].filter(Boolean).join(' ')
-  const re = /(\d{1,4}(?:[.,]\d{3})?)\s*(?:gr\.?|g|ml|lt|l)?/gi
+  // Etiket metninden gramaj/hacim — birim zorunlu (SKU'daki SIG-PACK-*-3 gibi paket
+  // sayıları gramaj sanılmasın diye SKU burada kullanılmaz).
+  const text = [variant.label, variant.variant_value].filter(Boolean).join(' ')
+  const re = /(\d{1,4}(?:[.,]\d{3})?)\s*(?:gr\.?|g|ml|lt|l)\b/gi
   for (const m of text.matchAll(re)) {
     const token = normalizeVariantSizeToken(m[1] ?? '')
     if (token.length > 0) keys.add(token)
+  }
+
+  // Nadiren gramaj yalnızca SKU'da yazılıysa (ör. depo kodu "…-850g")
+  const sku = variant.sku != null ? String(variant.sku).trim() : ''
+  if (sku !== '' && /\d+\s*(?:gr\.?|g|ml|lt|l)\b/i.test(sku)) {
+    for (const m of sku.matchAll(re)) {
+      const token = normalizeVariantSizeToken(m[1] ?? '')
+      if (token.length > 0) keys.add(token)
+    }
   }
 
   return [...keys].sort((a, b) => b.length - a.length)
