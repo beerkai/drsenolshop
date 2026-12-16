@@ -9,6 +9,8 @@ import {
   SITE_EMAILS,
   SITE_WHATSAPP_DISPLAY,
   SITE_WHATSAPP_URL,
+  TRENDYOL_STORE_URL,
+  HEPSIBURADA_STORE_URL,
   mailto,
 } from '@/lib/site-contact'
 
@@ -19,7 +21,14 @@ function localePath(path: string, locale: Locale): string {
   return locale === 'en' ? `/en${path}` : path
 }
 
-type LinkId = 'collection' | 'instagram' | 'whatsapp' | 'maps' | 'story'
+type LinkId =
+  | 'collection'
+  | 'trendyol'
+  | 'hepsiburada'
+  | 'instagram'
+  | 'whatsapp'
+  | 'maps'
+  | 'story'
 
 interface TreeLink {
   id: LinkId
@@ -65,6 +74,22 @@ function copyFor(locale: Locale): Copy {
           external: false,
           lang: 'en',
           primary: true,
+        },
+        {
+          id: 'trendyol',
+          label: 'Trendyol',
+          hint: 'Official store',
+          href: TRENDYOL_STORE_URL,
+          external: true,
+          lang: 'en',
+        },
+        {
+          id: 'hepsiburada',
+          label: 'Hepsiburada',
+          hint: 'Official store',
+          href: HEPSIBURADA_STORE_URL,
+          external: true,
+          lang: 'en',
         },
         {
           id: 'instagram',
@@ -119,6 +144,22 @@ function copyFor(locale: Locale): Copy {
         primary: true,
       },
       {
+        id: 'trendyol',
+        label: 'Trendyol',
+        hint: 'Resmi mağaza',
+        href: TRENDYOL_STORE_URL,
+        external: true,
+        lang: 'en',
+      },
+      {
+        id: 'hepsiburada',
+        label: 'Hepsiburada',
+        hint: 'Resmi mağaza',
+        href: HEPSIBURADA_STORE_URL,
+        external: true,
+        lang: 'en',
+      },
+      {
         id: 'instagram',
         label: 'Instagram',
         hint: INSTAGRAM_HANDLE,
@@ -137,7 +178,7 @@ function copyFor(locale: Locale): Copy {
       {
         id: 'maps',
         label: 'Google Maps',
-        hint: 'Atölyeye yol tarifi',
+        hint: 'Yol tarifi',
         href: SITE_DIRECTIONS_URL,
         external: true,
         lang: 'en',
@@ -480,6 +521,15 @@ function LinkIcon({ id }: { id: LinkId }) {
   }
 
   if (id === 'collection') {
+    return (
+      <svg {...common}>
+        <path d="M8 9h8v10.2a1.8 1.8 0 0 1-1.8 1.8h-4.4A1.8 1.8 0 0 1 8 19.2V9z" />
+        <path d="M9.2 9V7.2A1.2 1.2 0 0 1 10.4 6h3.2a1.2 1.2 0 0 1 1.2 1.2V9" />
+        <path d="M8 13.2h8" />
+      </svg>
+    )
+  }
+  if (id === 'trendyol' || id === 'hepsiburada') {
     return (
       <svg {...common}>
         <path d="M8 9h8v10.2a1.8 1.8 0 0 1-1.8 1.8h-4.4A1.8 1.8 0 0 1 8 19.2V9z" />

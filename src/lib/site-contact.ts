@@ -5,6 +5,11 @@
 export const INSTAGRAM_HANDLE = '@drsenol.shop'
 export const INSTAGRAM_URL = 'https://instagram.com/drsenol.shop'
 
+export const TRENDYOL_STORE_URL =
+  'https://www.trendyol.com/magaza/dr-senol-shop-m-378521'
+export const HEPSIBURADA_STORE_URL =
+  'https://www.hepsiburada.com/magaza/dr-senol-shop'
+
 export const SITE_EMAILS = {
   hello: 'hello@drsenol.shop',
   destek: 'destek@drsenol.shop',
