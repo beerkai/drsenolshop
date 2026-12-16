@@ -96,6 +96,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-brand="drsenol"
+      data-scroll-behavior="smooth"
       data-campaign={isCampaignActive() ? '1' : undefined}
       className={`${dmSans.variable} ${sourceSerif4.variable}`}
     >
