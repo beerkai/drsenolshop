@@ -19,6 +19,11 @@ import { resolveBundleSeparatePurchaseTotals } from '@/lib/bundle-savings'
 import { filterAndRankProductsBySearch } from '@/lib/turkish-search'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
 import {
+  isSignatureBundleListed,
+  KIS_ISIGI_SALE_ENDS_AT,
+  KIS_ISIGI_SLUG,
+} from '@/lib/signature-bundles'
+import {
   findDefaultVariant,
   type Category,
   type Product,
@@ -153,6 +158,11 @@ export interface GetProductsOptions {
 export interface GetProductsResult {
   products: ProductWithRelations[]
   total: number
+}
+
+function shouldHideKisIsigiFromListings(now = Date.now()): boolean {
+  const end = Date.parse(KIS_ISIGI_SALE_ENDS_AT)
+  return Number.isFinite(end) && now > end
 }
 
 async function enrichBundleSeparatePurchaseTotals(
@@ -318,6 +328,7 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     if (isFeatured !== undefined) stockCountQuery = stockCountQuery.eq('is_featured', isFeatured)
     if (isNew !== undefined) stockCountQuery = stockCountQuery.eq('is_new', isNew)
     stockCountQuery = applyCategoryFilters(stockCountQuery)
+    stockCountQuery = applySeasonalListingFilters(stockCountQuery)
     if (search) stockCountQuery = stockCountQuery.ilike('name', `%${search}%`)
     const { data: allForCount } = await stockCountQuery
     total = (allForCount ?? []).filter(isInStock).length
@@ -327,6 +338,7 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     if (isFeatured !== undefined) countQuery = countQuery.eq('is_featured', isFeatured)
     if (isNew !== undefined) countQuery = countQuery.eq('is_new', isNew)
     countQuery = applyCategoryFilters(countQuery)
+    countQuery = applySeasonalListingFilters(countQuery)
     if (search) countQuery = countQuery.ilike('name', `%${search}%`)
     const { count: totalCount } = await countQuery
     total = totalCount ?? 0
@@ -339,12 +351,21 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<Get
     `
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function applySeasonalListingFilters<T extends { neq: (col: string, val: string) => T }>(q: T): T {
+    if (shouldHideKisIsigiFromListings()) {
+      return q.neq('slug', KIS_ISIGI_SLUG)
+    }
+    return q
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function baseListQuery(): any {
     let q = supabase.from('products').select(productSelect)
     if (isActive !== undefined) q = q.eq('is_active', isActive)
     if (isFeatured !== undefined) q = q.eq('is_featured', isFeatured)
     if (isNew !== undefined) q = q.eq('is_new', isNew)
     q = applyCategoryFilters(q)
+    q = applySeasonalListingFilters(q)
     if (search) q = q.ilike('name', `%${search}%`)
     return q
   }
@@ -501,9 +522,10 @@ export async function getProductBySlug(slug: string): Promise<ProductWithRelatio
 
   if (!data) return null
 
-  const [enriched] = await enrichBundleSeparatePurchaseTotals([
-    transformProductData(data as ProductQueryResult),
-  ])
+  const transformed = transformProductData(data as ProductQueryResult)
+  if (!isSignatureBundleListed(transformed.slug)) return null
+
+  const [enriched] = await enrichBundleSeparatePurchaseTotals([transformed])
   return enriched ?? null
 }
 

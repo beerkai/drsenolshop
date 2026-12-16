@@ -2,19 +2,25 @@
 // Supabase yokken vitrin önizlemesi — yalnızca geliştirme / derleme
 // ═══════════════════════════════════════════════════════════════
 
+import {
+  SIGNATURE_BUNDLE_DEFINITIONS,
+  signatureBundleImagePaths,
+  signatureBundleShelfPrice,
+} from '@/lib/signature-bundles'
 import type { ProductWithRelations } from '@/types'
 
-const BUNDLE_SLUG = 'signature-collection-6-in-1'
+const PRIMARY_BUNDLE_SLUG = 'signature-collection-7-in-1'
 
-/** seed.sql ile uyumlu 6'lı set (kampanya hariç fiyat testi) */
-export function getFallbackProductBySlug(slug: string): ProductWithRelations | null {
-  if (slug !== BUNDLE_SLUG) return null
+function fallbackProductForDefinition(
+  def: (typeof SIGNATURE_BUNDLE_DEFINITIONS)[number],
+): ProductWithRelations {
+  const sale = signatureBundleShelfPrice(def.listPrice, def.shelfDiscountPercent)
   return {
-    id: '01aa86f6-65ac-487e-a77a-dbf5d6f25d78',
-    name: 'Signature Collection | Avantaj Paketi - 6 Kavanoz 1 Arada',
-    slug: BUNDLE_SLUG,
+    id: def.productId,
+    name: def.name,
+    slug: def.slug,
     description: null,
-    short_description: 'Altı farklı ürünü tek pakette sunan set.',
+    short_description: def.headline,
     is_active: true,
     base_price: null,
     compare_price: null,
@@ -23,24 +29,26 @@ export function getFallbackProductBySlug(slug: string): ProductWithRelations | n
     badge: null,
     limited_batch_label: null,
     low_stock_threshold: null,
-    images: ['/design-preview/stitch-01.jpg'],
+    images: signatureBundleImagePaths(def.slug).length
+      ? signatureBundleImagePaths(def.slug)
+      : ['/design-preview/stitch-01.jpg'],
     category_id: 'b0b28c3c-b35a-47d1-854e-936524d10114',
     category: {
       id: 'b0b28c3c-b35a-47d1-854e-936524d10114',
-      name: 'Arı Sütü & Polen',
-      slug: 'ari-sutu-polen',
+      name: 'Arı Ürünleri > Karışımlar',
+      slug: 'ari-urunleri-karisimlar',
       parent_id: 'ed835186-8be2-4d02-8ffe-ddcf7dd01c20',
     },
     variants: [
       {
-        id: '74ed73bf-c2d7-467a-ac9c-699e0f85654d',
-        product_id: '01aa86f6-65ac-487e-a77a-dbf5d6f25d78',
-        sku: 'MIXPACK001',
+        id: def.variantId,
+        product_id: def.productId,
+        sku: def.sku,
         label: 'Standart',
         variant_value: 'Standart',
         variant_type: 'Standart',
-        price: 14100,
-        discount_price: 9870,
+        price: def.listPrice,
+        discount_price: sale,
         stock_quantity: 100,
         is_active: true,
         is_default: true,
@@ -50,6 +58,14 @@ export function getFallbackProductBySlug(slug: string): ProductWithRelations | n
   } as unknown as ProductWithRelations
 }
 
-export function listFallbackProductSlugs(): string[] {
-  return [BUNDLE_SLUG]
+export function getFallbackProductBySlug(slug: string): ProductWithRelations | null {
+  const def = SIGNATURE_BUNDLE_DEFINITIONS.find((b) => b.slug === slug)
+  if (!def) return null
+  return fallbackProductForDefinition(def)
 }
+
+export function listFallbackProductSlugs(): string[] {
+  return SIGNATURE_BUNDLE_DEFINITIONS.map((b) => b.slug)
+}
+
+export const FALLBACK_PRIMARY_BUNDLE_SLUG = PRIMARY_BUNDLE_SLUG

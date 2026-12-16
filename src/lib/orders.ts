@@ -16,6 +16,10 @@ import { getShippingConfig, calculateShipping, getBankInfo } from './site-settin
 import { validateCoupon, incrementCouponUsage } from './coupons'
 import { retryWithoutMissingColumns } from './order-schema-fallback'
 import { MAX_CUSTOMER_ORDER_QTY } from './order-qty'
+import {
+  isSignatureBundleListed,
+  RETIRED_SIGNATURE_6_IN_1,
+} from '@/lib/signature-bundles'
 import { campaignUnitPrice } from './campaign'
 import {
   findDefaultVariant,
@@ -40,6 +44,16 @@ export interface ClientCartItem {
   productId: string
   variantId: string | null
   quantity: number
+  /** Sepet uyarıları için istemci tarafı isim (sunucu doğrulamaz) */
+  name?: string
+}
+
+export type CartLineRemoval = {
+  productId: string
+  variantId: string | null
+  name: string
+  message: string
+  suggestHref?: string
 }
 
 export interface CreateOrderInput {
@@ -73,7 +87,7 @@ export type CreateOrderResult =
 export async function validateCartItems(
   items: ClientCartItem[]
 ): Promise<
-  | { ok: true; lines: CheckoutLine[] }
+  | { ok: true; lines: CheckoutLine[]; removed: CartLineRemoval[] }
   | { ok: false; code: 'PRODUCT_NOT_FOUND' | 'OUT_OF_STOCK'; message: string }
 > {
   if (items.length === 0) {
@@ -85,15 +99,42 @@ export async function validateCartItems(
   const productMap = new Map(products.map((p) => [p.id, p]))
 
   const lines: CheckoutLine[] = []
+  const removed: CartLineRemoval[] = []
 
   for (const item of items) {
+    const displayName = item.name?.trim() || 'Ürün'
+
+    if (item.productId === RETIRED_SIGNATURE_6_IN_1.productId) {
+      removed.push({
+        productId: item.productId,
+        variantId: item.variantId,
+        name: displayName,
+        message:
+          'Signature Collection 6’lı paket satıştan kaldırıldı ve sepetinizden çıkarıldı. İsterseniz yeni 7’li koleksiyona göz atabilirsiniz — sepete siz eklemedikçe otomatik eklenmez.',
+        suggestHref: '/urun/signature-collection-7-in-1',
+      })
+      continue
+    }
+
     const product = productMap.get(item.productId)
     if (!product || product.is_active === false) {
-      return {
-        ok: false,
-        code: 'PRODUCT_NOT_FOUND',
-        message: `Ürün bulunamadı veya satıştan kaldırıldı: ${item.productId}`,
-      }
+      removed.push({
+        productId: item.productId,
+        variantId: item.variantId,
+        name: displayName,
+        message: `${displayName} artık satışta değil; sepetinizden çıkarıldı.`,
+      })
+      continue
+    }
+
+    if (!isSignatureBundleListed(product.slug)) {
+      removed.push({
+        productId: item.productId,
+        variantId: item.variantId,
+        name: product.name,
+        message: `${product.name} için satış süresi doldu; sepetinizden çıkarıldı.`,
+      })
+      continue
     }
 
     if (!productMatchesStorefrontBrand(product)) {
@@ -162,7 +203,16 @@ export async function validateCartItems(
     })
   }
 
-  return { ok: true, lines }
+  if (lines.length === 0) {
+    const primary = removed[0]
+    return {
+      ok: false,
+      code: 'PRODUCT_NOT_FOUND',
+      message: primary?.message ?? 'Sepetteki ürünler satıştan kaldırıldı.',
+    }
+  }
+
+  return { ok: true, lines, removed }
 }
 
 // ─── Sipariş oluştur ────────────────────────────────────────────

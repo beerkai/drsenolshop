@@ -205,6 +205,24 @@ export default function CartDrawer() {
         </header>
 
         <div className="flex flex-1 flex-col overflow-y-auto">
+          {validation?.removed?.map((notice) => (
+            <p
+              key={`${notice.productId}:${notice.variantId ?? 'base'}`}
+              className="mx-5 mt-4 border border-[var(--brand-color-outline)] bg-surface-container-low px-3 py-3 font-body-sm text-body-sm leading-snug text-on-surface"
+              role="status"
+            >
+              {notice.message}{' '}
+              {notice.suggestHref ? (
+                <Link
+                  href={notice.suggestHref}
+                  onClick={closeCart}
+                  className="text-primary underline underline-offset-2"
+                >
+                  Yeni koleksiyonu incele
+                </Link>
+              ) : null}
+            </p>
+          ))}
           {items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 px-5 py-12 text-center">
               <p className="font-headline-sm text-body-md text-on-surface">Sepetiniz boş.</p>

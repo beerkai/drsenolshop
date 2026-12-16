@@ -22,6 +22,8 @@ import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import ProductDetailMobile from '@/components/product/ProductDetailMobile'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
+import KisIsigiProductPromo from '@/components/product/KisIsigiProductPromo'
+import { isKisIsigiBundle } from '@/lib/signature-bundles'
 import type { ShippingConfig } from '@/lib/site-settings'
 import { stockScarcityLabel } from '@/lib/campaign'
 import { SITE_WHATSAPP_URL } from '@/lib/site-contact'
@@ -442,11 +444,15 @@ export default function ProductDetailClient({
                   size="card"
                   isSetBundle={priceData?.isSetBundle}
                   separatePurchaseTotal={priceData?.separatePurchaseTotal}
+                  bundleSlug={product.slug}
                 />
                 <span className="font-editorial-caption text-editorial-caption uppercase text-on-surface-variant">
                   KDV Dahil
                 </span>
               </div>
+              {isKisIsigiBundle(product.slug) && priceData && priceData.discount > 0 ? (
+                <KisIsigiProductPromo discountPercent={priceData.discount} />
+              ) : null}
 
               {scarcity ? (
                 <p className="font-label-spec text-[11px] uppercase tracking-[0.12em] text-on-surface">

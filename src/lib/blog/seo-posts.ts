@@ -282,7 +282,7 @@ export const SEO_BLOG_POSTS: MirasJournalPost[] = [
         heading: 'Atıştırmalık ve spor çantası',
         paragraphs: [
           'Hindistan cevizi yağı ve yulafla küçük top yapıp buzdolabında sertleştirebilirsiniz. Porsiyon kontrolü için tek lokmalık boyut hedefleyin; kavanoz başına önerilen günlük miktar etikette ve ürün açıklamasında yer alır.',
-          '[[Signature Collection 6\'lı set|/urun/signature-collection-6-in-1]] ile birden fazla karışımı denemek isteyenler için set avantajı ürün sayfasında anlatılır.',
+          '[[Signature Collection 7\'li set|/urun/signature-collection-7-in-1]] ile birden fazla karışımı denemek isteyenler için set avantajı ürün sayfasında anlatılır.',
         ],
       },
       {

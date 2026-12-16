@@ -181,7 +181,7 @@ export const SEO_POST_EXTRA_SECTIONS: Record<string, BlogSection[]> = {
     {
       heading: 'Set ve hediye',
       paragraphs: [
-        '[[Signature Collection|/urun/signature-collection-6-in-1]] seti, birden fazla Superblend ve bal çeşidini denemek isteyenlere uygundur. Yılbaşı hediyesinde bal ile birlikte [[Goldylium rehberi|/blog/goldylium-yilbasi-hediye-rehberi]] fikir verir.',
+        '[[Signature Collection 7-in-1|/urun/signature-collection-7-in-1]] seti, birden fazla Superblend ve bal çeşidini denemek isteyenlere uygundur. Yılbaşı hediyesinde bal ile birlikte [[Goldylium rehberi|/blog/goldylium-yilbasi-hediye-rehberi]] fikir verir.',
         'Set alırken kampanya koşullarını sepet özetinde okuyun; bundle fiyatları ayrı hesaplanabilir.',
       ],
     },
