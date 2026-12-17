@@ -25,7 +25,7 @@ export async function PATCH(
     return NextResponse.json({ ok: false, message: 'Geçersiz JSON' }, { status: 400 })
   }
 
-  const result = await applyOrderPatch(id, body)
+  const result = await applyOrderPatch(id, body, { notifyTelegram: true })
   if (!result.ok) {
     const status = result.message === 'Güncellenecek alan yok.' || result.message.startsWith('Geçersiz') ? 400 : 500
     return NextResponse.json({ ok: false, message: result.message }, { status })

@@ -5,15 +5,12 @@
 import { getSupabaseAdmin } from './supabase'
 import { applyOrderPatch } from './order-updates'
 import { updateAdminReview } from './reviews-admin'
-import { formatPrice } from '@/types'
 import {
   answerCallbackQuery,
   editTelegramReplyMarkup,
   escapeHtml,
+  notifyOrderNotice,
   orderActionKeyboard,
-  orderAdminUrl,
-  orderStatusLabel,
-  paymentMethodLabel,
   sendTelegramMessage,
 } from './telegram'
 import { clearSession, setSession } from './telegram-state'
@@ -97,14 +94,7 @@ export async function continueShipPrompt(chatId: number, userId: string, text: s
     await sendTelegramMessage(escapeHtml(result.message), { chatId: id })
     return
   }
-  await sendTelegramMessage(
-    [
-      `<b>Kargoya verildi — ${escapeHtml(result.order.order_number)}</b>`,
-      `Takip: <code>${escapeHtml(raw)}</code>`,
-      `<a href="${orderAdminUrl(result.order.order_number)}">Panelde aç</a>`,
-    ].join('\n'),
-    { chatId: id }
-  )
+  await notifyOrderNotice('shipped', result.order, result.items)
   if (messageId) {
     await editTelegramReplyMarkup(id, messageId, { inline_keyboard: orderActionKeyboard(result.order) })
   }
@@ -140,14 +130,7 @@ async function confirmPayment(chatId: string, orderId: string, messageId?: numbe
     return
   }
   const keyboard = orderActionKeyboard(result.order)
-  await sendTelegramMessage(
-    [
-      `<b>Ödeme onaylandı — ${escapeHtml(result.order.order_number)}</b>`,
-      `${escapeHtml(result.order.customer_name)} · ${formatPrice(Number(result.order.total_amount))}`,
-      `${escapeHtml(paymentMethodLabel(result.order.payment_method))} · ${escapeHtml(orderStatusLabel(result.order.status))}`,
-    ].join('\n'),
-    { chatId, replyMarkup: { inline_keyboard: keyboard } }
-  )
+  await notifyOrderNotice('paid', result.order, result.items)
   if (messageId) {
     await editTelegramReplyMarkup(chatId, messageId, { inline_keyboard: keyboard })
   }
