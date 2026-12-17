@@ -3,10 +3,11 @@
 // Aktifken: effective = min(discount_price ?? price, round2(price × (1−%)))
 // Kampanya asla ikinci indirim katmanı değildir; DB'deki 0,85 ile üst üste binmez.
 // 15.12.2026: Berkay'ın isteğiyle %30 ve TÜM ürünler (Signature Collection seti dahil).
+// 16.12.2026: Tanışma paketleri de aynı yüzdeye girer; kampanya bitince liste fiyatına döner.
+// Kargo hakkı indirimsiz liste tutarındadır (standard-shipping). İkinci indirim binmez.
 // Paket / exclude slug da kampanyaya dahil; sette kendi discount_price daha düşükse o kalır.
 // ═══════════════════════════════════════════════════════════════
 
-import { isIntroPackageSlug } from '@/lib/intro-packages'
 import {
   getCampaignExcludeSlugs,
   isBundleProductSlug,
@@ -129,17 +130,6 @@ export function priceFromListAndDiscount(
   const excluded = !isCampaignActive(now, config) && (isSet || isCampaignExcludedSlug(productSlug))
   const shelf = shelfUnitPrice(price, discountPrice)
   const hasShelfDiscount = shelf < price
-
-  // Tanışma paketinin liste fiyatı bileşen listelerinin toplamıdır.
-  // Yılbaşı yüzdesi uygulanmaz; yönetim discount_price ile indirim seçebilir.
-  if (isIntroPackageSlug(productSlug)) {
-    return {
-      current: shelf,
-      original: hasShelfDiscount ? price : null,
-      discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
-      campaignLabel: null,
-    }
-  }
 
   if (excluded) {
     return {

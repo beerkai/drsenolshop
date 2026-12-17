@@ -17,7 +17,13 @@ import {
 } from '@/lib/cart-totals'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 import { SHIPPING_WINDOW } from '@/lib/shipping-copy'
-import { INTRO_FREE_SHIPPING_LABEL, isIntroPackageSlug, packageImageSrcSet } from '@/lib/intro-packages'
+import { standardShippingCost } from '@/lib/standard-shipping'
+import {
+  INTRO_FREE_SHIPPING_LABEL,
+  introPackageListPrice,
+  isIntroPackageSlug,
+  packageImageSrcSet,
+} from '@/lib/intro-packages'
 import PackagePhoto from '@/components/product/PackagePhoto'
 import { formatPrice } from '@/lib/format'
 import FreeShippingProgress from './FreeShippingProgress'
@@ -60,8 +66,23 @@ export default function CartDrawer() {
       return summarizeCartAmounts(validation.totals, validation.campaign)
     }
     const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0)
-    const shipping =
-      subtotal >= SHIPPING_FREE_THRESHOLD || subtotal <= 0 ? 0 : SHIPPING_FLAT_FEE
+    // Sunucu doğrulaması gelene kadar da paket kargosu liste tutarına bakar.
+    const shipping = standardShippingCost(
+      items.map((item) => ({
+        slug: item.slug,
+        quantity: item.quantity,
+        unitPrice: item.price,
+        listUnitPrice: isIntroPackageSlug(item.slug)
+          ? (introPackageListPrice(item.slug) ?? item.price)
+          : item.price,
+      })),
+      subtotal,
+      {
+        flat_fee: SHIPPING_FLAT_FEE,
+        free_threshold: SHIPPING_FREE_THRESHOLD,
+        courier_name: '',
+      },
+    )
     return summarizeCartAmounts(
       {
         subtotal,

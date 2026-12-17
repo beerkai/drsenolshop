@@ -1,5 +1,6 @@
 /** npx tsx scripts/test-intro-packages.ts — tanışma paketleri fiyat, kargo, stok */
-import { priceFromListAndDiscount } from '../src/lib/campaign'
+import { getCampaignConfig, priceFromListAndDiscount } from '../src/lib/campaign'
+import { calculateTotals, type CheckoutLine } from '../src/lib/cart-totals'
 import { getBundleComponentRefs } from '../src/lib/bundle-composition'
 import {
   INTRO_FREE_SHIPPING_LABEL,
@@ -20,8 +21,9 @@ import { introPackageInStockFromComponents, presentIntroProduct } from '../src/l
 import { isBundleProductSlug } from '../src/lib/seasonal-config'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '../src/lib/shipping-policy'
 import { standardShippingCost } from '../src/lib/standard-shipping'
+import { productLd } from '../src/lib/jsonld'
 import type { ShippingConfig } from '../src/lib/site-settings'
-import type { ProductWithRelations } from '../src/types'
+import { getVariantPrice, type ProductVariant, type ProductWithRelations } from '../src/types'
 
 const NOW = Date.parse('2026-12-16T12:00:00+03:00')
 const shipping: ShippingConfig = {
@@ -55,14 +57,148 @@ assert(klasik.components.every((c) => c.grams === 355 && c.quantity === 1), 'kla
 assert(dag.components.every((c) => c.grams === 355 && c.quantity === 1), 'dağ 355 g')
 assert(!klasik.components.some((c) => c.grams !== 355), '850 g yok')
 
-const klasikQuote = priceFromListAndDiscount(2700, null, NOW, klasik.slug)
-assert(klasikQuote.current === 2700 && klasikQuote.campaignLabel === null, 'klasik kampanyasız 2700')
-const dagQuote = priceFromListAndDiscount(4400, null, NOW, dag.slug)
-assert(dagQuote.current === 4400 && dagQuote.campaignLabel === null, 'dağ kampanyasız 4400')
+const campaign = getCampaignConfig()
+const duringStart = Date.parse(campaign.startsAt)
+const duringEnd = Date.parse(campaign.endsAt)
+const AFTER = duringEnd + 1000
 
-const shelf = priceFromListAndDiscount(2700, 1890, NOW, klasik.slug)
-assert(shelf.current === 1890 && shelf.campaignLabel === null, 'test indirimi 1890, kayıt yok')
-assert(shelf.original === 2700, 'indirimde liste 2700 kalır')
+function expectCampaignPrice(
+  quote: { current: number; original: number | null; discount: number; campaignLabel: string | null },
+  current: number,
+  list: number,
+  label: string,
+) {
+  assert(quote.current === current, `${label} kampanya fiyatı ${current}`)
+  assert(quote.original === list, `${label} çizili liste ${list}`)
+  assert(quote.discount === 30, `${label} -%30`)
+  assert(quote.campaignLabel === campaign.label, `${label} kampanya rozeti`)
+}
+
+const klasikQuote = priceFromListAndDiscount(2700, null, NOW, klasik.slug)
+expectCampaignPrice(klasikQuote, 1890, 2700, 'klasik')
+const dagQuote = priceFromListAndDiscount(4400, null, NOW, dag.slug)
+expectCampaignPrice(dagQuote, 3080, 4400, 'dağ')
+
+const klasikVariant = getVariantPrice(
+  { id: 'v-klasik', product_id: klasik.id, price: 2700, discount_price: null, is_active: true } as ProductVariant,
+  NOW,
+  klasik.slug,
+)
+const dagVariant = getVariantPrice(
+  { id: 'v-dag', product_id: dag.id, price: 4400, discount_price: null, is_active: true } as ProductVariant,
+  NOW,
+  dag.slug,
+)
+expectCampaignPrice(klasikVariant, 1890, 2700, 'klasik kart')
+expectCampaignPrice(dagVariant, 3080, 4400, 'dağ kart')
+
+const sameShelf = priceFromListAndDiscount(2700, 1890, NOW, klasik.slug)
+assert(sameShelf.current === 1890, 'shelf 1890 kampanyayla çarpılmaz')
+const deeper = priceFromListAndDiscount(2700, 1500, NOW, klasik.slug)
+assert(deeper.current === 1500, 'daha derin shelf 1500 kalır')
+const shallower = priceFromListAndDiscount(2700, 2000, NOW, klasik.slug)
+assert(shallower.current === 1890 && shallower.original === 2700, 'yüzde, yüksek shelf fiyatını ezer')
+
+const atStart = priceFromListAndDiscount(2700, null, duringStart, klasik.slug)
+assert(atStart.current === 1890 && atStart.campaignLabel !== null, '5 Aralık 00:00 1890')
+const beforeStart = priceFromListAndDiscount(4400, null, duringStart - 1, dag.slug)
+assert(beforeStart.current === 4400 && beforeStart.campaignLabel === null, 'kampanya öncesi 4400')
+const atEnd = priceFromListAndDiscount(4400, null, duringEnd, dag.slug)
+assert(atEnd.current === 3080 && atEnd.campaignLabel !== null, '31 Aralık 23:59:59 hâlâ 3080')
+
+const klasikAfter = priceFromListAndDiscount(2700, null, AFTER, klasik.slug)
+assert(
+  klasikAfter.current === 2700 && klasikAfter.original === null && klasikAfter.campaignLabel === null && klasikAfter.discount === 0,
+  'klasik kampanya bitince 2700',
+)
+const dagAfter = priceFromListAndDiscount(4400, null, AFTER, dag.slug)
+assert(
+  dagAfter.current === 4400 && dagAfter.original === null && dagAfter.campaignLabel === null && dagAfter.discount === 0,
+  'dağ kampanya bitince 4400',
+)
+
+function checkoutLine(
+  slug: string,
+  name: string,
+  quote: { current: number; original: number | null; campaignLabel: string | null },
+): CheckoutLine {
+  const list = quote.original && quote.original > quote.current ? quote.original : quote.current
+  return {
+    productId: slug,
+    variantId: null,
+    name,
+    slug,
+    image: null,
+    variantLabel: '3 × 355 g',
+    unitPrice: quote.current,
+    listUnitPrice: list,
+    campaignLabel: quote.campaignLabel,
+    taxRate: 1,
+    quantity: 1,
+  }
+}
+
+function orderOf(lines: CheckoutLine[]) {
+  const payable = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
+  const shippingCost = standardShippingCost(
+    lines.map((line) => ({
+      slug: line.slug,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      listUnitPrice: line.listUnitPrice,
+    })),
+    payable,
+    shipping,
+  )
+  return calculateTotals(lines, { shippingCost })
+}
+
+const klasikOrder = orderOf([checkoutLine(klasik.slug, klasik.name, klasikQuote)])
+assert(klasikOrder.subtotal === 1890 && klasikOrder.shippingCost === 0 && klasikOrder.total === 1890, 'klasik sepet ve sipariş 1890')
+assert(klasikOrder.discountAmount === 0, 'klasik siparişte ikinci indirim yok')
+const dagOrder = orderOf([checkoutLine(dag.slug, dag.name, dagQuote)])
+assert(dagOrder.subtotal === 3080 && dagOrder.shippingCost === 0 && dagOrder.total === 3080, 'dağ sepet ve sipariş 3080')
+const bothOrder = orderOf([
+  checkoutLine(klasik.slug, klasik.name, klasikQuote),
+  checkoutLine(dag.slug, dag.name, dagQuote),
+])
+assert(bothOrder.subtotal === 4970 && bothOrder.shippingCost === 0 && bothOrder.total === 4970, 'iki paket sipariş 4970')
+const listSubtotal = 2700 + 4400
+assert(listSubtotal - bothOrder.subtotal === 2130, 'sepet kampanya tasarrufu 2130')
+
+const klasikAfterOrder = orderOf([checkoutLine(klasik.slug, klasik.name, klasikAfter)])
+assert(klasikAfterOrder.total === 2700 && klasikAfterOrder.shippingCost === 0, 'bitince klasik sipariş 2700')
+const dagAfterOrder = orderOf([checkoutLine(dag.slug, dag.name, dagAfter)])
+assert(dagAfterOrder.total === 4400 && dagAfterOrder.shippingCost === 0, 'bitince dağ sipariş 4400')
+
+function offerPrice(slug: string, list: number, now: number): { price: string; priceValidUntil?: string } {
+  const product = {
+    id: slug,
+    slug,
+    name: slug,
+    description: 'Tanışma paketi',
+    variants: [
+      {
+        id: `${slug}-v`,
+        product_id: slug,
+        price: list,
+        discount_price: null,
+        stock_quantity: 2,
+        is_active: true,
+      },
+    ],
+  } as ProductWithRelations
+  return productLd(product, now).offers as { price: string; priceValidUntil?: string }
+}
+
+const klasikOffer = offerPrice(klasik.slug, 2700, NOW)
+assert(klasikOffer.price === '1890.00' && klasikOffer.priceValidUntil === '2026-12-31', 'JSON-LD klasik 1890')
+const dagOffer = offerPrice(dag.slug, 4400, NOW)
+assert(dagOffer.price === '3080.00' && dagOffer.priceValidUntil === '2026-12-31', 'JSON-LD dağ 3080')
+const klasikOfferAfter = offerPrice(klasik.slug, 2700, AFTER)
+assert(klasikOfferAfter.price === '2700.00' && klasikOfferAfter.priceValidUntil === undefined, 'JSON-LD klasik bitince 2700')
+const dagOfferAfter = offerPrice(dag.slug, 4400, AFTER)
+assert(dagOfferAfter.price === '4400.00' && dagOfferAfter.priceValidUntil === undefined, 'JSON-LD dağ bitince 4400')
 
 const signature = priceFromListAndDiscount(14100, null, NOW, 'signature-collection-6-in-1')
 assert(signature.current === 9870 && signature.campaignLabel !== null, 'signature kampanyası durur')
