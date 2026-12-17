@@ -6,11 +6,10 @@
 // ═══════════════════════════════════════════════════════════════
 
 import type { Order, OrderItem } from '@/types'
-import { formatPrice } from '@/types'
 
 import type { OrderStatus, PaymentMethod } from '@/types'
 import { getAdminUrl } from '@/lib/site-url'
-import { brandNotificationPrefix } from '@/lib/brand'
+import { formatOrderTelegramNotice, type OrderNoticeKind } from '@/lib/telegram-notices'
 
 interface TelegramSendResult {
   ok: boolean
@@ -170,14 +169,6 @@ export function paymentStatusLabel(status: string | null | undefined): string {
   return PAYMENT_STATUS_TR[status] ?? status
 }
 
-function deliveryPlace(address: unknown): string {
-  if (!address || typeof address !== 'object') return ''
-  const row = address as Record<string, unknown>
-  const district = typeof row.district === 'string' ? row.district.trim() : ''
-  const city = typeof row.city === 'string' ? row.city.trim() : ''
-  return [district, city].filter(Boolean).join(' / ')
-}
-
 export function orderAdminUrl(orderNumber: string): string {
   return `${getAdminUrl()}/admin/siparisler/${encodeURIComponent(orderNumber)}`
 }
@@ -199,33 +190,26 @@ export function orderActionKeyboard(order: Pick<Order, 'id' | 'order_number' | '
   return rows
 }
 
-/** Yeni sipariş bildirimi — telefon ve e-posta yok; /durum ile açılır */
-export async function notifyNewOrder(order: Order, items: OrderItem[]): Promise<void> {
+/**
+ * Sipariş / ödeme bildirimi. Metin Variant A; "Panelde aç" inline butonda kalır.
+ * Telefon ve e-posta yok — ayrıntı /durum veya panelde.
+ */
+export async function notifyOrderNotice(
+  kind: OrderNoticeKind,
+  order: Order,
+  items: OrderItem[] = [],
+  extra?: { failureReason?: string | null },
+): Promise<void> {
   if (!isTelegramConfigured()) return
+  await broadcastTelegramMessage(
+    formatOrderTelegramNotice(kind, order, { items, failureReason: extra?.failureReason }),
+    { replyMarkup: { inline_keyboard: orderActionKeyboard(order) } },
+  )
+}
 
-  const lines: string[] = []
-  const tag = brandNotificationPrefix(order)
-  lines.push(`${tag}<b>🐝 Yeni sipariş — ${escapeHtml(order.order_number)}</b>`)
-  lines.push('')
-  lines.push(`<b>Müşteri:</b> ${escapeHtml(order.customer_name)}`)
-  lines.push('')
-  lines.push('<b>Ürünler:</b>')
-  for (const it of items) {
-    const variant = it.variant_label ? ` (${it.variant_label})` : ''
-    lines.push(`• ${escapeHtml(it.product_name)}${escapeHtml(variant)} × ${it.quantity} — ${formatPrice(Number(it.subtotal))}`)
-  }
-  lines.push('')
-  lines.push(`<b>Toplam:</b> ${formatPrice(Number(order.total_amount))}`)
-  const shipping = Number(order.shipping_cost ?? 0)
-  lines.push(`<b>Kargo:</b> ${shipping > 0 ? formatPrice(shipping) : 'Ücretsiz'}`)
-  const place = deliveryPlace(order.shipping_address)
-  if (place) lines.push(`<b>Teslimat:</b> ${escapeHtml(place)}`)
-  lines.push(`<b>Ödeme:</b> ${escapeHtml(paymentMethodLabel(order.payment_method))}`)
-  lines.push(`<b>Durum:</b> ${escapeHtml(orderStatusLabel(order.status))}`)
-
-  await broadcastTelegramMessage(lines.join('\n'), {
-    replyMarkup: { inline_keyboard: orderActionKeyboard(order) },
-  })
+/** Yeni sipariş — ödeme bekleniyor (havale veya henüz kapanmamış kart). */
+export async function notifyNewOrder(order: Order, items: OrderItem[]): Promise<void> {
+  await notifyOrderNotice('pending', order, items)
 }
 
 export async function answerCallbackQuery(callbackId: string, text?: string, alert = false): Promise<void> {
