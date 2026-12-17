@@ -11,9 +11,9 @@ import { NextResponse, after } from 'next/server'
 import { requireSupabaseServer } from '@/lib/supabase-server'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendOrderStatusUpdate } from '@/lib/email'
-import { broadcastTelegramMessage, isTelegramConfigured, escapeHtml, orderAdminUrl } from '@/lib/telegram'
+import { notifyOrderNotice } from '@/lib/telegram'
 import { restoreOrderStock } from '@/lib/stock'
-import { formatPrice, type Order, type OrderItem } from '@/types'
+import type { Order, OrderItem } from '@/types'
 
 export async function POST(
   request: Request,
@@ -103,19 +103,11 @@ export async function POST(
     await restoreOrderStock(next, items)
   }
 
-  // Bildirimler (fire-and-forget)
-  if (isTelegramConfigured()) {
-    const cancelled = next
-    after(() => {
-      broadcastTelegramMessage(
-        `<b>Sipariş iptal edildi</b>\n` +
-        `Sipariş: <code>${escapeHtml(cancelled.order_number)}</code>\n` +
-        `Tutar: ${escapeHtml(formatPrice(cancelled.total_amount))}\n` +
-        `Müşteri: ${escapeHtml(cancelled.customer_name)}\n` +
-        `<a href="${orderAdminUrl(cancelled.order_number)}">Panelde aç</a>`
-      ).catch((err) => console.error('[orders/cancel] telegram:', err))
-    })
-  }
+  // Bildirim (fire-and-forget). Panelde aç inline butonda kalır.
+  const cancelled = next
+  after(() => {
+    notifyOrderNotice('cancelled', cancelled).catch((err) => console.error('[orders/cancel] telegram:', err))
+  })
 
   ;(async () => {
     try {

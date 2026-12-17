@@ -4,7 +4,11 @@
 // ─ Başarılıysa: paid + captured işaretle, stok düş, kupon konsumpsiyonu,
 //   sipariş onay maili + Telegram bildir
 // ─ Başarısızsa: payment_status='failed', not ekle
-// ─ Idempotent: aynı merchant_oid için tekrar gelirse no-op
+// ─ Idempotent: aynı sonuç tekrar gelirse sipariş ve Telegram no-op.
+//   Failed için tek satırlık koşullu UPDATE kazanır; PayTR timeout
+//   retry'ı ve paralel callback'ler ikinci kez mesaj atmaz.
+//   Success hâlâ doğrudan yazılır; captured tekrarında erken OK.
+//   Yine de PayTR'ye OK dönülür (retry fırtınası olmasın).
 // ─ Canlıda test_mode=1: hash geçerliyse siparişe dokunulmaz, PayTR'ye OK
 //   (400 dönülmez — PayTR sonsuz retry yapar)
 // ═══════════════════════════════════════════════════════════════
@@ -18,17 +22,11 @@ import {
 } from '@/lib/paytr'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendOrderConfirmation } from '@/lib/email'
-import {
-  broadcastTelegramMessage,
-  isTelegramConfigured,
-  escapeHtml,
-  orderActionKeyboard,
-  paymentMethodLabel,
-} from '@/lib/telegram'
+import { notifyOrderNotice } from '@/lib/telegram'
+import { PAYTR_FAILURE_CLAIM_FILTER, paytrFailureSendsTelegram } from '@/lib/paytr-failure-alert'
 import { decrementOrderStock, consumeCouponForOrder } from '@/lib/stock'
 import { retryWithoutMissingColumns } from '@/lib/order-schema-fallback'
-import { brandNotificationPrefix, orderShopBrand } from '@/lib/brand'
-import { formatPrice } from '@/types'
+import { orderShopBrand } from '@/lib/brand'
 import type { Order, OrderItem } from '@/types'
 
 function plain(body: string, status = 200) {
@@ -122,7 +120,6 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
   const failReasonMsg = form.failed_reason_msg
 
   const supabase = getSupabaseAdmin()
-  const tag = brandNotificationPrefix(order)
 
   if (order.payment_status === 'captured' && status === 'success') {
     return plain('OK', 200)
@@ -159,19 +156,10 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
     await decrementOrderStock(next, items)
     await consumeCouponForOrder(next.id)
 
-    if (isTelegramConfigured()) {
-      const paid = next
-      after(() => {
-        broadcastTelegramMessage(
-          `${tag}<b>PayTR · Ödeme alındı</b>\n` +
-          `Sipariş: <code>${escapeHtml(paid.order_number)}</code>\n` +
-          `Tutar: <b>${escapeHtml(formatPrice(paid.total_amount))}</b>\n` +
-          `Müşteri: ${escapeHtml(paid.customer_name)}\n` +
-          `Ödeme: ${escapeHtml(paymentMethodLabel(paid.payment_method))}`,
-          { replyMarkup: { inline_keyboard: orderActionKeyboard(paid) } }
-        ).catch((err) => console.error('[paytr/callback] telegram:', err))
-      })
-    }
+    const paid = next
+    after(() => {
+      notifyOrderNotice('paid', paid, items).catch((err) => console.error('[paytr/callback] telegram:', err))
+    })
 
     ;(async () => {
       try {
@@ -188,6 +176,19 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
       }
     })()
   } else {
+    // Zaten kapanmış ödeme: notu uzatma, Telegram atma, PayTR'yi OK'le durdur.
+    if (
+      order.payment_status === 'captured' ||
+      order.payment_status === 'refunded' ||
+      order.payment_status === 'failed'
+    ) {
+      console.warn('[paytr/callback] başarısız bildirim yok sayıldı', {
+        merchantOid,
+        payment_status: order.payment_status,
+      })
+      return plain('OK', 200)
+    }
+
     const failed = await retryWithoutMissingColumns(
       {
         payment_status: 'failed',
@@ -198,22 +199,32 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
         },
         notes: [order.notes, `PayTR fail: ${failReasonCode} ${failReasonMsg}`].filter(Boolean).join(' · '),
       },
-      (payload) => supabase.from('orders').update(payload).eq('id', order.id).select('id').maybeSingle(),
+      (payload) =>
+        supabase
+          .from('orders')
+          .update(payload)
+          .eq('id', order.id)
+          .or(PAYTR_FAILURE_CLAIM_FILTER)
+          .select('id')
+          .maybeSingle(),
     )
     if (failed.error) {
       console.error('[paytr/callback] başarısız ödeme kaydı yazılamadı:', failed.error.message)
     }
-    console.warn('[paytr/callback] payment failed', { merchantOid, code: failReasonCode, msg: failReasonMsg })
-    if (isTelegramConfigured()) {
+    const claimed = !failed.error && failed.data != null
+    console.warn('[paytr/callback] payment failed', {
+      merchantOid,
+      code: failReasonCode,
+      msg: failReasonMsg,
+      claimed,
+    })
+    if (paytrFailureSendsTelegram({ order, claimed })) {
       const failedOrder = order
-      const reason = [failReasonCode, failReasonMsg].filter(Boolean).join(' ')
+      const reason = failReasonMsg
       after(() => {
-        broadcastTelegramMessage(
-          `${tag}<b>PayTR · Ödeme başarısız</b>\n` +
-          `Sipariş: <code>${escapeHtml(failedOrder.order_number)}</code>\n` +
-          `Müşteri: ${escapeHtml(failedOrder.customer_name)}\n` +
-          (reason ? `Sebep: ${escapeHtml(reason)}` : '')
-        ).catch((err) => console.error('[paytr/callback] telegram fail:', err))
+        notifyOrderNotice('failed', failedOrder, [], { failureReason: reason }).catch((err) =>
+          console.error('[paytr/callback] telegram fail:', err),
+        )
       })
     }
   }

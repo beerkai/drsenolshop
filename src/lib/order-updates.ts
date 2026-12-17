@@ -3,6 +3,8 @@
 // ─ status, payment_status, tracking_number
 // ─ stok ve kupon geçişleri idempotent
 // ─ durum maili after() ile, fonksiyon erken kesilse de gider
+// ─ notifyTelegram: durum gerçekten paid/shipped/cancelled/refunded
+//   olunca Variant A Telegram (aynı duruma tekrar kayıt susar)
 // ═══════════════════════════════════════════════════════════════
 
 import { after } from 'next/server'
@@ -10,6 +12,8 @@ import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendOrderStatusUpdate } from '@/lib/email'
 import { decrementOrderStock, restoreOrderStock, consumeCouponForOrder } from '@/lib/stock'
 import { retryWithoutMissingColumns } from '@/lib/order-schema-fallback'
+import { notifyOrderNotice } from '@/lib/telegram'
+import { orderNoticeKindForStatus } from '@/lib/telegram-notices'
 import type { Order, OrderItem, OrderStatus } from '@/types'
 
 export type PaymentStatusEnum = 'pending' | 'authorized' | 'captured' | 'failed' | 'refunded'
@@ -28,10 +32,14 @@ const STOCK_RESTORE_STATUSES: ReadonlyArray<OrderStatus> = ['cancelled', 'refund
 const MAIL_STATUSES: ReadonlyArray<OrderStatus> = ['paid', 'preparing', 'shipped', 'delivered', 'cancelled']
 
 export type ApplyOrderPatchResult =
-  | { ok: true; order: Order }
+  | { ok: true; order: Order; items: OrderItem[] }
   | { ok: false; message: string }
 
-export async function applyOrderPatch(orderId: string, body: OrderPatch): Promise<ApplyOrderPatchResult> {
+export async function applyOrderPatch(
+  orderId: string,
+  body: OrderPatch,
+  opts?: { notifyTelegram?: boolean },
+): Promise<ApplyOrderPatchResult> {
   const updates: Record<string, unknown> = {}
 
   if (body.status !== undefined) {
@@ -61,6 +69,21 @@ export async function applyOrderPatch(orderId: string, body: OrderPatch): Promis
   }
 
   const supabase = getSupabaseAdmin()
+
+  let previousStatus: string | null = null
+  let knowPreviousStatus = false
+  if (opts?.notifyTelegram && body.status !== undefined) {
+    const { data: before, error: beforeError } = await supabase
+      .from('orders')
+      .select('status')
+      .eq('id', orderId)
+      .maybeSingle()
+    if (!beforeError && before) {
+      knowPreviousStatus = true
+      previousStatus = (before as { status?: string }).status ?? null
+    }
+  }
+
   const { data: itemRows } = await supabase
     .from('order_items')
     .select('*')
@@ -114,5 +137,20 @@ export async function applyOrderPatch(orderId: string, body: OrderPatch): Promis
     })
   }
 
-  return { ok: true, order }
+  const noticeKind =
+    opts?.notifyTelegram && knowPreviousStatus && body.status && body.status !== previousStatus
+      ? orderNoticeKindForStatus(body.status)
+      : null
+  if (noticeKind) {
+    const snapshotOrder = order
+    const snapshotItems = items
+    const kind = noticeKind
+    after(() => {
+      notifyOrderNotice(kind, snapshotOrder, snapshotItems).catch((err) => {
+        console.error('[applyOrderPatch] telegram:', err)
+      })
+    })
+  }
+
+  return { ok: true, order, items }
 }
