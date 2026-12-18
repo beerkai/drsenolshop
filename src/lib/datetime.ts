@@ -82,3 +82,52 @@ export function daysBetween(from: string, to: string): string[] {
   }
   return out
 }
+
+/** Takvim ayı — Europe/Istanbul, 1–12 */
+export function currentMonthYearTR(): { year: number; month: number } {
+  const key = todayKeyTR()
+  const [y, m] = key.split('-').map((p) => Number(p))
+  return { year: y, month: m }
+}
+
+export function parseMonthYearParams(
+  yearRaw?: string,
+  monthRaw?: string,
+): { year: number; month: number } {
+  const fallback = currentMonthYearTR()
+  const year = Number(yearRaw)
+  const month = Number(monthRaw)
+  if (!Number.isFinite(year) || year < 2020 || year > 2100) return fallback
+  if (!Number.isFinite(month) || month < 1 || month > 12) return fallback
+  return { year, month }
+}
+
+/** Seçilen ayın [başlangıç, sonraki ay) ISO aralığı — TSİ gece yarısı */
+export function istanbulMonthRange(year: number, month: number): {
+  startIso: string
+  endExclusiveIso: string
+  dayKeys: string[]
+  label: string
+} {
+  const monthPad = String(month).padStart(2, '0')
+  const startKey = `${year}-${monthPad}-01`
+  const next =
+    month === 12
+      ? { year: year + 1, month: 1 }
+      : { year, month: month + 1 }
+  const nextPad = String(next.month).padStart(2, '0')
+  const endExclusiveIso = `${next.year}-${nextPad}-01T00:00:00+03:00`
+  const lastKey = shiftDateKey(endExclusiveIso.slice(0, 10), -1)
+  const dayKeys = daysBetween(startKey, lastKey)
+  const label = new Intl.DateTimeFormat('tr-TR', {
+    timeZone: TR_TZ,
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${startKey}T12:00:00+03:00`))
+  return {
+    startIso: istanbulDayStartIso(startKey),
+    endExclusiveIso,
+    dayKeys,
+    label,
+  }
+}

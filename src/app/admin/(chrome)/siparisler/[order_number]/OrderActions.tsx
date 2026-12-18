@@ -12,6 +12,7 @@ interface Props {
   paymentMethod: string
   paymentRef: string | null
   trackingNumber: string | null
+  isTest: boolean
 }
 
 const STATUS_OPTIONS = [
@@ -36,6 +37,7 @@ export default function OrderActions(props: Props) {
   const [status, setStatus] = useState(props.status)
   const [paymentStatus, setPaymentStatus] = useState(props.paymentStatus)
   const [trackingNumber, setTrackingNumber] = useState(props.trackingNumber ?? '')
+  const [isTest, setIsTest] = useState(props.isTest)
   const [saving, setSaving] = useState(false)
 
   async function handleSave() {
@@ -48,6 +50,7 @@ export default function OrderActions(props: Props) {
           status,
           payment_status: paymentStatus,
           tracking_number: trackingNumber || null,
+          is_test: isTest,
         }),
       })
       const data = await res.json()
@@ -85,6 +88,26 @@ export default function OrderActions(props: Props) {
           ))}
         </select>
       </div>
+
+      <label
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          marginBottom: '18px',
+          cursor: 'pointer',
+          fontSize: '13px',
+          color: 'var(--ad-fg)',
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={isTest}
+          onChange={(e) => setIsTest(e.target.checked)}
+          style={{ width: '16px', height: '16px' }}
+        />
+        Test siparişi (raporlara dahil etme)
+      </label>
 
       <div style={{ marginBottom: '18px' }}>
         <label className="pn-label">Kargo Takip No</label>

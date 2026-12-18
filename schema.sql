@@ -173,6 +173,8 @@ CREATE TABLE IF NOT EXISTS public.orders (
   stock_decremented_at TIMESTAMPTZ,
   coupon_code TEXT,
   coupon_consumed_at TIMESTAMPTZ,
+  -- 0033
+  is_test BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ,
   shipped_at TIMESTAMPTZ,
@@ -190,6 +192,8 @@ CREATE INDEX IF NOT EXISTS orders_stock_decremented_at_idx
 CREATE INDEX IF NOT EXISTS orders_coupon_code_idx
   ON public.orders(coupon_code)
   WHERE coupon_code IS NOT NULL;
+CREATE INDEX IF NOT EXISTS orders_is_test_idx ON public.orders(is_test)
+  WHERE is_test = true;
 
 -- ─── order_items (v0.4.0) ────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.order_items (

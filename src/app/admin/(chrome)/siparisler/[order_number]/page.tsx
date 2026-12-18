@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { formatPrice } from '@/types'
-import { StatusBadge } from '@/components/admin/ui/Badge'
+import { StatusBadge, TestOrderBadge } from '@/components/admin/ui/Badge'
 import { IconExternal } from '@/components/admin/ui/Icon'
 import OrderActions from './OrderActions'
 
@@ -75,7 +75,10 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             {new Date(order.created_at).toLocaleString('tr-TR')}
           </p>
         </div>
-        <StatusBadge value={order.status} />
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          {order.is_test === true ? <TestOrderBadge /> : null}
+          <StatusBadge value={order.status} />
+        </div>
       </div>
 
       <div className="order-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '20px' }}>
@@ -250,6 +253,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             paymentMethod={order.payment_method}
             paymentRef={order.payment_ref}
             trackingNumber={order.tracking_number}
+            isTest={order.is_test === true}
           />
         </div>
       </div>
