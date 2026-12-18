@@ -177,7 +177,12 @@ CREATE TABLE IF NOT EXISTS public.orders (
   updated_at TIMESTAMPTZ,
   shipped_at TIMESTAMPTZ,
   delivered_at TIMESTAMPTZ,
-  cancelled_at TIMESTAMPTZ
+  cancelled_at TIMESTAMPTZ,
+  -- 0034
+  invoice_storage_path TEXT,
+  invoice_filename TEXT,
+  invoice_sent_at TIMESTAMPTZ,
+  invoice_sent_to TEXT
 );
 
 CREATE INDEX IF NOT EXISTS orders_payment_ref_idx ON public.orders(payment_ref);

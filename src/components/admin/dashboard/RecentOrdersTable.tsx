@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ListedOrder } from '@/lib/admin-data'
 import { formatPrice } from '@/types'
-import { StatusBadge } from '../ui/Badge'
+import { Badge, StatusBadge } from '../ui/Badge'
 import { EmptyState } from '../ui/EmptyState'
 
 const PAYMENT_METHOD_TR: Record<string, string> = {
@@ -11,6 +11,8 @@ const PAYMENT_METHOD_TR: Record<string, string> = {
   stripe: 'Kart',
   cash_on_delivery: 'Kapıda ödeme',
 }
+
+const INVOICE_NEEDED_STATUSES = new Set(['paid', 'preparing', 'shipped', 'delivered'])
 
 const PAYMENT_STATUS_TR: Record<string, string> = {
   pending: 'Bekliyor',
@@ -52,6 +54,27 @@ export function RecentOrdersTable({ orders, withHeader = true }: Props) {
                 <Link href={`/admin/siparisler/${o.order_number}`} className="pn-order-link">
                   {o.order_number}
                 </Link>
+                {o.invoice_sent_at ? (
+                  <span style={{ display: 'block', marginTop: '4px' }}>
+                    <Badge tone="gold" bracketed>
+                      Fatura Gönderildi
+                    </Badge>
+                  </span>
+                ) : INVOICE_NEEDED_STATUSES.has(o.status) ? (
+                  <span
+                    className="pn-mono"
+                    style={{
+                      display: 'block',
+                      marginTop: '4px',
+                      fontSize: '9px',
+                      letterSpacing: '0.16em',
+                      color: 'var(--ad-fg-faint)',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    E-fatura bekleniyor
+                  </span>
+                ) : null}
               </td>
               <td data-label="Müşteri">
                 <p style={{ color: 'var(--ad-fg)', margin: 0, fontSize: '13px' }}>{o.customer_name}</p>

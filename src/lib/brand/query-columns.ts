@@ -12,6 +12,7 @@ export function adminOrdersListSelect(): string {
   const base = `
       id, order_number, status, payment_status, payment_method,
       customer_name, customer_email, total_amount, created_at,
+      invoice_sent_at,
       order_items(id)
     `
   if (!isBrandDbFilterEnabled()) return base

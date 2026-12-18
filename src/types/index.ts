@@ -202,6 +202,11 @@ export interface Order {
   shipped_at: string | null
   delivered_at: string | null
   cancelled_at: string | null
+  // 0034_order_invoices.sql
+  invoice_storage_path?: string | null
+  invoice_filename?: string | null
+  invoice_sent_at?: string | null
+  invoice_sent_to?: string | null
 }
 
 export interface OrderItem {

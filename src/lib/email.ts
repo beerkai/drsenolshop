@@ -6,6 +6,8 @@
 
 import type { Order, OrderItem } from '@/types'
 import { formatPrice } from '@/types'
+import { getBrandConfig, type BrandConfig } from '@/lib/brand/config'
+import { isBrandId } from '@/lib/brand/types'
 import { SITE_EMAILS } from '@/lib/site-contact'
 import type { BankInfo } from './site-settings'
 
@@ -35,18 +37,33 @@ export function isEmailConfigured(): boolean {
   return getConfig() !== null
 }
 
+export interface EmailAttachment {
+  filename: string
+  /** Base64 içerik (Resend attachments.content) */
+  content: string
+}
+
+function resolveBrandForOrder(order: Order): BrandConfig {
+  const id = order.brand && isBrandId(order.brand) ? order.brand : 'drsenol'
+  return getBrandConfig(id)
+}
+
 /** Düşük seviye Resend API çağrısı */
 async function sendEmail(input: {
   to: string
   subject: string
   html: string
   text?: string
+  fromName?: string
+  attachments?: EmailAttachment[]
 }): Promise<EmailResult> {
   const cfg = getConfig()
   if (!cfg) {
     console.warn('[email] RESEND_API_KEY eksik, mail gönderilmedi')
     return { ok: false, error: 'not_configured' }
   }
+
+  const fromName = input.fromName?.trim() || cfg.fromName
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -56,12 +73,13 @@ async function sendEmail(input: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: `${cfg.fromName} <${cfg.fromAddress}>`,
+        from: `${fromName} <${cfg.fromAddress}>`,
         to: [input.to],
         subject: input.subject,
         html: input.html,
         text: input.text,
         reply_to: cfg.replyTo,
+        ...(input.attachments?.length ? { attachments: input.attachments } : {}),
       }),
     })
 
@@ -467,4 +485,131 @@ export async function sendOrderStatusUpdate(input: OrderStatusUpdateInput): Prom
     subject: built.subject,
     html: built.html,
   })
+}
+
+// ─── E-fatura e-postası ──────────────────────────────────────────
+
+function invoiceEmailLayout(brand: BrandConfig, opts: {
+  title: string
+  intro: string
+  bodyHtml: string
+  preheader?: string
+}): string {
+  const gold = brand.palette.champagneGold
+  const ink = brand.palette.nightNavy
+  const contact = brand.contactEmailPlaceholder
+
+  return `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(opts.title)}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#F4F0E8; font-family: Georgia, 'Times New Roman', serif; color:${escapeHtml(ink)};">
+${opts.preheader ? `<div style="display:none; max-height:0; overflow:hidden;">${escapeHtml(opts.preheader)}</div>` : ''}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F4F0E8;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; background-color:#FFFFFF; border:1px solid #E0D8C7;">
+        <tr>
+          <td style="padding:32px 40px 24px; border-bottom:1px solid #E0D8C7;">
+            <p style="margin:0 0 6px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(gold)}; text-transform:uppercase;">${escapeHtml(brand.displayName.toUpperCase())}</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:36px 40px 24px;">
+            <h1 style="margin:0 0 16px; font-size:26px; font-weight:500; line-height:1.2; color:${escapeHtml(ink)};">${escapeHtml(opts.title)}</h1>
+            <p style="margin:0 0 24px; font-size:15px; line-height:1.65; color:#6B6258;">${escapeHtml(opts.intro)}</p>
+            ${opts.bodyHtml}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 40px 32px; border-top:1px solid #E0D8C7; background-color:#FAFAF7;">
+            <p style="margin:0; font-size:12px; color:#9B9285;">
+              Sorularınız için: <a href="mailto:${escapeHtml(contact)}" style="color:${escapeHtml(gold)}; text-decoration:none;">${escapeHtml(contact)}</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:16px 0 0; font-family:Menlo, Consolas, monospace; font-size:9.5px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase;">${escapeHtml(brand.domain.toUpperCase())}</p>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`
+}
+
+export interface OrderInvoiceEmailInput {
+  order: Order
+  attachmentFilename: string
+  attachmentBase64: string
+}
+
+export function buildOrderInvoiceEmail(input: OrderInvoiceEmailInput): {
+  html: string
+  subject: string
+  text: string
+  fromName: string
+} {
+  const { order } = input
+  const brand = resolveBrandForOrder(order)
+  const firstName = order.customer_name.split(' ')[0] || order.customer_name
+
+  const body = `
+    <div style="margin:0 0 20px; padding:16px 20px; background-color:#FAFAF7; border-left:3px solid ${escapeHtml(brand.palette.champagneGold)};">
+      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(brand.palette.champagneGold)}; text-transform:uppercase;">Sipariş No</p>
+      <p style="margin:6px 0 0; font-family:Menlo, Consolas, monospace; font-size:18px; color:#1A1714;">${escapeHtml(order.order_number)}</p>
+    </div>
+    <p style="margin:0; font-size:14px; line-height:1.7; color:#6B6258;">
+      E-faturanız bu e-postanın ekinde yer almaktadır.
+    </p>`
+
+  const html = invoiceEmailLayout(brand, {
+    preheader: `${order.order_number} siparişiniz için e-fatura`,
+    title: 'E-faturanız hazır.',
+    intro: `Merhaba ${firstName}, ${brand.displayName} siparişiniz için e-faturanızı ekte iletiyoruz.`,
+    bodyHtml: body,
+  })
+
+  const subject = `E-faturanız — ${order.order_number} · ${brand.displayName}`
+  const text = [
+    brand.displayName,
+    '',
+    `Merhaba ${firstName},`,
+    `Sipariş No: ${order.order_number}`,
+    'E-fatura bu e-postanın ekinde gönderilmiştir.',
+    '',
+    `İletişim: ${brand.contactEmailPlaceholder}`,
+  ].join('\n')
+
+  return { html, subject, text, fromName: brand.displayName }
+}
+
+export async function sendOrderInvoiceEmail(input: OrderInvoiceEmailInput): Promise<EmailResult> {
+  const { order } = input
+  const built = buildOrderInvoiceEmail(input)
+  return sendEmail({
+    to: order.customer_email,
+    subject: built.subject,
+    html: built.html,
+    text: built.text,
+    fromName: built.fromName,
+    attachments: [
+      {
+        filename: input.attachmentFilename,
+        content: input.attachmentBase64,
+      },
+    ],
+  })
+}
+
+/** Resend yapılandırması yokken admin için Türkçe mesaj */
+export function emailNotConfiguredMessage(): string {
+  return 'E-posta gönderimi yapılandırılmamış (RESEND_API_KEY eksik). Fatura yüklendi ancak müşteriye iletilemedi.'
+}
+
+export function emailSendFailedMessage(detail?: string): string {
+  const base = 'Fatura depolandı ancak e-posta gönderilemedi.'
+  return detail ? `${base} (${detail})` : base
 }

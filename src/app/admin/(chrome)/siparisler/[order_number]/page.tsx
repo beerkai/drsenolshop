@@ -7,6 +7,7 @@ import { formatPrice } from '@/types'
 import { StatusBadge } from '@/components/admin/ui/Badge'
 import { IconExternal } from '@/components/admin/ui/Icon'
 import OrderActions from './OrderActions'
+import OrderInvoiceCard from './OrderInvoiceCard'
 
 type Props = { params: Promise<{ order_number: string }> }
 
@@ -250,6 +251,13 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             paymentMethod={order.payment_method}
             paymentRef={order.payment_ref}
             trackingNumber={order.tracking_number}
+          />
+          <OrderInvoiceCard
+            orderId={order.id}
+            invoiceFilename={order.invoice_filename ?? null}
+            invoiceSentAt={order.invoice_sent_at ?? null}
+            invoiceSentTo={order.invoice_sent_to ?? null}
+            hasStoredInvoice={Boolean(order.invoice_storage_path)}
           />
         </div>
       </div>

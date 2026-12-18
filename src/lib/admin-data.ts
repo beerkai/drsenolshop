@@ -573,6 +573,7 @@ export interface ListedOrder {
   total_amount: number
   item_count: number
   created_at: string
+  invoice_sent_at: string | null
 }
 
 export async function listOrders(opts: {
@@ -629,6 +630,7 @@ export async function listOrders(opts: {
       customer_email: string
       total_amount: number | string
       created_at: string
+      invoice_sent_at: string | null
       order_items: unknown[] | null
     }
     return {
@@ -642,6 +644,7 @@ export async function listOrders(opts: {
       total_amount: Number(r.total_amount),
       item_count: Array.isArray(r.order_items) ? r.order_items.length : 0,
       created_at: r.created_at,
+      invoice_sent_at: r.invoice_sent_at ?? null,
     }
   })
 
