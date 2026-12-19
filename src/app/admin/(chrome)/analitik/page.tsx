@@ -20,7 +20,7 @@ export default async function AdminAnalyticsPage() {
           Analitik
         </h1>
         <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
-          Tüm zamanlar — sipariş ve ciro odaklı temel metrikler.
+          Tüm zamanlar — test, iptal ve iade hariç sipariş ve ciro metrikleri.
         </p>
       </div>
 

@@ -11,7 +11,7 @@ export function orderCouponConsumeSelect(): string {
 export function adminOrdersListSelect(): string {
   const base = `
       id, order_number, status, payment_status, payment_method,
-      customer_name, customer_email, total_amount, created_at,
+      customer_name, customer_email, total_amount, created_at, is_test,
       invoice_sent_at,
       order_items(id)
     `

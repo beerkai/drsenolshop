@@ -1,5 +1,5 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { listOrders, parseAdminBrandFilter } from '@/lib/admin-data'
+import { listOrders, parseAdminBrandFilter, parseTestOrderListFilter } from '@/lib/admin-data'
 import { RecentOrdersTable } from '@/components/admin/dashboard/RecentOrdersTable'
 import Link from 'next/link'
 import OrdersSearchForm from './OrdersSearchForm'
@@ -20,7 +20,13 @@ const BRAND_FILTERS = [
   { value: 'goldylium', label: 'Goldylium' },
 ] as const
 
-type SP = Promise<{ status?: string; page?: string; q?: string; brand?: string }>
+const TEST_FILTERS = [
+  { value: '', label: 'Tüm siparişler' },
+  { value: 'real', label: 'Gerçek' },
+  { value: 'test', label: 'Test' },
+] as const
+
+type SP = Promise<{ status?: string; page?: string; q?: string; brand?: string; test?: string }>
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: SP }) {
   await requireAdmin()
@@ -28,11 +34,12 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const status = sp.status || undefined
   const search = sp.q || ''
   const brand = parseAdminBrandFilter(sp.brand)
+  const testFilter = parseTestOrderListFilter(sp.test)
   const page = Math.max(1, Number(sp.page) || 1)
   const limit = 30
   const offset = (page - 1) * limit
 
-  const { orders, total } = await listOrders({ status, search, brand, limit, offset })
+  const { orders, total } = await listOrders({ status, search, brand, testFilter, limit, offset })
   const totalPages = Math.max(1, Math.ceil(total / limit))
 
   return (
@@ -45,7 +52,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         </h1>
       </div>
 
-      <OrdersSearchForm initial={search} status={status} />
+      <OrdersSearchForm initial={search} status={status} brand={sp.brand} test={sp.test} />
 
       <div className="pn-theme-tabs" style={{ marginBottom: '12px' }}>
         {BRAND_FILTERS.map((f) => {
@@ -54,12 +61,34 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           if (status) params.set('status', status)
           if (search) params.set('q', search)
           if (f.value) params.set('brand', f.value)
+          if (sp.test) params.set('test', sp.test)
           const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
           return (
             <Link
               key={f.value || 'all'}
               href={href}
               className={isActive ? 'pn-theme-tab pn-theme-tab--active' : 'pn-theme-tab'}
+            >
+              {f.label}
+            </Link>
+          )
+        })}
+      </div>
+
+      <div className="pn-theme-tabs" style={{ marginBottom: '12px' }}>
+        {TEST_FILTERS.map((f) => {
+          const isActive = (sp.test ?? '') === f.value
+          const params = new URLSearchParams()
+          if (status) params.set('status', status)
+          if (search) params.set('q', search)
+          if (sp.brand) params.set('brand', sp.brand)
+          if (f.value) params.set('test', f.value)
+          const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
+          return (
+            <Link
+              key={f.value || 'all'}
+              href={href}
+              className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
             >
               {f.label}
             </Link>
@@ -75,6 +104,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           if (f.value) params.set('status', f.value)
           if (search) params.set('q', search)
           if (sp.brand) params.set('brand', sp.brand)
+          if (sp.test) params.set('test', sp.test)
           const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
           return (
             <Link key={f.value || 'all'} href={href}
@@ -94,6 +124,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             const params = new URLSearchParams()
             if (status) params.set('status', status)
             if (search) params.set('q', search)
+            if (sp.brand) params.set('brand', sp.brand)
+            if (sp.test) params.set('test', sp.test)
             if (p > 1) params.set('page', String(p))
             const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
             return (

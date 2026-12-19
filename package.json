@@ -20,6 +20,7 @@
     "test:paytr-brand": "tsx scripts/test-paytr-brand.ts",
     "test:order-invoice": "tsx scripts/test-order-invoice.ts",
     "test:telegram-notices": "tsx scripts/test-telegram-notices.ts",
+    "test:order-reporting": "tsx scripts/test-order-reporting.ts",
     "test:supabase": "tsx scripts/test-supabase.ts",
     "migrate:images": "tsx scripts/migrate-images.ts",
     "test:images": "tsx scripts/test-images.ts",

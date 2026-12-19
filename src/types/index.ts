@@ -197,6 +197,8 @@ export interface Order {
   stock_decremented_at: string | null
   coupon_code: string | null
   coupon_consumed_at: string | null
+  /** Test siparişi — raporlara dahil değil (0033) */
+  is_test?: boolean
   created_at: string
   updated_at: string | null
   shipped_at: string | null

@@ -71,7 +71,7 @@ export default async function AdminDashboardPage() {
           <p className="pn-eyebrow">Bugün</p>
           <h1 className="pn-display pn-page-title">{greeting()}, {name}.</h1>
           <p className="pn-page-lead">
-            {stats.today.orders} sipariş · {formatPrice(stats.today.revenue)} ciro · {stats.pending} ödeme bekliyor
+            {stats.today.orders} geçerli sipariş · {formatPrice(stats.today.revenue)} ciro · {stats.pending} ödeme bekliyor
           </p>
         </div>
         <div className="pn-dash-actions">

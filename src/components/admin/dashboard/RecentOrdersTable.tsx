@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ListedOrder } from '@/lib/admin-data'
 import { formatPrice } from '@/types'
-import { Badge, StatusBadge } from '../ui/Badge'
+import { Badge, StatusBadge, TestOrderBadge } from '../ui/Badge'
 import { EmptyState } from '../ui/EmptyState'
 
 const PAYMENT_METHOD_TR: Record<string, string> = {
@@ -51,9 +51,12 @@ export function RecentOrdersTable({ orders, withHeader = true }: Props) {
           {orders.map((o) => (
             <tr key={o.id}>
               <td className="is-row-head" data-label="Sipariş">
-                <Link href={`/admin/siparisler/${o.order_number}`} className="pn-order-link">
-                  {o.order_number}
-                </Link>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <Link href={`/admin/siparisler/${o.order_number}`} className="pn-order-link">
+                    {o.order_number}
+                  </Link>
+                  {o.is_test ? <TestOrderBadge /> : null}
+                </div>
                 {o.invoice_sent_at ? (
                   <span style={{ display: 'block', marginTop: '4px' }}>
                     <Badge tone="gold" bracketed>

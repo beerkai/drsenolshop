@@ -371,26 +371,30 @@ async function handleOzet(chatId: number) {
 
   const { data: orders } = await supabase
     .from('orders')
-    .select('total_amount, status, payment_status')
+    .select('total_amount, status, payment_status, is_test')
     .gte('created_at', istanbulDayStartIso())
 
-  const total = orders?.length ?? 0
-  const cancelled = (orders ?? []).filter((o) => o.status === 'cancelled' || o.status === 'refunded').length
-  const pending = (orders ?? []).filter((o) => o.status === 'pending').length
-  const toShip = (orders ?? []).filter((o) => o.status === 'paid' || o.status === 'preparing').length
-  const revenue = (orders ?? [])
-    .filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
-    .reduce((sum, o) => sum + Number(o.total_amount ?? 0), 0)
+  const rows = (orders ?? []).filter((o) => o.is_test !== true)
+  const valid = rows.filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
+  const total = valid.length
+  const cancelled = rows.filter((o) => o.status === 'cancelled' || o.status === 'refunded').length
+  const pending = rows.filter((o) => o.status === 'pending').length
+  const toShip = rows.filter((o) => o.status === 'paid' || o.status === 'preparing').length
+  const revenue = valid.reduce((sum, o) => sum + Number(o.total_amount ?? 0), 0)
+  const testSkipped = (orders ?? []).filter((o) => o.is_test === true).length
 
   const lines = [
     '<b>📊 Bugünün Özeti</b>',
     '',
-    `<b>Toplam sipariş:</b> ${total}`,
+    `<b>Geçerli sipariş:</b> ${total}`,
     `<b>Bekleyen ödeme:</b> ${pending}`,
     `<b>Kargoya hazır:</b> ${toShip}`,
     `<b>İptal/iade:</b> ${cancelled}`,
     `<b>Ciro:</b> ${formatPrice(revenue)}`,
   ]
+  if (testSkipped > 0) {
+    lines.push(`<i>Test siparişi hariç: ${testSkipped}</i>`)
+  }
   await sendTelegramMessage(lines.join('\n'), { chatId: String(chatId) })
 }
 

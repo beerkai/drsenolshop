@@ -24,6 +24,7 @@ const PATH_LABELS: Record<string, string> = {
   urunler: 'Ürünler',
   musteriler: 'Müşteriler',
   analitik: 'Analitik',
+  raporlar: 'Aylık rapor',
   stok: 'Stok',
   gunluk: 'Günlük',
   defter: 'Defter',

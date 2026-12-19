@@ -52,6 +52,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: 'Sistem',
     items: [
       { href: '/admin/analitik', label: 'Analitik' },
+      { href: '/admin/raporlar', label: 'Aylık rapor' },
       { href: '/admin/epostalar', label: 'E-postalar' },
       { href: '/admin/ayarlar', label: 'Ayarlar' },
     ],
