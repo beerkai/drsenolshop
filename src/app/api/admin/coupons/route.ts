@@ -1,9 +1,13 @@
 // ═══════════════════════════════════════════════════════════════
+// GET /api/admin/coupons — liste + sipariş metrikleri
 // POST /api/admin/coupons — yeni kupon oluştur
 // ═══════════════════════════════════════════════════════════════
 
 import { NextResponse } from 'next/server'
 import { getCurrentAdmin } from '@/lib/admin-auth'
+import { applyBrandFilter, getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
+import { fetchCouponOrderMetrics } from '@/lib/coupon-admin-metrics'
+import { istanbulLocalInputToIso } from '@/lib/coupon-datetime'
 import { getSupabaseAdmin } from '@/lib/supabase'
 
 export const dynamic = 'force-dynamic'
@@ -20,23 +24,40 @@ interface CreateBody {
   is_active?: boolean
 }
 
+function parseCouponTimestamp(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined || raw === '') return null
+  const fromIstanbul = istanbulLocalInputToIso(raw)
+  if (fromIstanbul) return fromIstanbul
+  const ms = Date.parse(raw)
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null
+}
+
 export async function GET() {
   const admin = await getCurrentAdmin()
   if (!admin) return NextResponse.json({ ok: false, message: 'Yetkisiz' }, { status: 401 })
 
   const supabase = getSupabaseAdmin()
-  const { data, error } = await supabase
-    .from('coupons')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(100)
+  let query = supabase.from('coupons').select('*').order('created_at', { ascending: false }).limit(100)
+  query = applyBrandFilter(query, { scope: 'storefront' })
+
+  const [{ data, error }, metrics] = await Promise.all([query, fetchCouponOrderMetrics()])
 
   if (error) {
     console.error('[coupons GET] hata:', error.message)
     return NextResponse.json({ ok: false, message: 'Liste alınamadı.' }, { status: 500 })
   }
 
-  return NextResponse.json({ ok: true, coupons: data ?? [] })
+  const coupons = (data ?? []).map((row) => {
+    const code = String(row.code ?? '').toUpperCase()
+    const m = metrics.get(code) ?? { usage_count: 0, attributed_revenue: 0 }
+    return {
+      ...row,
+      order_usage_count: m.usage_count,
+      attributed_revenue: m.attributed_revenue,
+    }
+  })
+
+  return NextResponse.json({ ok: true, coupons })
 }
 
 export async function POST(request: Request) {
@@ -63,25 +84,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: 'Geçersiz indirim değeri.' }, { status: 400 })
   }
   if (body.discount_type === 'percent' && value > 100) {
-    return NextResponse.json({ ok: false, message: 'Yüzde indirim 100\'ü geçemez.' }, { status: 400 })
+    return NextResponse.json({ ok: false, message: "Yüzde indirim 100'ü geçemez." }, { status: 400 })
+  }
+
+  const validFrom = parseCouponTimestamp(body.valid_from ?? null)
+  const validUntil = parseCouponTimestamp(body.valid_until ?? null)
+  if (validFrom && validUntil && Date.parse(validFrom) > Date.parse(validUntil)) {
+    return NextResponse.json({ ok: false, message: 'Bitiş tarihi başlangıçtan önce olamaz.' }, { status: 400 })
+  }
+
+  const insertRow: Record<string, unknown> = {
+    code,
+    description: body.description?.trim() || null,
+    discount_type: body.discount_type,
+    discount_value: value,
+    min_subtotal: Math.max(0, Number(body.min_subtotal ?? 0)),
+    max_uses: Math.max(0, Math.floor(Number(body.max_uses ?? 0))),
+    valid_from: validFrom,
+    valid_until: validUntil,
+    is_active: body.is_active !== false,
+  }
+  if (isBrandDbFilterEnabled()) {
+    insertRow.brand = getBrand()
   }
 
   const supabase = getSupabaseAdmin()
-  const { data, error } = await supabase
-    .from('coupons')
-    .insert({
-      code,
-      description: body.description?.trim() || null,
-      discount_type: body.discount_type,
-      discount_value: value,
-      min_subtotal: Math.max(0, Number(body.min_subtotal ?? 0)),
-      max_uses: Math.max(0, Math.floor(Number(body.max_uses ?? 0))),
-      valid_from: body.valid_from || null,
-      valid_until: body.valid_until || null,
-      is_active: body.is_active !== false,
-    })
-    .select()
-    .single()
+  const { data, error } = await supabase.from('coupons').insert(insertRow).select().single()
 
   if (error) {
     if (/duplicate key|unique/i.test(error.message)) {
