@@ -11,6 +11,7 @@ import { productMatchesStorefrontBrand } from './products'
 import type { Order, OrderItem } from '@/types'
 import type { CheckoutLine } from './cart-totals'
 import { calculateTotals } from './cart-totals'
+import { couponEligibleSubtotal } from './coupon-subtotal'
 import { getProductsForCart } from './products'
 import { getShippingConfig, getBankInfo } from './site-settings'
 import { standardShippingCost } from './standard-shipping'
@@ -225,6 +226,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   }
 
   // 3) Totals hesapla — kargo site_settings'ten okunur
+  const couponSubtotal = couponEligibleSubtotal(validated.lines)
   const draftTotals = calculateTotals(validated.lines, { shippingCost: 0 })
   const shippingConfig = await getShippingConfig()
   const shippingCost = standardShippingCost(
@@ -242,7 +244,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   let discountAmount = 0
   let appliedCouponCode: string | null = null
   if (input.coupon_code) {
-    const couponResult = await validateCoupon(input.coupon_code, draftTotals.subtotal)
+    const couponResult = await validateCoupon(input.coupon_code, couponSubtotal)
     if (!couponResult.ok) {
       return { ok: false, code: 'INVALID_INPUT', message: couponResult.message }
     }

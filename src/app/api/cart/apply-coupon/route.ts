@@ -6,7 +6,7 @@
 
 import { NextResponse } from 'next/server'
 import { validateCartItems, type ClientCartItem } from '@/lib/orders'
-import { calculateTotals } from '@/lib/cart-totals'
+import { couponEligibleSubtotal } from '@/lib/coupon-subtotal'
 import { validateCoupon } from '@/lib/coupons'
 
 export async function POST(request: Request) {
@@ -31,8 +31,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: validated.message }, { status: 400 })
   }
 
-  const totals = calculateTotals(validated.lines, { shippingCost: 0 })
-  const result = await validateCoupon(code, totals.subtotal)
+  const couponSubtotal = couponEligibleSubtotal(validated.lines)
+  const result = await validateCoupon(code, couponSubtotal)
   if (!result.ok) {
     const status = result.code === 'NOT_FOUND' || result.code === 'INACTIVE' ? 404 : 400
     return NextResponse.json({ ok: false, message: result.message, code: result.code }, { status })
