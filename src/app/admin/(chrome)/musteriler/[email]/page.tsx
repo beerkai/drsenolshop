@@ -66,11 +66,7 @@ export default async function CustomerDetailPage({ params }: Props) {
       </div>
 
       {/* Metrikler */}
-      <div className="customer-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-        <style>{`
-          @media (max-width: 1024px) { .customer-metrics { grid-template-columns: repeat(2, 1fr) !important; } }
-          @media (max-width: 540px)  { .customer-metrics { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="customer-metrics" style={{ marginBottom: '24px' }}>
         <MetricCard label="Toplam Sipariş" value={detail.total_orders} />
         <MetricCard label="Toplam Ciro" value={formatPrice(detail.total_revenue)} valueGold hint="İptal/iade hariç" />
         <MetricCard label="Ortalama Sepet" value={formatPrice(detail.avg_order_value)} />
@@ -91,10 +87,7 @@ export default async function CustomerDetailPage({ params }: Props) {
       </div>
 
       {/* 2 sütun — Siparişler / Adresler */}
-      <div className="customer-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
-        <style>{`
-          @media (max-width: 1024px) { .customer-grid { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="customer-grid">
 
         {/* Siparişler tablosu */}
         <div>

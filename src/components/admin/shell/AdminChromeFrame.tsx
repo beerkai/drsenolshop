@@ -26,7 +26,7 @@ export function AdminChromeFrame({
   return (
     <>
       <Toaster />
-      <div className="pn-shell-col" style={{ display: 'block', minHeight: '100vh', width: '100%' }}>
+      <div className="pn-shell-col">
         <CommandProvider>
           <TopBar
             email={email}
@@ -35,20 +35,9 @@ export function AdminChromeFrame({
             pendingOrders={pendingOrders}
           />
         </CommandProvider>
-        <div className="pn-shell-row" style={{ display: 'block', width: '100%' }}>
+        <div className="pn-shell-row">
           <Sidebar pendingOrders={pendingOrders} />
-          <main
-            className="pn-shell-main"
-            style={{
-              display: 'block',
-              width: '100%',
-              maxWidth: '100%',
-              overflow: 'visible',
-              padding: '20px 16px 96px',
-            }}
-          >
-            {children}
-          </main>
+          <main className="pn-shell-main">{children}</main>
         </div>
         <AdminPwa />
         <MobileBottomNav pendingOrders={pendingOrders} />

@@ -176,11 +176,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, em
       </div>
 
       {/* Metrik kartları */}
-      <div className="defter-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '20px' }}>
-        <style>{`
-          @media (max-width: 1024px) { .defter-metrics { grid-template-columns: repeat(2, 1fr) !important; } }
-          @media (max-width: 540px)  { .defter-metrics { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="defter-metrics" style={{ marginBottom: '20px' }}>
 
         <Metric label="Kayıt" value={String(summary.entryCount)} />
         <Metric
@@ -239,7 +235,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, em
         <FilterChip label="Kart" active={filter === 'card'} onClick={() => updateUrl({ filter: 'card' })} />
         <FilterChip label="Nakit" active={filter === 'cash'} onClick={() => updateUrl({ filter: 'cash' })} />
 
-        <form onSubmit={handleSearchSubmit} style={{ flex: 1, minWidth: '200px', display: 'flex', gap: '8px' }}>
+        <form onSubmit={handleSearchSubmit} style={{ flex: '1 1 180px', minWidth: 0, maxWidth: '100%', display: 'flex', gap: '8px' }}>
           <input
             type="search"
             value={searchInput}

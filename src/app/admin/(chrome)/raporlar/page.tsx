@@ -37,7 +37,7 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
   const yearOptions = Array.from({ length: 6 }, (_, i) => year - 2 + i).filter((y) => y >= 2024)
 
   return (
-    <div>
+    <div className="pn-page" style={{ maxWidth: 'none' }}>
       <div style={{ marginBottom: '24px' }}>
         <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Raporlama</p>
         <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
@@ -54,7 +54,7 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
       </div>
 
       {/* Filtreler */}
-      <form method="get" className="pn-card" style={{ marginBottom: '20px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
+      <form method="get" className="pn-card pn-filter-bar" style={{ marginBottom: '20px' }}>
         <div>
           <label className="pn-label" htmlFor="report-month">Ay</label>
           <select id="report-month" name="month" defaultValue={String(month)} className="pn-select">
@@ -83,11 +83,7 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
         <a href={csvHref} className="pn-btn pn-btn-secondary pn-btn-sm">CSV indir</a>
       </form>
 
-      <div className="an-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
-        <style>{`
-          @media (max-width: 1024px) { .an-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-          @media (max-width: 540px)  { .an-grid { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="an-grid" style={{ marginBottom: '24px' }}>
         <MetricCard label="Geçerli sipariş" value={report.validOrderCount} hint="Test / iptal / iade hariç" />
         <MetricCard label="Geçerli ciro" value={formatPrice(report.validRevenue)} valueGold hint="İptal ve iade hariç" />
         <MetricCard label="Ortalama sepet" value={formatPrice(report.avgOrderValue)} hint="Geçerli siparişler" />
@@ -100,14 +96,15 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
 
       <div className="pn-card" style={{ marginBottom: '20px' }}>
         <p className="pn-eyebrow-muted" style={{ marginBottom: '16px' }}>Günlük dağılım</p>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: '140px' }}>
+        <div className="pn-chart-scroll">
+        <div className="pn-chart-bars">
           {report.daily.map((d) => {
             const h = (d.revenue / maxDailyRev) * 100
             return (
               <div
                 key={d.date}
                 title={`${d.date.slice(8)} · ${d.order_count} sipariş · ${formatPrice(d.revenue)}`}
-                style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}
+                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}
               >
                 <span
                   style={{
@@ -121,14 +118,13 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
             )
           })}
         </div>
+        </div>
       </div>
 
-      <div className="report-split-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        <style>{`
-          @media (max-width: 900px) { .report-split-grid { grid-template-columns: 1fr !important; } }
-        `}</style>
-        <div className="pn-card">
+      <div className="report-split-grid">
+        <div className="pn-card" style={{ minWidth: 0, overflow: 'hidden' }}>
           <p className="pn-eyebrow-muted" style={{ marginBottom: '12px' }}>Ödeme yöntemi</p>
+          <div className="pn-table-wrap" style={{ margin: '0 -24px -24px', borderRadius: '0 0 12px 12px' }}>
           <table className="pn-table">
             <thead>
               <tr>
@@ -149,10 +145,12 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
-        <div className="pn-card">
+        <div className="pn-card" style={{ minWidth: 0, overflow: 'hidden' }}>
           <p className="pn-eyebrow-muted" style={{ marginBottom: '12px' }}>En çok satan ürünler</p>
+          <div className="pn-table-wrap" style={{ margin: '0 -24px -24px', borderRadius: '0 0 12px 12px' }}>
           <table className="pn-table">
             <thead>
               <tr>
@@ -179,6 +177,7 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </div>

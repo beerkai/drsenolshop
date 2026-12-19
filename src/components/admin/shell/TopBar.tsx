@@ -128,7 +128,6 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
               fontFamily: 'var(--font-inter), sans-serif',
               fontSize: '12px',
               cursor: 'pointer',
-              minWidth: '260px',
               transition: 'border-color 120ms, color 120ms',
             }}
             onMouseEnter={(e) => {

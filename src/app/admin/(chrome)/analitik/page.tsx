@@ -25,11 +25,7 @@ export default async function AdminAnalyticsPage() {
       </div>
 
       {/* Metrik kartları */}
-      <div className="an-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '32px' }}>
-        <style>{`
-          @media (max-width: 1024px) { .an-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-          @media (max-width: 540px)  { .an-grid { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="an-grid" style={{ marginBottom: '32px' }}>
         <MetricCard label="Toplam Sipariş" value={snap.totalOrders} hint="Tüm zamanlar" />
         <MetricCard label="Toplam Ciro" value={formatPrice(snap.totalRevenue)} valueGold hint="İptal/iade hariç" />
         <MetricCard label="Tekil Müşteri" value={snap.totalCustomers} hint="Email bazında" />
@@ -45,11 +41,12 @@ export default async function AdminAnalyticsPage() {
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: '160px' }}>
+        <div className="pn-chart-scroll">
+        <div className="pn-chart-bars" style={{ height: '160px', gap: '3px' }}>
           {snap.series30.map((d, i) => {
             const h = (d.revenue / maxRev) * 100
             return (
-              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }} title={`${d.date}: ${formatPrice(d.revenue)} · ${d.orders} sipariş`}>
+              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }} title={`${d.date}: ${formatPrice(d.revenue)} · ${d.orders} sipariş`}>
                 <span
                   style={{
                     width: '100%',
@@ -62,6 +59,7 @@ export default async function AdminAnalyticsPage() {
               </div>
             )
           })}
+        </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontFamily: 'var(--font-jetbrains), monospace', fontSize: '9px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
@@ -79,7 +77,9 @@ export default async function AdminAnalyticsPage() {
             toplam <strong style={{ color: 'var(--ad-fg)' }}>{snap.series30.reduce((s, d) => s + d.orders, 0)}</strong>
           </span>
         </div>
-        <Sparkline data={dailyOrders} width={680} height={60} color="var(--ad-gold-deep)" fillColor="var(--ad-gold)" />
+        <div className="pn-chart-scroll">
+          <Sparkline data={dailyOrders} width={680} height={60} color="var(--ad-gold-deep)" fillColor="var(--ad-gold)" />
+        </div>
       </div>
 
       {/* Durum dağılımı */}

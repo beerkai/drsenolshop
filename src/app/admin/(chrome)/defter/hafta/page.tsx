@@ -112,11 +112,7 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
       </div>
 
       {/* Hafta toplam metrikleri */}
-      <div className="week-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '20px' }}>
-        <style>{`
-          @media (max-width: 1024px) { .week-metrics { grid-template-columns: repeat(2, 1fr) !important; } }
-          @media (max-width: 480px)  { .week-metrics { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="week-metrics" style={{ marginBottom: '20px' }}>
 
         <Metric label="Hafta · Kayıt" value={String(totals.entryCount)} />
         <Metric
@@ -159,12 +155,7 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
       </div>
 
       {/* 7 gün grid */}
-      <div className="week-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
-        <style>{`
-          @media (max-width: 1200px) { .week-grid { grid-template-columns: repeat(4, 1fr) !important; } }
-          @media (max-width: 768px)  { .week-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-          @media (max-width: 480px)  { .week-grid { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="week-grid">
 
         {days.map((d, idx) => {
           const isToday = d.key === today
