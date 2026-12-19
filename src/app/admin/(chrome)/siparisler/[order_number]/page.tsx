@@ -8,6 +8,9 @@ import { StatusBadge, TestOrderBadge } from '@/components/admin/ui/Badge'
 import { IconExternal } from '@/components/admin/ui/Icon'
 import OrderActions from './OrderActions'
 import OrderInvoiceCard from './OrderInvoiceCard'
+import OrderCustomerShippingCopy from '@/components/admin/orders/OrderCustomerShippingCopy'
+import DeleteTestOrderButton from '@/components/admin/orders/DeleteTestOrderButton'
+import { buildOrderShippingCopyFields } from '@/lib/order-shipping-copy'
 
 type Props = { params: Promise<{ order_number: string }> }
 
@@ -25,7 +28,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
     .eq('order_id', order.id)
     .order('created_at', { ascending: true })
 
-  const ship = order.shipping_address as Record<string, string> | null
+  const shippingCopyFields = buildOrderShippingCopyFields(order)
 
   return (
     <div>
@@ -78,6 +81,13 @@ export default async function AdminOrderDetailPage({ params }: Props) {
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           {order.is_test === true ? <TestOrderBadge /> : null}
+          {order.is_test === true ? (
+            <DeleteTestOrderButton
+              orderId={order.id}
+              orderNumber={order.order_number}
+              redirectTo="/admin/siparisler"
+            />
+          ) : null}
           <StatusBadge value={order.status} />
         </div>
       </div>
@@ -204,35 +214,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             </div>
           </div>
 
-          {/* Müşteri */}
-          <div className="pn-card">
-            <p className="pn-eyebrow-muted" style={{ marginBottom: '14px' }}>Müşteri</p>
-            <p style={{ color: 'var(--ad-fg)', fontSize: '15px', margin: '0 0 4px', fontWeight: 500 }}>{order.customer_name}</p>
-            <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '0 0 2px' }}>{order.customer_email}</p>
-            {order.customer_phone && (
-              <p className="pn-mono" style={{ color: 'var(--ad-fg-muted)', fontSize: '12px', margin: 0 }}>
-                {order.customer_phone}
-              </p>
-            )}
-          </div>
-
-          {/* Adres */}
-          {ship && (
-            <div className="pn-card">
-              <p className="pn-eyebrow-muted" style={{ marginBottom: '14px' }}>Teslimat Adresi</p>
-              <p style={{ color: 'var(--ad-fg)', fontSize: '14px', lineHeight: 1.7, margin: 0 }}>
-                <strong>{ship.full_name}</strong>
-                <br />
-                {ship.address_line1}
-                {ship.address_line2 ? `, ${ship.address_line2}` : ''}
-                <br />
-                {ship.district}, {ship.city}
-                {ship.postal_code ? ` ${ship.postal_code}` : ''}
-                <br />
-                <span className="pn-mono" style={{ color: 'var(--ad-fg-faint)', fontSize: '12px' }}>{ship.phone}</span>
-              </p>
-            </div>
-          )}
+          <OrderCustomerShippingCopy fields={shippingCopyFields} />
 
           {order.notes && (
             <div className="pn-card">

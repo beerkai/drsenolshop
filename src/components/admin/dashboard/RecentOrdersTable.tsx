@@ -3,6 +3,7 @@ import type { ListedOrder } from '@/lib/admin-data'
 import { formatPrice } from '@/types'
 import { Badge, StatusBadge, TestOrderBadge } from '../ui/Badge'
 import { EmptyState } from '../ui/EmptyState'
+import DeleteTestOrderButton from '@/components/admin/orders/DeleteTestOrderButton'
 
 const PAYMENT_METHOD_TR: Record<string, string> = {
   bank_transfer: 'Havale',
@@ -56,6 +57,9 @@ export function RecentOrdersTable({ orders, withHeader = true }: Props) {
                     {o.order_number}
                   </Link>
                   {o.is_test ? <TestOrderBadge /> : null}
+                  {o.is_test ? (
+                    <DeleteTestOrderButton orderId={o.id} orderNumber={o.order_number} />
+                  ) : null}
                 </div>
                 {o.invoice_sent_at ? (
                   <span style={{ display: 'block', marginTop: '4px' }}>
