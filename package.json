@@ -9,6 +9,7 @@
     "lint": "eslint",
     "build:cf": "DISABLE_SENTRY=1 NEXT_IMAGE_UNOPTIMIZED=1 opennextjs-cloudflare build",
     "preview:cf": "DISABLE_SENTRY=1 NEXT_IMAGE_UNOPTIMIZED=1 opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "test:defter": "tsx scripts/test-defter.ts",
     "test:coupon-subtotal": "tsx scripts/test-coupon-subtotal.ts",
     "test:campaign-pricing": "tsx scripts/test-campaign-pricing.ts",
     "test:intro-packages": "tsx scripts/test-intro-packages.ts",
@@ -42,7 +43,8 @@
     "next-intl": "^4.14.6",
     "pg": "^8.23.1",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "write-excel-file": "^4.1.20"
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.20.20",

@@ -58,7 +58,7 @@ Versiyonlu yol haritası. Her versiyon kapanınca commit + tag.
 
 ### 4.5 — Telegram Bot
 - ✅ Yeni sipariş geldiğinde bildirim (chat'e mesaj)
-- ✅ Komutlar: `/yeni`, `/durum`, `/stok`, `/ozet`, `/defter`, `/satis` vb.
+- ✅ Komutlar: `/yeni`, `/durum`, `/stok`, `/ozet`. Defter işlemleri yalnızca yönetim panelinde.
 - ✅ Webhook: `/api/telegram/webhook` + `TELEGRAM_WEBHOOK_SECRET`
 - Env: `.env.example` — `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, opsiyonel `TELEGRAM_ADMIN_IDS`
 

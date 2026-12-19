@@ -4,7 +4,9 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
-import { todayKeyTR, nowTimeTR, daysBetween, dateKeyTR } from './datetime'
+import { todayKeyTR, nowTimeTR, daysBetween } from './datetime'
+
+import { normalizePlate, isValidPlate } from './ledger-input'
 
 // ─── Tipler ─────────────────────────────────────────────────────
 export interface Employee {
@@ -18,17 +20,10 @@ export interface Employee {
   updated_at: string | null
 }
 
-/** Rehber payı 0–1. Kayıt yoksa veya kolon dolu değilse %50. */
-export function guideCommissionRate(emp: { guide_commission_rate?: number | string | null } | null | undefined): number {
-  const n = Number(emp?.guide_commission_rate)
-  if (!Number.isFinite(n) || n < 0 || n > 1) return 0.5
-  return n
-}
-
 export interface LedgerEntry {
   id: string
   entry_date: string         // YYYY-MM-DD
-  entry_time: string         // HH:MM:SS
+  entry_time: string | null  // HH:MM:SS
   plate: string              // 34BED961
   employee_id: string | null
   employee_name: string | null
@@ -50,41 +45,10 @@ export interface LedgerSummary {
   cashSale: number
   cardSale: number
   guideCommissionTotal: number
+  receivable: number
+  payable: number
   unpaidCustomers: number
   unpaidGuides: number
-}
-
-// ─── Plaka / Etiket Normalize ───────────────────────────────────
-// İki tip kabul edilir:
-//   1) Geleneksel TR plakası: 34BRK1234 (2 rakam, 1-3 harf, 1-4 rakam)
-//   2) Serbest etiket (tur şirketi-rehber): MERCAN-KADIR
-//      → harf+rakam segmentleri tire ile bağlanır
-// Boşluk + .,!? gibi özel karakterler atılır, sadece A-Z, 0-9, - kalır.
-// Türkçe karakterler ASCII'ye: İ→I, Ş→S, Ğ→G, Ü→U, Ö→O, Ç→C
-const PLATE_REGEX = /^(?:[0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)$/
-
-const TR_TO_ASCII: Record<string, string> = {
-  'İ': 'I',
-  'Ş': 'S',
-  'Ğ': 'G',
-  'Ü': 'U',
-  'Ö': 'O',
-  'Ç': 'C',
-}
-
-export function normalizePlate(raw: string): string {
-  if (!raw) return ''
-  let s = raw.toLocaleUpperCase('tr-TR')
-  s = s.replace(/[İŞĞÜÖÇ]/g, (c) => TR_TO_ASCII[c] ?? c)
-  // Sadece A-Z, 0-9, - kalsın
-  s = s.replace(/[^A-Z0-9-]/g, '')
-  // Çoklu tire → tek; başta/sonda tire kaldır
-  s = s.replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '')
-  return s
-}
-
-export function isValidPlate(plate: string): boolean {
-  return PLATE_REGEX.test(plate)
 }
 
 // ─── Employees ──────────────────────────────────────────────────
@@ -133,7 +97,7 @@ export interface ListLedgerOptions {
   paymentMethod?: 'cash' | 'card'
   unpaidCustomerOnly?: boolean
   unpaidGuideOnly?: boolean
-  search?: string           // notes ICONTAINS
+  search?: string           // plaka, çalışan, not
   limit?: number
   offset?: number
 }
@@ -156,6 +120,7 @@ export async function listLedgerEntries(opts: ListLedgerOptions = {}): Promise<{
   q = q.order('entry_date', { ascending: false })
        .order('entry_time', { ascending: true })
        .order('created_at', { ascending: true })
+       .order('id')
        .range(offset, offset + limit - 1)
 
   const { data } = await q
@@ -176,22 +141,40 @@ function applyFilters(q: any, opts: ListLedgerOptions): any {
   if (opts.paymentMethod) q = q.eq('payment_method', opts.paymentMethod)
   if (opts.unpaidCustomerOnly) q = q.eq('customer_paid', false)
   if (opts.unpaidGuideOnly) q = q.eq('guide_paid', false).eq('has_guide', true)
-  if (opts.search) q = q.ilike('notes', `%${opts.search}%`)
+  if (opts.search) {
+    const term = String(opts.search).replace(/[^\p{L}\p{N} -]/gu, ' ').trim().slice(0, 100)
+    if (term) {
+      const filters = ['notes.ilike.*' + term + '*', 'employee_name.ilike.*' + term + '*']
+      const plate = normalizePlate(term)
+      if (plate) filters.push('plate.ilike.*' + plate + '*')
+      q = q.or(filters.join(','))
+    }
+  }
   return q
 }
 
 export async function getLedgerSummary(date: string): Promise<LedgerSummary> {
   if (!isSupabaseConfigured()) return emptySummary()
-  const supabase = getSupabaseAdmin()
-  const { data } = await supabase
-    .from('ledger_entries')
-    .select('payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid')
-    .eq('entry_date', date)
-
-  return summarize((data ?? []) as Pick<LedgerEntry, 'payment_method' | 'sale_amount' | 'has_guide' | 'guide_commission' | 'customer_paid' | 'guide_paid'>[])
+  return summarize(await periodRows(date, date))
 }
 
-function summarize(rows: Pick<LedgerEntry, 'payment_method' | 'sale_amount' | 'has_guide' | 'guide_commission' | 'customer_paid' | 'guide_paid'>[]): LedgerSummary {
+type DatedRow = PeriodRow & { entry_date: string }
+
+// Supabase tek cevapta dönen satır sayısını sınırlayabilir.
+async function periodRows(from: string, to: string): Promise<DatedRow[]> {
+  const rows: DatedRow[] = []
+  for (;;) {
+    const { data, error, count } = await getSupabaseAdmin().from('ledger_entries')
+      .select('entry_date, payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid', { count: 'exact' })
+      .gte('entry_date', from).lte('entry_date', to).order('id').range(rows.length, rows.length + 999)
+    if (error || count === null) throw Error('Defter özeti okunamadı.')
+    rows.push(...data)
+    if (rows.length === count) return rows
+    if (!data.length || rows.length > count) throw Error('Defter değişti. Tekrar deneyin.')
+  }
+}
+
+function summarize(rows: PeriodRow[]): LedgerSummary {
   const s = emptySummary()
   for (const r of rows) {
     s.entryCount++
@@ -200,6 +183,8 @@ function summarize(rows: Pick<LedgerEntry, 'payment_method' | 'sale_amount' | 'h
     if (r.payment_method === 'cash') s.cashSale += amt
     else if (r.payment_method === 'card') s.cardSale += amt
     if (r.has_guide && r.guide_commission != null) s.guideCommissionTotal += Number(r.guide_commission)
+    if (!r.customer_paid) s.receivable += amt
+    if (r.has_guide && !r.guide_paid) s.payable += Number(r.guide_commission ?? 0)
     if (!r.customer_paid) s.unpaidCustomers++
     if (r.has_guide && !r.guide_paid) s.unpaidGuides++
   }
@@ -213,6 +198,8 @@ function emptySummary(): LedgerSummary {
     cashSale: 0,
     cardSale: 0,
     guideCommissionTotal: 0,
+    receivable: 0,
+    payable: 0,
     unpaidCustomers: 0,
     unpaidGuides: 0,
   }
@@ -322,7 +309,16 @@ export type UpdateLedgerInput = Partial<{
 export async function updateLedgerEntry(id: string, patch: UpdateLedgerInput): Promise<boolean> {
   if (!isSupabaseConfigured()) return false
   const supabase = getSupabaseAdmin()
-  const { error } = await supabase.from('ledger_entries').update(patch).eq('id', id)
+  const fields: UpdateLedgerInput & { employee_name?: string | null } = { ...patch }
+  if (patch.employee_id !== undefined) {
+    fields.employee_name = null
+    if (patch.employee_id) {
+      const { data } = await supabase.from('employees').select('name').eq('id', patch.employee_id).single()
+      if (!data) return false
+      fields.employee_name = data.name
+    }
+  }
+  const { error } = await supabase.from('ledger_entries').update(fields).eq('id', id)
   return !error
 }
 
@@ -376,27 +372,18 @@ export async function listArchiveYears(): Promise<PeriodSummary[]> {
 
   return Promise.all(years.map(async (y) => {
     const [from, to] = rangeForYear(y)
-    const { data } = await supabase
-      .from('ledger_entries')
-      .select('payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid')
-      .gte('entry_date', from)
-      .lte('entry_date', to)
+    const data = await periodRows(from, to)
     return buildSummary(String(y), String(y), (data ?? []) as PeriodRow[])
   }))
 }
 
 export async function listArchiveMonths(year: number): Promise<PeriodSummary[]> {
   if (!isSupabaseConfigured()) return []
-  const supabase = getSupabaseAdmin()
 
   const summaries: PeriodSummary[] = []
   for (let m = 12; m >= 1; m--) {
     const [from, to] = rangeForMonth(year, m)
-    const { data } = await supabase
-      .from('ledger_entries')
-      .select('payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid')
-      .gte('entry_date', from)
-      .lte('entry_date', to)
+    const data = await periodRows(from, to)
     if (!data || data.length === 0) continue
     summaries.push(buildSummary(`${year}-${String(m).padStart(2, '0')}`, `${MONTHS[m - 1]} ${year}`, data as PeriodRow[]))
   }
@@ -409,13 +396,8 @@ export async function listArchiveMonths(year: number): Promise<PeriodSummary[]> 
  */
 export async function listDaysInRange(from: string, to: string): Promise<PeriodSummary[]> {
   if (!isSupabaseConfigured()) return []
-  const supabase = getSupabaseAdmin()
 
-  const { data: rows } = await supabase
-    .from('ledger_entries')
-    .select('entry_date, payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid')
-    .gte('entry_date', from)
-    .lte('entry_date', to)
+  const rows = await periodRows(from, to)
 
   type Row = PeriodRow & { entry_date: string }
   const byDate = new Map<string, Row[]>()
@@ -436,14 +418,9 @@ export async function listDaysInRange(from: string, to: string): Promise<PeriodS
 
 export async function listArchiveDays(year: number, month: number): Promise<PeriodSummary[]> {
   if (!isSupabaseConfigured()) return []
-  const supabase = getSupabaseAdmin()
 
   const [from, to] = rangeForMonth(year, month)
-  const { data: rows } = await supabase
-    .from('ledger_entries')
-    .select('entry_date, payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid')
-    .gte('entry_date', from)
-    .lte('entry_date', to)
+  const rows = await periodRows(from, to)
 
   if (!rows || rows.length === 0) return []
 

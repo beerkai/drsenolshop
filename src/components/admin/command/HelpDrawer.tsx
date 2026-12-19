@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
+import { isSeriGuidePath } from '@/lib/ledger-keys'
 
 interface Props {
   open: boolean
@@ -41,6 +43,8 @@ const GROUPS: Array<{ title: string; items: Array<{ keys: string[]; label: strin
 ]
 
 export function HelpDrawer({ open, onClose }: Props) {
+  const pathname = usePathname()
+  const seri = isSeriGuidePath(pathname)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -49,6 +53,12 @@ export function HelpDrawer({ open, onClose }: Props) {
   }, [open, onClose])
 
   if (!open) return null
+  const groups = GROUPS.map((group, index) => index !== 0 ? group : {
+    ...group,
+    items: group.items.map(item => item.label.startsWith('Komut paleti')
+      ? { ...item, label: seri ? 'Klavye kılavuzu (seri giriş)' : item.label }
+      : item),
+  })
 
   return (
     <>
@@ -112,7 +122,7 @@ export function HelpDrawer({ open, onClose }: Props) {
         </div>
 
         <div style={{ padding: '20px 24px' }}>
-          {GROUPS.map((g) => (
+          {groups.map((g) => (
             <section key={g.title} style={{ marginBottom: '24px' }}>
               <p className="pn-eyebrow-muted" style={{ marginBottom: '10px' }}>{g.title}</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

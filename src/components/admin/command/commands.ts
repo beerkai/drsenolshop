@@ -30,6 +30,7 @@ export const ADMIN_COMMANDS: AdminCommand[] = [
   { id: 'go:stok',       label: 'Stok',         section: 'Sayfalar', keywords: ['stock', 'inventory'],         shortcut: '⌘6', action: { type: 'navigate', href: '/admin/stok' } },
   { id: 'go:gunluk',     label: 'Günlük',       section: 'Sayfalar', keywords: ['journal', 'not', 'diary'],    shortcut: '⌘7', action: { type: 'navigate', href: '/admin/gunluk' } },
   { id: 'go:defter',     label: 'Defter',       section: 'Sayfalar', keywords: ['ledger', 'kayıt', 'plaka', 'satış'], shortcut: '⌘8', action: { type: 'navigate', href: '/admin/defter' } },
+  { id: 'go:seri', label: 'Defter · Seri giriş', section: 'Sayfalar', keywords: ['klavye', 'plaka', 'satış'], action: { type: 'navigate', href: '/admin/defter/seri' } },
   { id: 'go:yorumlar',   label: 'Yorumlar',     section: 'Sayfalar', keywords: ['reviews', 'yorum', 'puan', 'rating'], shortcut: '⌘9', action: { type: 'navigate', href: '/admin/yorumlar' } },
   { id: 'go:kuponlar',   label: 'Kuponlar',     section: 'Sayfalar', keywords: ['coupons', 'kupon', 'indirim', 'promosyon'], shortcut: '⌘0', action: { type: 'navigate', href: '/admin/kuponlar' } },
   { id: 'go:analizler',  label: 'Analizler',    section: 'Sayfalar', keywords: ['analiz', 'rapor', 'pdf', 'laboratuvar'], action: { type: 'navigate', href: '/admin/analizler' } },

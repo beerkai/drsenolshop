@@ -8,6 +8,7 @@ import { toast } from '@/components/admin/toast/toast'
 import { Badge } from '@/components/admin/ui/Badge'
 import { todayKeyTR, shiftDateKey } from '@/lib/datetime'
 import type { Employee, LedgerEntry, LedgerSummary } from '@/lib/ledger'
+import { ExcelPanel } from './ExcelPanel'
 import LedgerEntryModal from './LedgerEntryModal'
 import PlateHistoryDrawer from './PlateHistoryDrawer'
 
@@ -19,6 +20,7 @@ interface Props {
   search: string
   summary: LedgerSummary
   entries: LedgerEntry[]
+  page: number
   total: number
   employees: Employee[]
 }
@@ -32,7 +34,7 @@ function dateHuman(d: string): string {
   })
 }
 
-export function DefterClient({ date, filter, search, summary, entries, total, employees }: Props) {
+export function DefterClient({ date, filter, search, summary, entries, total, page, employees }: Props) {
   const router = useRouter()
   const [, startTransition] = useTransition()
   const [modalOpen, setModalOpen] = useState(false)
@@ -59,13 +61,14 @@ export function DefterClient({ date, filter, search, summary, entries, total, em
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  function updateUrl(next: { date?: string; filter?: Filter; q?: string }) {
+  function updateUrl(next: { date?: string; filter?: Filter; q?: string; page?: number }) {
     const params = new URLSearchParams()
     const d = next.date ?? date
     const f = next.filter ?? filter
     const q = next.q ?? searchInput
     if (d !== todayKeyTR()) params.set('date', d)
     if (f !== 'all') params.set('filter', f)
+    if (next.page) params.set("page", String(next.page))
     if (q) params.set('q', q)
     const qs = params.toString()
     startTransition(() => {
@@ -175,6 +178,14 @@ export function DefterClient({ date, filter, search, summary, entries, total, em
         </div>
       </div>
 
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+        <Link href={'/admin/defter/seri?date=' + date} className="pn-btn pn-btn-primary">Seri giriş · Klavye / Mobil</Link>
+        <Link href="/admin/defter/seri?date=2026-01-01" className="pn-btn pn-btn-secondary">1 Ocak 2026’dan başla</Link>
+      </div>
+      <ExcelPanel key={date} date={date} />
+      <p style={{ fontSize: 13, marginBottom: 12 }}>
+        Tahsil edilen {formatPrice(summary.totalSale - summary.receivable)} · Müşteri alacağı {formatPrice(summary.receivable)} · Rehber borcu {formatPrice(summary.payable)}
+      </p>
       {/* Metrik kartları */}
       <div className="defter-metrics" style={{ marginBottom: '20px' }}>
 
@@ -643,6 +654,11 @@ export function DefterClient({ date, filter, search, summary, entries, total, em
       </>
       )}
 
+      {(total > 200 || page > 1) && <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <button className="pn-btn pn-btn-secondary" disabled={page <= 1} onClick={() => updateUrl({ page: page-1 })}>Önceki</button>
+        {page} / {Math.ceil(total / 200)}
+        <button className="pn-btn pn-btn-secondary" disabled={page * 200 >= total} onClick={() => updateUrl({ page: page+1 })}>Sonraki</button>
+      </div>}
       {/* Alt bilgi */}
       <p className="pn-mono" style={{ marginTop: '16px', fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
         {total} kayıt · <span className="pn-kbd">N</span> yeni kayıt · plakaya tıklayınca geçmiş açılır

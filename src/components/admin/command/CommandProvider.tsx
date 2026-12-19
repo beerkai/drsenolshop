@@ -1,7 +1,8 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { isSeriGuidePath } from '@/lib/ledger-keys'
 import { CommandPalette } from './CommandPalette'
 import { HelpDrawer } from './HelpDrawer'
 
@@ -42,6 +43,7 @@ function isTypingInForm(target: EventTarget | null): boolean {
 
 export function CommandProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
+  const pathname = usePathname()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
 
@@ -54,7 +56,9 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
       const isMod = e.metaKey || e.ctrlKey
 
       // ⌘K — paleti aç/kapat (her zaman çalışır, form içinde bile)
-      if (isMod && (e.key === 'k' || e.key === 'K')) {
+      // Seri defter sayfasında aynı tuş Klavye Kılavuzu'na aittir.
+      if (isMod && (e.key === 'k' || e.key === 'K') && !e.shiftKey) {
+        if (isSeriGuidePath(pathname)) return
         e.preventDefault()
         setPaletteOpen((o) => !o)
         return
@@ -85,7 +89,7 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [router, paletteOpen, helpOpen])
+  }, [router, pathname, paletteOpen, helpOpen])
 
   return (
     <Ctx.Provider value={{ open, close, isOpen: paletteOpen }}>

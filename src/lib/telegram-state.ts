@@ -1,12 +1,12 @@
 // ═══════════════════════════════════════════════════════════════
 // Telegram oturum, update tekilliği, yazma yetkisi
 // ─ Sohbet yetkisi okuma içindir
-// ─ Yazma (defter, ödeme onayı, kargo, yorum) kullanıcı kimliği ister
+// ─ Yazma (ödeme onayı, kargo, yorum) kullanıcı kimliği ister
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 
-export type SessionKind = 'sale' | 'ship'
+export type SessionKind = 'ship'
 
 export interface TelegramSession<T = Record<string, unknown>> {
   chat_id: string
@@ -48,7 +48,7 @@ export function isAuthorizedChat(chatId: number | string): boolean {
 /**
  * Yazma yetkisi.
  * TELEGRAM_WRITER_IDS doluysa yalnızca o kullanıcılar.
- * Boşsa yalnızca yetkili özel sohbet (grupta herkes satış yazamasın).
+ * Boşsa yalnızca yetkili özel sohbet (grupta herkes işlem yapamasın).
  */
 export function canWrite(input: { chatId: number | string; chatType?: string; userId?: number | string | null }): boolean {
   if (!isAuthorizedChat(input.chatId)) return false
@@ -99,6 +99,7 @@ export async function getLatestSession(chatId: string, userId: string): Promise<
   const { data, error } = await supabase
     .from('telegram_sessions')
     .select('chat_id, user_id, kind, payload, expires_at, updated_at')
+    .eq('kind', 'ship')
     .eq('chat_id', chatId)
     .eq('user_id', userId)
     .gt('expires_at', new Date().toISOString())
