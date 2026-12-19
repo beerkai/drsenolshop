@@ -22,6 +22,7 @@
     "test:order-invoice": "tsx scripts/test-order-invoice.ts",
     "test:telegram-notices": "tsx scripts/test-telegram-notices.ts",
     "test:order-reporting": "tsx scripts/test-order-reporting.ts",
+    "test:customer-email-log": "tsx scripts/test-customer-email-log.ts",
     "test:widget-stats": "tsx scripts/test-widget-stats.ts",
     "test:supabase": "tsx scripts/test-supabase.ts",
     "migrate:images": "tsx scripts/migrate-images.ts",

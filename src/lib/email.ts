@@ -19,6 +19,7 @@ import {
   escapeEmailHtml,
 } from '@/lib/email-theme'
 import type { BankInfo } from './site-settings'
+import { recordCustomerEmailLog } from '@/lib/customer-email-log'
 
 interface EmailResult {
   ok: boolean
@@ -52,6 +53,34 @@ export interface EmailAttachment {
   content: string
 }
 
+export interface SendEmailLogMeta {
+  templateKey: string
+  orderNumber?: string | null
+}
+
+function scheduleCustomerEmailLog(
+  input: {
+    to: string
+    subject: string
+    html: string
+    log?: SendEmailLogMeta
+  },
+  result: EmailResult,
+): void {
+  if (!input.log) return
+  const status = result.ok ? 'sent' : 'failed'
+  void recordCustomerEmailLog({
+    recipientEmail: input.to,
+    subject: input.subject,
+    htmlBody: input.html,
+    templateKey: input.log.templateKey,
+    orderNumber: input.log.orderNumber,
+    providerMessageId: result.id ?? null,
+    status,
+    errorMessage: result.ok ? null : result.error ?? 'send_failed',
+  })
+}
+
 /** Düşük seviye Resend API çağrısı */
 async function sendEmail(input: {
   to: string
@@ -60,6 +89,7 @@ async function sendEmail(input: {
   text?: string
   fromName?: string
   attachments?: EmailAttachment[]
+  log?: SendEmailLogMeta
 }): Promise<EmailResult> {
   const cfg = getConfig()
   if (!cfg) {
@@ -90,12 +120,18 @@ async function sendEmail(input: {
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
       console.error('[email] resend hatası:', data)
-      return { ok: false, error: data?.message ?? 'send_failed' }
+      const result = { ok: false as const, error: data?.message ?? 'send_failed' }
+      scheduleCustomerEmailLog(input, result)
+      return result
     }
-    return { ok: true, id: data?.id }
+    const result = { ok: true as const, id: data?.id }
+    scheduleCustomerEmailLog(input, result)
+    return result
   } catch (err) {
     console.error('[email] network hatası:', err)
-    return { ok: false, error: 'network' }
+    const result = { ok: false as const, error: 'network' }
+    scheduleCustomerEmailLog(input, result)
+    return result
   }
 }
 
@@ -279,6 +315,7 @@ export async function sendOrderConfirmation(input: OrderConfirmationInput): Prom
     subject,
     html,
     text,
+    log: { templateKey: 'order_confirmed', orderNumber: order.order_number },
   })
 }
 
@@ -385,6 +422,7 @@ export async function sendPaymentReminder(input: PaymentReminderInput): Promise<
     to: order.customer_email,
     subject,
     html,
+    log: { templateKey: 'payment_reminder', orderNumber: order.order_number },
   })
 }
 
@@ -427,6 +465,10 @@ export async function sendOrderStatusUpdate(input: OrderStatusUpdateInput): Prom
     to: input.order.customer_email,
     subject: built.subject,
     html: built.html,
+    log: {
+      templateKey: `status_${input.newStatus}`,
+      orderNumber: input.order.order_number,
+    },
   })
 }
 
@@ -487,12 +529,14 @@ export async function sendPreviewEmail(input: {
   subject: string
   html: string
   text?: string
+  templateKey?: string
 }): Promise<EmailResult> {
   return sendEmail({
     to: input.to,
     subject: `[Test] ${input.subject}`,
     html: input.html,
     text: input.text,
+    log: { templateKey: input.templateKey ?? 'admin_test' },
   })
 }
 
@@ -511,6 +555,7 @@ export async function sendOrderInvoiceEmail(input: OrderInvoiceEmailInput): Prom
         content: input.attachmentBase64,
       },
     ],
+    log: { templateKey: 'invoice', orderNumber: order.order_number },
   })
 }
 

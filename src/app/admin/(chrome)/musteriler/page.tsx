@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { requireAdmin } from '@/lib/admin-auth'
 import { listCustomers } from '@/lib/admin-data'
 import { formatPrice } from '@/types'
+import CustomerOutgoingEmailsButton from './CustomerOutgoingEmailsButton'
 
 type SP = Promise<{ q?: string; page?: string }>
 
@@ -56,6 +57,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                 <th className="is-right">Toplam Ciro</th>
                 <th className="is-right">İlk Sipariş</th>
                 <th className="is-right">Son Sipariş</th>
+                <th className="is-right">E-posta</th>
               </tr>
             </thead>
             <tbody>
@@ -90,6 +92,9 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                   </td>
                   <td className="is-right pn-mono" data-label="Son" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
                     {new Date(c.last_order_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: '2-digit' })}
+                  </td>
+                  <td className="is-right" data-label="E-posta" style={{ justifyContent: 'flex-end' }}>
+                    <CustomerOutgoingEmailsButton customerName={c.name} customerEmail={c.email} />
                   </td>
                 </tr>
               ))}

@@ -45,6 +45,7 @@ export async function POST(request: Request) {
     to,
     subject: rendered.subject,
     html: rendered.html,
+    templateKey: `admin_test:${id}`,
   })
 
   if (!result.ok) {
