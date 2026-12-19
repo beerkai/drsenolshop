@@ -3,13 +3,19 @@
 export default function OrdersSearchForm({
   initial,
   status,
+  brand,
+  test,
 }: {
   initial: string
   status?: string
+  brand?: string
+  test?: string
 }) {
   return (
     <form method="get" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px', maxWidth: '520px' }}>
       {status ? <input type="hidden" name="status" value={status} /> : null}
+      {brand ? <input type="hidden" name="brand" value={brand} /> : null}
+      {test ? <input type="hidden" name="test" value={test} /> : null}
       <input
         type="search"
         name="q"

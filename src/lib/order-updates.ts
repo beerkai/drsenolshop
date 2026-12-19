@@ -23,6 +23,7 @@ export interface OrderPatch {
   payment_status?: PaymentStatusEnum
   tracking_number?: string | null
   notes?: string | null
+  is_test?: boolean
 }
 
 const VALID_STATUS: OrderStatus[] = ['pending', 'paid', 'preparing', 'shipped', 'delivered', 'cancelled', 'refunded']
@@ -62,6 +63,10 @@ export async function applyOrderPatch(
 
   if (body.notes !== undefined) {
     updates.notes = body.notes?.trim() || null
+  }
+
+  if (body.is_test !== undefined) {
+    updates.is_test = body.is_test === true
   }
 
   if (Object.keys(updates).length === 0) {

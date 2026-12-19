@@ -43,3 +43,7 @@ export function StatusBadge({ value }: { value: string }) {
   const s = STATUS_MAP[value] ?? { tone: 'neutral' as Tone, label: value }
   return <Badge tone={s.tone} bracketed>{s.label}</Badge>
 }
+
+export function TestOrderBadge() {
+  return <Badge tone="warning">Test</Badge>
+}

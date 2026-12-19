@@ -6,22 +6,15 @@
 import { getSupabaseAdmin } from './supabase'
 import { applyBrandFilter, adminOrdersListSelect, type BrandId, isBrandId } from '@/lib/brand'
 import type { Order, OrderItem, ProductWithRelations } from '@/types'
-
-// ─── Yardımcı: günlük periyot diziye dönüştür ───────────────────
-function lastNDays(n: number): { from: Date; days: Date[] } {
-  const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const from = new Date(today.getTime() - (n - 1) * 86400000)
-  const days: Date[] = []
-  for (let i = 0; i < n; i++) {
-    days.push(new Date(from.getTime() + i * 86400000))
-  }
-  return { from, days }
-}
-
-function dateKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+import { dateKeyTR, daysBetween, formatTimeTR, istanbulDayStartIso, shiftDateKey, todayKeyTR } from '@/lib/datetime'
+import {
+  isCancelledOrRefunded,
+  isCancelledStatus,
+  isTestOrder,
+  isValidReportingOrder,
+  orderReportingAmount,
+  type TestOrderListFilter,
+} from '@/lib/order-reporting'
 
 // ─── Günlük sipariş/ciro serisi (sparkline + delta için) ───────
 export interface DailySeries {
@@ -32,51 +25,50 @@ export interface DailySeries {
 
 export async function getDailySeries(days: number): Promise<DailySeries[]> {
   const supabase = getSupabaseAdmin()
-  const { from, days: dateList } = lastNDays(days)
+  const endKey = todayKeyTR()
+  const startKey = shiftDateKey(endKey, -(days - 1))
+  const dateList = daysBetween(startKey, endKey)
 
   const { data } = await supabase
     .from('orders')
-    .select('total_amount, status, created_at')
-    .gte('created_at', from.toISOString())
+    .select('total_amount, status, created_at, is_test')
+    .gte('created_at', istanbulDayStartIso(startKey))
 
-  // İlk olarak diziyi sıfırla
   const map = new Map<string, { orders: number; revenue: number }>()
   for (const d of dateList) {
-    map.set(dateKey(d), { orders: 0, revenue: 0 })
+    map.set(d, { orders: 0, revenue: 0 })
   }
 
   for (const row of data ?? []) {
-    const k = dateKey(new Date(row.created_at))
+    const k = dateKeyTR(row.created_at)
     const slot = map.get(k)
     if (!slot) continue
-    slot.orders += 1
-    if (row.status !== 'cancelled' && row.status !== 'refunded') {
-      slot.revenue += Number(row.total_amount ?? 0)
+    if (isValidReportingOrder(row)) {
+      slot.orders += 1
+      slot.revenue += orderReportingAmount(row)
     }
   }
 
-  return Array.from(map.entries()).map(([date, v]) => ({
-    date,
-    orders: v.orders,
-    revenue: v.revenue,
-  }))
+  return dateList.map((date) => {
+    const v = map.get(date) ?? { orders: 0, revenue: 0 }
+    return { date, orders: v.orders, revenue: v.revenue }
+  })
 }
 
 // ─── Bugünün saat saat sipariş hacmi (0-23) ────────────────────
 export async function getHourlyOrdersToday(): Promise<number[]> {
   const supabase = getSupabaseAdmin()
-  const start = new Date()
-  start.setHours(0, 0, 0, 0)
 
   const { data } = await supabase
     .from('orders')
-    .select('created_at, status')
-    .gte('created_at', start.toISOString())
+    .select('created_at, is_test')
+    .gte('created_at', istanbulDayStartIso())
 
   const hours = Array<number>(24).fill(0)
   for (const row of data ?? []) {
-    const h = new Date(row.created_at).getHours()
-    hours[h] += 1
+    if (isTestOrder(row)) continue
+    const h = Number(formatTimeTR(row.created_at).split(':')[0] ?? '0')
+    hours[Number.isFinite(h) ? h : 0] += 1
   }
   return hours
 }
@@ -97,12 +89,10 @@ export async function getTopProducts(days = 30, limit = 5): Promise<TopProductRo
   // İlk olarak ilgili sipariş id'lerini çek
   const { data: orderRows } = await supabase
     .from('orders')
-    .select('id, status')
+    .select('id, status, is_test')
     .gte('created_at', from)
-    .neq('status', 'cancelled')
-    .neq('status', 'refunded')
 
-  const orderIds = (orderRows ?? []).map((o) => o.id)
+  const orderIds = (orderRows ?? []).filter((o) => isValidReportingOrder(o)).map((o) => o.id)
   if (orderIds.length === 0) return []
 
   const { data: items } = await supabase
@@ -261,7 +251,7 @@ export async function listCustomers(opts: { limit?: number; offset?: number; sea
 
   let q = supabase
     .from('orders')
-    .select('customer_email, customer_name, customer_phone, total_amount, status, created_at')
+    .select('customer_email, customer_name, customer_phone, total_amount, status, created_at, is_test')
     .order('created_at', { ascending: false })
 
   if (search) {
@@ -274,11 +264,12 @@ export async function listCustomers(opts: { limit?: number; offset?: number; sea
   // Email bazında grupla
   const map = new Map<string, CustomerSummary>()
   for (const row of data) {
+    if (isTestOrder(row)) continue
     const email = row.customer_email
     const cur = map.get(email)
     if (cur) {
       cur.total_orders += 1
-      if (row.status !== 'cancelled' && row.status !== 'refunded') {
+      if (!isCancelledOrRefunded(row.status)) {
         cur.total_revenue += Number(row.total_amount ?? 0)
       }
       // En eski tarih
@@ -291,7 +282,7 @@ export async function listCustomers(opts: { limit?: number; offset?: number; sea
         name: row.customer_name,
         phone: row.customer_phone,
         total_orders: 1,
-        total_revenue: row.status !== 'cancelled' && row.status !== 'refunded' ? Number(row.total_amount ?? 0) : 0,
+        total_revenue: !isCancelledOrRefunded(row.status) ? Number(row.total_amount ?? 0) : 0,
         first_order_at: row.created_at,
         last_order_at: row.created_at,
       })
@@ -398,7 +389,7 @@ export async function getCustomerDetail(email: string): Promise<CustomerDetail |
 
   const { data: orderRows } = await supabase
     .from('orders')
-    .select('id, order_number, status, payment_status, payment_method, total_amount, created_at, customer_name, customer_phone, shipping_address, order_items(id)')
+    .select('id, order_number, status, payment_status, payment_method, total_amount, created_at, customer_name, customer_phone, shipping_address, is_test, order_items(id)')
     .eq('customer_email', email)
     .order('created_at', { ascending: false })
 
@@ -425,7 +416,8 @@ export async function getCustomerDetail(email: string): Promise<CustomerDetail |
 
   const orders: CustomerDetail['orders'] = typed.map((r) => {
     const amt = Number(r.total_amount ?? 0)
-    if (r.status !== 'cancelled' && r.status !== 'refunded') {
+    const rowWithTest = r as typeof r & { is_test?: boolean }
+    if (!isTestOrder(rowWithTest) && !isCancelledOrRefunded(r.status)) {
       totalRevenue += amt
       countedForAvg++
     }
@@ -461,7 +453,8 @@ export async function getCustomerDetail(email: string): Promise<CustomerDetail |
     }
   })
 
-  const sorted = [...typed].sort((a, b) => a.created_at.localeCompare(b.created_at))
+  const nonTest = typed.filter((r) => !isTestOrder(r as { is_test?: boolean }))
+  const sorted = [...nonTest].sort((a, b) => a.created_at.localeCompare(b.created_at))
   const first = sorted[0]
   const last = typed[0]
 
@@ -469,10 +462,10 @@ export async function getCustomerDetail(email: string): Promise<CustomerDetail |
     email,
     name: last.customer_name,
     phone: last.customer_phone,
-    total_orders: typed.length,
+    total_orders: nonTest.length,
     total_revenue: totalRevenue,
     avg_order_value: countedForAvg > 0 ? totalRevenue / countedForAvg : 0,
-    first_order_at: first.created_at,
+    first_order_at: first?.created_at ?? last.created_at,
     last_order_at: last.created_at,
     addresses: Array.from(addressMap.values()).sort((a, b) => b.last_used_at.localeCompare(a.last_used_at)),
     orders,
@@ -483,20 +476,23 @@ export async function getAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
   const supabase = getSupabaseAdmin()
   const series30 = await getDailySeries(30)
 
-  const { data: orderRows } = await supabase.from('orders').select('status, total_amount, customer_email')
+  const { data: orderRows } = await supabase
+    .from('orders')
+    .select('status, total_amount, customer_email, is_test')
   const orders = orderRows ?? []
+  const reporting = orders.filter((o) => !isTestOrder(o))
 
-  const paidOrders = orders.filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
-  const totalRevenue = paidOrders.reduce((s, o) => s + Number(o.total_amount ?? 0), 0)
-  const customerEmails = new Set(orders.map((o) => o.customer_email))
+  const paidOrders = reporting.filter((o) => isValidReportingOrder(o))
+  const totalRevenue = paidOrders.reduce((s, o) => s + orderReportingAmount(o), 0)
+  const customerEmails = new Set(reporting.map((o) => o.customer_email))
 
   return {
     totalCustomers: customerEmails.size,
-    totalOrders: orders.length,
+    totalOrders: reporting.length,
     totalRevenue,
     avgOrderValue: paidOrders.length > 0 ? totalRevenue / paidOrders.length : 0,
     paidOrders: paidOrders.length,
-    cancelledOrders: orders.filter((o) => o.status === 'cancelled').length,
+    cancelledOrders: reporting.filter((o) => isCancelledStatus(o.status)).length,
     series30,
   }
 }
@@ -513,20 +509,18 @@ export interface DashboardStats {
 export async function getDashboardStats(): Promise<DashboardStats> {
   const supabase = getSupabaseAdmin()
 
-  const now = new Date()
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
-  const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
+  const monthAgo = shiftDateKey(todayKeyTR(), -30)
 
   // Bugünkü siparişler
   const { data: todayData } = await supabase
     .from('orders')
-    .select('total_amount, status')
-    .gte('created_at', todayStart)
+    .select('total_amount, status, is_test')
+    .gte('created_at', istanbulDayStartIso())
 
-  const todayOrders = todayData?.length ?? 0
-  const todayRevenue = (todayData ?? [])
-    .filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
-    .reduce((sum, o) => sum + Number(o.total_amount ?? 0), 0)
+  const todayReporting = (todayData ?? []).filter((o) => !isTestOrder(o))
+  const todayValid = todayReporting.filter((o) => isValidReportingOrder(o))
+  const todayOrders = todayValid.length
+  const todayRevenue = todayValid.reduce((sum, o) => sum + orderReportingAmount(o), 0)
 
   // Pending
   const { count: pendingCount } = await supabase
@@ -537,13 +531,13 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   // Son 30 gün
   const { data: monthData } = await supabase
     .from('orders')
-    .select('total_amount, status')
-    .gte('created_at', monthAgo)
+    .select('total_amount, status, is_test')
+    .gte('created_at', istanbulDayStartIso(monthAgo))
 
-  const totalOrders30d = monthData?.length ?? 0
-  const totalRevenue30d = (monthData ?? [])
-    .filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
-    .reduce((sum, o) => sum + Number(o.total_amount ?? 0), 0)
+  const monthReporting = (monthData ?? []).filter((o) => !isTestOrder(o))
+  const monthValid = monthReporting.filter((o) => isValidReportingOrder(o))
+  const totalOrders30d = monthValid.length
+  const totalRevenue30d = monthValid.reduce((sum, o) => sum + orderReportingAmount(o), 0)
 
   // Düşük stok (variant veya product stock_quantity <= 5)
   const { count: lowVariantCount } = await supabase
@@ -573,16 +567,18 @@ export interface ListedOrder {
   total_amount: number
   item_count: number
   created_at: string
+  is_test: boolean
 }
 
 export async function listOrders(opts: {
   status?: string
   search?: string  // order_number / customer_email / customer_phone / customer_name partial match
   brand?: BrandId | null
+  testFilter?: TestOrderListFilter
   limit?: number
   offset?: number
 } = {}): Promise<{ orders: ListedOrder[]; total: number }> {
-  const { status, search, brand: adminBrand, limit = 30, offset = 0 } = opts
+  const { status, search, brand: adminBrand, testFilter = 'all', limit = 30, offset = 0 } = opts
   const supabase = getSupabaseAdmin()
 
   // Arama terimi varsa OR koşulu PostgREST formatında: a.ilike.*x*,b.ilike.*x*
@@ -600,6 +596,8 @@ export async function listOrders(opts: {
   let countQuery = supabase.from('orders').select('id', { count: 'exact', head: true })
   countQuery = applyBrandFilter(countQuery, { scope: 'admin', adminBrand: adminBrand ?? null })
   if (status) countQuery = countQuery.eq('status', status)
+  if (testFilter === 'real') countQuery = countQuery.eq('is_test', false)
+  if (testFilter === 'test') countQuery = countQuery.eq('is_test', true)
   if (orFilter) countQuery = countQuery.or(orFilter)
   const { count } = await countQuery
 
@@ -611,6 +609,8 @@ export async function listOrders(opts: {
 
   query = applyBrandFilter(query, { scope: 'admin', adminBrand: adminBrand ?? null })
   if (status) query = query.eq('status', status)
+  if (testFilter === 'real') query = query.eq('is_test', false)
+  if (testFilter === 'test') query = query.eq('is_test', true)
   if (orFilter) query = query.or(orFilter)
 
   const { data, error } = await query
@@ -629,6 +629,7 @@ export async function listOrders(opts: {
       customer_email: string
       total_amount: number | string
       created_at: string
+      is_test: boolean | null
       order_items: unknown[] | null
     }
     return {
@@ -642,6 +643,7 @@ export async function listOrders(opts: {
       total_amount: Number(r.total_amount),
       item_count: Array.isArray(r.order_items) ? r.order_items.length : 0,
       created_at: r.created_at,
+      is_test: r.is_test === true,
     }
   })
 
@@ -675,6 +677,8 @@ export interface ListedProduct {
 }
 
 export type VitrinSortMode = 'harvest' | 'featured' | 'catalog'
+
+export { parseTestOrderListFilter, type TestOrderListFilter } from '@/lib/order-reporting'
 
 export function parseAdminBrandFilter(raw: string | undefined): BrandId | null {
   const v = raw?.trim().toLowerCase()
