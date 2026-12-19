@@ -14,7 +14,14 @@ Aşağıdaki Supabase değişkenleri çalışır:
 - `{{ .ConfirmationURL }}` — onay/sıfırlama/davet linki
 - `{{ .Token }}` — 6 haneli OTP kodu (kullanmıyoruz)
 - `{{ .Email }}` — kullanıcının e-postası
+- `{{ .NewEmail }}` — e-posta değişikliğinde yeni adres (Change Email)
 - `{{ .SiteURL }}` — Dashboard'daki Site URL değeri
+
+HTML dosyaları repoda `src/lib/supabase-auth-email-html.ts` ile üretilir. Değişiklikten sonra:
+
+```bash
+npm run sync:auth-email-templates
+```
 
 ## Template'ler
 

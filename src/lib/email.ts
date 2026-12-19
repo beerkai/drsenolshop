@@ -8,6 +8,16 @@ import type { Order, OrderItem } from '@/types'
 import { formatPrice } from '@/types'
 import { getBrandConfig } from '@/lib/brand/config'
 import { SITE_EMAILS } from '@/lib/site-contact'
+import {
+  EMAIL_THEME,
+  emailCtaButton,
+  emailInfoBox,
+  emailIntroHtml,
+  emailShell,
+  emailTitle,
+  emailTransactionalFooterNote,
+  escapeEmailHtml,
+} from '@/lib/email-theme'
 import type { BankInfo } from './site-settings'
 
 interface EmailResult {
@@ -91,101 +101,53 @@ async function sendEmail(input: {
 
 // ─── HTML şablonu yardımcıları ──────────────────────────────────
 
-function escapeHtml(s: string | null | undefined): string {
-  if (s == null) return ''
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function emailLayout(opts: {
+function transactionalLayout(opts: {
   preheader?: string
   title: string
   intro?: string
   bodyHtml: string
   cta?: { label: string; url: string }
 }): string {
-  return `<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(opts.title)}</title>
-</head>
-<body style="margin:0; padding:0; background-color:#F4F0E8; font-family: Georgia, 'Times New Roman', serif; color:#1A1714;">
-
-${opts.preheader ? `<div style="display:none; max-height:0; overflow:hidden; visibility:hidden; mso-hide:all; font-size:1px; line-height:1px;">${escapeHtml(opts.preheader)}</div>` : ''}
-
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F4F0E8;">
-  <tr>
-    <td align="center" style="padding:40px 16px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; background-color:#FFFFFF; border:1px solid #E0D8C7;">
-
-        <!-- Header -->
-        <tr>
-          <td style="padding:32px 40px 24px; border-bottom:1px solid #E0D8C7;">
-            <p style="margin:0 0 6px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">DR. ŞENOL</p>
-            <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:9px; letter-spacing:0.22em; color:#6B6258; text-transform:uppercase;">THE HONEY SCIENTIST · EST. 1985</p>
-          </td>
-        </tr>
-
-        <!-- Body -->
-        <tr>
-          <td style="padding:36px 40px 24px;">
-            <h1 style="margin:0 0 16px; font-family:Georgia, 'Times New Roman', serif; font-size:28px; font-weight:500; line-height:1.2; color:#1A1714; letter-spacing:-0.01em;">${escapeHtml(opts.title)}</h1>
-            ${opts.intro ? `<p style="margin:0 0 24px; font-size:15px; line-height:1.65; color:#6B6258;">${escapeHtml(opts.intro)}</p>` : ''}
-
+  const introBlock = opts.intro
+    ? emailIntroHtml(escapeEmailHtml(opts.intro))
+    : ''
+  const ctaBlock = opts.cta ? emailCtaButton(opts.cta.label, opts.cta.url) : ''
+  return emailShell({
+    title: opts.title,
+    preheader: opts.preheader,
+    footerNoteHtml: emailTransactionalFooterNote(),
+    bodyHtml: `
+            ${emailTitle(opts.title)}
+            ${introBlock}
             ${opts.bodyHtml}
+            ${ctaBlock}
+    `,
+  })
+}
 
-            ${opts.cta ? `
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0 0;">
-              <tr>
-                <td style="background-color:#C9A961; padding:14px 28px;">
-                  <a href="${escapeHtml(opts.cta.url)}" style="display:inline-block; font-family:Menlo, Consolas, monospace; font-size:11px; letter-spacing:0.28em; color:#15110D; text-decoration:none; text-transform:uppercase;">${escapeHtml(opts.cta.label)} &rarr;</a>
-                </td>
-              </tr>
-            </table>` : ''}
-          </td>
-        </tr>
-
-        <!-- Footer -->
-        <tr>
-          <td style="padding:24px 40px 32px; border-top:1px solid #E0D8C7; background-color:#FAFAF7;">
-            <p style="margin:0 0 8px; font-family:Menlo, Consolas, monospace; font-size:9.5px; letter-spacing:0.22em; color:#6B6258; text-transform:uppercase;">SAITABAT KÖYÜ · BURSA</p>
-            <p style="margin:0; font-size:12px; color:#9B9285;">
-              Bu e-posta sipariş&nbsp;kayıtlarınıza ulaşmanız için gönderildi.
-              <br>
-              Soru için: <a href="mailto:${SITE_EMAILS.hello}" style="color:#9C7C3C; text-decoration:none;">${SITE_EMAILS.hello}</a>
-            </p>
-          </td>
-        </tr>
-
-      </table>
-
-      <p style="margin:16px 0 0; font-family:Menlo, Consolas, monospace; font-size:9.5px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase;">DRSENOL.SHOP</p>
-    </td>
-  </tr>
-</table>
-</body>
-</html>`
+function orderNumberBox(orderNumber: string, extraLine?: string): string {
+  const t = EMAIL_THEME
+  return emailInfoBox(`
+      <p style="margin:0; font-family:${t.fontUi}; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:${t.accent};">Sipariş No</p>
+      <p style="margin:6px 0 0; font-family:${t.fontMono}; font-size:18px; color:${t.text}; letter-spacing:0.04em; font-weight:500;">${escapeEmailHtml(orderNumber)}</p>
+      ${extraLine ?? ''}
+    `)
 }
 
 function orderItemsTable(items: OrderItem[]): string {
+  const t = EMAIL_THEME
   const rows = items
     .map((it) => {
       const variantLine = it.variant_label
-        ? `<br><span style="font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.18em; color:#9B9285; text-transform:uppercase;">${escapeHtml(it.variant_label)}</span>`
+        ? `<br><span style="font-family:${t.fontUi}; font-size:10px; letter-spacing:0.12em; color:${t.textFaint}; text-transform:uppercase;">${escapeEmailHtml(it.variant_label)}</span>`
         : ''
       return `
       <tr>
-        <td style="padding:14px 0; border-bottom:1px solid #EDE9DE; vertical-align:top;">
-          <p style="margin:0; font-family:Georgia, serif; font-size:15px; color:#1A1714; font-weight:500;">${escapeHtml(it.product_name)}${variantLine}</p>
-          <p style="margin:6px 0 0; font-family:Menlo, Consolas, monospace; font-size:11px; color:#6B6258;">${it.quantity} × ${formatPrice(Number(it.unit_price))}</p>
+        <td style="padding:14px 0; border-bottom:1px solid ${t.outline}; vertical-align:top;">
+          <p style="margin:0; font-family:${t.fontDisplay}; font-size:15px; color:${t.text}; font-weight:500;">${escapeEmailHtml(it.product_name)}${variantLine}</p>
+          <p style="margin:6px 0 0; font-family:${t.fontUi}; font-size:12px; color:${t.textMuted};">${it.quantity} × ${formatPrice(Number(it.unit_price))}</p>
         </td>
-        <td style="padding:14px 0; border-bottom:1px solid #EDE9DE; text-align:right; vertical-align:top; font-family:Georgia, serif; font-size:16px; color:#1A1714; font-weight:500;">
+        <td style="padding:14px 0; border-bottom:1px solid ${t.outline}; text-align:right; vertical-align:top; font-family:${t.fontDisplay}; font-size:16px; color:${t.text}; font-weight:500;">
           ${formatPrice(Number(it.subtotal))}
         </td>
       </tr>`
@@ -196,60 +158,61 @@ function orderItemsTable(items: OrderItem[]): string {
 }
 
 function totalsBlock(order: Order): string {
+  const t = EMAIL_THEME
   const subtotal = Number(order.subtotal)
   const tax = Number(order.tax_amount ?? 0)
   const shipping = Number(order.shipping_cost ?? 0)
   const total = Number(order.total_amount)
   return `
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-    <tr><td style="padding:4px 0; font-family:Menlo, Consolas, monospace; font-size:11px; color:#6B6258;">Ara Toplam</td>
-        <td style="padding:4px 0; font-family:Menlo, Consolas, monospace; font-size:11px; color:#6B6258; text-align:right;">${formatPrice(subtotal)}</td></tr>
-    <tr><td style="padding:4px 0; font-family:Menlo, Consolas, monospace; font-size:10px; color:#9B9285;">· içerisinde KDV</td>
-        <td style="padding:4px 0; font-family:Menlo, Consolas, monospace; font-size:10px; color:#9B9285; text-align:right;">${formatPrice(tax)}</td></tr>
-    <tr><td style="padding:4px 0; font-family:Menlo, Consolas, monospace; font-size:11px; color:#6B6258;">Kargo</td>
-        <td style="padding:4px 0; font-family:Menlo, Consolas, monospace; font-size:11px; text-align:right; color:${shipping > 0 ? '#6B6258' : '#4F7A2A'};">${shipping > 0 ? formatPrice(shipping) : 'Ücretsiz'}</td></tr>
-    <tr><td colspan="2" style="padding:8px 0 0; border-top:1px solid #D4CFC0;"></td></tr>
+    <tr><td style="padding:4px 0; font-family:${t.fontUi}; font-size:12px; color:${t.textMuted};">Ara Toplam</td>
+        <td style="padding:4px 0; font-family:${t.fontUi}; font-size:12px; color:${t.textMuted}; text-align:right;">${formatPrice(subtotal)}</td></tr>
+    <tr><td style="padding:4px 0; font-family:${t.fontUi}; font-size:11px; color:${t.textFaint};">· içerisinde KDV</td>
+        <td style="padding:4px 0; font-family:${t.fontUi}; font-size:11px; color:${t.textFaint}; text-align:right;">${formatPrice(tax)}</td></tr>
+    <tr><td style="padding:4px 0; font-family:${t.fontUi}; font-size:12px; color:${t.textMuted};">Kargo</td>
+        <td style="padding:4px 0; font-family:${t.fontUi}; font-size:12px; text-align:right; color:${shipping > 0 ? t.textMuted : t.success};">${shipping > 0 ? formatPrice(shipping) : 'Ücretsiz'}</td></tr>
+    <tr><td colspan="2" style="padding:8px 0 0; border-top:1px solid ${t.outline};"></td></tr>
     <tr>
-      <td style="padding:10px 0 0; font-family:Menlo, Consolas, monospace; font-size:11px; letter-spacing:0.22em; color:#1A1714; text-transform:uppercase;">Toplam</td>
-      <td style="padding:10px 0 0; font-family:Georgia, serif; font-size:22px; color:#9C7C3C; font-weight:500; text-align:right;">${formatPrice(total)}</td>
+      <td style="padding:10px 0 0; font-family:${t.fontUi}; font-size:11px; font-weight:600; letter-spacing:0.14em; color:${t.text}; text-transform:uppercase;">Toplam</td>
+      <td style="padding:10px 0 0; font-family:${t.fontDisplay}; font-size:22px; color:${t.accentDeep}; font-weight:500; text-align:right;">${formatPrice(total)}</td>
     </tr>
   </table>`
 }
 
 function bankInfoBlock(bank: BankInfo, orderNumber: string, total: number): string {
+  const t = EMAIL_THEME
   if (!bank.bank_name && !bank.iban) return ''
   const ibanFormatted = bank.iban ? bank.iban.replace(/(.{4})/g, '$1 ').trim() : ''
-  return `
-  <div style="margin:24px 0 0; padding:20px; background-color:#FAFAF7; border:1px solid rgba(201,169,97,0.3);">
-    <p style="margin:0 0 12px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">Banka Bilgileri (Havale/EFT)</p>
-    <p style="margin:0 0 16px; font-size:13px; line-height:1.6; color:#6B6258;">
-      Aşağıdaki hesaba <strong style="color:#1A1714;">${formatPrice(total)}</strong> tutarında havale/EFT yapın.<br>
-      Açıklamaya <strong style="color:#9C7C3C;">${escapeHtml(orderNumber)}</strong> yazmayı unutmayın.
+  return emailInfoBox(`
+    <p style="margin:0 0 12px; font-family:${t.fontUi}; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:${t.accent};">Banka Bilgileri (Havale/EFT)</p>
+    <p style="margin:0 0 16px; font-family:${t.fontUi}; font-size:13px; line-height:1.6; color:${t.textMuted};">
+      Aşağıdaki hesaba <strong style="color:${t.text};">${formatPrice(total)}</strong> tutarında havale/EFT yapın.<br>
+      Açıklamaya <strong style="color:${t.accentDeep};">${escapeEmailHtml(orderNumber)}</strong> yazmayı unutmayın.
     </p>
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #E0D8C7; padding-top:12px;">
-      ${bank.bank_name ? `<tr><td style="padding:6px 0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase;">Banka</td>
-        <td style="padding:6px 0; font-size:13px; color:#1A1714; text-align:right;">${escapeHtml(bank.bank_name)}</td></tr>` : ''}
-      ${bank.account_holder ? `<tr><td style="padding:6px 0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase;">Hesap Sahibi</td>
-        <td style="padding:6px 0; font-size:13px; color:#1A1714; text-align:right;">${escapeHtml(bank.account_holder)}</td></tr>` : ''}
-      ${ibanFormatted ? `<tr><td style="padding:6px 0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase; vertical-align:top;">IBAN</td>
-        <td style="padding:6px 0; font-family:Menlo, Consolas, monospace; font-size:12px; color:#1A1714; text-align:right; word-break:break-all;">${escapeHtml(ibanFormatted)}</td></tr>` : ''}
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid ${t.outline};">
+      ${bank.bank_name ? `<tr><td style="padding:8px 0 4px; font-family:${t.fontUi}; font-size:10px; letter-spacing:0.12em; color:${t.textFaint}; text-transform:uppercase;">Banka</td>
+        <td style="padding:8px 0 4px; font-family:${t.fontUi}; font-size:13px; color:${t.text}; text-align:right;">${escapeEmailHtml(bank.bank_name)}</td></tr>` : ''}
+      ${bank.account_holder ? `<tr><td style="padding:6px 0; font-family:${t.fontUi}; font-size:10px; letter-spacing:0.12em; color:${t.textFaint}; text-transform:uppercase;">Hesap Sahibi</td>
+        <td style="padding:6px 0; font-family:${t.fontUi}; font-size:13px; color:${t.text}; text-align:right;">${escapeEmailHtml(bank.account_holder)}</td></tr>` : ''}
+      ${ibanFormatted ? `<tr><td style="padding:6px 0; font-family:${t.fontUi}; font-size:10px; letter-spacing:0.12em; color:${t.textFaint}; text-transform:uppercase; vertical-align:top;">IBAN</td>
+        <td style="padding:6px 0; font-family:${t.fontMono}; font-size:12px; color:${t.text}; text-align:right; word-break:break-all;">${escapeEmailHtml(ibanFormatted)}</td></tr>` : ''}
     </table>
-  </div>`
+  `)
 }
 
 function shippingAddressBlock(order: Order): string {
+  const t = EMAIL_THEME
   const ship = order.shipping_address as Record<string, string> | null
   if (!ship) return ''
-  return `
-  <div style="margin:24px 0 0; padding:20px; background-color:#FAFAF7; border:1px solid #E0D8C7;">
-    <p style="margin:0 0 12px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">Teslimat Adresi</p>
-    <p style="margin:0; font-size:14px; line-height:1.7; color:#1A1714;">
-      <strong>${escapeHtml(ship.full_name)}</strong><br>
-      ${escapeHtml(ship.address_line1)}${ship.address_line2 ? `, ${escapeHtml(ship.address_line2)}` : ''}<br>
-      ${escapeHtml(ship.district)}, ${escapeHtml(ship.city)}${ship.postal_code ? ` ${escapeHtml(ship.postal_code)}` : ''}<br>
-      <span style="font-family:Menlo, Consolas, monospace; font-size:12px; color:#6B6258;">${escapeHtml(ship.phone)}</span>
+  return emailInfoBox(`
+    <p style="margin:0 0 12px; font-family:${t.fontUi}; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:${t.accent};">Teslimat Adresi</p>
+    <p style="margin:0; font-family:${t.fontUi}; font-size:14px; line-height:1.7; color:${t.text};">
+      <strong>${escapeEmailHtml(ship.full_name)}</strong><br>
+      ${escapeEmailHtml(ship.address_line1)}${ship.address_line2 ? `, ${escapeEmailHtml(ship.address_line2)}` : ''}<br>
+      ${escapeEmailHtml(ship.district)}, ${escapeEmailHtml(ship.city)}${ship.postal_code ? ` ${escapeEmailHtml(ship.postal_code)}` : ''}<br>
+      <span style="font-family:${t.fontMono}; font-size:12px; color:${t.textMuted};">${escapeEmailHtml(ship.phone)}</span>
     </p>
-  </div>`
+  `, false)
 }
 
 // ─── Public API ─────────────────────────────────────────────────
@@ -270,13 +233,11 @@ export function buildOrderConfirmationHtml(input: OrderConfirmationInput): { htm
 
   const isBankTransfer = order.payment_method === 'bank_transfer'
 
+  const t = EMAIL_THEME
   const body = `
-    <div style="margin:0 0 24px; padding:16px 20px; background-color:#FAFAF7; border-left:3px solid #C9A961;">
-      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">Sipariş No</p>
-      <p style="margin:6px 0 0; font-family:Menlo, Consolas, monospace; font-size:18px; color:#1A1714; letter-spacing:0.05em; font-weight:500;">${escapeHtml(order.order_number)}</p>
-    </div>
+    ${orderNumberBox(order.order_number)}
 
-    <p style="margin:0 0 12px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">Ürünler</p>
+    <p style="margin:0 0 12px; font-family:${t.fontUi}; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:${t.accent};">Ürünler</p>
     ${orderItemsTable(items)}
 
     ${totalsBlock(order)}
@@ -285,11 +246,11 @@ export function buildOrderConfirmationHtml(input: OrderConfirmationInput): { htm
 
     ${shippingAddressBlock(order)}
 
-    <p style="margin:32px 0 0; font-size:13px; line-height:1.7; color:#6B6258;">
-      Siparişinizi <a href="${escapeHtml(trackUrl)}" style="color:#9C7C3C;">${escapeHtml(siteUrl.replace(/^https?:\/\//, ''))}/siparis-takibi</a> sayfasından her zaman takip edebilirsiniz.
+    <p style="margin:32px 0 0; font-family:${t.fontUi}; font-size:13px; line-height:1.7; color:${t.textMuted};">
+      Siparişinizi <a href="${escapeEmailHtml(trackUrl)}" style="color:${t.accentDeep}; text-decoration:underline;">${escapeEmailHtml(siteUrl.replace(/^https?:\/\//, ''))}/siparis-takibi</a> sayfasından her zaman takip edebilirsiniz.
     </p>`
 
-  const html = emailLayout({
+  const html = transactionalLayout({
     preheader: `Sipariş ${order.order_number} alındı — ${formatPrice(Number(order.total_amount))}`,
     title: 'Siparişinizi aldık.',
     intro: `Merhaba ${order.customer_name.split(' ')[0]}, siparişiniz için teşekkür ederiz. Aşağıda sipariş özetiniz yer alıyor.`,
@@ -382,39 +343,30 @@ export function buildPaymentReminderHtml(input: PaymentReminderInput): { html: s
       ? 'Sipariş kaydınızı aldık ancak ödemenizi henüz göremedik. Aşağıdaki bilgilerle ödemenizi tamamlayabilirsiniz.'
       : 'Sipariş kaydınız hâlâ bekliyor. Ödemenizi tamamlamak için bilgiler aşağıdadır. Tamamlayamıyorsanız siparişi iptal edebilirsiniz.')
 
+  const t = EMAIL_THEME
   const paytrBlock = isPaytr
-    ? `
-    <div style="margin:24px 0 0; padding:20px; background-color:#FAFAF7; border:1px solid rgba(201,169,97,0.3);">
-      <p style="margin:0 0 12px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">Kart ile Ödeme</p>
-      <p style="margin:0 0 16px; font-size:13px; line-height:1.7; color:#6B6258;">
-        <strong style="color:#1A1714;">${formatPrice(Number(order.total_amount))}</strong> tutarındaki ödemenizi güvenli ödeme sayfamızdan tamamlayabilirsiniz.
+    ? emailInfoBox(`
+      <p style="margin:0 0 12px; font-family:${t.fontUi}; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:${t.accent};">Kart ile Ödeme</p>
+      <p style="margin:0 0 16px; font-family:${t.fontUi}; font-size:13px; line-height:1.7; color:${t.textMuted};">
+        <strong style="color:${t.text};">${formatPrice(Number(order.total_amount))}</strong> tutarındaki ödemenizi güvenli ödeme sayfamızdan tamamlayabilirsiniz.
       </p>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-        <tr>
-          <td style="background-color:#C9A961; padding:12px 24px;">
-            <a href="${escapeHtml(paytrUrl)}" style="display:inline-block; font-family:Menlo, Consolas, monospace; font-size:11px; letter-spacing:0.28em; color:#15110D; text-decoration:none; text-transform:uppercase;">Kart ile Öde &rarr;</a>
-          </td>
-        </tr>
-      </table>
-    </div>`
+      ${emailCtaButton('Kart ile Öde', paytrUrl)}
+    `)
     : ''
 
+  const amountLine = `<p style="margin:6px 0 0; font-family:${t.fontUi}; font-size:14px; color:${t.text};">Tutar: <strong>${escapeEmailHtml(formatPrice(Number(order.total_amount)))}</strong></p>`
   const body = `
-    <div style="margin:0 0 24px; padding:16px 20px; background-color:#FAFAF7; border-left:3px solid #C9A961;">
-      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">Sipariş No</p>
-      <p style="margin:6px 0 0; font-family:Menlo, Consolas, monospace; font-size:18px; color:#1A1714; letter-spacing:0.05em; font-weight:500;">${escapeHtml(order.order_number)}</p>
-      <p style="margin:6px 0 0; font-size:14px; color:#1A1714;">Tutar: <strong>${escapeHtml(formatPrice(Number(order.total_amount)))}</strong></p>
-    </div>
+    ${orderNumberBox(order.order_number, amountLine)}
     ${isBankTransfer && bankInfo ? bankInfoBlock(bankInfo, order.order_number, Number(order.total_amount)) : ''}
     ${paytrBlock}
-    <p style="margin:24px 0 0; font-size:13px; line-height:1.7; color:#6B6258;">
-      Ödemenizi gerçekleştiremeyecekseniz <a href="${escapeHtml(orderUrl)}" style="color:#9C7C3C;">sipariş sayfanızdan</a> siparişi iptal edebilirsiniz.
+    <p style="margin:24px 0 0; font-family:${t.fontUi}; font-size:13px; line-height:1.7; color:${t.textMuted};">
+      Ödemenizi gerçekleştiremeyecekseniz <a href="${escapeEmailHtml(orderUrl)}" style="color:${t.accentDeep}; text-decoration:underline;">sipariş sayfanızdan</a> siparişi iptal edebilirsiniz.
     </p>`
 
   const ctaLabel = isPaytr ? 'Kart ile Öde' : 'Siparişi Görüntüle'
   const ctaUrl = isPaytr ? paytrUrl : orderUrl
 
-  const html = emailLayout({
+  const html = transactionalLayout({
     preheader: `Sipariş ${order.order_number} için ödeme bekleniyor`,
     title: 'Ödemenizi bekliyoruz.',
     intro,
@@ -443,22 +395,19 @@ export function buildOrderStatusUpdateHtml(input: OrderStatusUpdateInput): { htm
   const siteUrl = (input.siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'https://drsenol.shop').replace(/\/$/, '')
   const orderUrl = `${siteUrl}/siparis-takibi?order=${encodeURIComponent(input.order.order_number)}&email=${encodeURIComponent(input.order.customer_email)}`
 
+  const t = EMAIL_THEME
   const trackingBlock = input.trackingNumber
-    ? `
-    <div style="margin:16px 0 0; padding:14px 18px; background-color:rgba(201,169,97,0.08); border:1px solid rgba(201,169,97,0.3);">
-      <p style="margin:0 0 4px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.22em; color:#9C7C3C; text-transform:uppercase;">Kargo Takip No</p>
-      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:14px; color:#1A1714; letter-spacing:0.05em; word-break:break-all;">${escapeHtml(input.trackingNumber)}</p>
-    </div>`
+    ? emailInfoBox(`
+      <p style="margin:0 0 4px; font-family:${t.fontUi}; font-size:10px; font-weight:600; letter-spacing:0.16em; color:${t.accent}; text-transform:uppercase;">Kargo Takip No</p>
+      <p style="margin:0; font-family:${t.fontMono}; font-size:14px; color:${t.text}; letter-spacing:0.04em; word-break:break-all;">${escapeEmailHtml(input.trackingNumber)}</p>
+    `)
     : ''
 
   const body = `
-    <div style="margin:0 0 24px; padding:16px 20px; background-color:#FAFAF7; border-left:3px solid #C9A961;">
-      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:#9C7C3C; text-transform:uppercase;">Sipariş No</p>
-      <p style="margin:6px 0 0; font-family:Menlo, Consolas, monospace; font-size:18px; color:#1A1714; letter-spacing:0.05em; font-weight:500;">${escapeHtml(input.order.order_number)}</p>
-    </div>
+    ${orderNumberBox(input.order.order_number)}
     ${trackingBlock}`
 
-  const html = emailLayout({
+  const html = transactionalLayout({
     preheader: copy.title,
     title: copy.title,
     intro: copy.intro,
@@ -485,57 +434,6 @@ export async function sendOrderStatusUpdate(input: OrderStatusUpdateInput): Prom
 
 const DRSENOL_BRAND = getBrandConfig('drsenol')
 
-function invoiceEmailLayout(opts: {
-  title: string
-  intro: string
-  bodyHtml: string
-  preheader?: string
-}): string {
-  const gold = DRSENOL_BRAND.palette.champagneGold
-  const ink = DRSENOL_BRAND.palette.nightNavy
-  const contact = SITE_EMAILS.hello
-
-  return `<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(opts.title)}</title>
-</head>
-<body style="margin:0; padding:0; background-color:#F4F0E8; font-family: Georgia, 'Times New Roman', serif; color:${escapeHtml(ink)};">
-${opts.preheader ? `<div style="display:none; max-height:0; overflow:hidden;">${escapeHtml(opts.preheader)}</div>` : ''}
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F4F0E8;">
-  <tr>
-    <td align="center" style="padding:40px 16px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; background-color:#FFFFFF; border:1px solid #E0D8C7;">
-        <tr>
-          <td style="padding:32px 40px 24px; border-bottom:1px solid #E0D8C7;">
-            <p style="margin:0 0 6px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(gold)}; text-transform:uppercase;">DR. ŞENOL SHOP</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:36px 40px 24px;">
-            <h1 style="margin:0 0 16px; font-size:26px; font-weight:500; line-height:1.2; color:${escapeHtml(ink)};">${escapeHtml(opts.title)}</h1>
-            <p style="margin:0 0 24px; font-size:15px; line-height:1.65; color:#6B6258;">${escapeHtml(opts.intro)}</p>
-            ${opts.bodyHtml}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:24px 40px 32px; border-top:1px solid #E0D8C7; background-color:#FAFAF7;">
-            <p style="margin:0; font-size:12px; color:#9B9285;">
-              Sorularınız için: <a href="mailto:${escapeHtml(contact)}" style="color:${escapeHtml(gold)}; text-decoration:none;">${escapeHtml(contact)}</a>
-            </p>
-          </td>
-        </tr>
-      </table>
-      <p style="margin:16px 0 0; font-family:Menlo, Consolas, monospace; font-size:9.5px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase;">DRSENOL.SHOP</p>
-    </td>
-  </tr>
-</table>
-</body>
-</html>`
-}
-
 export interface OrderInvoiceEmailInput {
   order: Order
   attachmentFilename: string
@@ -550,22 +448,23 @@ export function buildOrderInvoiceEmail(input: OrderInvoiceEmailInput): {
 } {
   const { order } = input
   const firstName = order.customer_name.split(' ')[0] || order.customer_name
-  const gold = DRSENOL_BRAND.palette.champagneGold
-
+  const t = EMAIL_THEME
+  const contact = SITE_EMAILS.hello
   const body = `
-    <div style="margin:0 0 20px; padding:16px 20px; background-color:#FAFAF7; border-left:3px solid ${escapeHtml(gold)};">
-      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(gold)}; text-transform:uppercase;">Sipariş No</p>
-      <p style="margin:6px 0 0; font-family:Menlo, Consolas, monospace; font-size:18px; color:#1A1714;">${escapeHtml(order.order_number)}</p>
-    </div>
-    <p style="margin:0; font-size:14px; line-height:1.7; color:#6B6258;">
+    ${orderNumberBox(order.order_number)}
+    <p style="margin:0; font-family:${t.fontUi}; font-size:14px; line-height:1.7; color:${t.textMuted};">
       E-faturanız bu e-postanın ekinde yer almaktadır.
     </p>`
 
-  const html = invoiceEmailLayout({
+  const html = emailShell({
     preheader: `${order.order_number} siparişiniz için e-fatura`,
     title: 'E-faturanız hazır.',
-    intro: `Merhaba ${firstName}, Dr. Şenol Shop siparişiniz için e-faturanızı ekte iletiyoruz.`,
-    bodyHtml: body,
+    footerNoteHtml: `Sorularınız için <a href="mailto:${escapeEmailHtml(contact)}" style="color:${t.accentDeep}; text-decoration:none;">${escapeEmailHtml(contact)}</a> · <a href="https://${escapeEmailHtml(DRSENOL_BRAND.domain)}" style="color:${t.accentDeep}; text-decoration:none;">${escapeEmailHtml(DRSENOL_BRAND.domain)}</a>`,
+    bodyHtml: `
+            ${emailTitle('E-faturanız hazır.')}
+            ${emailIntroHtml(`Merhaba ${escapeEmailHtml(firstName)}, ${escapeEmailHtml(DRSENOL_BRAND.displayName)} siparişiniz için e-faturanızı ekte iletiyoruz.`)}
+            ${body}
+    `,
   })
 
   const subject = `E-faturanız — ${order.order_number} · Dr. Şenol Shop`

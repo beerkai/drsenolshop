@@ -10,7 +10,8 @@ import {
   buildOrderStatusUpdateHtml,
   buildPaymentReminderHtml,
 } from './email'
-import { AUTH_EMAIL_HTML } from './supabase-auth-email-html'
+import type { SupabaseAuthEmailFile } from './supabase-auth-email-html'
+import { AUTH_EMAIL_HTML, getSupabaseAuthEmailHtml } from './supabase-auth-email-html'
 import {
   SAMPLE_BANK_INFO,
   SAMPLE_ORDER_BANK,
@@ -194,12 +195,12 @@ function resendTransactional(): EmailTemplateDefinition[] {
     {
       id: 'order_invoice',
       category: 'fatura',
-      title: 'E-fatura',
-      description: 'Admin fatura yüklediğinde PDF eki ile müşteriye gider.',
+      title: 'E-fatura gönderimi',
+      description: 'Admin fatura yüklediğinde müşteriye ekli PDF/XML ile gider.',
       trigger: 'POST /api/admin/orders/[id]/invoice → sendOrderInvoiceEmail',
       subject: buildOrderInvoiceEmail({
         order: SAMPLE_ORDER_BANK,
-        attachmentFilename: 'ornek-fatura.pdf',
+        attachmentFilename: 'efatura-ornek.pdf',
         attachmentBase64: '',
       }).subject,
       ...base,
@@ -245,21 +246,30 @@ export function getEmailTemplateById(id: string): EmailTemplateDefinition | unde
 const AUTH_SAMPLE_VARS: Record<string, string> = {
   '{{ .ConfirmationURL }}': `${SAMPLE_SITE_URL}/auth/callback?next=/hesabim&code=preview-ornek`,
   '{{ .Email }}': 'ayse.yilmaz@ornek.com',
+  '{{ .NewEmail }}': 'yeni.adres@ornek.com',
   '{{ .SiteURL }}': SAMPLE_SITE_URL,
   '{{ .Token }}': '482910',
 }
 
 async function readAuthTemplateHtml(fileName: string): Promise<string> {
-  const filePath = path.join(process.cwd(), 'supabase', 'email-templates', fileName)
-  let raw: string
+  let raw: string | undefined
   try {
+    const filePath = path.join(process.cwd(), 'supabase', 'email-templates', fileName)
     raw = await readFile(filePath, 'utf8')
   } catch {
-    raw = AUTH_EMAIL_HTML[fileName]
-    if (!raw) {
-      throw new Error(`[email-template-catalog] Auth şablonu bulunamadı: ${fileName}`)
+  }
+
+  if (!raw?.trim()) {
+    try {
+      raw = getSupabaseAuthEmailHtml(fileName as SupabaseAuthEmailFile)
+    } catch {
+      raw = AUTH_EMAIL_HTML[fileName]
+      if (!raw) {
+        throw new Error(`[email-template-catalog] Auth şablonu bulunamadı: ${fileName}`)
+      }
     }
   }
+
   for (const [token, value] of Object.entries(AUTH_SAMPLE_VARS)) {
     raw = raw.split(token).join(value)
   }
@@ -317,7 +327,7 @@ export async function renderEmailTemplateHtml(id: string): Promise<{ html: strin
     case 'order_invoice': {
       const built = buildOrderInvoiceEmail({
         order: SAMPLE_ORDER_BANK,
-        attachmentFilename: 'ornek-fatura.pdf',
+        attachmentFilename: 'efatura-ornek.pdf',
         attachmentBase64: '',
       })
       return { html: built.html, subject: built.subject }

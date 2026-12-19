@@ -1,8 +1,137 @@
-// Otomatik: supabase/email-templates/*.html — prod önizleme yedeği (Vercel trace yoksa)
-export const AUTH_EMAIL_HTML: Record<string, string> = {
-  "change-email.html": "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>E-posta Değişikliği</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#F4F0E8; font-family:Georgia, 'Times New Roman', serif; color:#1A1714;\">\n  <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background-color:#F4F0E8; padding:40px 16px;\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"560\" style=\"max-width:560px; background-color:#FFFFFF; border:1px solid #E5DDC8;\">\n\n        <tr><td style=\"padding:32px 40px 16px; text-align:center; border-bottom:1px solid #E5DDC8;\">\n          <p style=\"margin:0 0 6px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.3em; color:#C9A961; text-transform:uppercase;\">\n            The Honey Scientist\n          </p>\n          <p style=\"margin:0; font-size:28px; font-weight:500; color:#1A1714; letter-spacing:-0.01em;\">\n            Dr. Şenol\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:36px 40px 24px;\">\n          <p style=\"margin:0 0 10px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.25em; color:#C9A961; text-transform:uppercase;\">\n            E-posta Onayı\n          </p>\n          <h1 style=\"margin:0 0 20px; font-size:26px; font-weight:500; color:#1A1714; line-height:1.2;\">\n            Yeni adresinizi onaylayın.\n          </h1>\n          <p style=\"margin:0 0 16px; font-size:15px; line-height:1.7; color:#3A3530;\">\n            Hesabınızın e-posta adresini değiştirmek istediniz. Yeni adresinizi doğrulamak için aşağıdaki butona tıklayın.\n          </p>\n          <p style=\"margin:0 0 32px; font-size:13px; line-height:1.6; color:#6E665A;\">\n            Onaylamadığınız sürece eski e-posta adresiniz kullanılmaya devam eder.\n          </p>\n\n          <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0 auto;\">\n            <tr><td align=\"center\" style=\"background-color:#C9A961; padding:0;\">\n              <a href=\"{{ .ConfirmationURL }}\"\n                 style=\"display:inline-block; padding:16px 32px; font-family:'Menlo', 'Consolas', monospace; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:#1A1714; text-decoration:none; font-weight:600; min-height:44px; line-height:1;\">\n                Yeni Adresi Onayla &nbsp;→\n              </a>\n            </td></tr>\n          </table>\n\n          <p style=\"margin:28px 0 0; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Buton çalışmıyorsa aşağıdaki linki tarayıcınıza kopyalayın:\n          </p>\n          <p style=\"margin:6px 0 0; font-family:'Menlo', 'Consolas', monospace; font-size:11px; word-break:break-all; color:#C9A961;\">\n            <a href=\"{{ .ConfirmationURL }}\" style=\"color:#C9A961;\">{{ .ConfirmationURL }}</a>\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:20px 40px 28px; border-top:1px solid #E5DDC8; background-color:#FAF7F0;\">\n          <p style=\"margin:0 0 8px; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Bu değişikliği siz yapmadıysanız hesabınızın güvende olduğundan emin olmak için en kısa sürede\n            <a href=\"mailto:hello@drsenol.shop\" style=\"color:#C9A961;\">hello@drsenol.shop</a> adresinden bize ulaşın.\n          </p>\n          <p style=\"margin:0; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.18em; color:#B8B0A0; text-transform:uppercase;\">\n            Dr. Şenol Shop · Saitabat · Bursa\n          </p>\n        </td></tr>\n\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>\n",
-  "confirm-signup.html": "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hesap Onayı</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#F4F0E8; font-family:Georgia, 'Times New Roman', serif; color:#1A1714;\">\n  <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background-color:#F4F0E8; padding:40px 16px;\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"560\" style=\"max-width:560px; background-color:#FFFFFF; border:1px solid #E5DDC8;\">\n\n        <!-- Header / Brand -->\n        <tr><td style=\"padding:32px 40px 16px; text-align:center; border-bottom:1px solid #E5DDC8;\">\n          <p style=\"margin:0 0 6px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.3em; color:#C9A961; text-transform:uppercase;\">\n            The Honey Scientist\n          </p>\n          <p style=\"margin:0; font-size:28px; font-weight:500; color:#1A1714; letter-spacing:-0.01em;\">\n            Dr. Şenol\n          </p>\n        </td></tr>\n\n        <!-- Body -->\n        <tr><td style=\"padding:36px 40px 24px;\">\n          <p style=\"margin:0 0 10px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.25em; color:#C9A961; text-transform:uppercase;\">\n            Hesap Onayı\n          </p>\n          <h1 style=\"margin:0 0 20px; font-size:26px; font-weight:500; color:#1A1714; line-height:1.2;\">\n            Hoş geldiniz.\n          </h1>\n          <p style=\"margin:0 0 16px; font-size:15px; line-height:1.7; color:#3A3530;\">\n            Dr. Şenol hesabınızı oluşturduğunuz için teşekkür ederiz. Hesabınızı aktive etmek ve siparişlerinize başlamak için aşağıdaki butona tıklayın.\n          </p>\n          <p style=\"margin:0 0 32px; font-size:13px; line-height:1.6; color:#6E665A;\">\n            Bu link <strong>24 saat</strong> geçerlidir.\n          </p>\n\n          <!-- CTA -->\n          <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0 auto;\">\n            <tr><td align=\"center\" style=\"background-color:#C9A961; padding:0;\">\n              <a href=\"{{ .ConfirmationURL }}\"\n                 style=\"display:inline-block; padding:16px 32px; font-family:'Menlo', 'Consolas', monospace; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:#1A1714; text-decoration:none; font-weight:600; min-height:44px; line-height:1;\">\n                Hesabımı Onayla &nbsp;→\n              </a>\n            </td></tr>\n          </table>\n\n          <p style=\"margin:28px 0 0; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Buton çalışmıyorsa aşağıdaki linki tarayıcınıza kopyalayın:\n          </p>\n          <p style=\"margin:6px 0 0; font-family:'Menlo', 'Consolas', monospace; font-size:11px; word-break:break-all; color:#C9A961;\">\n            <a href=\"{{ .ConfirmationURL }}\" style=\"color:#C9A961;\">{{ .ConfirmationURL }}</a>\n          </p>\n        </td></tr>\n\n        <!-- Footer -->\n        <tr><td style=\"padding:20px 40px 28px; border-top:1px solid #E5DDC8; background-color:#FAF7F0;\">\n          <p style=\"margin:0 0 8px; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Bu e-postayı beklemiyorsanız güvenle silebilirsiniz; hesabınız onaylanmadan aktif olmaz.\n          </p>\n          <p style=\"margin:0; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.18em; color:#B8B0A0; text-transform:uppercase;\">\n            Dr. Şenol Shop · Saitabat · Bursa\n          </p>\n        </td></tr>\n\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>\n",
-  "invite-user.html": "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Hesap Daveti</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#F4F0E8; font-family:Georgia, 'Times New Roman', serif; color:#1A1714;\">\n  <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background-color:#F4F0E8; padding:40px 16px;\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"560\" style=\"max-width:560px; background-color:#FFFFFF; border:1px solid #E5DDC8;\">\n\n        <tr><td style=\"padding:32px 40px 16px; text-align:center; border-bottom:1px solid #E5DDC8;\">\n          <p style=\"margin:0 0 6px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.3em; color:#C9A961; text-transform:uppercase;\">\n            The Honey Scientist\n          </p>\n          <p style=\"margin:0; font-size:28px; font-weight:500; color:#1A1714; letter-spacing:-0.01em;\">\n            Dr. Şenol\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:36px 40px 24px;\">\n          <p style=\"margin:0 0 10px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.25em; color:#C9A961; text-transform:uppercase;\">\n            Davet\n          </p>\n          <h1 style=\"margin:0 0 20px; font-size:26px; font-weight:500; color:#1A1714; line-height:1.2;\">\n            Davetli oldunuz.\n          </h1>\n          <p style=\"margin:0 0 16px; font-size:15px; line-height:1.7; color:#3A3530;\">\n            Dr. Şenol hesabınız oluşturuldu. Aşağıdaki linke tıklayarak şifrenizi belirleyin ve hesabınıza erişin.\n          </p>\n          <p style=\"margin:0 0 32px; font-size:13px; line-height:1.6; color:#6E665A;\">\n            Bu link <strong>7 gün</strong> geçerlidir.\n          </p>\n\n          <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0 auto;\">\n            <tr><td align=\"center\" style=\"background-color:#C9A961; padding:0;\">\n              <a href=\"{{ .ConfirmationURL }}\"\n                 style=\"display:inline-block; padding:16px 32px; font-family:'Menlo', 'Consolas', monospace; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:#1A1714; text-decoration:none; font-weight:600; min-height:44px; line-height:1;\">\n                Hesabımı Aktive Et &nbsp;→\n              </a>\n            </td></tr>\n          </table>\n\n          <p style=\"margin:28px 0 0; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Buton çalışmıyorsa aşağıdaki linki tarayıcınıza kopyalayın:\n          </p>\n          <p style=\"margin:6px 0 0; font-family:'Menlo', 'Consolas', monospace; font-size:11px; word-break:break-all; color:#C9A961;\">\n            <a href=\"{{ .ConfirmationURL }}\" style=\"color:#C9A961;\">{{ .ConfirmationURL }}</a>\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:20px 40px 28px; border-top:1px solid #E5DDC8; background-color:#FAF7F0;\">\n          <p style=\"margin:0; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.18em; color:#B8B0A0; text-transform:uppercase;\">\n            Dr. Şenol Shop · Saitabat · Bursa\n          </p>\n        </td></tr>\n\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>\n",
-  "magic-link.html": "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Giriş Linki</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#F4F0E8; font-family:Georgia, 'Times New Roman', serif; color:#1A1714;\">\n  <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background-color:#F4F0E8; padding:40px 16px;\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"560\" style=\"max-width:560px; background-color:#FFFFFF; border:1px solid #E5DDC8;\">\n\n        <tr><td style=\"padding:32px 40px 16px; text-align:center; border-bottom:1px solid #E5DDC8;\">\n          <p style=\"margin:0 0 6px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.3em; color:#C9A961; text-transform:uppercase;\">\n            The Honey Scientist\n          </p>\n          <p style=\"margin:0; font-size:28px; font-weight:500; color:#1A1714; letter-spacing:-0.01em;\">\n            Dr. Şenol\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:36px 40px 24px;\">\n          <p style=\"margin:0 0 10px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.25em; color:#C9A961; text-transform:uppercase;\">\n            Giriş Linki\n          </p>\n          <h1 style=\"margin:0 0 20px; font-size:26px; font-weight:500; color:#1A1714; line-height:1.2;\">\n            Tek tıkla giriş yapın.\n          </h1>\n          <p style=\"margin:0 0 16px; font-size:15px; line-height:1.7; color:#3A3530;\">\n            Dr. Şenol hesabınıza şifresiz giriş yapmak için aşağıdaki butona tıklayın.\n          </p>\n          <p style=\"margin:0 0 32px; font-size:13px; line-height:1.6; color:#6E665A;\">\n            Bu link <strong>1 saat</strong> geçerlidir ve yalnızca bir kez kullanılabilir.\n          </p>\n\n          <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0 auto;\">\n            <tr><td align=\"center\" style=\"background-color:#C9A961; padding:0;\">\n              <a href=\"{{ .ConfirmationURL }}\"\n                 style=\"display:inline-block; padding:16px 32px; font-family:'Menlo', 'Consolas', monospace; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:#1A1714; text-decoration:none; font-weight:600; min-height:44px; line-height:1;\">\n                Giriş Yap &nbsp;→\n              </a>\n            </td></tr>\n          </table>\n\n          <p style=\"margin:28px 0 0; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Buton çalışmıyorsa aşağıdaki linki tarayıcınıza kopyalayın:\n          </p>\n          <p style=\"margin:6px 0 0; font-family:'Menlo', 'Consolas', monospace; font-size:11px; word-break:break-all; color:#C9A961;\">\n            <a href=\"{{ .ConfirmationURL }}\" style=\"color:#C9A961;\">{{ .ConfirmationURL }}</a>\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:20px 40px 28px; border-top:1px solid #E5DDC8; background-color:#FAF7F0;\">\n          <p style=\"margin:0 0 8px; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Bu giriş isteğini siz yapmadıysanız bu e-postayı güvenle silebilirsiniz.\n          </p>\n          <p style=\"margin:0; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.18em; color:#B8B0A0; text-transform:uppercase;\">\n            Dr. Şenol Shop · Saitabat · Bursa\n          </p>\n        </td></tr>\n\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>\n",
-  "reset-password.html": "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Şifre Sıfırlama</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#F4F0E8; font-family:Georgia, 'Times New Roman', serif; color:#1A1714;\">\n  <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background-color:#F4F0E8; padding:40px 16px;\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"560\" style=\"max-width:560px; background-color:#FFFFFF; border:1px solid #E5DDC8;\">\n\n        <tr><td style=\"padding:32px 40px 16px; text-align:center; border-bottom:1px solid #E5DDC8;\">\n          <p style=\"margin:0 0 6px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.3em; color:#C9A961; text-transform:uppercase;\">\n            The Honey Scientist\n          </p>\n          <p style=\"margin:0; font-size:28px; font-weight:500; color:#1A1714; letter-spacing:-0.01em;\">\n            Dr. Şenol\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:36px 40px 24px;\">\n          <p style=\"margin:0 0 10px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.25em; color:#C9A961; text-transform:uppercase;\">\n            Şifre Sıfırlama\n          </p>\n          <h1 style=\"margin:0 0 20px; font-size:26px; font-weight:500; color:#1A1714; line-height:1.2;\">\n            Şifrenizi yenileyin.\n          </h1>\n          <p style=\"margin:0 0 16px; font-size:15px; line-height:1.7; color:#3A3530;\">\n            Dr. Şenol hesabınız için şifre sıfırlama isteği aldık. Yeni şifrenizi belirlemek için aşağıdaki butona tıklayın.\n          </p>\n          <p style=\"margin:0 0 32px; font-size:13px; line-height:1.6; color:#6E665A;\">\n            Bu link <strong>1 saat</strong> geçerlidir. İsteği siz yapmadıysanız bu e-postayı yok sayın — şifreniz değişmez.\n          </p>\n\n          <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0 auto;\">\n            <tr><td align=\"center\" style=\"background-color:#C9A961; padding:0;\">\n              <a href=\"{{ .ConfirmationURL }}\"\n                 style=\"display:inline-block; padding:16px 32px; font-family:'Menlo', 'Consolas', monospace; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:#1A1714; text-decoration:none; font-weight:600; min-height:44px; line-height:1;\">\n                Şifremi Yenile &nbsp;→\n              </a>\n            </td></tr>\n          </table>\n\n          <p style=\"margin:28px 0 0; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Buton çalışmıyorsa aşağıdaki linki tarayıcınıza kopyalayın:\n          </p>\n          <p style=\"margin:6px 0 0; font-family:'Menlo', 'Consolas', monospace; font-size:11px; word-break:break-all; color:#C9A961;\">\n            <a href=\"{{ .ConfirmationURL }}\" style=\"color:#C9A961;\">{{ .ConfirmationURL }}</a>\n          </p>\n        </td></tr>\n\n        <tr><td style=\"padding:20px 40px 28px; border-top:1px solid #E5DDC8; background-color:#FAF7F0;\">\n          <p style=\"margin:0 0 8px; font-size:12px; line-height:1.6; color:#6E665A;\">\n            Şifre sıfırlama isteği sizin tarafınızdan yapılmadıysa hesabınızın güvende olduğundan emin olmak için\n            <a href=\"mailto:hello@drsenol.shop\" style=\"color:#C9A961;\">hello@drsenol.shop</a> adresinden bize ulaşın.\n          </p>\n          <p style=\"margin:0; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.18em; color:#B8B0A0; text-transform:uppercase;\">\n            Dr. Şenol Shop · Saitabat · Bursa\n          </p>\n        </td></tr>\n\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>\n",
+// ═══════════════════════════════════════════════════════════════
+// Supabase Auth e-posta HTML — tek kaynak (Dashboard + admin galeri)
+// supabase/email-templates/*.html dosyaları scripts/sync-supabase-email-templates.ts ile üretilir.
+// ═══════════════════════════════════════════════════════════════
+
+import {
+  EMAIL_THEME,
+  emailCtaButton,
+  emailEyebrow,
+  emailIntro,
+  emailLinkFallback,
+  emailMutedNote,
+  emailShell,
+  emailTitle,
+} from '@/lib/email-theme'
+
+export type SupabaseAuthEmailFile =
+  | 'confirm-signup.html'
+  | 'magic-link.html'
+  | 'reset-password.html'
+  | 'change-email.html'
+  | 'invite-user.html'
+
+const CONFIRMATION_URL = '{{ .ConfirmationURL }}'
+
+function authBody(inner: string): string {
+  return inner
 }
+
+/** Confirm signup */
+export function buildConfirmSignupAuthEmailHtml(): string {
+  return emailShell({
+    title: 'Hesap Onayı',
+    centered: true,
+    bodyHtml: authBody(`
+            ${emailEyebrow('Hesap Onayı')}
+            ${emailTitle('Hoş geldiniz.')}
+            ${emailIntro('Dr. Şenol hesabınızı oluşturduğunuz için teşekkür ederiz. Hesabınızı aktive etmek ve siparişlerinize başlamak için aşağıdaki butona tıklayın.')}
+            ${emailMutedNote('Bu link <strong>24 saat</strong> geçerlidir.')}
+            ${emailCtaButton('Hesabımı Onayla', CONFIRMATION_URL, true)}
+            ${emailLinkFallback(CONFIRMATION_URL)}
+    `),
+    footerNoteHtml: `Bu e-postayı beklemiyorsanız güvenle silebilirsiniz; hesabınız onaylanmadan aktif olmaz.`,
+  })
+}
+
+/** Magic link */
+export function buildMagicLinkAuthEmailHtml(): string {
+  return emailShell({
+    title: 'Giriş Linki',
+    centered: true,
+    bodyHtml: authBody(`
+            ${emailEyebrow('Giriş Linki')}
+            ${emailTitle('Tek tıkla giriş yapın.')}
+            ${emailIntro('Dr. Şenol hesabınıza şifresiz giriş yapmak için aşağıdaki butona tıklayın.')}
+            ${emailMutedNote('Bu link <strong>1 saat</strong> geçerlidir ve yalnızca bir kez kullanılabilir.')}
+            ${emailCtaButton('Giriş Yap', CONFIRMATION_URL, true)}
+            ${emailLinkFallback(CONFIRMATION_URL)}
+    `),
+    footerNoteHtml: `Bu giriş isteğini siz yapmadıysanız bu e-postayı güvenle silebilirsiniz.`,
+  })
+}
+
+/** Reset password */
+export function buildResetPasswordAuthEmailHtml(): string {
+  const contact = EMAIL_THEME.contactEmail
+  return emailShell({
+    title: 'Şifre Sıfırlama',
+    centered: true,
+    bodyHtml: authBody(`
+            ${emailEyebrow('Şifre Sıfırlama')}
+            ${emailTitle('Şifrenizi yenileyin.')}
+            ${emailIntro('Dr. Şenol hesabınız için şifre sıfırlama isteği aldık. Yeni şifrenizi belirlemek için aşağıdaki butona tıklayın.')}
+            ${emailMutedNote('Bu link <strong>1 saat</strong> geçerlidir. İsteği siz yapmadıysanız bu e-postayı yok sayın — şifreniz değişmez.')}
+            ${emailCtaButton('Şifremi Yenile', CONFIRMATION_URL, true)}
+            ${emailLinkFallback(CONFIRMATION_URL)}
+    `),
+    footerNoteHtml: `Şifre sıfırlama isteği siz tarafından yapılmadıysa <a href="mailto:${contact}" style="color:${EMAIL_THEME.accentDeep}; text-decoration:none;">${contact}</a> adresinden bize ulaşın.`,
+  })
+}
+
+/** Change email — NewEmail Supabase değişkeni korunur (dashboard önizleme için örnek yok) */
+export function buildChangeEmailAuthEmailHtml(): string {
+  const contact = EMAIL_THEME.contactEmail
+  return emailShell({
+    title: 'E-posta Değişikliği',
+    centered: true,
+    bodyHtml: authBody(`
+            ${emailEyebrow('E-posta Onayı')}
+            ${emailTitle('Yeni adresinizi onaylayın.')}
+            ${emailIntro('Hesabınızın e-posta adresini değiştirmek istediniz. Yeni adresinizi ({{ .NewEmail }}) doğrulamak için aşağıdaki butona tıklayın.')}
+            ${emailMutedNote('Onaylamadığınız sürece mevcut adresiniz ({{ .Email }}) kullanılmaya devam eder.')}
+            ${emailCtaButton('Yeni Adresi Onayla', CONFIRMATION_URL, true)}
+            ${emailLinkFallback(CONFIRMATION_URL)}
+    `),
+    footerNoteHtml: `Bu değişikliği siz yapmadıysanız <a href="mailto:${contact}" style="color:${EMAIL_THEME.accentDeep}; text-decoration:none;">${contact}</a> adresinden bize ulaşın.`,
+  })
+}
+
+/** Invite user */
+export function buildInviteUserAuthEmailHtml(): string {
+  return emailShell({
+    title: 'Hesap Daveti',
+    centered: true,
+    bodyHtml: authBody(`
+            ${emailEyebrow('Davet')}
+            ${emailTitle('Davetli oldunuz.')}
+            ${emailIntro('Dr. Şenol hesabınız oluşturuldu. Aşağıdaki linke tıklayarak şifrenizi belirleyin ve hesabınıza erişin.')}
+            ${emailMutedNote('Bu link <strong>7 gün</strong> geçerlidir.')}
+            ${emailCtaButton('Hesabımı Aktive Et', CONFIRMATION_URL, true)}
+            ${emailLinkFallback(CONFIRMATION_URL)}
+    `),
+  })
+}
+
+const BUILDERS: Record<SupabaseAuthEmailFile, () => string> = {
+  'confirm-signup.html': buildConfirmSignupAuthEmailHtml,
+  'magic-link.html': buildMagicLinkAuthEmailHtml,
+  'reset-password.html': buildResetPasswordAuthEmailHtml,
+  'change-email.html': buildChangeEmailAuthEmailHtml,
+  'invite-user.html': buildInviteUserAuthEmailHtml,
+}
+
+export function getSupabaseAuthEmailHtml(fileName: SupabaseAuthEmailFile): string {
+  const fn = BUILDERS[fileName]
+  if (!fn) throw new Error(`Bilinmeyen auth template: ${fileName}`)
+  return fn()
+}
+
+export function listSupabaseAuthEmailFiles(): SupabaseAuthEmailFile[] {
+  return Object.keys(BUILDERS) as SupabaseAuthEmailFile[]
+}
+
+/** Prod önizleme yedeği — dosya sistemi erişilemezse (ör. Vercel trace) */
+export const AUTH_EMAIL_HTML: Record<string, string> = Object.fromEntries(
+  listSupabaseAuthEmailFiles().map((file) => [file, getSupabaseAuthEmailHtml(file)]),
+)

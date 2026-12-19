@@ -1,67 +1,75 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>E-posta Değişikliği</title>
 </head>
-<body style="margin:0; padding:0; background-color:#F4F0E8; font-family:Georgia, 'Times New Roman', serif; color:#1A1714;">
-  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#F4F0E8; padding:40px 16px;">
-    <tr><td align="center">
-      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="560" style="max-width:560px; background-color:#FFFFFF; border:1px solid #E5DDC8;">
+<body style="margin:0; padding:0; background-color:#fdfbf6; font-family:Georgia, 'Times New Roman', 'Source Serif 4', serif; color:#1c241f; -webkit-text-size-adjust:100%;">
 
-        <tr><td style="padding:32px 40px 16px; text-align:center; border-bottom:1px solid #E5DDC8;">
-          <p style="margin:0 0 6px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.3em; color:#C9A961; text-transform:uppercase;">
-            The Honey Scientist
-          </p>
-          <p style="margin:0; font-size:28px; font-weight:500; color:#1A1714; letter-spacing:-0.01em;">
-            Dr. Şenol
-          </p>
-        </td></tr>
-
-        <tr><td style="padding:36px 40px 24px;">
-          <p style="margin:0 0 10px; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.25em; color:#C9A961; text-transform:uppercase;">
-            E-posta Onayı
-          </p>
-          <h1 style="margin:0 0 20px; font-size:26px; font-weight:500; color:#1A1714; line-height:1.2;">
-            Yeni adresinizi onaylayın.
-          </h1>
-          <p style="margin:0 0 16px; font-size:15px; line-height:1.7; color:#3A3530;">
-            Hesabınızın e-posta adresini değiştirmek istediniz. Yeni adresinizi doğrulamak için aşağıdaki butona tıklayın.
-          </p>
-          <p style="margin:0 0 32px; font-size:13px; line-height:1.6; color:#6E665A;">
-            Onaylamadığınız sürece eski e-posta adresiniz kullanılmaya devam eder.
-          </p>
-
-          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;">
-            <tr><td align="center" style="background-color:#C9A961; padding:0;">
-              <a href="{{ .ConfirmationURL }}"
-                 style="display:inline-block; padding:16px 32px; font-family:'Menlo', 'Consolas', monospace; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:#1A1714; text-decoration:none; font-weight:600; min-height:44px; line-height:1;">
-                Yeni Adresi Onayla &nbsp;→
-              </a>
-            </td></tr>
-          </table>
-
-          <p style="margin:28px 0 0; font-size:12px; line-height:1.6; color:#6E665A;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#fdfbf6;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; background-color:#ffffff; border:1px solid #e8e0d4; border-radius:8px;">
+        
+        <tr>
+          <td style="padding:28px 40px 24px; background-color:#1c392d; border-radius:8px 8px 0 0;">
+            <p style="margin:0 0 4px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:11px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:#c49a6a;">
+              <span lang="en">Dr. Şenol</span>
+            </p>
+            <p style="margin:0; font-family:Georgia, 'Times New Roman', 'Source Serif 4', serif; font-size:26px; font-weight:500; line-height:1.15; color:#fdfbf6; letter-spacing:-0.02em;">
+              Dr. Şenol
+            </p>
+            <p style="margin:10px 0 0; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:11px; letter-spacing:0.06em; color:rgba(253,251,246,0.75);">
+              <a href="https://drsenol.shop" style="color:#fdfbf6; text-decoration:none;">drsenol.shop</a>
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:36px 40px 8px; text-align:center;">
+            
+            <p style="margin:0 0 10px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:#ab7340;">E-posta Onayı</p>
+            <h1 style="margin:0 0 18px; font-family:Georgia, 'Times New Roman', 'Source Serif 4', serif; font-size:26px; font-weight:500; line-height:1.22; color:#1c241f; letter-spacing:-0.02em;">Yeni adresinizi onaylayın.</h1>
+            <p style="margin:0 0 24px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.65; color:#4a524c;">Hesabınızın e-posta adresini değiştirmek istediniz. Yeni adresinizi ({{ .NewEmail }}) doğrulamak için aşağıdaki butona tıklayın.</p>
+            <p style="margin:0 0 24px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#6d756f;">Onaylamadığınız sürece mevcut adresiniz ({{ .Email }}) kullanılmaya devam eder.</p>
+            
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+              <tr>
+                <td align="center" style="background-color:#1c392d; border-radius:4px;">
+                  <a href="{{ .ConfirmationURL }}"
+                     style="display:inline-block; padding:14px 28px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:12px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#ffffff; text-decoration:none; min-height:44px; line-height:20px; border-radius:4px;">
+                    Yeni Adresi Onayla &nbsp;&rarr;
+                  </a>
+                </td>
+              </tr>
+            </table>
+            
+          <p style="margin:28px 0 0; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#4a524c;">
             Buton çalışmıyorsa aşağıdaki linki tarayıcınıza kopyalayın:
           </p>
-          <p style="margin:6px 0 0; font-family:'Menlo', 'Consolas', monospace; font-size:11px; word-break:break-all; color:#C9A961;">
-            <a href="{{ .ConfirmationURL }}" style="color:#C9A961;">{{ .ConfirmationURL }}</a>
+          <p style="margin:8px 0 0; font-family:'JetBrains Mono', Menlo, Consolas, monospace; font-size:11px; word-break:break-all; line-height:1.5;">
+            <a href="{{ .ConfirmationURL }}" style="color:#92531d; text-decoration:underline;">{{ .ConfirmationURL }}</a>
           </p>
-        </td></tr>
-
-        <tr><td style="padding:20px 40px 28px; border-top:1px solid #E5DDC8; background-color:#FAF7F0;">
-          <p style="margin:0 0 8px; font-size:12px; line-height:1.6; color:#6E665A;">
-            Bu değişikliği siz yapmadıysanız hesabınızın güvende olduğundan emin olmak için en kısa sürede
-            <a href="mailto:hello@drsenol.shop" style="color:#C9A961;">hello@drsenol.shop</a> adresinden bize ulaşın.
-          </p>
-          <p style="margin:0; font-family:'Menlo', 'Consolas', monospace; font-size:10px; letter-spacing:0.18em; color:#B8B0A0; text-transform:uppercase;">
-            Dr. Şenol Shop · Saitabat · Bursa
-          </p>
-        </td></tr>
-
+    
+          </td>
+        </tr>
+        
+        <tr>
+          <td style="padding:22px 40px 28px; border-top:1px solid #e8e0d4; background-color:#f6eedc; border-radius:0 0 8px 8px;">
+            <p style="margin:0 0 10px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:13px; line-height:1.65; color:#4a524c;">Bu değişikliği siz yapmadıysanız <a href="mailto:hello@drsenol.shop" style="color:#92531d; text-decoration:none;">hello@drsenol.shop</a> adresinden bize ulaşın.</p>
+            <p style="margin:0; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:#6d756f;">
+              Derekızık · Kestel · Bursa
+            </p>
+          </td>
+        </tr>
       </table>
-    </td></tr>
-  </table>
+      <p style="margin:14px 0 0; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:#6d756f;">
+        <a href="https://drsenol.shop" style="color:#6d756f; text-decoration:none;">DRSENOL.SHOP</a>
+      </p>
+    </td>
+  </tr>
+</table>
 </body>
 </html>
