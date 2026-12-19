@@ -14,6 +14,7 @@ const CATEGORY_LABELS: Record<EmailTemplateDefinition['category'], string> = {
   siparis: 'Sipariş',
   odeme: 'Ödeme',
   durum: 'Durum',
+  fatura: 'Fatura',
   auth: 'Auth',
 }
 

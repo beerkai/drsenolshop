@@ -1,11 +1,12 @@
 # Ortak tasarım notları
 
-Tüm template'ler ortak bir HTML iskeletini kullanır:
-- Tek sütun, max 560px genişlik, mobil uyumlu
-- Inline CSS (Outlook & Gmail klasik uyum için)
-- Renkler: koyu zemin yerine açık zemin (yazılım uyumluluğu için) — gold accent
-- Display font: serif (Georgia fallback, çünkü Cormorant external font e-postada yok)
-- Buton min 44px tıklanabilir alan
-- Dark mode renkleri `@media (prefers-color-scheme: dark)` ile override edilmiyor — sade kalsın
+Kaynak kod: `src/lib/email-theme.ts` + `src/lib/supabase-auth-email-html.ts`
 
-Logo placeholder: text wordmark ("Dr. Şenol" + "THE HONEY SCIENTIST") kullanılır. PNG logo eklemek istersen önce `public/email-logo.png` koy + her template'te `{{ .SiteURL }}/email-logo.png` referansını ekle.
+- Tek sütun, max 600px genişlik, mobil uyumlu tablo iskeleti
+- Inline CSS (Outlook & Gmail uyumu)
+- Vitrin token'ları: arka plan `#fdfbf6`, kart `#ffffff`, primary `#1c392d`, vurgu `#ab7340`, metin `#1c241f`
+- Başlık fontu: Georgia / Source Serif fallback; gövde: DM Sans / Arial
+- Primary CTA: koyu yeşil buton (`#1c392d`), min 44px dokunma alanı
+- `npm run sync:auth-email-templates` — `supabase/email-templates/*.html` dosyalarını TS kaynağından yeniler
+
+Logo: harici asset yok; forest yeşil marka şeridi + “Dr. Şenol” wordmark (vitrin header ile uyumlu).
