@@ -6,12 +6,14 @@ import {
   getTopProducts,
   listOrders,
 } from '@/lib/admin-data'
+import { getCartSummaryWidgetData } from '@/lib/cart-summary-widget'
 import { formatPrice } from '@/types'
 import { MetricCard } from '@/components/admin/dashboard/MetricCard'
 import { TopProductsList } from '@/components/admin/dashboard/TopProductsList'
 import { RealtimeOrdersBanner } from '@/components/admin/dashboard/RealtimeOrdersBanner'
 import { WorkQueue, type WorkQueueRow } from '@/components/admin/dashboard/WorkQueue'
 import { LiveVisitors } from '@/components/admin/shell/LiveVisitors'
+import { CartSummaryWidget } from '@/components/admin/dashboard/CartSummaryWidget'
 
 function greeting() {
   const h = new Date().getHours()
@@ -24,8 +26,9 @@ function greeting() {
 export default async function AdminDashboardPage() {
   const ctx = await requireAdmin()
 
-  const [stats, pending, paid, preparing, lowStock, topProducts] = await Promise.all([
+  const [stats, cartSummary, pending, paid, preparing, lowStock, topProducts] = await Promise.all([
     getDashboardStatsV2(),
+    getCartSummaryWidgetData(),
     listOrders({ status: 'pending', limit: 5 }),
     listOrders({ status: 'paid', limit: 5 }),
     listOrders({ status: 'preparing', limit: 5 }),
@@ -105,6 +108,8 @@ export default async function AdminDashboardPage() {
       </div>
 
       <LiveVisitors variant="card" />
+
+      <CartSummaryWidget data={cartSummary} />
 
       <div className="metric-grid pn-metric-grid">
         <MetricCard label="Bugün · sipariş" value={stats.today.orders} hint={stats.today.orders === 0 ? 'Henüz sipariş yok' : 'Aktif gün'} />
