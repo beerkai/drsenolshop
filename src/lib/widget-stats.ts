@@ -60,6 +60,31 @@ export function aggregateLast7DayVisitors(
   return keys.map((k) => counts.get(k) ?? 0)
 }
 
+/** Son 7 gün (en eski → bugün) sepete ekleyen benzersiz oturum sayıları */
+export function aggregateLast7DayCarts(
+  rows: VisitDailyRow[],
+  todayKey = todayKeyTR(),
+): number[] {
+  const keys = Array.from({ length: 7 }, (_, i) => shiftDateKey(todayKey, i - 6))
+  const counts = new Map<string, number>()
+  for (const k of keys) counts.set(k, 0)
+  for (const row of rows) {
+    if (!row.cart_added) continue
+    const k = row.visit_date
+    if (!counts.has(k)) continue
+    counts.set(k, (counts.get(k) ?? 0) + 1)
+  }
+  return keys.map((k) => counts.get(k) ?? 0)
+}
+
+export function countCartSessions(rows: VisitDailyRow[]): number {
+  let n = 0
+  for (const row of rows) {
+    if (row.cart_added) n += 1
+  }
+  return n
+}
+
 export function istanbulHourFromIso(iso: string): number {
   const part = formatTimeTR(iso).split(':')[0] ?? '0'
   const h = Number(part)

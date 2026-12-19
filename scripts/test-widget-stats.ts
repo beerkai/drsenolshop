@@ -2,11 +2,14 @@ import assert from 'node:assert/strict'
 import { shiftDateKey } from '../src/lib/datetime'
 import {
   aggregateHourlyVisitors,
+  aggregateLast7DayCarts,
   aggregateLast7DayVisitors,
+  countCartSessions,
   countTodayOrders,
   emptyWidgetStats,
   istanbulHourFromIso,
 } from '../src/lib/widget-stats'
+import { conversionFromCounts } from '../src/lib/cart-summary-widget'
 
 const empty = emptyWidgetStats(new Date('2026-12-19T11:25:00.000Z'))
 assert.equal(empty.hours.length, 24)
@@ -51,5 +54,18 @@ assert.equal(orders, 1)
 
 const h = istanbulHourFromIso('2026-12-19T09:30:00+03:00')
 assert.equal(h, 9)
+
+const cartRows = [
+  { visit_date: today, hours_mask: 0, cart_added: true },
+  { visit_date: today, hours_mask: 0, cart_added: false },
+  { visit_date: shiftDateKey(today, -1), hours_mask: 0, cart_added: true },
+]
+assert.equal(countCartSessions(cartRows), 2)
+const cartDays = aggregateLast7DayCarts(cartRows, today)
+assert.equal(cartDays[6], 1)
+assert.equal(cartDays[5], 1)
+
+assert.equal(conversionFromCounts(2, 4, 10), 50)
+assert.equal(conversionFromCounts(0, 0, 0), null)
 
 console.log('test-widget-stats: OK')
