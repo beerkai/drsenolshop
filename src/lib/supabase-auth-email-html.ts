@@ -130,3 +130,8 @@ export function getSupabaseAuthEmailHtml(fileName: SupabaseAuthEmailFile): strin
 export function listSupabaseAuthEmailFiles(): SupabaseAuthEmailFile[] {
   return Object.keys(BUILDERS) as SupabaseAuthEmailFile[]
 }
+
+/** Prod önizleme yedeği — dosya sistemi erişilemezse (ör. Vercel trace) */
+export const AUTH_EMAIL_HTML: Record<string, string> = Object.fromEntries(
+  listSupabaseAuthEmailFiles().map((file) => [file, getSupabaseAuthEmailHtml(file)]),
+)

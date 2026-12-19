@@ -2,6 +2,8 @@
 // E-posta şablon kataloğu — admin galerisi metadata + HTML üretimi
 // ═══════════════════════════════════════════════════════════════
 
+import { readFile } from 'fs/promises'
+import path from 'path'
 import {
   buildOrderConfirmationHtml,
   buildOrderInvoiceEmail,
@@ -9,7 +11,7 @@ import {
   buildPaymentReminderHtml,
 } from './email'
 import type { SupabaseAuthEmailFile } from './supabase-auth-email-html'
-import { getSupabaseAuthEmailHtml } from './supabase-auth-email-html'
+import { AUTH_EMAIL_HTML, getSupabaseAuthEmailHtml } from './supabase-auth-email-html'
 import {
   SAMPLE_BANK_INFO,
   SAMPLE_ORDER_BANK,
@@ -201,8 +203,7 @@ function resendTransactional(): EmailTemplateDefinition[] {
         attachmentFilename: 'efatura-ornek.pdf',
         attachmentBase64: '',
       }).subject,
-      codeRef: 'src/lib/email.ts (buildOrderInvoiceEmail)',
-      channel: 'resend',
+      ...base,
     },
   ]
 
@@ -250,8 +251,25 @@ const AUTH_SAMPLE_VARS: Record<string, string> = {
   '{{ .Token }}': '482910',
 }
 
-function previewAuthTemplateHtml(fileName: SupabaseAuthEmailFile): string {
-  let raw = getSupabaseAuthEmailHtml(fileName)
+async function readAuthTemplateHtml(fileName: string): Promise<string> {
+  let raw: string | undefined
+  try {
+    const filePath = path.join(process.cwd(), 'supabase', 'email-templates', fileName)
+    raw = await readFile(filePath, 'utf8')
+  } catch {
+  }
+
+  if (!raw?.trim()) {
+    try {
+      raw = getSupabaseAuthEmailHtml(fileName as SupabaseAuthEmailFile)
+    } catch {
+      raw = AUTH_EMAIL_HTML[fileName]
+      if (!raw) {
+        throw new Error(`[email-template-catalog] Auth şablonu bulunamadı: ${fileName}`)
+      }
+    }
+  }
+
   for (const [token, value] of Object.entries(AUTH_SAMPLE_VARS)) {
     raw = raw.split(token).join(value)
   }
@@ -264,7 +282,7 @@ export async function renderEmailTemplateHtml(id: string): Promise<{ html: strin
   if (!def) return null
 
   if (def.channel === 'supabase_auth' && def.authFile) {
-    const html = previewAuthTemplateHtml(def.authFile as SupabaseAuthEmailFile)
+    const html = await readAuthTemplateHtml(def.authFile)
     return { html, subject: def.subject }
   }
 
@@ -306,12 +324,14 @@ export async function renderEmailTemplateHtml(id: string): Promise<{ html: strin
         attempt: 1,
         siteUrl,
       })
-    case 'order_invoice':
-      return buildOrderInvoiceEmail({
+    case 'order_invoice': {
+      const built = buildOrderInvoiceEmail({
         order: SAMPLE_ORDER_BANK,
         attachmentFilename: 'efatura-ornek.pdf',
         attachmentBase64: '',
       })
+      return { html: built.html, subject: built.subject }
+    }
     default:
       if (id.startsWith('order_status_')) {
         const status = id.replace('order_status_', '') as OrderStatus

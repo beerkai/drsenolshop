@@ -121,11 +121,7 @@ export default async function DefterArsivPage({ searchParams }: { searchParams: 
 
       {/* Toplam metrik */}
       {summaries.length > 0 && (
-        <div className="archive-totals" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-          <style>{`
-            @media (max-width: 900px) { .archive-totals { grid-template-columns: repeat(2, 1fr) !important; } }
-            @media (max-width: 480px) { .archive-totals { grid-template-columns: 1fr !important; } }
-          `}</style>
+        <div className="archive-totals" style={{ marginBottom: '24px' }}>
           <Metric label="Kayıt" value={String(totals.entryCount)} />
           <Metric label="Ciro" value={formatPrice(totals.totalSale)} gold />
           <Metric label="Kart / Nakit" value={
