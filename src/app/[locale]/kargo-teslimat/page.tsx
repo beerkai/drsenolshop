@@ -52,12 +52,8 @@ export default async function KargoTeslimatPage() {
       </P>
 
       <InfoBox title="Kargo ve takip">
-        {copy.courierLine ? (
-          <>
-            {copy.courierLine}
-            <br />
-          </>
-        ) : null}
+        Gönderiler anlaşmalı kargo ile yapılır.
+        <br />
         Takip numarası, sipariş &quot;Kargoda&quot; olduğunda e-posta ile iletilir.{' '}
         <Link href="/siparis-takibi" style={{ color: 'var(--color-honey-amber-text)', textDecoration: 'underline' }}>
           Sipariş takibi

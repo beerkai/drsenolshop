@@ -38,7 +38,6 @@ interface Totals {
 interface ShippingInfo {
   flat_fee: number
   free_threshold: number
-  courier_name: string
   cost: number
 }
 

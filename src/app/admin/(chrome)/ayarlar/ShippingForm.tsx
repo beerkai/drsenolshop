@@ -3,11 +3,17 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
+import { DEFAULT_COURIER_NAME } from '@/lib/courier'
 import type { ShippingConfig } from '@/lib/site-settings'
+
+function withDefaultCourier(config: ShippingConfig): ShippingConfig {
+  const name = config.courier_name.trim()
+  return name ? config : { ...config, courier_name: DEFAULT_COURIER_NAME }
+}
 
 export default function ShippingForm({ initial }: { initial: ShippingConfig }) {
   const router = useRouter()
-  const [form, setForm] = useState<ShippingConfig>(initial)
+  const [form, setForm] = useState<ShippingConfig>(() => withDefaultCourier(initial))
   const [saving, setSaving] = useState(false)
 
   function update<K extends keyof ShippingConfig>(k: K, v: ShippingConfig[K]) {
@@ -78,11 +84,11 @@ export default function ShippingForm({ initial }: { initial: ShippingConfig }) {
           type="text"
           value={form.courier_name}
           onChange={(e) => update('courier_name', e.target.value)}
-          placeholder="Ör: Yurtiçi Kargo, Aras Kargo"
+          placeholder={DEFAULT_COURIER_NAME}
           className="pn-input"
         />
         <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.05em' }}>
-          Bilgi amaçlı — sipariş onay e-postasında gösterilir.
+          İç operasyon kaydı; müşteri sitesinde taşıyıcı adı gösterilmez.
         </p>
       </div>
 

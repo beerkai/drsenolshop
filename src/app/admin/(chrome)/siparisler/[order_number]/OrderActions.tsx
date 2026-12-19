@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
+import { DEFAULT_COURIER_NAME, courierTrackingUrl } from '@/lib/courier'
 
 interface Props {
   orderId: string
@@ -39,6 +40,7 @@ export default function OrderActions(props: Props) {
   const [trackingNumber, setTrackingNumber] = useState(props.trackingNumber ?? '')
   const [isTest, setIsTest] = useState(props.isTest)
   const [saving, setSaving] = useState(false)
+  const trackingUrl = courierTrackingUrl(DEFAULT_COURIER_NAME, trackingNumber)
 
   async function handleSave() {
     setSaving(true)
@@ -116,8 +118,25 @@ export default function OrderActions(props: Props) {
           value={trackingNumber}
           onChange={(e) => setTrackingNumber(e.target.value)}
           className="pn-input"
-          placeholder="Yurtiçi / MNG / Aras"
+          placeholder={`${DEFAULT_COURIER_NAME} takip numarası`}
         />
+        {trackingUrl ? (
+          <a
+            href={trackingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pn-mono"
+            style={{
+              display: 'inline-block',
+              marginTop: '8px',
+              fontSize: '11px',
+              color: 'var(--ad-gold-deep)',
+              letterSpacing: '0.04em',
+            }}
+          >
+            {DEFAULT_COURIER_NAME} takip sayfasını aç
+          </a>
+        ) : null}
       </div>
 
       <button
