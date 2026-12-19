@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     '/**': ['node_modules/pg/**', 'node_modules/pg-native/**', 'node_modules/sharp/**'],
   },
+  outputFileTracingIncludes: {
+    '/api/admin/email-templates/preview': ['./supabase/email-templates/**/*'],
+    '/api/admin/email-templates/send-test': ['./supabase/email-templates/**/*'],
+  },
   async redirects() {
     return [
       ...(await buildGoldyliumExitRedirects()),

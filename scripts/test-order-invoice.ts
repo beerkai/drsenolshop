@@ -84,7 +84,9 @@ const gl = buildOrderInvoiceEmail({
   attachmentFilename: 'fatura.pdf',
   attachmentBase64: 'dGVzdA==',
 })
-assert.ok(gl.subject.includes('Goldylium'))
-assert.equal(gl.fromName, 'Goldylium')
+assert.ok(gl.subject.includes('Dr. Şenol Shop'))
+assert.ok(!gl.subject.includes('Goldylium'))
+assert.equal(gl.fromName, 'Dr. Şenol Shop')
+assert.ok(gl.html.includes('hello@drsenol.shop'))
 
 console.log('test-order-invoice: OK')

@@ -6,8 +6,7 @@
 
 import type { Order, OrderItem } from '@/types'
 import { formatPrice } from '@/types'
-import { getBrandConfig, type BrandConfig } from '@/lib/brand/config'
-import { isBrandId } from '@/lib/brand/types'
+import { getBrandConfig } from '@/lib/brand/config'
 import { SITE_EMAILS } from '@/lib/site-contact'
 import type { BankInfo } from './site-settings'
 
@@ -28,7 +27,7 @@ function getConfig(): EmailConfig | null {
   const apiKey = process.env.RESEND_API_KEY?.trim()
   const fromAddress = process.env.RESEND_FROM_EMAIL?.trim() || SITE_EMAILS.siparis
   const fromName = process.env.RESEND_FROM_NAME?.trim() || 'Dr. Şenol Shop'
-  const replyTo = process.env.RESEND_REPLY_TO?.trim()
+  const replyTo = process.env.RESEND_REPLY_TO?.trim() || SITE_EMAILS.hello
   if (!apiKey) return null
   return { apiKey, fromAddress, fromName, replyTo }
 }
@@ -41,11 +40,6 @@ export interface EmailAttachment {
   filename: string
   /** Base64 içerik (Resend attachments.content) */
   content: string
-}
-
-function resolveBrandForOrder(order: Order): BrandConfig {
-  const id = order.brand && isBrandId(order.brand) ? order.brand : 'drsenol'
-  return getBrandConfig(id)
 }
 
 /** Düşük seviye Resend API çağrısı */
@@ -164,7 +158,7 @@ ${opts.preheader ? `<div style="display:none; max-height:0; overflow:hidden; vis
             <p style="margin:0; font-size:12px; color:#9B9285;">
               Bu e-posta sipariş&nbsp;kayıtlarınıza ulaşmanız için gönderildi.
               <br>
-              Soru için: <a href="mailto:bilgi@drsenol.shop" style="color:#9C7C3C; text-decoration:none;">bilgi@drsenol.shop</a>
+              Soru için: <a href="mailto:${SITE_EMAILS.hello}" style="color:#9C7C3C; text-decoration:none;">${SITE_EMAILS.hello}</a>
             </p>
           </td>
         </tr>
@@ -298,7 +292,7 @@ export function buildOrderConfirmationHtml(input: OrderConfirmationInput): { htm
   const html = emailLayout({
     preheader: `Sipariş ${order.order_number} alındı — ${formatPrice(Number(order.total_amount))}`,
     title: 'Siparişinizi aldık.',
-    intro: `Merhaba ${order.customer_name.split(' ')[0]}, ilgin için teşekkürler. Aşağıda sipariş özetin yer alıyor.`,
+    intro: `Merhaba ${order.customer_name.split(' ')[0]}, siparişiniz için teşekkür ederiz. Aşağıda sipariş özetiniz yer alıyor.`,
     bodyHtml: body,
     cta: { label: 'Siparişi Görüntüle', url: orderUrl },
   })
@@ -489,15 +483,17 @@ export async function sendOrderStatusUpdate(input: OrderStatusUpdateInput): Prom
 
 // ─── E-fatura e-postası ──────────────────────────────────────────
 
-function invoiceEmailLayout(brand: BrandConfig, opts: {
+const DRSENOL_BRAND = getBrandConfig('drsenol')
+
+function invoiceEmailLayout(opts: {
   title: string
   intro: string
   bodyHtml: string
   preheader?: string
 }): string {
-  const gold = brand.palette.champagneGold
-  const ink = brand.palette.nightNavy
-  const contact = brand.contactEmailPlaceholder
+  const gold = DRSENOL_BRAND.palette.champagneGold
+  const ink = DRSENOL_BRAND.palette.nightNavy
+  const contact = SITE_EMAILS.hello
 
   return `<!DOCTYPE html>
 <html lang="tr">
@@ -514,7 +510,7 @@ ${opts.preheader ? `<div style="display:none; max-height:0; overflow:hidden;">${
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; background-color:#FFFFFF; border:1px solid #E0D8C7;">
         <tr>
           <td style="padding:32px 40px 24px; border-bottom:1px solid #E0D8C7;">
-            <p style="margin:0 0 6px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(gold)}; text-transform:uppercase;">${escapeHtml(brand.displayName.toUpperCase())}</p>
+            <p style="margin:0 0 6px; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(gold)}; text-transform:uppercase;">DR. ŞENOL SHOP</p>
           </td>
         </tr>
         <tr>
@@ -532,7 +528,7 @@ ${opts.preheader ? `<div style="display:none; max-height:0; overflow:hidden;">${
           </td>
         </tr>
       </table>
-      <p style="margin:16px 0 0; font-family:Menlo, Consolas, monospace; font-size:9.5px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase;">${escapeHtml(brand.domain.toUpperCase())}</p>
+      <p style="margin:16px 0 0; font-family:Menlo, Consolas, monospace; font-size:9.5px; letter-spacing:0.22em; color:#9B9285; text-transform:uppercase;">DRSENOL.SHOP</p>
     </td>
   </tr>
 </table>
@@ -553,37 +549,52 @@ export function buildOrderInvoiceEmail(input: OrderInvoiceEmailInput): {
   fromName: string
 } {
   const { order } = input
-  const brand = resolveBrandForOrder(order)
   const firstName = order.customer_name.split(' ')[0] || order.customer_name
+  const gold = DRSENOL_BRAND.palette.champagneGold
 
   const body = `
-    <div style="margin:0 0 20px; padding:16px 20px; background-color:#FAFAF7; border-left:3px solid ${escapeHtml(brand.palette.champagneGold)};">
-      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(brand.palette.champagneGold)}; text-transform:uppercase;">Sipariş No</p>
+    <div style="margin:0 0 20px; padding:16px 20px; background-color:#FAFAF7; border-left:3px solid ${escapeHtml(gold)};">
+      <p style="margin:0; font-family:Menlo, Consolas, monospace; font-size:10px; letter-spacing:0.3em; color:${escapeHtml(gold)}; text-transform:uppercase;">Sipariş No</p>
       <p style="margin:6px 0 0; font-family:Menlo, Consolas, monospace; font-size:18px; color:#1A1714;">${escapeHtml(order.order_number)}</p>
     </div>
     <p style="margin:0; font-size:14px; line-height:1.7; color:#6B6258;">
       E-faturanız bu e-postanın ekinde yer almaktadır.
     </p>`
 
-  const html = invoiceEmailLayout(brand, {
+  const html = invoiceEmailLayout({
     preheader: `${order.order_number} siparişiniz için e-fatura`,
     title: 'E-faturanız hazır.',
-    intro: `Merhaba ${firstName}, ${brand.displayName} siparişiniz için e-faturanızı ekte iletiyoruz.`,
+    intro: `Merhaba ${firstName}, Dr. Şenol Shop siparişiniz için e-faturanızı ekte iletiyoruz.`,
     bodyHtml: body,
   })
 
-  const subject = `E-faturanız — ${order.order_number} · ${brand.displayName}`
+  const subject = `E-faturanız — ${order.order_number} · Dr. Şenol Shop`
   const text = [
-    brand.displayName,
+    'Dr. Şenol Shop',
     '',
     `Merhaba ${firstName},`,
     `Sipariş No: ${order.order_number}`,
     'E-fatura bu e-postanın ekinde gönderilmiştir.',
     '',
-    `İletişim: ${brand.contactEmailPlaceholder}`,
+    `İletişim: ${SITE_EMAILS.hello}`,
   ].join('\n')
 
-  return { html, subject, text, fromName: brand.displayName }
+  return { html, subject, text, fromName: 'Dr. Şenol Shop' }
+}
+
+/** Admin test gönderimi — önizleme HTML’ini Resend ile iletir */
+export async function sendPreviewEmail(input: {
+  to: string
+  subject: string
+  html: string
+  text?: string
+}): Promise<EmailResult> {
+  return sendEmail({
+    to: input.to,
+    subject: `[Test] ${input.subject}`,
+    html: input.html,
+    text: input.text,
+  })
 }
 
 export async function sendOrderInvoiceEmail(input: OrderInvoiceEmailInput): Promise<EmailResult> {
