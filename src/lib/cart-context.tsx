@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useReducer, useEffect, useState, useRef, useCallback } from 'react'
 import type { Dispatch } from 'react'
+import { notifyCartPulseOnce } from '@/lib/pulse-client'
 import { MAX_CUSTOMER_ORDER_QTY } from '@/lib/order-qty'
 import type { CartTotals } from '@/lib/cart-totals'
 import type { CartCampaignSummary } from '@/lib/cart-summary'
@@ -108,8 +109,14 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null)
 
+function cartReducerWithPulse(items: CartItem[], action: CartAction): CartItem[] {
+  const next = cartReducer(items, action)
+  if (action.type === 'ADD') notifyCartPulseOnce()
+  return next
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, dispatch] = useReducer(cartReducer, [])
+  const [items, dispatch] = useReducer(cartReducerWithPulse, [])
   const [isOpen, setIsOpen] = useState(false)
   const [hydrated, setHydrated] = useState(false)
   const [validation, setValidation] = useState<CartValidationSnapshot | null>(null)

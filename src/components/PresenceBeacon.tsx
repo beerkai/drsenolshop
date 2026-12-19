@@ -4,35 +4,17 @@
 // Kimlik tarayıcıda kalır, sunucuda yalnız son 10 dakika tutulur.
 // Admin sayfalarında bu bileşen yok.
 
+import { getPulseSessionId } from '@/lib/pulse-client'
+import { PULSE_CLIENT_INTERVAL_MS } from '@/lib/pulse-constants'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
-
-const STORAGE_KEY = 'ds-visit'
-const INTERVAL_MS = 25_000
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-let memoryId = ''
-
-/** Aynı tarayıcıdaki sekmeler tek kişi sayılsın diye localStorage. */
-function sessionId(): string {
-  try {
-    const existing = localStorage.getItem(STORAGE_KEY)
-    if (existing && UUID.test(existing)) return existing
-    const id = crypto.randomUUID()
-    localStorage.setItem(STORAGE_KEY, id)
-    return id
-  } catch {
-    if (!memoryId) memoryId = crypto.randomUUID()
-    return memoryId
-  }
-}
 
 export default function PresenceBeacon() {
   const pathname = usePathname()
 
   useEffect(() => {
     if (navigator.webdriver) return
-    const id = sessionId()
+    const id = getPulseSessionId()
     if (!id) return
 
     const send = () => {
@@ -48,7 +30,7 @@ export default function PresenceBeacon() {
     }
 
     send()
-    const timer = window.setInterval(send, INTERVAL_MS)
+    const timer = window.setInterval(send, PULSE_CLIENT_INTERVAL_MS)
     const onVisible = () => {
       if (document.visibilityState === 'visible') send()
     }
