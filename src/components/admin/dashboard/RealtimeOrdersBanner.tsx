@@ -104,7 +104,7 @@ export function RealtimeOrdersBanner() {
       }}
     >
       <span className="pn-live-dot" aria-hidden />
-      <div style={{ flex: 1, minWidth: '200px' }}>
+      <div style={{ flex: '1 1 160px', minWidth: 0 }}>
         <p style={{ margin: 0, fontFamily: 'var(--font-jetbrains), monospace', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--ad-gold-deep)' }}>
           Yeni Sipariş · {event.order_number}
         </p>

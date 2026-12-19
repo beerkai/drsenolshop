@@ -83,9 +83,14 @@ const ADMIN_SW_PURGE = `
 /** Medya sorgusuna bağlı değil: iOS gövde style'ında @media'yı yok sayabiliyor. */
 const ADMIN_IOS_SHELL = `
 html, body {
-  overflow: visible !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
   position: static !important;
   height: auto !important;
+  max-width: 100% !important;
+}
+.admin-shell {
+  overflow-x: hidden !important;
   max-width: 100% !important;
 }
 .pn-shell-col,
@@ -95,7 +100,8 @@ html, body {
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  overflow: visible !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
   width: 100% !important;
   max-width: 100% !important;
 }
@@ -141,7 +147,7 @@ html, body {
   visibility: visible !important;
   background-color: #FFFFFF !important;
 }
-@media (max-width: 1024px) {
+@media (max-width: 1279px) {
   .pn-sidebar {
     display: none !important;
     height: 0 !important;
@@ -155,15 +161,34 @@ html, body {
     white-space: normal;
   }
 }
-@media (min-width: 1025px) {
-  .pn-shell-row { display: flex !important; align-items: flex-start !important; }
-  .pn-shell-main { flex: 1 1 auto !important; width: auto !important; max-width: none !important; }
+@media (min-width: 1280px) {
+  .pn-shell-col {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+  .pn-shell-row {
+    display: flex !important;
+    align-items: flex-start !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+  .pn-shell-main {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
   .pn-sidebar {
     display: flex !important;
     position: sticky !important;
     width: 232px !important;
     height: calc(100vh - 56px) !important;
     overflow: auto !important;
+    flex-shrink: 0 !important;
   }
 }
 `

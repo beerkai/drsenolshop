@@ -92,10 +92,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="order-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '20px' }}>
-        <style>{`
-          @media (max-width: 1024px) { .order-detail-grid { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="order-detail-grid">
 
         {/* SOL */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>

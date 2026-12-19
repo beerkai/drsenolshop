@@ -6,6 +6,8 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .admin-shell {
+  overflow-x: hidden;
+  max-width: 100%;
   /* Editorial — globals.css @theme ile hizalı (bone / ink / gold) */
   --ad-bg: var(--color-bone, #F4F0E8);
   --ad-surface: #FFFFFF;
@@ -492,6 +494,14 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pn-topbar-search-wide {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: min(360px, 36vw);
 }
 
 /* Mobile-only üst mini bar: bağlantı durumu + saat */
@@ -654,8 +664,205 @@
   color: var(--ad-gold);
 }
 
-@media (max-width: 1024px) {
-  /* Sidebar gizli — hamburger / alt tab bar */
+/* ── Kabuk: içerik sarmalayıcı ── */
+.pn-shell-col {
+  display: block;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pn-shell-row {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pn-shell-main {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 20px clamp(14px, 2vw, 24px) 96px;
+  box-sizing: border-box;
+}
+
+/* ── Yönetim sayfaları: ortak responsive ızgaralar ── */
+.pn-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pn-grid-2-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.defter-metrics,
+.week-metrics,
+.archive-totals,
+.customer-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.an-grid,
+.report-split-grid {
+  min-width: 0;
+}
+
+.an-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.report-split-grid,
+.order-detail-grid,
+.gunluk-layout,
+.customer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-width: 0;
+}
+
+.order-detail-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.gunluk-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.customer-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+
+.report-split-grid > *,
+.order-detail-grid > *,
+.gunluk-layout > *,
+.customer-grid > * {
+  min-width: 0;
+}
+
+.pn-metric {
+  min-width: 0;
+}
+
+.pn-chart-scroll svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.pn-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.pn-filter-bar > * {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pn-filter-bar > .pn-btn,
+.pn-filter-bar > a.pn-btn {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.pn-filter-bar .pn-select {
+  width: 100%;
+}
+
+.pn-chart-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pn-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 140px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pn-chart-bars > * {
+  flex: 1 1 0;
+  min-width: 2px;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+@media (max-width: 1200px) {
+  .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .week-grid { grid-template-columns: 1fr; }
+}
+
+.pn-card > .pn-table-wrap {
+  margin: 0 -24px -24px;
+  border-radius: 0 0 12px 12px;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+.pn-card-sm > .pn-table-wrap {
+  margin: 0 -16px -16px;
+}
+
+@media (max-width: 1400px) {
+  .an-grid,
+  .pn-grid-4,
+  .defter-metrics,
+  .week-metrics,
+  .archive-totals,
+  .customer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .report-split-grid,
+  .order-detail-grid,
+  .gunluk-layout,
+  .customer-grid,
+  .pn-grid-2-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 540px) {
+  .an-grid,
+  .pn-grid-4,
+  .pn-metric-grid,
+  .defter-metrics,
+  .week-metrics,
+  .archive-totals,
+  .customer-metrics { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 1279px) {
+  /* Sidebar gizli — hamburger / çekmece / alt tab bar */
   .pn-sidebar { display: none !important; }
   .pn-shell-main {
     margin-left: 0 !important;
@@ -882,7 +1089,7 @@
   box-shadow: 0 12px 40px rgba(10, 9, 8, 0.12);
 }
 
-@media (min-width: 1025px) {
+@media (min-width: 1280px) {
   .pn-pwa-install {
     left: auto;
     right: 24px;
@@ -911,8 +1118,8 @@
 }
 
 /* Dokunmatik hedefler */
-@media (max-width: 1024px) {
-  .pn-btn { min-height: 44px; }
+@media (max-width: 1279px) {
+  .admin-shell .pn-btn { min-height: 44px; }
   .pn-mobile-menu-btn,
   .pn-topbar-search-narrow,
   .pn-icon-btn {
@@ -1414,6 +1621,8 @@
   flex-direction: column;
   gap: 18px;
   max-width: 1180px;
+  width: 100%;
+  min-width: 0;
 }
 
 .pn-page-head { margin: 0; }
@@ -1637,7 +1846,7 @@
   .pn-door-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1279px) {
   .admin-shell .pn-btn { min-height: 40px; }
   .pn-shell-main {
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
@@ -1760,7 +1969,7 @@ html:has(.admin-shell) body {
   margin-bottom: 8px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1279px) {
   /* Üstteki display:none ile aynı özgüllük; mobil kural en sonda kalsın. */
   .pn-mobile-tabbar { display: flex; }
   .pn-pwa-install {
@@ -1790,7 +1999,7 @@ html:has(.admin-shell) body {
 
 /* iOS: iç içe flex + kök overflow-x:hidden başlık ve kartı boyamaz.
    Kabuk telefonda blok; başlık clamp() değil sabit px. */
-@media (max-width: 1024px) {
+@media (max-width: 1279px) {
   .pn-shell-col,
   .pn-shell-row,
   .pn-shell-main {
@@ -1799,9 +2008,11 @@ html:has(.admin-shell) body {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    overflow: visible !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
   }
   .pn-shell-col { min-height: 100vh !important; }
   .pn-sidebar {
@@ -1949,7 +2160,7 @@ html:has(.admin-shell) body {
 }
 
 /* iOS odak yakınlaştırması: yazı alanı en az 16px */
-@media (max-width: 1024px) {
+@media (max-width: 1279px) {
   .admin-shell input,
   .admin-shell select,
   .admin-shell textarea {

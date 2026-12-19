@@ -48,10 +48,7 @@ export default async function GunlukPage() {
         </p>
       </div>
 
-      <div className="gunluk-layout" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '20px' }}>
-        <style>{`
-          @media (max-width: 980px) { .gunluk-layout { grid-template-columns: 1fr !important; } }
-        `}</style>
+      <div className="gunluk-layout">
 
         {/* Sol — Editor */}
         <JournalEditor
