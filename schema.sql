@@ -408,6 +408,7 @@ CREATE TABLE IF NOT EXISTS public.customer_email_logs (
   error_message TEXT,
   html_body TEXT,
   sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  attachment_names TEXT[] NOT NULL DEFAULT '{}',
   CONSTRAINT customer_email_logs_status_check CHECK (status IN ('sent', 'failed'))
 );
 

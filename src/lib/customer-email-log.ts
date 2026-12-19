@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getSupabaseAdmin } from '@/lib/supabase'
+import { missingColumnFromPostgrest, retryWithoutMissingColumns } from '@/lib/order-schema-fallback'
 
 export type CustomerEmailLogStatus = 'sent' | 'failed'
 
@@ -17,6 +18,8 @@ export interface CustomerEmailLogRow {
   error_message: string | null
   html_body: string | null
   sent_at: string
+  /** Boş veya yok = ek gönderilmedi */
+  attachment_names?: string[]
 }
 
 export interface RecordCustomerEmailLogInput {
@@ -28,6 +31,7 @@ export interface RecordCustomerEmailLogInput {
   providerMessageId?: string | null
   status: CustomerEmailLogStatus
   errorMessage?: string | null
+  attachmentNames?: string[]
 }
 
 /** Alıcı e-postasını depolama için normalize et */
@@ -62,6 +66,13 @@ export function templateKeyToTurkishLabel(templateKey: string | null | undefined
   return key.replace(/_/g, ' ')
 }
 
+/** Satırdan ek dosya adlarını güvenli oku */
+export function attachmentNamesFromLogRow(row: Pick<CustomerEmailLogRow, 'attachment_names'>): string[] {
+  const raw = row.attachment_names
+  if (!Array.isArray(raw)) return []
+  return raw.filter((n): n is string => typeof n === 'string' && n.trim().length > 0)
+}
+
 export function isMissingCustomerEmailLogTableError(message: string | undefined): boolean {
   if (!message) return false
   const m = message.toLowerCase()
@@ -78,7 +89,8 @@ export async function recordCustomerEmailLog(input: RecordCustomerEmailLogInput)
     if (!recipient_email) return
 
     const supabase = getSupabaseAdmin()
-    const { error } = await supabase.from('customer_email_logs').insert({
+    const attachmentNames = (input.attachmentNames ?? []).map((n) => n.trim()).filter(Boolean)
+    const payload: Record<string, unknown> = {
       recipient_email,
       subject: input.subject.slice(0, 500),
       template_key: input.templateKey.slice(0, 80),
@@ -87,7 +99,14 @@ export async function recordCustomerEmailLog(input: RecordCustomerEmailLogInput)
       status: input.status,
       error_message: input.errorMessage?.slice(0, 2000) ?? null,
       html_body: input.htmlBody,
-    })
+    }
+    if (attachmentNames.length > 0) {
+      payload.attachment_names = attachmentNames
+    }
+
+    const { error } = await retryWithoutMissingColumns(payload, (p) =>
+      supabase.from('customer_email_logs').insert(p),
+    )
 
     if (error) {
       console.error('[recordCustomerEmailLog] insert hatası:', error.message)
@@ -108,14 +127,31 @@ export async function listCustomerEmailsForAdmin(email: string): Promise<ListCus
   if (!recipient) return { emails: [] }
 
   const supabase = getSupabaseAdmin()
-  const { data, error } = await supabase
+  const fullSelect =
+    'id, recipient_email, subject, template_key, order_number, provider_message_id, status, error_message, html_body, sent_at, attachment_names'
+  const baseSelect =
+    'id, recipient_email, subject, template_key, order_number, provider_message_id, status, error_message, html_body, sent_at'
+
+  const first = await supabase
     .from('customer_email_logs')
-    .select(
-      'id, recipient_email, subject, template_key, order_number, provider_message_id, status, error_message, html_body, sent_at',
-    )
+    .select(fullSelect)
     .eq('recipient_email', recipient)
     .order('sent_at', { ascending: false })
     .limit(100)
+
+  let data: CustomerEmailLogRow[] | null = (first.data ?? null) as CustomerEmailLogRow[] | null
+  let error = first.error
+
+  if (error?.message && missingColumnFromPostgrest(error.message) === 'attachment_names') {
+    const fallback = await supabase
+      .from('customer_email_logs')
+      .select(baseSelect)
+      .eq('recipient_email', recipient)
+      .order('sent_at', { ascending: false })
+      .limit(100)
+    data = (fallback.data ?? null) as CustomerEmailLogRow[] | null
+    error = fallback.error
+  }
 
   if (error) {
     if (isMissingCustomerEmailLogTableError(error.message)) {

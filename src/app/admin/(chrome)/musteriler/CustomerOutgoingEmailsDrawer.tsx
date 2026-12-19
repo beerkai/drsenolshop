@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Mail } from 'lucide-react'
+import { Mail, Paperclip } from 'lucide-react'
 import { Badge } from '@/components/admin/ui/Badge'
 import {
+  attachmentNamesFromLogRow,
   templateKeyToTurkishLabel,
   type CustomerEmailLogRow,
 } from '@/lib/customer-email-log'
@@ -19,6 +20,42 @@ function formatSentAt(iso: string): string {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+/** Yalnızca en az bir ek gönderildiyse görünür */
+function AttachmentSentBadge({
+  names,
+  showFilenames = false,
+}: {
+  names: string[]
+  showFilenames?: boolean
+}) {
+  if (names.length === 0) return null
+  const filenameLine = showFilenames ? names.join(', ') : null
+  const title = filenameLine ? `Ek: ${filenameLine}` : 'E-posta eki gönderildi'
+  return (
+    <span
+      title={title}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '5px',
+        marginTop: showFilenames ? '8px' : '6px',
+      }}
+    >
+      <Badge tone="info">
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <Paperclip size={11} strokeWidth={2} aria-hidden />
+          Ek gönderildi
+        </span>
+      </Badge>
+      {showFilenames && filenameLine && (
+        <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-muted)' }}>
+          · {filenameLine}
+        </span>
+      )}
+    </span>
+  )
 }
 
 interface Props {
@@ -176,6 +213,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {emails.map((e) => {
                   const active = e.id === selectedId
+                  const attachmentNames = attachmentNamesFromLogRow(e)
                   return (
                     <li key={e.id}>
                       <button
@@ -206,6 +244,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
                           {templateKeyToTurkishLabel(e.template_key)}
                           {e.order_number ? ` · ${e.order_number}` : ''}
                         </p>
+                        <AttachmentSentBadge names={attachmentNames} />
                       </button>
                     </li>
                   )
@@ -221,6 +260,10 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
               <>
                 <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ad-line-faint)', flexShrink: 0 }}>
                   <p style={{ margin: 0, fontSize: '13px', fontWeight: 500, color: 'var(--ad-fg)' }}>{selected.subject}</p>
+                  <AttachmentSentBadge
+                    names={attachmentNamesFromLogRow(selected)}
+                    showFilenames
+                  />
                   {selected.status === 'failed' && selected.error_message && (
                     <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--ad-danger)' }}>
                       Hata: {selected.error_message}
