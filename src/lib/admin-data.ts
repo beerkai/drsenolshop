@@ -568,6 +568,7 @@ export interface ListedOrder {
   item_count: number
   created_at: string
   is_test: boolean
+  invoice_sent_at: string | null
 }
 
 export async function listOrders(opts: {
@@ -630,6 +631,7 @@ export async function listOrders(opts: {
       total_amount: number | string
       created_at: string
       is_test: boolean | null
+      invoice_sent_at: string | null
       order_items: unknown[] | null
     }
     return {
@@ -644,6 +646,7 @@ export async function listOrders(opts: {
       item_count: Array.isArray(r.order_items) ? r.order_items.length : 0,
       created_at: r.created_at,
       is_test: r.is_test === true,
+      invoice_sent_at: r.invoice_sent_at ?? null,
     }
   })
 

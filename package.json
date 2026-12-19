@@ -18,6 +18,7 @@
     "test:pr4-content": "tsx scripts/test-pr4-content.ts",
     "test:storefront-products-api": "tsx scripts/test-storefront-products-api.ts",
     "test:paytr-brand": "tsx scripts/test-paytr-brand.ts",
+    "test:order-invoice": "tsx scripts/test-order-invoice.ts",
     "test:telegram-notices": "tsx scripts/test-telegram-notices.ts",
     "test:order-reporting": "tsx scripts/test-order-reporting.ts",
     "test:supabase": "tsx scripts/test-supabase.ts",
