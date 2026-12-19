@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════════════
-// Mağaza nabzı — sekme açıkken 25 sn'de bir. Kimlik tutmaz.
+// Mağaza nabzı — sekme açıkken 60 sn'de bir. Kimlik tutmaz.
 // ═══════════════════════════════════════════════════════════════
 
 import { NextResponse } from 'next/server'
-import { isPulseSessionId, normalizePulsePath, touchPresence } from '@/lib/site-pulse'
+import { isPulseSessionId, markVisitCart, normalizePulsePath, touchPresence } from '@/lib/site-pulse'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,6 +27,15 @@ export async function POST(request: Request) {
   const record = body && typeof body === 'object' ? body as Record<string, unknown> : {}
   const id = typeof record.id === 'string' ? record.id : ''
   const path = typeof record.path === 'string' ? record.path : ''
+  const cart = record.cart === true
+  if (cart) {
+    if (!isPulseSessionId(id)) {
+      return NextResponse.json({ ok: false }, { status: 400 })
+    }
+    await markVisitCart(id)
+    return NextResponse.json({ ok: true })
+  }
+
   if (!isPulseSessionId(id) || !normalizePulsePath(path)) {
     return NextResponse.json({ ok: false }, { status: 400 })
   }

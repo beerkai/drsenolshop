@@ -725,3 +725,28 @@ CREATE TRIGGER site_presence_set_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 ALTER TABLE public.site_presence ENABLE ROW LEVEL SECURITY;
+
+-- 0036: site_visit_daily — günlük anonim ziyaret / sepet (yalnız service_role)
+CREATE TABLE IF NOT EXISTS public.site_visit_daily (
+  session_id TEXT NOT NULL CHECK (char_length(session_id) BETWEEN 32 AND 40),
+  visit_date TEXT NOT NULL CHECK (visit_date ~ '^\d{4}-\d{2}-\d{2}$'),
+  hours_mask INTEGER NOT NULL DEFAULT 0,
+  cart_added BOOLEAN NOT NULL DEFAULT FALSE,
+  last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ,
+  PRIMARY KEY (session_id, visit_date)
+);
+
+CREATE INDEX IF NOT EXISTS site_visit_daily_visit_date_idx
+  ON public.site_visit_daily (visit_date);
+
+CREATE INDEX IF NOT EXISTS site_visit_daily_last_seen_idx
+  ON public.site_visit_daily (last_seen DESC);
+
+DROP TRIGGER IF EXISTS site_visit_daily_set_updated_at ON public.site_visit_daily;
+CREATE TRIGGER site_visit_daily_set_updated_at
+  BEFORE UPDATE ON public.site_visit_daily
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+ALTER TABLE public.site_visit_daily ENABLE ROW LEVEL SECURITY;

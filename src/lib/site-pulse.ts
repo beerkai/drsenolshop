@@ -1,16 +1,29 @@
 // ═══════════════════════════════════════════════════════════════
 // Canlı ziyaretçi nabzı — sunucu tarafı
-// Sayfası açık olan tarayıcı 25 sn'de bir rastgele kimlik bırakır.
+// Sayfası açık olan tarayıcı 60 sn'de bir rastgele kimlik bırakır.
 // Aynı tarayıcıdaki sekmeler tek kişi sayılır. IP, çerez ve hesap
 // bilgisi yazılmaz. 90 sn sessiz kalan düşer. Admin paneli sayılmaz.
 // ═══════════════════════════════════════════════════════════════
 
+import { formatTimeTR, istanbulDayStartIso, shiftDateKey, todayKeyTR } from '@/lib/datetime'
 import { getSupabaseAdmin } from '@/lib/supabase'
+import {
+  aggregateHourlyVisitors,
+  aggregateLast7DayVisitors,
+  countTodayOrders,
+  emptyWidgetStats,
+  type VisitDailyRow,
+  type WidgetStatsPayload,
+  WIDGET_LIVE_WINDOW_MS,
+} from '@/lib/widget-stats'
 
 export const PULSE_WINDOW_MS = 90_000
 export const PULSE_WINDOW_SEC = PULSE_WINDOW_MS / 1000
 const STALE_MS = 10 * 60_000
+const VISIT_RETENTION_DAYS = 14
 const MAX_RECENT = 500
+
+export { PULSE_CLIENT_INTERVAL_MS } from '@/lib/pulse-constants'
 
 export interface PresencePage {
   label: string
@@ -42,7 +55,47 @@ function tableMissing(error: { code?: string; message?: string }): boolean {
   const message = error.message ?? ''
   return error.code === '42P01'
     || error.code === 'PGRST205'
-    || /does not exist|schema cache|relation/i.test(message)
+    || error.code === '42883'
+    || /does not exist|schema cache|relation|function.*not found/i.test(message)
+}
+
+function istanbulHourNow(): number {
+  const part = formatTimeTR(new Date()).split(':')[0] ?? '0'
+  const h = Number(part)
+  return Number.isFinite(h) && h >= 0 && h <= 23 ? h : 0
+}
+
+async function touchVisitDaily(sessionId: string): Promise<void> {
+  const supabase = getSupabaseAdmin()
+  const visitDate = todayKeyTR()
+  const hour = istanbulHourNow()
+  const { error } = await supabase.rpc('touch_site_visit_daily', {
+    p_session_id: sessionId,
+    p_visit_date: visitDate,
+    p_hour: hour,
+  })
+  if (error && !tableMissing(error)) logOnce(error.message)
+
+  if (Math.random() < 0.03) {
+    const cutoff = shiftDateKey(visitDate, -VISIT_RETENTION_DAYS)
+    const removed = await supabase.from('site_visit_daily').delete().lt('visit_date', cutoff)
+    if (removed.error && !tableMissing(removed.error)) logOnce(removed.error.message)
+  }
+}
+
+/** Sepete ekleme — gün içinde oturum başına bir kez (istemci dedupe) */
+export async function markVisitCart(sessionId: string): Promise<void> {
+  if (!configured() || !isPulseSessionId(sessionId)) return
+  try {
+    const supabase = getSupabaseAdmin()
+    const { error } = await supabase.rpc('mark_site_visit_cart', {
+      p_session_id: sessionId,
+      p_visit_date: todayKeyTR(),
+    })
+    if (error && !tableMissing(error)) logOnce(error.message)
+  } catch (err) {
+    logOnce(err instanceof Error ? err.message : 'sepet işareti yazılamadı')
+  }
 }
 
 export function normalizePulsePath(input: string): string | null {
@@ -132,6 +185,8 @@ export async function touchPresence(sessionId: string, path: string): Promise<vo
       return
     }
 
+    await touchVisitDaily(sessionId)
+
     if (Math.random() < 0.05) {
       const stale = new Date(Date.now() - STALE_MS).toISOString()
       await supabase.from('site_presence').delete().lt('last_seen', stale)
@@ -181,5 +236,82 @@ export async function readPresence(): Promise<PresenceSnapshot> {
   } catch (err) {
     logOnce(err instanceof Error ? err.message : 'nabız okunamadı')
     return EMPTY
+  }
+}
+
+const WIDGET_CACHE_HEADERS = {
+  'Cache-Control': 'public, s-maxage=45, stale-while-revalidate=30',
+  'Content-Type': 'application/json',
+} as const
+
+export function widgetStatsResponseHeaders(): Record<string, string> {
+  return { ...WIDGET_CACHE_HEADERS }
+}
+
+/** Telefon widget — toplu okuma, PII yok */
+export async function readWidgetStats(): Promise<WidgetStatsPayload> {
+  const at = new Date()
+  const base = emptyWidgetStats(at)
+  if (!configured()) return base
+
+  const todayKey = todayKeyTR()
+  const weekStart = shiftDateKey(todayKey, -6)
+
+  try {
+    const supabase = getSupabaseAdmin()
+    const sinceLive = new Date(at.getTime() - WIDGET_LIVE_WINDOW_MS).toISOString()
+
+    const [liveRes, todayVisitsRes, weekVisitsRes, ordersRes] = await Promise.all([
+      supabase
+        .from('site_presence')
+        .select('session_id', { count: 'exact', head: true })
+        .gte('last_seen', sinceLive),
+      supabase
+        .from('site_visit_daily')
+        .select('visit_date, hours_mask, cart_added')
+        .eq('visit_date', todayKey),
+      supabase
+        .from('site_visit_daily')
+        .select('visit_date')
+        .gte('visit_date', weekStart)
+        .lte('visit_date', todayKey),
+      supabase
+        .from('orders')
+        .select('created_at, status, is_test')
+        .gte('created_at', istanbulDayStartIso(todayKey)),
+    ])
+
+    if (
+      tableMissing(liveRes.error ?? {})
+      || tableMissing(todayVisitsRes.error ?? {})
+      || tableMissing(weekVisitsRes.error ?? {})
+    ) {
+      return base
+    }
+
+    const todayRows = (todayVisitsRes.data ?? []) as VisitDailyRow[]
+    let carts = 0
+    for (const row of todayRows) {
+      if (row.cart_added) carts += 1
+    }
+
+    const ordersToday = ordersRes.error
+      ? 0
+      : countTodayOrders(ordersRes.data ?? [], todayKey)
+
+    return {
+      at: at.toISOString(),
+      live: liveRes.error ? 0 : (liveRes.count ?? 0),
+      today: {
+        visitors: todayRows.length,
+        carts,
+        orders: ordersToday,
+      },
+      hours: aggregateHourlyVisitors(todayRows),
+      days: aggregateLast7DayVisitors(weekVisitsRes.data ?? [], todayKey),
+    }
+  } catch (err) {
+    logOnce(err instanceof Error ? err.message : 'widget istatistik okunamadı')
+    return base
   }
 }
