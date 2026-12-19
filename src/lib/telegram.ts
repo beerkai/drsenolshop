@@ -274,9 +274,6 @@ async function registerTelegramCommands(token: string): Promise<void> {
     { command: 'durum', description: 'Sipariş detayı' },
     { command: 'stok', description: 'Ürün stok durumu' },
     { command: 'ozet', description: 'Bugünkü ciro özeti' },
-    { command: 'defter', description: 'Bugünkü saha defteri' },
-    { command: 'hafta', description: 'Haftalık defter özeti' },
-    { command: 'satis', description: 'Deftere satış kaydı' },
     { command: 'yardim', description: 'Komut listesi' },
   ]
   const res = await fetch(`https://api.telegram.org/bot${token}/setMyCommands`, {

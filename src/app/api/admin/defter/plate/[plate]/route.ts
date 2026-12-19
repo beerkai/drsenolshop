@@ -4,7 +4,8 @@
 
 import { NextResponse } from 'next/server'
 import { getCurrentAdmin } from '@/lib/admin-auth'
-import { getPlateHistory, normalizePlate } from '@/lib/ledger'
+import { getPlateHistory } from '@/lib/ledger'
+import { normalizePlate } from '@/lib/ledger-input'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ plate: string }> }) {
   const admin = await getCurrentAdmin()

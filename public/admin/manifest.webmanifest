@@ -40,6 +40,12 @@
   "categories": ["business", "productivity"],
   "shortcuts": [
     {
+      "name": "Seri satış girişi",
+      "short_name": "Seri giriş",
+      "url": "/admin/defter/seri",
+      "description": "Günlük satışları hızlıca ekle"
+    },
+    {
       "name": "Siparişler",
       "short_name": "Sipariş",
       "url": "/admin/siparisler",

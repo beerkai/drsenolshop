@@ -7,17 +7,8 @@
 import { getSupabaseAdmin } from './supabase'
 import { formatPrice } from '@/types'
 import { escapeHtml, orderStatusLabel, paymentMethodLabel, paymentStatusLabel, sendTelegramMessage, answerCallbackQuery, orderActionKeyboard, orderAdminUrl } from './telegram'
-import {
-  getLedgerSummary,
-  getPlateHistory,
-  listEmployees,
-  listLedgerEntries,
-  normalizePlate,
-  isValidPlate,
-} from './ledger'
-import { formatTimeTR, istanbulDayStartIso, mondayOf, shiftDateKey, todayKeyTR } from './datetime'
+import { formatTimeTR, istanbulDayStartIso } from './datetime'
 import { canWrite, claimTelegramUpdate, getLatestSession, isAuthorizedChat } from './telegram-state'
-import { continueSaleWizard, handleSaleCallback, saveSaleFromArgs } from './telegram-sale'
 import { continueShipPrompt, handleOpsCallback } from './telegram-actions'
 
 interface TelegramUser {
@@ -85,7 +76,6 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
 
   const text = msg.text.trim()
   const userId = String(msg.from?.id ?? chatId)
-  const fromLabel = msg.from?.username ? `@${msg.from.username}` : msg.from?.first_name ?? 'telegram'
 
   if (!text.startsWith('/')) {
     const session = await getLatestSession(String(chatId), userId)
@@ -97,14 +87,6 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
       const shipPayload = session.payload as { orderId: string; messageId?: number }
       await continueShipPrompt(chatId, userId, text, String(shipPayload.orderId), shipPayload.messageId)
       return
-    }
-    if (session?.kind === 'sale') {
-      if (!canWrite({ chatId, chatType: msg.chat.type, userId: msg.from?.id })) {
-        await denyWrite(chatId, msg.from?.id)
-        return
-      }
-      const consumed = await continueSaleWizard(chatId, userId, text)
-      if (consumed) return
     }
   }
 
@@ -131,30 +113,6 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
         break
       case '/ozet':
         await handleOzet(chatId)
-        break
-
-      // ─── DEFTER KOMUTLARI ──────────────────────────────────
-      case '/defter':
-      case '/bugun':
-        await handleDefterBugun(chatId)
-        break
-      case '/hafta':
-        await handleDefterHafta(chatId)
-        break
-      case '/satis':
-      case '/rsatis':
-        if (!canWrite({ chatId, chatType: msg.chat.type, userId: msg.from?.id })) {
-          await denyWrite(chatId, msg.from?.id)
-          break
-        }
-        await saveSaleFromArgs(chatId, userId, args, cmd === '/rsatis', fromLabel)
-        break
-      case '/araba':
-      case '/plaka':
-        await handleAraba(chatId, args[0])
-        break
-      case '/calisanlar':
-        await handleCalisanlar(chatId)
         break
 
       default:
@@ -185,14 +143,6 @@ async function handleHelp(chatId: number) {
     '<b>/stok SLUG</b>      Ürün stok durumu',
     '<b>/ozet</b>           Bugünkü ciro ve sipariş özeti',
     '',
-    '<u>DEFTER (saha satışları)</u>',
-    '<b>/defter</b> veya <b>/bugun</b>   Bugünkü defter kayıtları',
-    '<b>/hafta</b>                       Bu hafta özeti',
-    '<b>/satis</b>          Adım adım kayıt (veya tek satır)',
-    '<b>/rsatis</b>         Rehberli kayıt, komisyon çalışanın oranı',
-    'Tek satır: <code>/satis PLAKA TUTAR kart|nakit çalışan</code>',
-    '<b>/araba PLAKA</b>    Plakanın ziyaret geçmişi',
-    '<b>/calisanlar</b>     Aktif çalışan listesi',
     '<b>/yardim</b>         Bu mesaj',
   ].join('\n')
   await sendTelegramMessage(text, { chatId: String(chatId) })
@@ -203,7 +153,7 @@ async function denyWrite(chatId: number, userId?: number) {
   await sendTelegramMessage(
     [
       '<b>Bu işlem için yazma yetkin yok.</b>',
-      'Grupta satış, ödeme onayı ve kargo yalnızca <code>TELEGRAM_WRITER_IDS</code> listesindeki kişilerde.',
+      'Grupta ödeme onayı ve kargo yalnızca <code>TELEGRAM_WRITER_IDS</code> listesindeki kişilerde.',
       userId != null ? `Kullanıcı ID: <code>${userId}</code>` : '',
     ].filter(Boolean).join('\n'),
     { chatId: String(chatId) }
@@ -225,12 +175,6 @@ async function handleCallback(update: TelegramUpdate) {
   }
   const data = cb.data ?? ''
   const userId = String(cb.from.id)
-  const fromLabel = cb.from.username ? `@${cb.from.username}` : cb.from.first_name ?? 'telegram'
-  const sale = await handleSaleCallback(data, chatId, userId, fromLabel)
-  if (sale) {
-    await answerCallbackQuery(cb.id)
-    return
-  }
   const ops = await handleOpsCallback(data, chatId, userId, cb.id, cb.message.message_id)
   if (!ops) await answerCallbackQuery(cb.id, 'Bilinmeyen işlem')
 }
@@ -394,172 +338,6 @@ async function handleOzet(chatId: number) {
   ]
   if (testSkipped > 0) {
     lines.push(`<i>Test siparişi hariç: ${testSkipped}</i>`)
-  }
-  await sendTelegramMessage(lines.join('\n'), { chatId: String(chatId) })
-}
-
-// ═══════════════════════════════════════════════════════════════
-// DEFTER KOMUTLARI
-// ═══════════════════════════════════════════════════════════════
-
-// ─── /defter , /bugun ─────────────────────────────────────────
-async function handleDefterBugun(chatId: number) {
-  const date = todayKeyTR()
-  const [summary, listing] = await Promise.all([
-    getLedgerSummary(date),
-    listLedgerEntries({ date, limit: 12 }),
-  ])
-
-  const lines: string[] = []
-  lines.push(`<b>📖 Defter — Bugün</b>`)
-  lines.push('')
-  lines.push(`<b>Kayıt:</b> ${summary.entryCount}`)
-  lines.push(`<b>Toplam:</b> ${formatPrice(summary.totalSale)}`)
-  if (summary.guideCommissionTotal > 0) {
-    const net = summary.totalSale - summary.guideCommissionTotal
-    lines.push(`<b>Net:</b> ${formatPrice(net)}  <i>(rehber −${formatPrice(summary.guideCommissionTotal)})</i>`)
-  }
-  lines.push(`<b>Kart:</b> ${formatPrice(summary.cardSale)}  ·  <b>Nakit:</b> ${formatPrice(summary.cashSale)}`)
-  if (summary.unpaidCustomers > 0 || summary.unpaidGuides > 0) {
-    lines.push(`<b>Ödenmemiş:</b> ${summary.unpaidCustomers}m / ${summary.unpaidGuides}r`)
-  }
-
-  if (listing.entries.length > 0) {
-    lines.push('')
-    lines.push(`<b>Son kayıtlar:</b>`)
-    for (const e of listing.entries.slice(0, 8)) {
-      const t = e.entry_time?.slice(0, 5) ?? ''
-      const pay = e.payment_method === 'card' ? 'K' : 'N'
-      const reh = e.has_guide ? ' · 👤' : ''
-      lines.push(`<code>${t}</code> ${escapeHtml(e.plate)} ${pay} ${formatPrice(Number(e.sale_amount))}${reh}`)
-    }
-  }
-
-  await sendTelegramMessage(lines.join('\n'), { chatId: String(chatId) })
-}
-
-// ─── /hafta ───────────────────────────────────────────────────
-async function handleDefterHafta(chatId: number) {
-  const today = todayKeyTR()
-  const monday = mondayOf(today)
-  const sunday = shiftDateKey(monday, 6)
-  const supabase = getSupabaseAdmin()
-
-  const { data } = await supabase
-    .from('ledger_entries')
-    .select('entry_date, payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid')
-    .gte('entry_date', monday)
-    .lte('entry_date', sunday)
-
-  type Row = {
-    entry_date: string
-    payment_method: string
-    sale_amount: number | string
-    has_guide: boolean
-    guide_commission: number | string | null
-    customer_paid: boolean
-    guide_paid: boolean
-  }
-  const rows = (data ?? []) as Row[]
-
-  let entryCount = 0, total = 0, cash = 0, card = 0, guide = 0, unpaidC = 0, unpaidG = 0
-  for (const r of rows) {
-    entryCount++
-    const a = Number(r.sale_amount ?? 0)
-    total += a
-    if (r.payment_method === 'cash') cash += a
-    else if (r.payment_method === 'card') card += a
-    if (r.has_guide && r.guide_commission != null) guide += Number(r.guide_commission)
-    if (!r.customer_paid) unpaidC++
-    if (r.has_guide && !r.guide_paid) unpaidG++
-  }
-
-  const TR_DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
-  const byDay = new Map<string, { count: number; total: number }>()
-  for (const r of rows) {
-    const slot = byDay.get(r.entry_date) ?? { count: 0, total: 0 }
-    slot.count++
-    slot.total += Number(r.sale_amount ?? 0)
-    byDay.set(r.entry_date, slot)
-  }
-
-  const lines: string[] = []
-  lines.push(`<b>📅 Defter — Bu Hafta</b>`)
-  lines.push(`<i>${monday.slice(8)} − ${sunday.slice(8)}</i>`)
-  lines.push('')
-  lines.push(`<b>Kayıt:</b> ${entryCount}`)
-  lines.push(`<b>Toplam:</b> ${formatPrice(total)}`)
-  if (guide > 0) {
-    lines.push(`<b>Net:</b> ${formatPrice(total - guide)}  <i>(rehber −${formatPrice(guide)})</i>`)
-  }
-  lines.push(`<b>Kart:</b> ${formatPrice(card)}  ·  <b>Nakit:</b> ${formatPrice(cash)}`)
-  if (unpaidC > 0 || unpaidG > 0) {
-    lines.push(`<b>Ödenmemiş:</b> ${unpaidC}m / ${unpaidG}r`)
-  }
-  lines.push('')
-  lines.push(`<b>Günlük:</b>`)
-  for (let i = 0; i < 7; i++) {
-    const d = shiftDateKey(monday, i)
-    const slot = byDay.get(d)
-    const dayName = TR_DAYS[i]
-    if (slot && slot.count > 0) {
-      lines.push(`${dayName} ${d.slice(8)} — ${slot.count} kayıt, ${formatPrice(slot.total)}`)
-    } else {
-      lines.push(`<i>${dayName} ${d.slice(8)} — boş</i>`)
-    }
-  }
-
-  await sendTelegramMessage(lines.join('\n'), { chatId: String(chatId) })
-}
-
-
-// ─── /araba PLAKA ─────────────────────────────────────────────
-async function handleAraba(chatId: number, plateRaw: string | undefined) {
-  if (!plateRaw) {
-    await sendTelegramMessage(`Kullanım: <code>/araba 34BRK1234</code>`, { chatId: String(chatId) })
-    return
-  }
-  const plate = normalizePlate(plateRaw)
-  if (!plate || !isValidPlate(plate)) {
-    await sendTelegramMessage(`❌ Geçersiz plaka: <code>${escapeHtml(plateRaw)}</code>`, { chatId: String(chatId) })
-    return
-  }
-
-  const entries = await getPlateHistory(plate, 12)
-  if (entries.length === 0) {
-    await sendTelegramMessage(`<b>${escapeHtml(plate)}</b> için kayıt bulunamadı.`, { chatId: String(chatId) })
-    return
-  }
-
-  const total = entries.reduce((s, e) => s + Number(e.sale_amount ?? 0), 0)
-  const lines: string[] = []
-  lines.push(`<b>🚗 ${escapeHtml(plate)}</b>`)
-  lines.push(`<b>Ziyaret:</b> ${entries.length} · <b>Toplam:</b> ${formatPrice(total)}`)
-  lines.push('')
-
-  for (const e of entries.slice(0, 10)) {
-    const pay = e.payment_method === 'card' ? 'K' : 'N'
-    const dateLabel = `${e.entry_date.slice(8)}/${e.entry_date.slice(5, 7)}`
-    const reh = e.has_guide ? ' 👤' : ''
-    lines.push(`<code>${dateLabel}</code> ${pay} ${formatPrice(Number(e.sale_amount))}${reh}`)
-  }
-
-  await sendTelegramMessage(lines.join('\n'), { chatId: String(chatId) })
-}
-
-// ─── /calisanlar ──────────────────────────────────────────────
-async function handleCalisanlar(chatId: number) {
-  const emps = await listEmployees({ activeOnly: true })
-  if (emps.length === 0) {
-    await sendTelegramMessage(`Henüz aktif çalışan kayıtlı değil.`, { chatId: String(chatId) })
-    return
-  }
-
-  const lines: string[] = []
-  lines.push(`<b>👥 Aktif Çalışanlar</b>`)
-  lines.push('')
-  for (const e of emps) {
-    lines.push(`• ${escapeHtml(e.name)}${e.role ? ` <i>(${escapeHtml(e.role)})</i>` : ''}`)
   }
   await sendTelegramMessage(lines.join('\n'), { chatId: String(chatId) })
 }

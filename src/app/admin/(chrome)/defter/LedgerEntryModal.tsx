@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { toast } from '@/components/admin/toast/toast'
 import type { Employee, LedgerEntry } from '@/lib/ledger'
-import { normalizePlate, isValidPlate, guideCommissionRate } from '@/lib/ledger'
+import { normalizePlate, isValidPlate, guideCommissionRate } from '@/lib/ledger-input'
 
 interface Props {
   date: string

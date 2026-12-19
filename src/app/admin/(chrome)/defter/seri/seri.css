@@ -1,0 +1,33 @@
+.ql {max-width:1000px; margin:auto; font-size:14px; padding-bottom:88px; color:var(--ad-fg)}
+.ql fieldset {border:0; padding:0; margin:0; min-width:0}
+.ql h1 {font-size:32px; margin:4px 0}
+.ql-bar,.ql-tools,.ql-line {display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:12px 0}
+.ql-bar {justify-content:space-between}
+.ql-bar span,.ql-tools span,.ql-line span,.ql-totals p {font-size:13px;color:var(--ad-fg-muted); overflow-wrap:anywhere}
+.ql-box {padding:4px 20px; border:1px solid var(--ad-line); background:var(--ad-surface); border-radius:16px}
+.ql-main {display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.ql-main label {display:grid;gap:5px;min-width:0;font-size:13px}
+.ql button,.ql input:not([type=checkbox]),.ql select {border-radius:9px; min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--ad-line);background:var(--ad-surface);color:inherit; font-size:16px}
+.ql-main input,.ql-main select {width:100%}
+.ql button {cursor:pointer; font-size:14px}
+.ql button:disabled {opacity:.5; cursor:default}
+.ql button[aria-pressed=true] {background:#f5e8c8; color:#50390b; border-color:#be9644}
+.ql button.ql-primary {background:#204638;color:white;border-color:#204638;font-weight:600}
+.ql :focus-visible {outline:3px solid #b48727;outline-offset:2px}
+.ql-tools label {display:flex;align-items:center;gap:5px; min-height:42px}
+.ql input[type=checkbox] {width:19px;height:19px;accent-color:#204638}
+.ql-totals {padding:12px 0;border-bottom:1px solid var(--ad-line)}
+.ql [role=status] {color:var(--ad-gold-deep);font-weight:600}
+.ql [role=alert] {color:#ad3228}
+.ql-line {padding:7px 0;border-bottom:1px solid var(--ad-line)}
+.ql-line span {flex:1;min-width:100px}
+.ql-line button {overflow-wrap:anywhere}
+@media(max-width:600px){
+  .ql-box {padding:2px 12px}
+  .ql-main {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .ql-main label:last-child:nth-child(odd) {grid-column:1/-1}
+  .ql-tools {gap:6px}
+  .ql button {padding:8px}
+  .ql-totals button {width:100%}
+  .ql-line span {order:4;flex-basis:100%}
+}
