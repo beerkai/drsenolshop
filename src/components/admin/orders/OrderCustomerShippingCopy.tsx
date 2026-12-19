@@ -138,12 +138,16 @@ function CopyRow({
         .order-copy-row__btn-text { white-space: nowrap; }
         @media (max-width: 520px) {
           .order-copy-row {
-            grid-template-columns: 1fr auto;
-            grid-template-rows: auto auto;
+            grid-template-columns: 1fr;
+            gap: 8px;
           }
-          .order-copy-row__label { grid-column: 1 / -1; padding-top: 0; }
-          .order-copy-row__value { grid-column: 1; }
-          .order-copy-row__btn { grid-column: 2; grid-row: 2; align-self: start; }
+          .order-copy-row__label { padding-top: 0; }
+          .order-copy-row__value { word-break: break-word; overflow-wrap: anywhere; }
+          .order-copy-row__btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 2px;
+          }
         }
       `}</style>
     </div>

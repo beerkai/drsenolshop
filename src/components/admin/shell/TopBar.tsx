@@ -75,15 +75,6 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
   return (
     <>
       <header className="pn-topbar">
-        {/* Mobile-only üst mini bar — bağlantı + saat */}
-        <div className="pn-topbar-row1">
-          <AutoLiveDot />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <LiveVisitors />
-            <Clock />
-          </div>
-        </div>
-
         <div
           className="pn-topbar-inner"
           style={{
@@ -93,7 +84,6 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
             gap: '14px',
           }}
         >
-          {/* Mobile hamburger — <1024px görünür */}
           <button
             type="button"
             aria-label="Menüyü aç"
@@ -107,12 +97,10 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
             </svg>
           </button>
 
-          {/* Sol — Breadcrumb */}
           <div style={{ flex: 1, minWidth: 0 }}>
             <Breadcrumb items={crumbs} />
           </div>
 
-          {/* Orta — Komut paleti tetikleyici (geniş, masaüstü) */}
           <button
             type="button"
             aria-label="Komut paleti aç"
@@ -125,7 +113,6 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
             <span className="pn-kbd">⌘K</span>
           </button>
 
-          {/* Orta (compact, mobile) — sadece ikon */}
           <button
             type="button"
             aria-label="Komut paleti aç"
@@ -136,7 +123,11 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
             <IconSearch size={14} />
           </button>
 
-          {/* Sağ — Masaüstünde Live + Clock + Avatar; mobile'da sadece Avatar */}
+          <div className="pn-topbar-mobile-meta" aria-label="Canlı durum">
+            <AutoLiveDot showLabel={false} />
+            <LiveVisitors />
+          </div>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div className="pn-topbar-desktop-info">
               <AutoLiveDot />

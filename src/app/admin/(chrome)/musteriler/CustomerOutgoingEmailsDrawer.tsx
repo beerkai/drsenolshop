@@ -64,13 +64,43 @@ interface Props {
   onClose: () => void
 }
 
+function ButtonBack({ onBack }: { onBack: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      className="pn-btn pn-btn-ghost pn-btn-sm"
+      style={{
+        margin: '10px 12px 0',
+        alignSelf: 'flex-start',
+        letterSpacing: '0.12em',
+      }}
+    >
+      ← Listeye dön
+    </button>
+  )
+}
+
 export default function CustomerOutgoingEmailsDrawer({ customerName, customerEmail, onClose }: Props) {
   const [emails, setEmails] = useState<CustomerEmailLogRow[] | null>(null)
   const [migrationPending, setMigrationPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [narrow, setNarrow] = useState(false)
+  const [mobilePreview, setMobilePreview] = useState(false)
 
   const selected = emails?.find((e) => e.id === selectedId) ?? null
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 720px)')
+    const sync = () => {
+      setNarrow(mq.matches)
+      if (!mq.matches) setMobilePreview(false)
+    }
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,7 +127,12 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
         const rows = (data.emails ?? []) as CustomerEmailLogRow[]
         setEmails(rows)
         setMigrationPending(Boolean(data.migrationPending))
-        if (rows.length > 0) setSelectedId(rows[0].id)
+        setMobilePreview(false)
+        if (rows.length > 0 && !window.matchMedia('(max-width: 720px)').matches) {
+          setSelectedId(rows[0].id)
+        } else {
+          setSelectedId(null)
+        }
       })
       .catch(() => {
         setError('Ağ hatası')
@@ -172,7 +207,12 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
 
         <div className="customer-emails-drawer-body" style={{ flex: 1, minHeight: 0, display: 'flex' }}>
           <div
-            className="customer-emails-list-pane"
+            className={[
+              'customer-emails-list-pane',
+              narrow && mobilePreview && 'is-hidden-mobile',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             style={{
               width: '100%',
               maxWidth: '360px',
@@ -218,7 +258,10 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
                     <li key={e.id}>
                       <button
                         type="button"
-                        onClick={() => setSelectedId(e.id)}
+                        onClick={() => {
+                          setSelectedId(e.id)
+                          if (narrow) setMobilePreview(true)
+                        }}
                         style={{
                           width: '100%',
                           textAlign: 'left',
@@ -253,7 +296,18 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
             )}
           </div>
 
-          <div className="customer-emails-preview-pane" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <div
+            className={[
+              'customer-emails-preview-pane',
+              narrow && !mobilePreview && 'is-hidden-mobile',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+          >
+            {narrow && mobilePreview ? (
+              <ButtonBack onBack={() => setMobilePreview(false)} />
+            ) : null}
             {!selected ? (
               <p style={{ padding: '24px', fontSize: '13px', color: 'var(--ad-fg-muted)' }}>Önizlemek için listeden bir e-posta seçin.</p>
             ) : (
@@ -300,15 +354,23 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
         </div>
 
         <style>{`
+          .customer-emails-drawer.customer-emails-drawer {
+            max-width: 100%;
+            padding-top: env(safe-area-inset-top, 0px);
+          }
           @media (max-width: 720px) {
             .customer-emails-drawer-body { flex-direction: column !important; }
-            .customer-emails-list-pane {
+            .customer-emails-list-pane,
+            .customer-emails-preview-pane {
               max-width: none !important;
-              max-height: 42vh;
               border-right: none !important;
-              border-bottom: 1px solid var(--ad-line-faint);
+              flex: 1;
+              min-height: 0;
             }
-            .customer-emails-preview-pane { min-height: 50vh; }
+            .customer-emails-list-pane.is-hidden-mobile,
+            .customer-emails-preview-pane.is-hidden-mobile {
+              display: none !important;
+            }
           }
         `}</style>
       </aside>

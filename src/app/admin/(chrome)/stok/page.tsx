@@ -3,6 +3,14 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { listAllStockRows } from '@/lib/admin-data'
 import { Badge } from '@/components/admin/ui/Badge'
 import { IconArrowRight } from '@/components/admin/ui/Icon'
+import {
+  AdminDesktopTable,
+  AdminMobileCard,
+  AdminMobileCardActions,
+  AdminMobileCardHead,
+  AdminMobileCards,
+  AdminMobileMetaGrid,
+} from '@/components/admin/ui/AdminMobileCard'
 
 type SP = Promise<{ filter?: 'critical' | 'low' | 'out' | 'all' }>
 
@@ -35,7 +43,7 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
         <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
           Stok Takibi
         </h1>
-        <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
+        <p className="pn-page-sub" style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
           Sadece aktif varyantlar gösteriliyor. Toplu güncelleme bir sonraki iterasyonda.
         </p>
       </div>
@@ -59,58 +67,103 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
           )}
         </div>
       ) : (
-        <div className="pn-table-wrap">
-          <table className="pn-table pn-table-mobile">
-            <thead>
-              <tr>
-                <th>Ürün</th>
-                <th>Varyant</th>
-                <th className="is-right">Stok</th>
-                <th className="is-right">Durum</th>
-                <th aria-label="actions" />
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((r) => {
-                const tone = r.stock === 0 ? 'danger' : r.stock <= 2 ? 'warning' : 'gold'
-                const label = r.stock === 0 ? 'Tükendi' : r.stock <= 2 ? 'Kritik' : 'Düşük'
-                return (
-                  <tr key={r.variant_id}>
-                    <td className="is-row-head">
-                      <p style={{ color: 'var(--ad-fg)', fontSize: '13px', margin: 0, fontWeight: 500 }}>{r.product_name}</p>
-                      <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '2px 0 0', letterSpacing: '0.05em' }}>
-                        {r.product_slug}
-                      </p>
-                    </td>
-                    <td data-label="Varyant" style={{ color: 'var(--ad-fg-muted)', fontSize: '13px' }}>
-                      {r.variant_label ?? '—'}
-                    </td>
-                    <td className="is-right" data-label="Stok">
-                      <span
-                        className="pn-display"
-                        style={{
-                          fontSize: '20px',
-                          fontWeight: 500,
-                          color: r.stock === 0 ? 'var(--ad-danger)' : r.stock <= 2 ? 'var(--ad-warning)' : 'var(--ad-fg)',
-                        }}
-                      >
-                        {r.stock}
-                      </span>
-                    </td>
-                    <td className="is-right" data-label="Durum">
-                      <Badge tone={tone} bracketed>{label}</Badge>
-                    </td>
-                    <td className="is-right" data-label="">
-                      <Link href={`/admin/urunler/${r.product_id}`} className="pn-btn pn-btn-secondary pn-btn-sm">
-                        Düzenle <IconArrowRight size={11} />
-                      </Link>
-                    </td>
+        <>
+          <AdminDesktopTable>
+            <div className="pn-table-wrap">
+              <table className="pn-table">
+                <thead>
+                  <tr>
+                    <th>Ürün</th>
+                    <th>Varyant</th>
+                    <th className="is-right">Stok</th>
+                    <th className="is-right">Durum</th>
+                    <th aria-label="actions" />
                   </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody>
+                  {filtered.map((r) => {
+                    const tone = r.stock === 0 ? 'danger' : r.stock <= 2 ? 'warning' : 'gold'
+                    const label = r.stock === 0 ? 'Tükendi' : r.stock <= 2 ? 'Kritik' : 'Düşük'
+                    return (
+                      <tr key={r.variant_id}>
+                        <td>
+                          <p style={{ color: 'var(--ad-fg)', fontSize: '13px', margin: 0, fontWeight: 500 }}>{r.product_name}</p>
+                          <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '2px 0 0', letterSpacing: '0.05em' }}>
+                            {r.product_slug}
+                          </p>
+                        </td>
+                        <td style={{ color: 'var(--ad-fg-muted)', fontSize: '13px' }}>
+                          {r.variant_label ?? '—'}
+                        </td>
+                        <td className="is-right">
+                          <span
+                            className="pn-display"
+                            style={{
+                              fontSize: '20px',
+                              fontWeight: 500,
+                              color: r.stock === 0 ? 'var(--ad-danger)' : r.stock <= 2 ? 'var(--ad-warning)' : 'var(--ad-fg)',
+                            }}
+                          >
+                            {r.stock}
+                          </span>
+                        </td>
+                        <td className="is-right">
+                          <Badge tone={tone} bracketed>{label}</Badge>
+                        </td>
+                        <td className="is-right">
+                          <Link href={`/admin/urunler/${r.product_id}`} className="pn-btn pn-btn-secondary pn-btn-sm">
+                            Düzenle <IconArrowRight size={11} />
+                          </Link>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </AdminDesktopTable>
+
+          <AdminMobileCards>
+            {filtered.map((r) => {
+              const tone = r.stock === 0 ? 'danger' : r.stock <= 2 ? 'warning' : 'gold'
+              const label = r.stock === 0 ? 'Tükendi' : r.stock <= 2 ? 'Kritik' : 'Düşük'
+              return (
+                <AdminMobileCard key={r.variant_id}>
+                  <AdminMobileCardHead
+                    title={r.product_name}
+                    aside={<Badge tone={tone} bracketed>{label}</Badge>}
+                  />
+                  <AdminMobileMetaGrid
+                    items={[
+                      { label: 'Varyant', value: r.variant_label ?? '—' },
+                      {
+                        label: 'Stok',
+                        value: (
+                          <span
+                            className="pn-display"
+                            style={{
+                              fontSize: '18px',
+                              fontWeight: 500,
+                              color: r.stock === 0 ? 'var(--ad-danger)' : r.stock <= 2 ? 'var(--ad-warning)' : 'var(--ad-fg)',
+                            }}
+                          >
+                            {r.stock}
+                          </span>
+                        ),
+                        align: 'right',
+                      },
+                    ]}
+                  />
+                  <AdminMobileCardActions>
+                    <Link href={`/admin/urunler/${r.product_id}`} className="pn-btn pn-btn-secondary pn-btn-sm">
+                      Düzenle <IconArrowRight size={11} />
+                    </Link>
+                  </AdminMobileCardActions>
+                </AdminMobileCard>
+              )
+            })}
+          </AdminMobileCards>
+        </>
       )}
     </div>
   )

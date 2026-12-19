@@ -7,6 +7,13 @@ import { formatPrice } from '@/types'
 import { StatusBadge, Badge } from '@/components/admin/ui/Badge'
 import { MetricCard } from '@/components/admin/dashboard/MetricCard'
 import CustomerNotes, { type CustomerNote } from './CustomerNotes'
+import {
+  AdminDesktopTable,
+  AdminMobileCard,
+  AdminMobileCardHead,
+  AdminMobileCards,
+  AdminMobileMetaGrid,
+} from '@/components/admin/ui/AdminMobileCard'
 
 type Props = { params: Promise<{ email: string }> }
 
@@ -80,7 +87,7 @@ export default async function CustomerDetailPage({ params }: Props) {
       {/* Admin notları */}
       <div className="pn-card" style={{ marginBottom: '20px' }}>
         <p className="pn-eyebrow-muted" style={{ marginBottom: '6px' }}>Müşteri Notları</p>
-        <p style={{ color: 'var(--ad-fg-muted)', fontSize: '12px', margin: '0 0 14px' }}>
+        <p className="pn-page-sub" style={{ color: 'var(--ad-fg-muted)', fontSize: '12px', margin: '0 0 14px' }}>
           Yalnız admin görür. Müşteri arşivi için kısa kayıtlar (özel istek, iletişim notu, sorunlar).
         </p>
         <CustomerNotes customerEmail={email.toLowerCase()} initial={notes} />
@@ -94,46 +101,73 @@ export default async function CustomerDetailPage({ params }: Props) {
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '12px' }}>
             <p className="pn-eyebrow-muted">Siparişler · {detail.orders.length}</p>
           </div>
-          <div className="pn-table-wrap">
-            <table className="pn-table">
-              <thead>
-                <tr>
-                  <th>Sipariş No</th>
-                  <th>Durum</th>
-                  <th className="is-right">Adet</th>
-                  <th className="is-right">Tutar</th>
-                  <th className="is-right">Tarih</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detail.orders.map((o) => (
-                  <tr key={o.id}>
-                    <td>
-                      <Link
-                        href={`/admin/siparisler/${o.order_number}`}
-                        className="pn-mono"
-                        style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', letterSpacing: '0.06em', textDecoration: 'none', fontWeight: 500 }}
-                      >
-                        {o.order_number}
-                      </Link>
-                    </td>
-                    <td><StatusBadge value={o.status} /></td>
-                    <td className="is-right pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg-muted)' }}>
-                      {o.item_count}
-                    </td>
-                    <td className="is-right">
-                      <span className="pn-display" style={{ fontSize: '15px', fontWeight: 500 }}>
-                        {formatPrice(o.total_amount)}
-                      </span>
-                    </td>
-                    <td className="is-right pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
-                      {new Date(o.created_at).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                    </td>
+          <AdminDesktopTable>
+            <div className="pn-table-wrap">
+              <table className="pn-table">
+                <thead>
+                  <tr>
+                    <th>Sipariş No</th>
+                    <th>Durum</th>
+                    <th className="is-right">Adet</th>
+                    <th className="is-right">Tutar</th>
+                    <th className="is-right">Tarih</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {detail.orders.map((o) => (
+                    <tr key={o.id}>
+                      <td>
+                        <Link
+                          href={`/admin/siparisler/${o.order_number}`}
+                          className="pn-mono"
+                          style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', letterSpacing: '0.06em', textDecoration: 'none', fontWeight: 500 }}
+                        >
+                          {o.order_number}
+                        </Link>
+                      </td>
+                      <td><StatusBadge value={o.status} /></td>
+                      <td className="is-right pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg-muted)' }}>
+                        {o.item_count}
+                      </td>
+                      <td className="is-right">
+                        <span className="pn-display" style={{ fontSize: '15px', fontWeight: 500 }}>
+                          {formatPrice(o.total_amount)}
+                        </span>
+                      </td>
+                      <td className="is-right pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
+                        {new Date(o.created_at).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </AdminDesktopTable>
+
+          <AdminMobileCards>
+            {detail.orders.map((o) => (
+              <AdminMobileCard key={o.id}>
+                <AdminMobileCardHead
+                  title={
+                    <Link href={`/admin/siparisler/${o.order_number}`} className="pn-order-link">
+                      {o.order_number}
+                    </Link>
+                  }
+                  aside={<StatusBadge value={o.status} />}
+                />
+                <AdminMobileMetaGrid
+                  items={[
+                    { label: 'Tutar', value: formatPrice(o.total_amount), align: 'right' },
+                    { label: 'Adet', value: o.item_count, align: 'right' },
+                    {
+                      label: 'Tarih',
+                      value: new Date(o.created_at).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                    },
+                  ]}
+                />
+              </AdminMobileCard>
+            ))}
+          </AdminMobileCards>
         </div>
 
         {/* Adresler */}

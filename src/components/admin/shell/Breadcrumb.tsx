@@ -15,14 +15,25 @@ export function Breadcrumb({ items }: Props) {
     <nav aria-label="Breadcrumb" className="pn-breadcrumb">
       {items.map((crumb, i) => {
         const isLast = i === items.length - 1
+        const hideOnMobile = !isLast
         return (
-          <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <span
+            key={i}
+            className={[
+              'pn-breadcrumb-part',
+              hideOnMobile && 'pn-breadcrumb-skip',
+              isLast && 'is-current',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+          >
             {crumb.href && !isLast ? (
               <Link href={crumb.href}>{crumb.label}</Link>
             ) : (
-              <span className={isLast ? 'is-current' : undefined}>{crumb.label}</span>
+              <span>{crumb.label}</span>
             )}
-            {!isLast && <span className="pn-breadcrumb-sep">›</span>}
+            {!isLast && <span className="pn-breadcrumb-sep pn-breadcrumb-skip" aria-hidden>›</span>}
           </span>
         )
       })}
