@@ -5,6 +5,7 @@
 
 import { NextResponse } from 'next/server'
 import { getCurrentAdmin } from '@/lib/admin-auth'
+import { deleteTestOrder } from '@/lib/delete-test-order'
 import { applyOrderPatch, type OrderPatch } from '@/lib/order-updates'
 
 export async function PATCH(
@@ -32,4 +33,23 @@ export async function PATCH(
   }
 
   return NextResponse.json({ ok: true, order: result.order })
+}
+
+/** DELETE — yalnızca test siparişleri (is_test = true) */
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const admin = await getCurrentAdmin()
+  if (!admin) {
+    return NextResponse.json({ ok: false, message: 'Yetkisiz' }, { status: 401 })
+  }
+
+  const { id } = await params
+  const result = await deleteTestOrder(id)
+  if (!result.ok) {
+    return NextResponse.json({ ok: false, message: result.message }, { status: result.status })
+  }
+
+  return NextResponse.json({ ok: true })
 }
