@@ -75,7 +75,7 @@ export function emailFooterHtml(opts?: { noteHtml?: string }): string {
           <td style="padding:22px 40px 28px; border-top:1px solid ${t.outline}; background-color:${t.cardFooterBg}; border-radius:0 0 ${t.radiusPx}px ${t.radiusPx}px;">
             ${note ? `<p style="margin:0 0 10px; font-family:${t.fontUi}; font-size:13px; line-height:1.65; color:${t.textMuted};">${note}</p>` : ''}
             <p style="margin:0; font-family:${t.fontUi}; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:${t.textFaint};">
-              Derekızık · Kestel · Bursa
+              Saitabat · Kestel · Bursa
             </p>
           </td>
         </tr>`
