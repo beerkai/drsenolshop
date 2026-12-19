@@ -20,7 +20,7 @@ export async function fetchEntries(range: string, progress: (message: string) =>
 }
 
 function sheet(name: string, labels: string[], widths: number[], rows: Row[]) {
-  const header = labels.map(value => ({ value, fontWeight: 'bold' as const, backgroundColor: '#204638', textColor: '#FFFFFF' }))
+  const header = labels.map(value => ({ value, fontWeight: 'bold' as const, backgroundColor: '#1C392D', textColor: '#FFFFFF' }))
   return { sheet: name, stickyRowsCount: 1, autoFilter: { from: { row: 1, column: 1 }, to: { row: rows.length + 1, column: labels.length } }, columns: widths.map(width => ({ width })), data: [header, ...rows] }
 }
 

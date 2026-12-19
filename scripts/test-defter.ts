@@ -4,7 +4,12 @@ import { readFileSync } from 'node:fs'
 import write from 'write-excel-file/node'
 import { blank, cents, guideCommissionRate, parseLine, validDay } from '../src/lib/ledger-input'
 import { fetchEntries, workbook } from '../src/lib/ledger-excel'
+import { isSeriGuidePath, matchSeriShortcut, shortcutHint } from '../src/lib/ledger-keys'
 import type { LedgerEntry } from '../src/lib/ledger'
+
+function key(partial: { key: string; code?: string; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean }) {
+  return { code: '', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, ...partial }
+}
 
 async function test() {
   assert.equal(cents('1.250,50'), 125050)
@@ -52,6 +57,18 @@ async function test() {
   for (const file of ['telegram', 'telegram-commands', 'telegram-state']) {
     assert.doesNotMatch(readFileSync('src/lib/' + file + '.ts', 'utf8'), /ledger_entries|telegram-sale|\.\/ledger|\/rsatis|\/defter/)
   }
+  const seriUi = readFileSync('src/app/admin/(chrome)/defter/seri/QuickLedger.tsx', 'utf8')
+    + readFileSync('docs/defter-seri.md', 'utf8')
+  assert.doesNotMatch(seriUi, /\bF([2-9]|10)\b/)
+  assert.equal(matchSeriShortcut(key({ key: 'k', code: 'KeyK', metaKey: true })), 'guide')
+  assert.equal(matchSeriShortcut(key({ key: 'K', code: 'KeyK', ctrlKey: true, shiftKey: true })), 'card')
+  assert.equal(matchSeriShortcut(key({ key: 'g', code: 'KeyG', metaKey: true, shiftKey: true })), 'rehber')
+  assert.equal(matchSeriShortcut(key({ key: 'Enter', code: 'Enter', metaKey: true })), 'save')
+  assert.equal(matchSeriShortcut(key({ key: 'F2', code: 'F2' })), null)
+  assert.equal(shortcutHint('save', 'mac'), '⌘↵')
+  assert.equal(shortcutHint('save', 'pc'), 'Ctrl+Enter')
+  assert.equal(isSeriGuidePath('/admin/defter/seri'), true)
+  assert.equal(isSeriGuidePath('/admin/defter'), false)
   console.log('Defter · doğrulama, hesaplama, Excel, sayfalama ve Telegram kontrolleri geçti.')
 }
 

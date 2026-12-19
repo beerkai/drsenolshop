@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const ctx = await getCurrentAdmin()
   if (!ctx) return fail('Oturum süresi doldu. Tekrar giriş yapın.', 401)
   const body = await request.json().catch(() => null)
-  if (!validDay(body?.date) || body.date < FIRST_DAY || body.date > todayKeyTR()) return fail('Tarih geçersiz.')
+  if (!body || !validDay(body.date) || body.date < FIRST_DAY || body.date > todayKeyTR()) return fail('Tarih geçersiz.')
   const lines: Line[] = body.lines
   if (!Array.isArray(lines) || !lines.length || lines.length > MAX_BATCH) return fail('1–100 satır gönderin.')
   const rows = []
@@ -34,7 +34,11 @@ export async function POST(request: Request) {
   if (existing.data.length) {
     const equal = rows.every(row => {
       const old = existing.data.find(item => item.id === row.id)
-      return old && Object.entries(row).every(([k,v]) => old[k] === v)
+      return old && Object.entries(row).every(([k, v]) => {
+        const prev = old[k]
+        if (typeof v === 'number' || typeof prev === 'number') return Number(prev) === Number(v)
+        return prev === v
+      })
     })
     return equal ? Response.json({ ok: true, count: rows.length }) :
       fail('Bu taslağın bazı satırları sunucuda farklı. Günlük defteri kontrol edin.', 409)

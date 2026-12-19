@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Employee } from '@/lib/ledger'
 import { blank, cents, FIRST_DAY, guideCommissionRate, MAX_BATCH, parseLine, validDay, type Line } from '@/lib/ledger-input'
+import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } from '@/lib/ledger-keys'
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
+import { KeyboardGuide } from './KeyboardGuide'
 import './seri.css'
 
 type Draft = { date: string; lines: Line[]; current: Line }
@@ -19,6 +21,8 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [warning, setWarning] = useState('')
+  const [guideOpen, setGuideOpen] = useState(false)
+  const [platform, setPlatform] = useState<KeyPlatform>('pc')
   const plate = useRef<HTMLInputElement>(null)
   const amount = useRef<HTMLInputElement>(null)
   const commission = useRef<HTMLInputElement>(null)
@@ -34,10 +38,15 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   const blocked = !!lines.length || dirty(row)
   const total = lines.reduce((sum, l) => sum + (cents(l.amount) ?? 0), 0)
   const net = total - lines.reduce((sum, l) => sum + (cents(l.commission) ?? 0), 0)
+  const hint = (id: Parameters<typeof shortcutHint>[0]) => shortcutHint(id, platform)
 
   function focusPlate() {
     requestAnimationFrame(() => { plate.current?.focus(); plate.current?.select() })
   }
+
+  useEffect(() => {
+    setPlatform(detectKeyPlatform())
+  }, [])
 
   useEffect(() => {
     try {
@@ -59,8 +68,8 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   }, [storageKey])
 
   useEffect(() => {
-    if (ready && !busy) plate.current?.focus()
-  }, [ready, busy])
+    if (ready && !busy && !guideOpen) plate.current?.focus()
+  }, [ready, busy, guideOpen])
 
   function change(next: Draft) {
     setDraft(next)
@@ -125,6 +134,11 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   }
 
   function discard() {
+    if (guideOpen) {
+      setGuideOpen(false)
+      focusPlate()
+      return
+    }
     if (dirty(row) && !confirm('Açık satırdaki değişiklikler iptal edilsin mi?')) return
     change({ ...draft, current: reset() })
     focusPlate()
@@ -160,109 +174,200 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
     }
   }
 
-  function keys(e: KeyboardEvent<HTMLElement>) {
-    if (busy || e.nativeEvent.isComposing || e.altKey) return
-    const key = e.key
-    const mod = e.ctrlKey || e.metaKey
-    const actions: Record<string, () => void> = {
-      F2: () => patch({ card: !row.card }),
-      F3: () => patch({ guide: !row.guide, commission: '', guidePaid: false }),
-      F4: () => worker.current?.focus(),
-      F7: () => {
-        const digits = prompt('Tarih · GGAAYYYY', dayText(date).replaceAll('.', ''))?.replace(/[^0-9]/g, '')
-        if (digits) move(digits.slice(4) + '-' + digits.slice(2,4) + '-' + digits.slice(0,2))
-      },
-      F8: () => note.current?.focus(),
-      F9: () => patch({ paid: !row.paid }),
-      F10: () => { if (row.guide) patch({ guidePaid: !row.guidePaid }) },
-      PageDown: () => move(shiftDateKey(date, 1)),
-      PageUp: () => move(shiftDateKey(date, -1)),
-      Escape: discard,
-    }
-    let action = mod ? undefined : actions[key]
-    if (mod && key === 'Enter') action = save
-    if (!mod && key === 'Enter' && e.target === worker.current) action = focusPlate
-    if (mod && key === 'ArrowUp' && lines.length) action = () => edit(lines.length - 1)
-    if (!mod && key === 'Enter' && e.target instanceof HTMLInputElement) {
-      if (e.target.type === 'checkbox') return
-      if (e.target === dateField.current) action = focusPlate
-      else if (e.target === plate.current) action = () => { amount.current?.focus(); amount.current?.select() }
-      else if (e.shiftKey && row.guide && e.target === amount.current) action = () => commission.current?.focus()
-      else action = stage
-    }
-    if (action) {
-      e.preventDefault()
-      if (!e.repeat) action()
-    }
+  const live = useRef({
+    busy, guideOpen, row, lines, blocked, date,
+    save, edit, patch, move, discard, stage, focusPlate,
+  })
+  live.current = {
+    busy, guideOpen, row, lines, blocked, date,
+    save, edit, patch, move, discard, stage, focusPlate,
   }
 
-  if (!ready) return <p>Taslak kontrol ediliyor…</p>
-  return <section className="ql" onKeyDown={keys}>
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.isComposing) return
+      const matched = matchSeriShortcut(e)
+      const target = e.target
+      const now = live.current
+
+      if (matched === 'guide') {
+        e.preventDefault()
+        e.stopPropagation()
+        setGuideOpen(open => !open)
+        return
+      }
+
+      if (now.guideOpen) {
+        if (matched === 'discard' || e.key === 'Escape') {
+          e.preventDefault()
+          e.stopPropagation()
+          setGuideOpen(false)
+          now.focusPlate()
+        }
+        return
+      }
+
+      if (now.busy) return
+
+      if (matched === 'save') {
+        e.preventDefault()
+        if (!e.repeat) void now.save()
+        return
+      }
+      if (matched === 'editLast' && now.lines.length) {
+        e.preventDefault()
+        if (!e.repeat) now.edit(now.lines.length - 1)
+        return
+      }
+      if (matched === 'card') {
+        e.preventDefault()
+        if (!e.repeat) now.patch({ card: !now.row.card })
+        return
+      }
+      if (matched === 'rehber') {
+        e.preventDefault()
+        if (!e.repeat) now.patch({ guide: !now.row.guide, commission: '', guidePaid: false })
+        return
+      }
+      if (matched === 'worker') {
+        e.preventDefault()
+        worker.current?.focus()
+        return
+      }
+      if (matched === 'date') {
+        e.preventDefault()
+        if (now.blocked) {
+          setNotice('Önce günün taslağını kaydedin veya temizleyin.')
+          return
+        }
+        dateField.current?.focus()
+        return
+      }
+      if (matched === 'note') {
+        e.preventDefault()
+        note.current?.focus()
+        return
+      }
+      if (matched === 'paid') {
+        e.preventDefault()
+        if (!e.repeat) now.patch({ paid: !now.row.paid })
+        return
+      }
+      if (matched === 'guidePaid') {
+        e.preventDefault()
+        if (!e.repeat && now.row.guide) now.patch({ guidePaid: !now.row.guidePaid })
+        return
+      }
+      if (matched === 'nextDay') {
+        e.preventDefault()
+        if (!e.repeat) now.move(shiftDateKey(now.date, 1))
+        return
+      }
+      if (matched === 'prevDay') {
+        e.preventDefault()
+        if (!e.repeat) now.move(shiftDateKey(now.date, -1))
+        return
+      }
+      if (matched === 'discard') {
+        e.preventDefault()
+        if (!e.repeat) now.discard()
+        return
+      }
+
+      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return
+      if (target === worker.current) {
+        e.preventDefault()
+        now.focusPlate()
+        return
+      }
+      if (!(target instanceof HTMLInputElement) || target.type === 'checkbox') return
+      e.preventDefault()
+      if (e.repeat) return
+      if (target === dateField.current) now.focusPlate()
+      else if (target === plate.current) { amount.current?.focus(); amount.current?.select() }
+      else if (e.shiftKey && now.row.guide && target === amount.current) commission.current?.focus()
+      else now.stage()
+    }
+
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
+
+  if (!ready) return <p className="ql-loading">Taslak kontrol ediliyor…</p>
+  return <section className="ql">
     <header className="ql-bar">
-      <div><p className="pn-eyebrow">Defter / Seri giriş</p><h1 className="pn-display">{dayText(date)}</h1></div>
-      <a href={'/admin/defter?date=' + date} className="pn-btn pn-btn-secondary">Günlük defter</a>
+      <div>
+        <p className="pn-eyebrow">Defter / Seri giriş</p>
+        <h1 className="pn-display">{dayText(date)}</h1>
+      </div>
+      <div className="ql-head-actions">
+        <button type="button" className="ql-guide-btn" onClick={() => setGuideOpen(true)} aria-haspopup="dialog">
+          Klavye Kılavuzu · {hint('guide')}
+        </button>
+        <a href={'/admin/defter?date=' + date} className="pn-btn pn-btn-secondary">Günlük defter</a>
+      </div>
     </header>
-    <fieldset disabled={busy}>
+    <fieldset disabled={busy || guideOpen}>
       <div className="ql-tools">
-        <button onClick={() => move(shiftDateKey(date, -1))} aria-label="Önceki gün">‹</button>
+        <button type="button" onClick={() => move(shiftDateKey(date, -1))} aria-label="Önceki gün">‹</button>
         <input ref={dateField} type="date" aria-label="Satış tarihi" min={FIRST_DAY} max={today} value={date}
           disabled={blocked} onChange={e => { if (validDay(e.target.value)) move(e.target.value) }} />
-        <button onClick={() => move(shiftDateKey(date, 1))} aria-label="Sonraki gün">›</button>
-        <button onClick={() => move(FIRST_DAY)}>1 Ocak 2026</button>
-        <button onClick={() => move(today)}>Bugün</button>
-        <span>F7 · tarih &nbsp; PgUp / PgDn · gün değiştir</span>
+        <button type="button" onClick={() => move(shiftDateKey(date, 1))} aria-label="Sonraki gün">›</button>
+        <button type="button" onClick={() => move(FIRST_DAY)}>1 Ocak 2026</button>
+        <button type="button" onClick={() => move(today)}>Bugün</button>
+        <span>{hint('date')} · tarih &nbsp; {hint('prevDay')} / {hint('nextDay')} · gün değiştir</span>
       </div>
       <div className="ql-box">
         <div className="ql-bar"><strong>{editIndex >= 0 ? (editIndex + 1) + '. satırı düzenle' : 'Yeni satış'}</strong>
-          <span>Plaka ↵ &nbsp; Tutar ↵ &nbsp; Sonraki satır</span>
+          <span>Plaka {hint('next')} &nbsp; Tutar {hint('next')} &nbsp; Sonraki satır</span>
         </div>
         <div className="ql-main">
           <label>Plaka / Etiket<input ref={plate} autoCapitalize="characters" spellCheck={false} autoComplete="off" enterKeyHint="next"
             placeholder="34ABC123" value={row.plate} onChange={e => patch({ plate: e.target.value })} /></label>
           <label>Satış · TL<input ref={amount} inputMode="decimal" autoComplete="off" enterKeyHint="done"
             placeholder="0,00" value={row.amount} onChange={e => patch({ amount: e.target.value })} /></label>
-          <label>Çalışan · F4<select ref={worker} value={row.employee} onChange={e => patch({ employee: e.target.value })}>
+          <label>Çalışan · {hint('worker')}<select ref={worker} value={row.employee} onChange={e => patch({ employee: e.target.value })}>
             <option value="">Seçilmedi</option>{employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
           </select></label>
         </div>
         <div className="ql-tools">
-          <button aria-pressed={row.card} onClick={() => patch({ card: !row.card })}>{row.card ? 'Kart' : 'Nakit'} · F2</button>
-          <button aria-pressed={row.guide} onClick={() => patch({ guide: !row.guide, commission: '', guidePaid: false })}>
-            {row.guide ? 'Rehberli' : 'Rehbersiz'} · F3</button>
-          <label><input type="checkbox" checked={row.paid} onChange={e => patch({ paid: e.target.checked })}/> Müşteri ödedi · F9</label>
-          {row.guide && <label><input type="checkbox" checked={row.guidePaid} onChange={e => patch({ guidePaid: e.target.checked })}/> Rehbere ödendi · F10</label>}
+          <button type="button" aria-pressed={row.card} onClick={() => patch({ card: !row.card })}>{row.card ? 'Kart' : 'Nakit'} · {hint('card')}</button>
+          <button type="button" aria-pressed={row.guide} onClick={() => patch({ guide: !row.guide, commission: '', guidePaid: false })}>
+            {row.guide ? 'Rehberli' : 'Rehbersiz'} · {hint('rehber')}</button>
+          <label><input type="checkbox" checked={row.paid} onChange={e => patch({ paid: e.target.checked })}/> Müşteri ödedi · {hint('paid')}</label>
+          {row.guide && <label><input type="checkbox" checked={row.guidePaid} onChange={e => patch({ guidePaid: e.target.checked })}/> Rehbere ödendi · {hint('guidePaid')}</label>}
         </div>
         <div className="ql-main">
           {row.guide && <label>Komisyon · TL (boşsa %{Math.round(rate*10000)/100})<input ref={commission} inputMode="decimal" placeholder={auto}
             value={row.commission} onChange={e => patch({ commission: e.target.value })}/></label>}
           <label>Saat · isteğe bağlı<input type="time" value={row.time} onChange={e => patch({ time: e.target.value })}/></label>
-          <label>Not · F8<input value={row.note} maxLength={1000} ref={note} onChange={e => patch({ note: e.target.value })}/></label>
+          <label>Not · {hint('note')}<input value={row.note} maxLength={1000} ref={note} onChange={e => patch({ note: e.target.value })}/></label>
         </div>
         <div className="ql-tools">
-          <button className="ql-primary" onClick={stage}>{editIndex >= 0 ? 'Düzelt' : 'Taslağa ekle'} ↵</button>
-          <button onClick={discard}>Vazgeç · Esc</button>
+          <button type="button" className="ql-primary" onClick={stage}>{editIndex >= 0 ? 'Düzelt' : 'Taslağa ekle'} {hint('next')}</button>
+          <button type="button" onClick={discard}>Vazgeç · Esc</button>
           <span>Çalışan, ödeme yöntemi ve rehber seçimi korunur. {row.guide && 'Tutar alanında Shift + Enter ile komisyon girin.'}</span>
         </div>
       </div>
       <div className="ql-bar ql-totals">
         <div><strong>{lines.length} / {MAX_BATCH} taslak · {formatPrice(total / 100)}</strong>
           <p>Komisyon sonrası {formatPrice(net / 100)}</p></div>
-        <button className="ql-primary" disabled={!lines.length} onClick={save}>Deftere kaydet · Ctrl + Enter</button>
+        <button type="button" className="ql-primary" disabled={!lines.length} onClick={save}>Deftere kaydet · {hint('save')}</button>
       </div>
       <p role="status">{notice || 'Taslak yalnızca bu cihazda tutulur. Deftere kaydetmek için internet gerekir.'}</p>
       {warning && <p role="alert">{warning}</p>}
       {lines.length > 0 && <div>
-        <div className="ql-bar"><span>Son satırı düzenle · Ctrl ↑</span>
-          <button onClick={() => { if (confirm('Bu taslaktaki tüm satırlar silinsin mi?')) change({ date, lines: [], current: blank() }) }}>Taslağı sil</button>
+        <div className="ql-bar"><span>Son satırı düzenle · {hint('editLast')}</span>
+          <button type="button" onClick={() => { if (confirm('Bu taslaktaki tüm satırlar silinsin mi?')) change({ date, lines: [], current: blank() }) }}>Taslağı sil</button>
         </div>
         {[...lines].reverse().map((l, k) => {
           const i = lines.length - k - 1
           return <div key={l.id} className="ql-line">
-            <button disabled={editIndex === i} onClick={() => edit(i)}>{i+1} · {l.plate} · Düzenle</button>
+            <button type="button" disabled={editIndex === i} onClick={() => edit(i)}>{i+1} · {l.plate} · Düzenle</button>
             <span>{[l.time, employee(l.employee)?.name, l.card ? 'Kart' : 'Nakit', !l.paid && 'Tahsil edilmedi',
               l.guide && ('Rehber ' + l.commission + ' TL' + (l.guidePaid ? ' ödendi' : ' bekliyor')), l.note].filter(Boolean).join(' · ')}</span>
             <strong>{formatPrice((cents(l.amount) ?? 0)/100)}</strong>
-            <button aria-label={(i+1) + '. satırı sil'} onClick={() => {
+            <button type="button" aria-label={(i+1) + '. satırı sil'} onClick={() => {
               if (confirm(l.plate + ' taslaktan silinsin mi?'))
                 change({ date, lines: lines.filter(item => item.id !== l.id), current: editIndex === i ? reset() : row })
             }}>×</button>
@@ -270,5 +375,6 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         })}
       </div>}
     </fieldset>
+    <KeyboardGuide open={guideOpen} platform={platform} onClose={() => { setGuideOpen(false); focusPlate() }} />
   </section>
 }
