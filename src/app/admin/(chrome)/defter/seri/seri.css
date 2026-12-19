@@ -6,29 +6,30 @@
 .ql-bar {justify-content:space-between}
 .ql-head-actions {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .ql-bar span,.ql-tools span,.ql-line span,.ql-totals p {font-size:13px;color:var(--ad-fg-muted); overflow-wrap:anywhere}
-.ql-box {padding:4px 20px 12px; border:1px solid var(--ad-line); background:var(--ad-surface); border-radius:16px}
-.ql-main {display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.ql-box {padding:4px 20px 12px; border:1px solid var(--ad-line); background:var(--ad-surface); border-radius:16px; min-width:0; max-width:100%; box-sizing:border-box; overflow:hidden}
+.ql-main {display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px; min-width:0}
 .ql-main label {display:grid;gap:5px;min-width:0;font-size:13px}
-.ql button,.ql input:not([type=checkbox]),.ql select {border-radius:9px; min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--ad-line);background:var(--ad-surface);color:inherit; font-size:16px}
-.ql-main input,.ql-main select {width:100%}
+.ql button,.ql input:not([type=checkbox]),.ql select {border-radius:9px; min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--ad-line);background:var(--ad-surface);color:inherit; font-size:16px; box-sizing:border-box; max-width:100%}
+.ql-main input,.ql-main select {width:100%; -webkit-min-logical-width:0}
+.ql input[type=date],.ql input[type=time] {width:100%; max-width:100%; -webkit-appearance:none; appearance:none}
 .ql button {cursor:pointer; font-size:14px}
 .ql button:disabled {opacity:.5; cursor:default}
 .ql button[aria-pressed=true] {background:color-mix(in srgb, var(--ad-gold) 28%, var(--ad-cream-warm)); color:var(--ad-forest); border-color:var(--ad-gold)}
 .ql button.ql-primary {background:var(--ad-forest);color:var(--ad-cream);border-color:var(--ad-forest);font-weight:600}
 .ql button.ql-guide-btn {background:var(--ad-cream-warm); border-color:var(--ad-gold); color:var(--ad-forest); font-weight:600}
 .ql :focus-visible {outline:3px solid var(--ad-gold);outline-offset:2px}
-.ql-tools label {display:flex;align-items:center;gap:5px; min-height:42px}
-.ql input[type=checkbox] {width:19px;height:19px;accent-color:var(--ad-forest)}
+.ql-tools label {display:flex;align-items:center;gap:5px; min-height:42px; min-width:0; max-width:100%}
+.ql input[type=checkbox] {width:19px;height:19px;accent-color:var(--ad-forest); flex-shrink:0}
 .ql-totals {padding:12px 0;border-bottom:1px solid var(--ad-line)}
 .ql [role=status] {color:var(--ad-gold-deep);font-weight:600}
 .ql [role=alert] {color:var(--ad-danger)}
 .ql-line {padding:7px 0;border-bottom:1px solid var(--ad-line)}
-.ql-line span {flex:1;min-width:100px}
+.ql-line span {flex:1;min-width:0}
 .ql-line button {overflow-wrap:anywhere}
 
-.ql-guide {position:fixed; inset:0; z-index:95; display:flex; align-items:flex-start; justify-content:center; padding:clamp(12px, 4vh, 40px) 12px 24px}
+.ql-guide {position:fixed; inset:0; z-index:95; display:flex; align-items:flex-start; justify-content:center; padding:clamp(12px, 4vh, 40px) 12px calc(24px + env(safe-area-inset-bottom, 0px) + 72px)}
 .ql-guide-backdrop {position:absolute; inset:0; border:0; background:rgba(28,57,45,.42); backdrop-filter:blur(3px); cursor:pointer}
-.ql-guide-panel {position:relative; z-index:1; width:min(920px, 100%); max-height:min(88vh, 900px); overflow:auto; background:var(--ad-cream-warm); color:var(--ad-fg); border:1px solid var(--ad-line); border-radius:18px; box-shadow:0 24px 64px rgba(28,57,45,.22); padding:18px 18px 16px}
+.ql-guide-panel {position:relative; z-index:1; width:min(920px, 100%); max-height:min(82vh, 900px); overflow:auto; background:var(--ad-cream-warm); color:var(--ad-fg); border:1px solid var(--ad-line); border-radius:18px; box-shadow:0 24px 64px rgba(28,57,45,.22); padding:18px 18px 16px}
 .ql-guide-head {display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:14px}
 .ql-guide-head h2 {margin:4px 0 0; font-size:clamp(22px, 4vw, 28px); color:var(--ad-forest)}
 .ql-guide-close {min-height:40px; padding:8px 12px; border-radius:9px; border:1px solid var(--ad-line); background:var(--ad-surface); cursor:pointer}
@@ -43,16 +44,18 @@
 .ql-caps {display:flex; flex-wrap:wrap; gap:4px}
 .ql-guide-foot {margin:14px 0 0; font-size:12px; color:var(--ad-fg-muted)}
 
+.ql-tools.ql-date-nav {min-width:0; max-width:100%}
+.ql-tools.ql-date-nav input[type=date] {flex:1 1 140px; width:auto; min-width:0}
+
 @media(max-width:600px){
   .ql-box {padding:2px 12px 10px}
-  .ql-main {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-  .ql-main label:last-child:nth-child(odd) {grid-column:1/-1}
+  .ql-main {grid-template-columns:1fr}
   .ql-tools {gap:6px}
   .ql button {padding:8px}
   .ql-totals button {width:100%}
   .ql-line span {order:4;flex-basis:100%}
   .ql-head-actions {width:100%}
-  .ql-head-actions .ql-guide-btn,.ql-head-actions .pn-btn {flex:1}
+  .ql-head-actions .ql-guide-btn,.ql-head-actions .pn-btn {flex:1; min-width:0}
   .ql-keyboard {overflow-x:auto}
   .ql-keyboard-row {min-width:520px}
   .ql-key {min-height:32px; font-size:11px}

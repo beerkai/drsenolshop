@@ -185,7 +185,7 @@ export default function JournalEditor({ initialNotes, initialMetrics, lastSavedA
       </button>
 
       <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-        <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em', margin: 0 }}>
+        <p className="pn-mono pn-shortcut-hint" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em', margin: 0 }}>
           <span className="pn-kbd">⌘</span> <span className="pn-kbd">S</span> ile kaydedebilirsin
         </p>
         <button

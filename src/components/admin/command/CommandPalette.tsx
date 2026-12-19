@@ -121,7 +121,7 @@ export function CommandPalette({ open, onClose, onHelpRequest }: Props) {
       <div
         role="dialog"
         aria-label="Komut paleti"
-        className="pn-cmd-palette-modal"
+        className="pn-cmd-palette-modal pn-shortcut-surface"
         style={{
           position: 'fixed',
           top: '12vh',

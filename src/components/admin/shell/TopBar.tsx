@@ -42,6 +42,7 @@ const PATH_LABELS: Record<string, string> = {
   kategoriler: 'Kategoriler',
   yorumlar: 'Yorumlar',
   kuponlar: 'Kuponlar',
+  seri: 'Seri Giriş',
   giris: 'Giriş',
 }
 
@@ -54,7 +55,7 @@ function buildCrumbs(pathname: string): Crumb[] {
   for (let i = 0; i < segments.length; i++) {
     acc += '/' + segments[i]
     const isLast = i === segments.length - 1
-    const label = PATH_LABELS[segments[i]] ?? segments[i].toUpperCase()
+    const label = PATH_LABELS[segments[i]] ?? segments[i].toLocaleUpperCase('tr-TR')
     crumbs.push({ label, href: isLast ? undefined : acc })
   }
   return crumbs

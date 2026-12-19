@@ -77,6 +77,7 @@ export function HelpDrawer({ open, onClose }: Props) {
       <aside
         role="dialog"
         aria-label="Yardım — Klavye kısayolları"
+        className="pn-shortcut-surface"
         style={{
           position: 'fixed',
           top: 0,
