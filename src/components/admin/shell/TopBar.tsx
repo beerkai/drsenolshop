@@ -118,30 +118,10 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
             aria-label="Komut paleti aç"
             onClick={openCommandPalette}
             className="pn-topbar-search-wide"
-            style={{
-              alignItems: 'center',
-              gap: '10px',
-              padding: '7px 14px',
-              backgroundColor: 'var(--ad-surface-2)',
-              border: '1px solid var(--ad-line)',
-              color: 'var(--ad-fg-muted)',
-              fontFamily: 'var(--font-inter), sans-serif',
-              fontSize: '12px',
-              cursor: 'pointer',
-              transition: 'border-color 120ms, color 120ms',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--ad-gold)'
-              e.currentTarget.style.color = 'var(--ad-fg)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--ad-line)'
-              e.currentTarget.style.color = 'var(--ad-fg-muted)'
-            }}
             title="Komut paleti aç (⌘K)"
           >
             <IconSearch size={14} />
-            <span style={{ flex: 1, textAlign: 'left' }}>Sayfa, eylem veya filtre ara…</span>
+            <span className="pn-topbar-search-placeholder">Sayfa, eylem veya filtre ara…</span>
             <span className="pn-kbd">⌘K</span>
           </button>
 
@@ -160,11 +140,11 @@ export function TopBar({ email, fullName, role, pendingOrders }: Props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div className="pn-topbar-desktop-info">
               <AutoLiveDot />
-              <span style={{ width: '1px', height: '20px', backgroundColor: 'var(--ad-line-faint)' }} />
+              <span className="pn-topbar-sep" aria-hidden />
               <LiveVisitors />
-              <span style={{ width: '1px', height: '20px', backgroundColor: 'var(--ad-line-faint)' }} />
+              <span className="pn-topbar-sep" aria-hidden />
               <Clock />
-              <span style={{ width: '1px', height: '20px', backgroundColor: 'var(--ad-line-faint)' }} />
+              <span className="pn-topbar-sep" aria-hidden />
             </div>
             <UserMenu email={email} fullName={fullName} role={role} />
           </div>
