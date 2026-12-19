@@ -3,6 +3,7 @@
  */
 import assert from 'node:assert/strict'
 import {
+  attachmentNamesFromLogRow,
   isMissingCustomerEmailLogTableError,
   normalizeRecipientEmail,
   templateKeyToTurkishLabel,
@@ -20,5 +21,8 @@ assert.equal(
   true,
 )
 assert.equal(isMissingCustomerEmailLogTableError('permission denied'), false)
+
+assert.deepEqual(attachmentNamesFromLogRow({ attachment_names: ['a.pdf', ''] }), ['a.pdf'])
+assert.deepEqual(attachmentNamesFromLogRow({}), [])
 
 console.log('test-customer-email-log: OK')

@@ -63,12 +63,15 @@ function scheduleCustomerEmailLog(
     to: string
     subject: string
     html: string
+    attachments?: EmailAttachment[]
     log?: SendEmailLogMeta
   },
   result: EmailResult,
 ): void {
   if (!input.log) return
   const status = result.ok ? 'sent' : 'failed'
+  const attachmentNames =
+    input.attachments?.map((a) => a.filename).filter((name): name is string => Boolean(name?.trim())) ?? []
   void recordCustomerEmailLog({
     recipientEmail: input.to,
     subject: input.subject,
@@ -78,6 +81,7 @@ function scheduleCustomerEmailLog(
     providerMessageId: result.id ?? null,
     status,
     errorMessage: result.ok ? null : result.error ?? 'send_failed',
+    attachmentNames,
   })
 }
 
