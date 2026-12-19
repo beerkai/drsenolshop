@@ -223,8 +223,8 @@ export default async function AdminOrderDetailPage({ params }: Props) {
           )}
         </div>
 
-        {/* SAĞ — Aksiyon Paneli */}
-        <div>
+        {/* SAĞ — Aksiyon + e-fatura (sticky yok; kartlar üst üste binmesin) */}
+        <div className="order-detail-aside">
           <OrderActions
             orderId={order.id}
             orderNumber={order.order_number}

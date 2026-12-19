@@ -70,7 +70,7 @@ export default function OrderActions(props: Props) {
   }
 
   return (
-    <div className="pn-card" style={{ position: 'sticky', top: '76px' }}>
+    <div className="pn-card">
       <p className="pn-eyebrow" style={{ marginBottom: '20px' }}>Aksiyonlar</p>
 
       <div style={{ marginBottom: '14px' }}>

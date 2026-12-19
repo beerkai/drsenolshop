@@ -145,7 +145,7 @@ export default function OrderInvoiceCard({
   }
 
   return (
-    <div className="pn-card" style={{ marginTop: '20px' }}>
+    <div className="pn-card">
       <p className="pn-eyebrow-muted" style={{ marginBottom: '14px' }}>
         E-Fatura
       </p>
