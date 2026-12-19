@@ -6,7 +6,7 @@ import { Badge } from '@/components/admin/ui/Badge'
 import EmailGalleryClient from './EmailGalleryClient'
 
 export default async function AdminEmailGalleryPage() {
-  await requireAdmin()
+  const ctx = await requireAdmin()
 
   const templates = listEmailTemplates()
   const resendOk = isEmailConfigured()
@@ -71,7 +71,11 @@ export default async function AdminEmailGalleryPage() {
         </p>
       </div>
 
-      <EmailGalleryClient templates={templates} />
+      <EmailGalleryClient
+        templates={templates}
+        defaultTestEmail={ctx.admin.email}
+        resendConfigured={resendOk}
+      />
     </div>
   )
 }

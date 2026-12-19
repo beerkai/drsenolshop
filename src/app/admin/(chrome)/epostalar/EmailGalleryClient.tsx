@@ -8,16 +8,20 @@ type FilterCategory = 'all' | EmailTemplateDefinition['category']
 
 interface Props {
   templates: EmailTemplateDefinition[]
+  /** Test gönderimi için varsayılan alıcı (admin e-postası) */
+  defaultTestEmail?: string
+  resendConfigured: boolean
 }
 
 const CATEGORY_LABELS: Record<EmailTemplateDefinition['category'], string> = {
   siparis: 'Sipariş',
   odeme: 'Ödeme',
   durum: 'Durum',
+  fatura: 'Fatura',
   auth: 'Auth',
 }
 
-export default function EmailGalleryClient({ templates }: Props) {
+export default function EmailGalleryClient({ templates, defaultTestEmail = '', resendConfigured }: Props) {
   const [selectedId, setSelectedId] = useState(templates[0]?.id ?? '')
   const [filter, setFilter] = useState<FilterCategory>('all')
   const [previewWidth, setPreviewWidth] = useState<'desktop' | 'mobile'>('desktop')
@@ -25,6 +29,9 @@ export default function EmailGalleryClient({ templates }: Props) {
   const [showRaw, setShowRaw] = useState(false)
   const [rawHtml, setRawHtml] = useState<string | null>(null)
   const [rawLoading, setRawLoading] = useState(false)
+  const [testEmail, setTestEmail] = useState(defaultTestEmail)
+  const [testState, setTestState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
+  const [testMessage, setTestMessage] = useState<string | null>(null)
 
   const filtered = useMemo(() => {
     if (filter === 'all') return templates
@@ -111,7 +118,7 @@ export default function EmailGalleryClient({ templates }: Props) {
 
       <div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
-          {(['all', 'siparis', 'odeme', 'durum', 'auth'] as const).map((key) => (
+          {(['all', 'siparis', 'odeme', 'durum', 'fatura', 'auth'] as const).map((key) => (
             <button
               key={key}
               type="button"
@@ -237,12 +244,116 @@ export default function EmailGalleryClient({ templates }: Props) {
               >
                 <p className="pn-eyebrow-muted" style={{ marginBottom: '8px' }}>Resend · operasyon</p>
                 <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.7, color: 'var(--ad-fg-muted)' }}>
-                  Gönderim <code>RESEND_API_KEY</code> ile sunucudan yapılır. Domain doğrulaması Resend panelinde;
-                  gönderen varsayılan <code>siparis@drsenol.shop</code>. Önizlemede örnek sipariş{' '}
-                  <code>DS-2026-0042</code> kullanılır.
+                  Gönderim <code>RESEND_API_KEY</code> ile sunucudan yapılır. Gönderen{' '}
+                  <code>siparis@drsenol.shop</code>, yanıt adresi <code>hello@drsenol.shop</code> (env ile
+                  değiştirilebilir). Önizlemede örnek sipariş <code>DS-2026-0042</code> kullanılır.
                 </p>
               </div>
             )}
+
+            <div
+              style={{
+                marginTop: '20px',
+                padding: '16px',
+                border: '1px solid var(--ad-line-faint)',
+                background: 'var(--ad-surface-2)',
+              }}
+            >
+              <p className="pn-eyebrow-muted" style={{ marginBottom: '10px' }}>Test maili gönder</p>
+              <p style={{ margin: '0 0 12px', fontSize: '12px', lineHeight: 1.65, color: 'var(--ad-fg-muted)' }}>
+                Seçili şablonun önizlemesi <strong>[Test]</strong> önekli konu satırıyla Resend üzerinden gönderilir.
+                Auth şablonlarında örnek değişkenler kullanılır.
+              </p>
+              <form
+                style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'flex-end' }}
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void (async () => {
+                    if (!selected || !resendConfigured) return
+                    setTestState('sending')
+                    setTestMessage(null)
+                    try {
+                      const res = await fetch('/api/admin/email-templates/send-test', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: selected.id, to: testEmail.trim() }),
+                      })
+                      const data = (await res.json()) as { ok?: boolean; message?: string }
+                      if (!res.ok || !data.ok) {
+                        setTestState('err')
+                        setTestMessage(data.message ?? 'Gönderilemedi')
+                        return
+                      }
+                      setTestState('ok')
+                      setTestMessage(data.message ?? 'Gönderildi')
+                      setTimeout(() => {
+                        setTestState('idle')
+                        setTestMessage(null)
+                      }, 4000)
+                    } catch {
+                      setTestState('err')
+                      setTestMessage('Ağ hatası')
+                    }
+                  })()
+                }}
+              >
+                <label style={{ flex: '1 1 220px' }}>
+                  <span className="pn-mono" style={{ display: 'block', fontSize: '9px', letterSpacing: '0.12em', marginBottom: '6px', color: 'var(--ad-fg-faint)' }}>
+                    ALICI
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    value={testEmail}
+                    onChange={(ev) => setTestEmail(ev.target.value)}
+                    placeholder="ornek@drsenol.shop"
+                    disabled={!resendConfigured || testState === 'sending'}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      fontSize: '13px',
+                      border: '1px solid var(--ad-line-faint)',
+                      background: 'var(--ad-surface)',
+                      color: 'var(--ad-fg)',
+                    }}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  disabled={!resendConfigured || testState === 'sending'}
+                  className="pn-mono"
+                  style={{
+                    fontSize: '10px',
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    padding: '11px 16px',
+                    cursor: resendConfigured && testState !== 'sending' ? 'pointer' : 'not-allowed',
+                    border: '1px solid var(--ad-gold-deep)',
+                    background: resendConfigured ? 'var(--ad-gold-faint)' : 'var(--ad-surface)',
+                    color: 'var(--ad-fg)',
+                    opacity: resendConfigured ? 1 : 0.55,
+                  }}
+                >
+                  {testState === 'sending' ? 'Gönderiliyor…' : 'Test maili gönder'}
+                </button>
+              </form>
+              {!resendConfigured && (
+                <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'var(--ad-fg-muted)' }}>
+                  <code>RESEND_API_KEY</code> tanımlı değil — test gönderimi kapalı.
+                </p>
+              )}
+              {testMessage && (
+                <p
+                  style={{
+                    margin: '10px 0 0',
+                    fontSize: '12px',
+                    color: testState === 'err' ? '#9B3B3B' : 'var(--ad-fg-muted)',
+                  }}
+                >
+                  {testMessage}
+                </p>
+              )}
+            </div>
           </div>
 
           {showRaw ? (

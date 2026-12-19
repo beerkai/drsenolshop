@@ -6,9 +6,11 @@ import { readFile } from 'fs/promises'
 import path from 'path'
 import {
   buildOrderConfirmationHtml,
+  buildOrderInvoiceEmail,
   buildOrderStatusUpdateHtml,
   buildPaymentReminderHtml,
 } from './email'
+import { AUTH_EMAIL_HTML } from './supabase-auth-email-html'
 import {
   SAMPLE_BANK_INFO,
   SAMPLE_ORDER_BANK,
@@ -23,7 +25,7 @@ export type EmailTemplateChannel = 'resend' | 'supabase_auth'
 export interface EmailTemplateDefinition {
   id: string
   channel: EmailTemplateChannel
-  category: 'siparis' | 'odeme' | 'durum' | 'auth'
+  category: 'siparis' | 'odeme' | 'durum' | 'fatura' | 'auth'
   title: string
   description: string
   trigger: string
@@ -189,6 +191,19 @@ function resendTransactional(): EmailTemplateDefinition[] {
       subject: reminderPaytr.subject,
       ...base,
     },
+    {
+      id: 'order_invoice',
+      category: 'fatura',
+      title: 'E-fatura',
+      description: 'Admin fatura yüklediğinde PDF eki ile müşteriye gider.',
+      trigger: 'POST /api/admin/orders/[id]/invoice → sendOrderInvoiceEmail',
+      subject: buildOrderInvoiceEmail({
+        order: SAMPLE_ORDER_BANK,
+        attachmentFilename: 'ornek-fatura.pdf',
+        attachmentBase64: '',
+      }).subject,
+      ...base,
+    },
   ]
 
   const statuses: OrderStatus[] = ['paid', 'preparing', 'shipped', 'delivered', 'cancelled']
@@ -236,7 +251,15 @@ const AUTH_SAMPLE_VARS: Record<string, string> = {
 
 async function readAuthTemplateHtml(fileName: string): Promise<string> {
   const filePath = path.join(process.cwd(), 'supabase', 'email-templates', fileName)
-  let raw = await readFile(filePath, 'utf8')
+  let raw: string
+  try {
+    raw = await readFile(filePath, 'utf8')
+  } catch {
+    raw = AUTH_EMAIL_HTML[fileName]
+    if (!raw) {
+      throw new Error(`[email-template-catalog] Auth şablonu bulunamadı: ${fileName}`)
+    }
+  }
   for (const [token, value] of Object.entries(AUTH_SAMPLE_VARS)) {
     raw = raw.split(token).join(value)
   }
@@ -291,6 +314,14 @@ export async function renderEmailTemplateHtml(id: string): Promise<{ html: strin
         attempt: 1,
         siteUrl,
       })
+    case 'order_invoice': {
+      const built = buildOrderInvoiceEmail({
+        order: SAMPLE_ORDER_BANK,
+        attachmentFilename: 'ornek-fatura.pdf',
+        attachmentBase64: '',
+      })
+      return { html: built.html, subject: built.subject }
+    }
     default:
       if (id.startsWith('order_status_')) {
         const status = id.replace('order_status_', '') as OrderStatus
