@@ -16,32 +16,19 @@ const STATE_LABEL: Record<State, string> = {
   offline: 'ÇEVRİMDIŞI',
 }
 
-const STATE_COLOR: Record<State, string> = {
-  live: 'var(--ad-live)',
-  idle: 'var(--ad-success)',
-  offline: 'var(--ad-fg-faint)',
-}
-
 export function LiveDot({ state = 'idle', label }: Props) {
   const text = label ?? STATE_LABEL[state]
   const dotClass = ['pn-live-dot', state === 'idle' && 'is-idle', state === 'offline' && 'is-offline']
     .filter(Boolean)
     .join(' ')
+  const labelClass = ['pn-live-status', state === 'live' && 'is-live', state === 'offline' && 'is-offline']
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+    <span className="pn-live-status-wrap">
       <span className={dotClass} aria-hidden />
-      <span
-        style={{
-          fontFamily: 'var(--font-jetbrains), monospace',
-          fontSize: '10px',
-          letterSpacing: '0.18em',
-          color: STATE_COLOR[state],
-          fontWeight: 500,
-        }}
-      >
-        {text}
-      </span>
+      <span className={labelClass}>{text}</span>
     </span>
   )
 }

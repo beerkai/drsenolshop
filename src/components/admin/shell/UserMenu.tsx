@@ -38,38 +38,9 @@ export function UserMenu({ email, fullName, role }: Props) {
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '10px',
-          padding: '5px 10px 5px 5px',
-          background: 'transparent',
-          border: '1px solid var(--ad-line-faint)',
-          cursor: 'pointer',
-          transition: 'border-color 120ms',
-        }}
-      >
-        <span
-          style={{
-            width: '26px',
-            height: '26px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: 'var(--ad-gold)',
-            color: 'var(--ad-primary)',
-            fontFamily: 'var(--font-jetbrains), monospace',
-            fontSize: '10px',
-            fontWeight: 500,
-            letterSpacing: '0.05em',
-          }}
-        >
-          {initials}
-        </span>
-        <span className="pn-user-name" style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '12px', color: 'var(--ad-fg)' }}>
+      <button type="button" onClick={() => setOpen((o) => !o)} className="pn-user-pill">
+        <span className="pn-user-avatar">{initials}</span>
+        <span className="pn-user-name">
           {displayName.length > 16 ? displayName.slice(0, 16) + '…' : displayName}
         </span>
       </button>

@@ -34,24 +34,12 @@ export function Clock() {
   const { day, date, month, time, isSunday } = format(now)
 
   return (
-    <div
-      className="pn-clock"
-      style={{
-        fontFamily: 'var(--font-jetbrains), monospace',
-        fontSize: '11px',
-        letterSpacing: '0.08em',
-        color: isSunday ? 'var(--ad-gold-deep)' : 'var(--ad-fg-muted)',
-        display: 'flex',
-        alignItems: 'baseline',
-        gap: '8px',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <span style={{ color: 'var(--ad-fg)' }}>{day}</span>
-      <span style={{ color: 'var(--ad-fg-faint)' }}>·</span>
-      <span>{date} {month}</span>
-      <span style={{ color: 'var(--ad-fg-faint)' }}>·</span>
-      <span style={{ color: 'var(--ad-fg)', fontWeight: 500 }}>{time}</span>
+    <div className={['pn-clock', isSunday && 'is-sunday'].filter(Boolean).join(' ')}>
+      <span className="pn-clock-day">{day}</span>
+      <span className="pn-clock-dot" aria-hidden>·</span>
+      <span className="pn-clock-date">{date} {month}</span>
+      <span className="pn-clock-dot" aria-hidden>·</span>
+      <span className="pn-clock-time">{time}</span>
     </div>
   )
 }

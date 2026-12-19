@@ -891,8 +891,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 6px 14px;
-    border-bottom: 1px solid var(--ad-line-faint);
-    background: var(--ad-bg);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--ad-forest, #1C392D);
     min-height: 30px;
     gap: 10px;
     flex-wrap: wrap;
@@ -1065,6 +1065,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 2px;
 }
 
 .pn-mobile-tab-badge {
@@ -1399,26 +1400,33 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .admin-shell {
-  --ad-bg: #F3F4F1;
+  --ad-forest: #1C392D;
+  --ad-forest-hover: #152C22;
+  --ad-cream: #FDFBF6;
+  --ad-cream-warm: #F7F5EE;
+  --ad-link: #AB7340;
+  --ad-bg: #F7F5EE;
   --ad-surface: #FFFFFF;
-  --ad-surface-2: #F6F6F4;
+  --ad-surface-2: #F8F6F0;
   --ad-surface-3: #EEEDE8;
-  --ad-surface-sunken: #F6F6F4;
-  --ad-line-faint: #E6E4DE;
+  --ad-surface-sunken: #F6F4EC;
+  --ad-line-faint: rgba(28, 57, 45, 0.09);
   --ad-line: #D4D1C8;
   --ad-line-strong: #B7B3AA;
   --ad-fg: #1A1916;
   --ad-fg-muted: #5C5852;
-  --ad-fg-faint: #8A857C;
-  --ad-gold: #1F6B4A;
-  --ad-gold-deep: #145C3E;
-  --ad-gold-faint: rgb(31 107 74 / 0.10);
-  --ad-gold-line: rgb(31 107 74 / 0.28);
-  --ad-primary: #1A1916;
-  --ad-primary-hover: #2A2926;
-  --ad-on-primary: #F7F7F5;
+  --ad-fg-faint: #6B7268;
+  --ad-gold: #D5B17A;
+  --ad-gold-deep: #AB7340;
+  --ad-gold-faint: rgba(28, 57, 45, 0.07);
+  --ad-gold-line: rgba(28, 57, 45, 0.14);
+  --ad-primary: var(--ad-forest);
+  --ad-primary-hover: var(--ad-forest-hover);
+  --ad-on-primary: var(--ad-cream);
   --ad-success: #1F6B4A;
   --ad-success-faint: rgb(31 107 74 / 0.10);
+  --ad-live-mint: #4ADE80;
+  --ad-live-mint-glow: rgba(74, 222, 128, 0.42);
   --ad-warning: #A16207;
   --ad-warning-faint: rgb(161 98 7 / 0.10);
   --ad-danger: #C2412D;
@@ -1443,6 +1451,17 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
+  color: var(--ad-fg-faint);
+}
+
+.admin-shell .pn-eyebrow {
+  color: #5A635C;
+}
+
+.admin-shell .pn-metric-value,
+.admin-shell .pn-queue-aside,
+.admin-shell .pn-metric-label + .pn-metric-value {
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-shell .pn-btn {
@@ -1491,8 +1510,16 @@
 .admin-shell .pn-metric,
 .admin-shell .pn-table-wrap {
   border-radius: 12px;
-  border-color: var(--ad-line-faint);
-  box-shadow: 0 1px 2px rgb(26 25 22 / 0.04);
+  border-color: rgba(28, 57, 45, 0.09);
+  box-shadow:
+    0 1px 2px rgba(28, 57, 45, 0.04),
+    0 4px 14px rgba(28, 57, 45, 0.03);
+  transition: border-color 140ms, box-shadow 140ms;
+}
+
+.admin-shell .pn-door:hover,
+.admin-shell .pn-queue-row:hover {
+  box-shadow: 0 2px 8px rgba(28, 57, 45, 0.05);
 }
 
 .admin-shell .pn-table th {
@@ -1522,7 +1549,205 @@
 }
 
 .admin-shell .pn-topbar {
+  background-color: var(--ad-forest);
+  border-bottom: 1px solid rgba(213, 177, 122, 0.22);
   box-shadow: none;
+}
+
+.admin-shell .pn-topbar .pn-breadcrumb a {
+  color: rgba(247, 245, 238, 0.72);
+}
+.admin-shell .pn-topbar .pn-breadcrumb a:hover {
+  color: var(--ad-gold);
+}
+.admin-shell .pn-topbar .pn-breadcrumb-sep {
+  color: rgba(255, 255, 255, 0.32);
+}
+.admin-shell .pn-topbar .pn-breadcrumb .is-current {
+  color: var(--ad-cream);
+  font-weight: 600;
+}
+
+.admin-shell .pn-topbar-sep {
+  width: 1px;
+  height: 20px;
+  flex-shrink: 0;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.admin-shell .pn-mobile-menu-btn,
+.admin-shell .pn-topbar .pn-topbar-search-narrow {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ad-cream);
+  border-radius: 8px;
+  transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.admin-shell .pn-mobile-menu-btn:hover,
+.admin-shell .pn-topbar .pn-topbar-search-narrow:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--ad-cream);
+}
+
+.admin-shell .pn-topbar .pn-topbar-search-wide {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(253, 251, 246, 0.88);
+  transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.admin-shell .pn-topbar .pn-topbar-search-wide:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--ad-cream);
+}
+.admin-shell .pn-topbar .pn-topbar-search-placeholder {
+  flex: 1;
+  text-align: left;
+  color: rgba(247, 245, 238, 0.62);
+}
+.admin-shell .pn-topbar .pn-topbar-search-wide:hover .pn-topbar-search-placeholder {
+  color: rgba(253, 251, 246, 0.78);
+}
+.admin-shell .pn-topbar .pn-kbd {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(253, 251, 246, 0.75);
+}
+
+/* Saat + bağlantı + ziyaretçi — üst çubuk */
+.admin-shell .pn-topbar .pn-clock {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  color: rgba(253, 251, 246, 0.82);
+}
+.admin-shell .pn-topbar .pn-clock-day,
+.admin-shell .pn-topbar .pn-clock-time {
+  color: var(--ad-cream);
+  font-weight: 500;
+}
+.admin-shell .pn-topbar .pn-clock-dot {
+  color: rgba(255, 255, 255, 0.35);
+}
+.admin-shell .pn-topbar .pn-clock.is-sunday {
+  color: var(--ad-gold);
+}
+.admin-shell .pn-topbar .pn-clock.is-sunday .pn-clock-day,
+.admin-shell .pn-topbar .pn-clock.is-sunday .pn-clock-time {
+  color: var(--ad-gold);
+}
+
+.admin-shell .pn-live-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-shell .pn-live-status {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--ad-success);
+}
+.admin-shell .pn-topbar .pn-live-status {
+  color: rgba(253, 251, 246, 0.9);
+}
+.admin-shell .pn-topbar .pn-live-status.is-live {
+  color: #FCA5A5;
+}
+.admin-shell .pn-topbar .pn-live-status.is-offline {
+  color: rgba(255, 255, 255, 0.45);
+}
+.admin-shell .pn-topbar .pn-live-dot.is-idle {
+  background-color: var(--ad-live-mint);
+  box-shadow: 0 0 0 0 var(--ad-live-mint-glow);
+  animation: pn-pulse 1.8s ease-in-out infinite;
+}
+.admin-shell .pn-topbar .pn-live-count {
+  color: rgba(253, 251, 246, 0.9);
+}
+.admin-shell .pn-topbar .pn-live-count:hover {
+  color: var(--ad-cream);
+}
+.admin-shell .pn-topbar .pn-live-count .pn-live-dot.is-idle {
+  background-color: var(--ad-live-mint);
+}
+
+.admin-shell .pn-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
+}
+.admin-shell .pn-user-pill:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.admin-shell .pn-user-avatar {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--ad-gold);
+  color: var(--ad-forest);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.admin-shell .pn-topbar .pn-user-name {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ad-cream);
+}
+
+/* Varsayılan yüzeylerde saat */
+.admin-shell .pn-clock {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--ad-fg-muted);
+}
+.admin-shell .pn-clock-day,
+.admin-shell .pn-clock-time {
+  color: var(--ad-fg);
+  font-weight: 500;
+}
+.admin-shell .pn-clock-dot {
+  color: var(--ad-fg-faint);
+}
+.admin-shell .pn-clock.is-sunday {
+  color: var(--ad-gold-deep);
+}
+.admin-shell .pn-clock.is-sunday .pn-clock-day,
+.admin-shell .pn-clock.is-sunday .pn-clock-time {
+  color: var(--ad-gold-deep);
 }
 
 /* ── Kenar çubuğu ── */
@@ -1576,14 +1801,14 @@
 }
 
 .admin-shell .pn-nav-item.is-active {
-  background: var(--ad-fg);
-  color: var(--ad-on-primary);
-  font-weight: 500;
+  background: rgba(28, 57, 45, 0.08);
+  color: var(--ad-forest);
+  font-weight: 600;
 }
 
 .admin-shell .pn-nav-item.is-active:hover {
-  background: var(--ad-primary-hover);
-  color: var(--ad-on-primary);
+  background: rgba(28, 57, 45, 0.12);
+  color: var(--ad-forest);
 }
 
 .pn-sidebar-foot {
@@ -1619,7 +1844,10 @@
 .pn-drawer-body { padding-bottom: 28px; }
 
 .admin-shell .pn-mobile-tabbar {
-  background-color: rgb(255 255 255 / 0.94);
+  background-color: rgba(248, 246, 240, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(28, 57, 45, 0.1);
 }
 
 .admin-shell .pn-mobile-tab {
@@ -1628,9 +1856,26 @@
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
+  position: relative;
 }
 
-.admin-shell .pn-mobile-tab.is-active { color: var(--ad-gold-deep); }
+.admin-shell .pn-mobile-tab.is-active {
+  color: var(--ad-forest);
+  font-weight: 600;
+}
+
+.admin-shell .pn-mobile-tab.is-active .pn-mobile-tab-icon::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--ad-forest);
+  opacity: 0.85;
+}
 
 /* ── Sayfa, kuyruk, kapı, metrik ── */
 
@@ -1708,7 +1953,7 @@
   flex-shrink: 0;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--ad-gold-deep);
+  color: var(--ad-link);
   text-decoration: none;
 }
 
@@ -1815,11 +2060,11 @@
   margin-top: 8px;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--ad-gold-deep);
+  color: var(--ad-forest);
 }
 
 .pn-order-link {
-  color: var(--ad-gold-deep);
+  color: var(--ad-link);
   font-weight: 600;
   font-size: 13px;
   letter-spacing: 0;
