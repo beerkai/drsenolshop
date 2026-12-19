@@ -39,7 +39,13 @@ async function writeSvgFromPng(pngBuf, outPath) {
 
 async function main() {
   if (process.argv.includes('--pwa-only')) {
-    await writePwaIcons()
+    if (process.argv.includes('--include-admin-pwa')) {
+      await writePwaIcons()
+    } else {
+      console.log(
+        '[generate-web-icons] --pwa-only: public/admin/ atlanıyor (elle tasarlanmış ikonlar). Yeniden üretmek için --include-admin-pwa ekleyin.',
+      )
+    }
     return
   }
   const icon512 = await pngBuffer(512)
@@ -59,7 +65,13 @@ async function main() {
     { size: 48, buf: await pngBuffer(48, { creamFrame: true }) },
   ]))
 
-  await writePwaIcons()
+  if (process.argv.includes('--include-admin-pwa')) {
+    await writePwaIcons()
+  } else {
+    console.log(
+      '[generate-web-icons] public/admin/ PWA ikonları atlandı (özel tasarım). Üzerine yazmak için --include-admin-pwa.',
+    )
+  }
   console.log('[generate-web-icons] Tamam: app/favicon.ico, app/icon.png, app/apple-icon.png, public/icon.svg, public/favicon-32.png')
 }
 
@@ -84,6 +96,7 @@ async function pwaSquare(size, maskable) {
     .toBuffer()
 }
 
+/** Yönetim PWA — public/admin/ elle yerleştirilmiş ikonlar; varsayılan çalıştırmada üzerine yazılmaz. */
 async function writePwaIcons() {
   const dir = path.join(ROOT, 'public/admin')
   await fs.mkdir(dir, { recursive: true })

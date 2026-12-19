@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#F4F5F2',
+  themeColor: '#FDFBF6',
 }
 
 export const metadata: Metadata = {
@@ -47,12 +47,13 @@ export const metadata: Metadata = {
   },
   description: 'Dr. Şenol Shop yönetim paneli — sipariş, stok, defter.',
   robots: { index: false, follow: false },
+  manifest: '/admin/manifest.webmanifest',
   icons: {
     icon: [
-      { url: '/admin/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/admin/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/admin/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
+      { url: '/admin/icon-512.png?v=2', sizes: '512x512', type: 'image/png' },
     ],
-    apple: [{ url: '/admin/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: '/admin/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
   },
   formatDetection: {
     telephone: false,
