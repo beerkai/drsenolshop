@@ -39,14 +39,10 @@ export function productDetailShippingAccordionText(config?: Partial<ShippingConf
 export interface ShippingCopy {
   intro: string
   items: string[]
-  courierLine: string | null
 }
 
 export function shippingCopy(config: ShippingConfig): ShippingCopy {
-  const { flat_fee, free_threshold, courier_name } = config
-  const courierLine = courier_name
-    ? `Anlaşmalı kargo: ${courier_name}.`
-    : null
+  const { flat_fee, free_threshold } = config
 
   const cadence = [
     `Aynı gün kargo: ${SHIPPING_CUTOFF}'e kadar onaylanan ödemelerde`,
@@ -58,7 +54,6 @@ export function shippingCopy(config: ShippingConfig): ShippingCopy {
       intro:
         'Türkiye içi siparişlerde kargo ücretsizdir. Ödenecek tutar, sipariş özetinde KDV dahil olarak gösterilir.',
       items: ['Türkiye içi kargo: ücretsiz', ...cadence],
-      courierLine,
     }
   }
 
@@ -70,13 +65,11 @@ export function shippingCopy(config: ShippingConfig): ShippingCopy {
         `${formatPrice(free_threshold)} ve üzeri siparişler: ücretsiz`,
         ...cadence,
       ],
-      courierLine,
     }
   }
 
   return {
     intro: `Kargo ücreti ${formatPrice(flat_fee)} olarak uygulanır. Ödenecek tutar sipariş özetinde gösterilir.`,
     items: [`Türkiye içi kargo: ${formatPrice(flat_fee)}`, ...cadence],
-    courierLine,
   }
 }

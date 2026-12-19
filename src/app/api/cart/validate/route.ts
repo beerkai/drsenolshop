@@ -67,7 +67,6 @@ export async function POST(request: Request) {
     shipping: {
       flat_fee: shippingConfig.flat_fee,
       free_threshold: shippingConfig.free_threshold,
-      courier_name: shippingConfig.courier_name,
       cost: shippingCost,
     },
   })

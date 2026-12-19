@@ -347,7 +347,7 @@ const STATUS_COPY: Record<string, { title: string; intro: string; cta: string }>
   },
   shipped: {
     title: 'Siparişiniz yola çıktı.',
-    intro: 'Kargo firmasına teslim ettik, yakında elinize ulaşır.',
+    intro: 'Anlaşmalı kargoya teslim ettik, yakında elinize ulaşır.',
     cta: 'Kargoyu Takip Et',
   },
   delivered: {

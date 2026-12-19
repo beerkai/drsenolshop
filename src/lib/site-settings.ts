@@ -6,6 +6,7 @@
 import { unstable_cache } from 'next/cache'
 import { getSupabase, getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 import { applyBrandFilter, getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
+import { DEFAULT_COURIER_NAME } from '@/lib/courier'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from './shipping-policy'
 
 export interface BankInfo {
@@ -21,13 +22,13 @@ const EMPTY_BANK: BankInfo = { bank_name: '', account_holder: '', iban: '', enab
 export interface ShippingConfig {
   flat_fee: number          // Sabit kargo ücreti (TL, KDV dahil)
   free_threshold: number    // Bu tutar ve üzeri sipariş → ücretsiz (TL, 0 = devre dışı)
-  courier_name: string      // Anlaşmalı kargo şirketi (info amaçlı)
+  courier_name: string      // Admin iç kayıt; müşteri yüzünde gösterilmez
 }
 
 const DEFAULT_SHIPPING: ShippingConfig = {
   flat_fee: SHIPPING_FLAT_FEE,
   free_threshold: SHIPPING_FREE_THRESHOLD,
-  courier_name: '',
+  courier_name: DEFAULT_COURIER_NAME,
 }
 
 /** Public read (anon SELECT açık) */

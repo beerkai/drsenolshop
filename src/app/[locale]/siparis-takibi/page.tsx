@@ -17,7 +17,7 @@ const STATUS_TIMELINE: Array<{ key: string; label: string; description: string }
   { key: 'pending', label: 'Ödeme Bekleniyor', description: 'Havale/EFT bekleniyor' },
   { key: 'paid', label: 'Ödeme Alındı', description: 'Ödemeniz onaylandı' },
   { key: 'preparing', label: 'Hazırlanıyor', description: 'Siparişiniz paketleniyor' },
-  { key: 'shipped', label: 'Kargoda', description: 'Kargo firmasına teslim edildi' },
+  { key: 'shipped', label: 'Kargoda', description: 'Anlaşmalı kargoya teslim edildi' },
   { key: 'delivered', label: 'Teslim Edildi', description: 'Siparişiniz size ulaştı' },
 ]
 

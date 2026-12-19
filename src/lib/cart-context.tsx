@@ -17,7 +17,6 @@ export type CartValidationSnapshot = {
     flat_fee: number
     free_threshold: number
     cost: number
-    courier_name?: string
   }
   campaign: CartCampaignSummary | null
 }
