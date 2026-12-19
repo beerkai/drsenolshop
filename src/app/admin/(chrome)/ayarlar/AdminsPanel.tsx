@@ -4,6 +4,14 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
 import { Badge } from '@/components/admin/ui/Badge'
+import {
+  AdminDesktopTable,
+  AdminMobileCard,
+  AdminMobileCardActions,
+  AdminMobileCardHead,
+  AdminMobileCards,
+  AdminMobileMetaGrid,
+} from '@/components/admin/ui/AdminMobileCard'
 
 interface AdminRow {
   id: string
@@ -91,65 +99,104 @@ export default function AdminsPanel({ initialAdmins, currentAdminId }: { initial
     }
   }
 
+  function adminRowActions(a: AdminRow) {
+    return (
+      <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={() => handleToggleActive(a)}
+          className="pn-btn pn-btn-ghost pn-btn-sm"
+          disabled={a.id === currentAdminId && a.is_active}
+        >
+          {a.is_active ? 'Pasifleştir' : 'Aktif et'}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleDelete(a)}
+          className="pn-btn pn-btn-ghost pn-btn-sm"
+          style={{ color: 'var(--ad-danger)' }}
+          disabled={a.id === currentAdminId}
+        >
+          Sil
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div>
-      <div className="pn-table-wrap" style={{ marginBottom: '14px' }}>
-        <table className="pn-table pn-table-mobile">
-          <thead>
-            <tr>
-              <th>E-mail</th>
-              <th>Ad</th>
-              <th>Rol</th>
-              <th>Son Giriş</th>
-              <th>Durum</th>
-              <th aria-label="actions" />
-            </tr>
-          </thead>
-          <tbody>
-            {initialAdmins.map((a) => (
-              <tr key={a.id}>
-                <td className="is-row-head" data-label="E-mail" style={{ color: 'var(--ad-fg)', fontSize: '12px' }}>
-                  {a.email}
-                  {a.id === currentAdminId && (
-                    <span className="pn-mono" style={{ marginLeft: '6px', fontSize: '9px', color: 'var(--ad-gold-deep)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-                      sen
-                    </span>
-                  )}
-                </td>
-                <td data-label="Ad" style={{ color: 'var(--ad-fg-muted)', fontSize: '12px' }}>{a.full_name ?? '—'}</td>
-                <td data-label="Rol"><Badge tone={a.role === 'owner' ? 'gold' : 'neutral'} bracketed>{a.role}</Badge></td>
-                <td data-label="Son giriş" className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
-                  {a.last_login_at ? new Date(a.last_login_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) : '—'}
-                </td>
-                <td data-label="Durum">
-                  <Badge tone={a.is_active ? 'success' : 'neutral'}>{a.is_active ? 'Aktif' : 'Pasif'}</Badge>
-                </td>
-                <td data-label="İşlem" className="is-right">
-                  <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleActive(a)}
-                      className="pn-btn pn-btn-ghost pn-btn-sm"
-                      disabled={a.id === currentAdminId && a.is_active}
-                    >
-                      {a.is_active ? 'Pasifleştir' : 'Aktif et'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(a)}
-                      className="pn-btn pn-btn-ghost pn-btn-sm"
-                      style={{ color: 'var(--ad-danger)' }}
-                      disabled={a.id === currentAdminId}
-                    >
-                      Sil
-                    </button>
-                  </div>
-                </td>
+      <AdminDesktopTable>
+        <div className="pn-table-wrap" style={{ marginBottom: '14px' }}>
+          <table className="pn-table">
+            <thead>
+              <tr>
+                <th>E-mail</th>
+                <th>Ad</th>
+                <th>Rol</th>
+                <th>Son Giriş</th>
+                <th>Durum</th>
+                <th aria-label="actions" />
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {initialAdmins.map((a) => (
+                <tr key={a.id}>
+                  <td style={{ color: 'var(--ad-fg)', fontSize: '12px' }}>
+                    {a.email}
+                    {a.id === currentAdminId && (
+                      <span className="pn-mono" style={{ marginLeft: '6px', fontSize: '9px', color: 'var(--ad-gold-deep)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+                        sen
+                      </span>
+                    )}
+                  </td>
+                  <td style={{ color: 'var(--ad-fg-muted)', fontSize: '12px' }}>{a.full_name ?? '—'}</td>
+                  <td><Badge tone={a.role === 'owner' ? 'gold' : 'neutral'} bracketed>{a.role}</Badge></td>
+                  <td className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
+                    {a.last_login_at ? new Date(a.last_login_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) : '—'}
+                  </td>
+                  <td>
+                    <Badge tone={a.is_active ? 'success' : 'neutral'}>{a.is_active ? 'Aktif' : 'Pasif'}</Badge>
+                  </td>
+                  <td className="is-right">
+                    {adminRowActions(a)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </AdminDesktopTable>
+
+      <AdminMobileCards>
+        {initialAdmins.map((a) => (
+          <AdminMobileCard key={a.id}>
+            <AdminMobileCardHead
+              title={
+                <>
+                  {a.email}
+                  {a.id === currentAdminId ? (
+                    <span className="pn-mono" style={{ marginLeft: 6, fontSize: 9, color: 'var(--ad-gold-deep)' }}>sen</span>
+                  ) : null}
+                </>
+              }
+              aside={<Badge tone={a.is_active ? 'success' : 'neutral'}>{a.is_active ? 'Aktif' : 'Pasif'}</Badge>}
+            />
+            <AdminMobileMetaGrid
+              items={[
+                { label: 'Ad', value: a.full_name ?? '—' },
+                { label: 'Rol', value: <Badge tone={a.role === 'owner' ? 'gold' : 'neutral'} bracketed>{a.role}</Badge> },
+                {
+                  label: 'Son giriş',
+                  value: a.last_login_at ? new Date(a.last_login_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) : '—',
+                },
+              ]}
+            />
+            <AdminMobileCardActions>
+              {adminRowActions(a)}
+            </AdminMobileCardActions>
+          </AdminMobileCard>
+        ))}
+      </AdminMobileCards>
 
       {!showAdd ? (
         <button type="button" onClick={() => setShowAdd(true)} className="pn-btn pn-btn-secondary pn-btn-sm">

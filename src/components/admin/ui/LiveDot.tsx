@@ -8,6 +8,8 @@ interface Props {
   /** "live" = kırmızı pulse; "idle" = yeşil sabit; "offline" = gri sabit */
   state?: State
   label?: string
+  /** false → yalnızca nokta (mobil üst çubuk) */
+  showLabel?: boolean
 }
 
 const STATE_LABEL: Record<State, string> = {
@@ -16,7 +18,7 @@ const STATE_LABEL: Record<State, string> = {
   offline: 'ÇEVRİMDIŞI',
 }
 
-export function LiveDot({ state = 'idle', label }: Props) {
+export function LiveDot({ state = 'idle', label, showLabel = true }: Props) {
   const text = label ?? STATE_LABEL[state]
   const dotClass = ['pn-live-dot', state === 'idle' && 'is-idle', state === 'offline' && 'is-offline']
     .filter(Boolean)
@@ -26,15 +28,15 @@ export function LiveDot({ state = 'idle', label }: Props) {
     .join(' ')
 
   return (
-    <span className="pn-live-status-wrap">
+    <span className={['pn-live-status-wrap', !showLabel && 'is-dot-only'].filter(Boolean).join(' ')}>
       <span className={dotClass} aria-hidden />
-      <span className={labelClass}>{text}</span>
+      {showLabel ? <span className={labelClass}>{text}</span> : null}
     </span>
   )
 }
 
 /** Bağlantı durumunu otomatik takip eden wrapper — pencere visibility/online event'lerini dinler */
-export function AutoLiveDot() {
+export function AutoLiveDot({ showLabel = true }: { showLabel?: boolean }) {
   const [state, setState] = useState<State>('idle')
 
   useEffect(() => {
@@ -59,5 +61,5 @@ export function AutoLiveDot() {
     return () => clearInterval(id)
   }, [state])
 
-  return <LiveDot state={state} />
+  return <LiveDot state={state} showLabel={showLabel} />
 }

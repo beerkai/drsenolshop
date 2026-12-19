@@ -264,7 +264,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, em
         <div className="defter-mobile-list">
           <style>{`
             .defter-mobile-list { display: none; }
-            @media (max-width: 640px) {
+            @media (max-width: 767px) {
               .defter-mobile-list { display: block; }
               .defter-desktop-table { display: none !important; }
             }

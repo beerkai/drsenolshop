@@ -39,8 +39,23 @@ function tabIcon(id: string) {
   }
 }
 
+const PRIMARY_TAB_HREFS = [
+  '/admin',
+  '/admin/siparisler',
+  '/admin/defter',
+  '/admin/stok',
+] as const
+
+function isSecondaryAdminRoute(pathname: string): boolean {
+  if (!pathname.startsWith('/admin')) return false
+  return !PRIMARY_TAB_HREFS.some(
+    (href) => pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`)),
+  )
+}
+
 export function MobileBottomNav({ pendingOrders }: { pendingOrders?: number }) {
   const pathname = usePathname()
+  const menuActive = isSecondaryAdminRoute(pathname)
 
   function isActive(href: string, exact?: boolean): boolean {
     if (exact || href === '/admin') return pathname === '/admin'
@@ -59,9 +74,10 @@ export function MobileBottomNav({ pendingOrders }: { pendingOrders?: number }) {
             <button
               key={tab.id}
               type="button"
-              className="pn-mobile-tab"
+              className={['pn-mobile-tab', menuActive && 'is-active'].filter(Boolean).join(' ')}
               onClick={openMenu}
               aria-label="Tüm menüyü aç"
+              aria-current={menuActive ? 'page' : undefined}
             >
               {tabIcon(tab.id)}
               <span>{tab.label}</span>
