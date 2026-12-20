@@ -14,12 +14,30 @@ export function guideCommissionRate(emp: { guide_commission_rate?: number | stri
 // Türkçe karakterler ASCII'ye: İ→I, Ş→S, Ğ→G, Ü→U, Ö→O, Ç→C
 const PLATE_REGEX = /^(?:[0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)$/
 
-/** Plakası bilinmeyen müşteriler — kayıtta Türkçe İ ile saklanır. */
-export const UNKNOWN_PLATE = 'BİLİNMEYEN'
+/** Veritabanı + API — ASCII; ledger_entries_plate_format_check ile uyumlu. */
+export const UNKNOWN_PLATE = 'BILINMEYEN'
+
+/** Kullanıcı arayüzü, CSV/Excel ve mesajlarda gösterilen biçim. */
+export const UNKNOWN_PLATE_DISPLAY = 'BİLİNMEYEN'
+
+const UNKNOWN_PLATE_ASCII = 'BILINMEYEN'
+
+function unknownPlateAsciiKey(plate: string): string {
+  return plate.trim().replace(/\s+/g, '').toLocaleUpperCase('tr-TR').replace(/İ/g, 'I')
+}
 
 export function isUnknownPlateInput(raw: string): boolean {
-  const compact = raw.trim().replace(/\s+/g, '').toLocaleUpperCase('tr-TR')
-  return compact.replace(/İ/g, 'I') === 'BILINMEYEN'
+  return unknownPlateAsciiKey(raw) === UNKNOWN_PLATE_ASCII
+}
+
+/** Kayıtlı veya taslak plaka bilinmeyen mi (BILINMEYEN veya eski BİLİNMEYEN)? */
+export function isUnknownPlate(plate: string): boolean {
+  return unknownPlateAsciiKey(plate) === UNKNOWN_PLATE_ASCII
+}
+
+/** Listeler, formlar, export — kullanıcıya Türkçe İ ile göster. */
+export function formatPlateForDisplay(plate: string): string {
+  return isUnknownPlate(plate) ? UNKNOWN_PLATE_DISPLAY : plate
 }
 
 const TR_TO_ASCII: Record<string, string> = {
@@ -33,7 +51,7 @@ const TR_TO_ASCII: Record<string, string> = {
 
 export function normalizePlate(raw: string): string {
   if (!raw) return ''
-  if (isUnknownPlateInput(raw)) return UNKNOWN_PLATE
+  if (isUnknownPlateInput(raw)) return UNKNOWN_PLATE_ASCII
   let s = raw.toLocaleUpperCase('tr-TR')
   s = s.replace(/[İŞĞÜÖÇ]/g, (c) => TR_TO_ASCII[c] ?? c)
   // Sadece A-Z, 0-9, - kalsın
@@ -44,7 +62,7 @@ export function normalizePlate(raw: string): string {
 }
 
 export function isValidPlate(plate: string): boolean {
-  if (plate === UNKNOWN_PLATE) return true
+  if (isUnknownPlate(plate)) return true
   return PLATE_REGEX.test(plate)
 }
 

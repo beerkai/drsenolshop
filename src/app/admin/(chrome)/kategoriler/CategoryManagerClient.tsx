@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { AdminCategory } from '@/lib/admin-data'
 import { toast } from '@/components/admin/toast/toast'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 type Draft = {
   name: string
@@ -356,18 +357,13 @@ export default function CategoryManagerClient({ categories }: { categories: Admi
 
               <label style={{ display: 'block', marginBottom: 12 }}>
                 <span className="pn-label">Üst Kategori</span>
-                <select
-                  className="pn-select"
+                <SelectField
                   value={draft.parent_id}
-                  onChange={(e) => set('parent_id', e.target.value)}
-                >
-                  <option value="">— Ana kategori —</option>
-                  {parentOptions.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => set('parent_id', v)}
+                  placeholder="— Ana kategori —"
+                  aria-label="Üst kategori"
+                  options={parentOptions.map((c) => ({ value: c.id, label: c.name }))}
+                />
               </label>
 
               <label style={{ display: 'block', marginBottom: 12 }}>

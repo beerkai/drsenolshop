@@ -6,7 +6,7 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 import { todayKeyTR, nowTimeTR, daysBetween } from './datetime'
 
-import { normalizePlate, isValidPlate, parseSaleAmount } from './ledger-input'
+import { isUnknownPlate, normalizePlate, isValidPlate, parseSaleAmount } from './ledger-input'
 
 /** API gövdesinden satış tutarını TL cinsinden çöz (düz sayı veya ifade metni). */
 export function resolveSaleAmountTl(value: unknown): number | null {
@@ -306,6 +306,7 @@ export async function createLedgerEntry(input: CreateLedgerInput, createdByEmail
 
 // ─── Güncelle / Sil ─────────────────────────────────────────────
 export type UpdateLedgerInput = Partial<{
+  plate: string
   customer_paid: boolean
   guide_paid: boolean
   notes: string | null
@@ -320,8 +321,13 @@ export type UpdateLedgerInput = Partial<{
 export async function updateLedgerEntry(id: string, patch: UpdateLedgerInput): Promise<boolean> {
   if (!isSupabaseConfigured()) return false
   const supabase = getSupabaseAdmin()
-  const { sale_amount: saleRaw, ...rest } = patch
+  const { sale_amount: saleRaw, plate: plateRaw, ...rest } = patch
   const fields: UpdateLedgerInput & { employee_name?: string | null } = { ...rest }
+  if (plateRaw !== undefined) {
+    const plate = normalizePlate(plateRaw)
+    if (!plate || !isValidPlate(plate)) return false
+    fields.plate = plate
+  }
   if (saleRaw !== undefined) {
     const sale = resolveSaleAmountTl(saleRaw)
     if (sale == null || sale < 0) return false
@@ -492,12 +498,17 @@ export async function getPlateHistory(plate: string, limit = 50): Promise<Ledger
   const norm = normalizePlate(plate)
   if (!isValidPlate(norm)) return []
   const supabase = getSupabaseAdmin()
-  const { data } = await supabase
+  let q = supabase
     .from('ledger_entries')
     .select('*')
-    .eq('plate', norm)
     .order('entry_date', { ascending: false })
     .order('entry_time', { ascending: false })
     .limit(limit)
+  if (isUnknownPlate(norm)) {
+    q = q.in('plate', ['BILINMEYEN', 'BİLİNMEYEN'])
+  } else {
+    q = q.eq('plate', norm)
+  }
+  const { data } = await q
   return (data ?? []) as LedgerEntry[]
 }

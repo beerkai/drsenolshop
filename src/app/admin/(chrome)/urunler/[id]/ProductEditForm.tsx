@@ -6,6 +6,7 @@ import type { Category, ProductWithRelations } from '@/types'
 import { formatPrice, getVariantLabel } from '@/types'
 import { toast } from '@/components/admin/toast/toast'
 import ProductImageManager from './ProductImageManager'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 export default function ProductEditForm({
   product,
@@ -145,12 +146,13 @@ export default function ProductEditForm({
           </div>
           <div>
             <label className="pn-label">Kategori</label>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="pn-select">
-              <option value="">— Kategorisiz —</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+            <SelectField
+              value={categoryId}
+              onChange={setCategoryId}
+              placeholder="— Kategorisiz —"
+              aria-label="Kategori"
+              options={categories.map((c) => ({ value: c.id, label: c.name }))}
+            />
           </div>
           <div>
             <label className="pn-label">Rozet</label>

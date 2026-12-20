@@ -11,6 +11,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { toast } from '@/components/admin/toast/toast'
 import type { HomeContent } from '@/lib/cms/home-content'
 import type { EditorialFeedItem } from '@/types/editorial-home'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 interface ProductOption {
   id: string
@@ -311,19 +312,21 @@ export default function ThemeEditorClient({
               />
               <label style={{ display: 'block', marginBottom: 16 }}>
                 <span className="pn-label">Otomatik liste sıralaması</span>
-                <select
-                  className="pn-select"
+                <SelectField
                   value={content.curated.mostPreferred.orderBy}
-                  onChange={(e) =>
+                  allowEmpty={false}
+                  aria-label="Otomatik liste sıralaması"
+                  onChange={(v) =>
                     update((d) => {
-                      d.curated.mostPreferred.orderBy = e.target.value as typeof d.curated.mostPreferred.orderBy
+                      d.curated.mostPreferred.orderBy = v as typeof d.curated.mostPreferred.orderBy
                     })
                   }
-                >
-                  <option value="popular">Öne çıkanlar / satış</option>
-                  <option value="newest">En yeni hasat</option>
-                  <option value="name">İsim (A–Z)</option>
-                </select>
+                  options={[
+                    { value: 'popular', label: 'Öne çıkanlar / satış' },
+                    { value: 'newest', label: 'En yeni hasat' },
+                    { value: 'name', label: 'İsim (A–Z)' },
+                  ]}
+                />
                 <span className="pn-mono" style={{ display: 'block', marginTop: 4, fontSize: 10, color: 'var(--ad-fg-faint)' }}>
                   Manuel ürün listesi boşken kategoriden bu sırayla çekilir.
                 </span>
@@ -383,27 +386,21 @@ export default function ThemeEditorClient({
                 )
               })}
               {content.curated.mostPreferred.productIds.length < 8 ? (
-                <select
-                  className="pn-select"
-                  defaultValue=""
-                  onChange={(e) => {
-                    const id = e.target.value
+                <SelectField
+                  key={`mp-add-${content.curated.mostPreferred.productIds.length}`}
+                  value=""
+                  placeholder="+ Ürün ekle…"
+                  aria-label="Ürün ekle"
+                  onChange={(id) => {
                     if (!id) return
                     update((d) => {
                       if (!d.curated.mostPreferred.productIds.includes(id)) {
                         d.curated.mostPreferred.productIds.push(id)
                       }
                     })
-                    e.target.value = ''
                   }}
-                >
-                  <option value="">+ Ürün ekle…</option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
+                  options={products.map((p) => ({ value: p.id, label: p.name }))}
+                />
               ) : null}
 
               <div className="pn-divider" style={{ margin: '24px 0' }} />
@@ -446,19 +443,21 @@ export default function ThemeEditorClient({
               />
               <label style={{ display: 'block', marginBottom: 16 }}>
                 <span className="pn-label">Otomatik liste sıralaması</span>
-                <select
-                  className="pn-select"
+                <SelectField
                   value={content.curated.signature.orderBy}
-                  onChange={(e) =>
+                  allowEmpty={false}
+                  aria-label="Otomatik liste sıralaması"
+                  onChange={(v) =>
                     update((d) => {
-                      d.curated.signature.orderBy = e.target.value as typeof d.curated.signature.orderBy
+                      d.curated.signature.orderBy = v as typeof d.curated.signature.orderBy
                     })
                   }
-                >
-                  <option value="popular">Öne çıkanlar / satış</option>
-                  <option value="newest">En yeni hasat</option>
-                  <option value="name">İsim (A–Z)</option>
-                </select>
+                  options={[
+                    { value: 'popular', label: 'Öne çıkanlar / satış' },
+                    { value: 'newest', label: 'En yeni hasat' },
+                    { value: 'name', label: 'İsim (A–Z)' },
+                  ]}
+                />
               </label>
 
               <p className="pn-label" style={{ marginTop: 8 }}>
@@ -512,27 +511,21 @@ export default function ThemeEditorClient({
                 )
               })}
               {content.curated.signature.productIds.length < 8 ? (
-                <select
-                  className="pn-select"
-                  defaultValue=""
-                  onChange={(e) => {
-                    const id = e.target.value
+                <SelectField
+                  key={`sig-add-${content.curated.signature.productIds.length}`}
+                  value=""
+                  placeholder="+ Ürün ekle…"
+                  aria-label="Ürün ekle"
+                  onChange={(id) => {
                     if (!id) return
                     update((d) => {
                       if (!d.curated.signature.productIds.includes(id)) {
                         d.curated.signature.productIds.push(id)
                       }
                     })
-                    e.target.value = ''
                   }}
-                >
-                  <option value="">+ Ürün ekle…</option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
+                  options={products.map((p) => ({ value: p.id, label: p.name }))}
+                />
               ) : null}
             </>
           ) : null}
@@ -588,11 +581,12 @@ export default function ThemeEditorClient({
 
                     <label style={{ display: 'block', marginBottom: 10 }}>
                       <span className="pn-label">Ürün</span>
-                      <select
-                        className="pn-select"
+                      <SelectField
                         value={matched?.id ?? ''}
-                        onChange={(e) => {
-                          const p = products.find((x) => x.id === e.target.value)
+                        placeholder="— Elle girilmiş içerik —"
+                        aria-label="Öne çıkan ürün"
+                        onChange={(id) => {
+                          const p = products.find((x) => x.id === id)
                           if (!p) return
                           update((d) => {
                             const target = d.editorial.feed.items[index] as Extract<
@@ -606,14 +600,8 @@ export default function ThemeEditorClient({
                             if (p.image) target.image = { src: p.image, alt: p.name }
                           })
                         }}
-                      >
-                        <option value="">— Elle girilmiş içerik —</option>
-                        {products.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </select>
+                        options={products.map((p) => ({ value: p.id, label: p.name }))}
+                      />
                     </label>
 
                     <Field

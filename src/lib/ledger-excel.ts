@@ -1,4 +1,5 @@
 import type { LedgerEntry } from './ledger'
+import { formatPlateForDisplay } from './ledger-input'
 import type { Row } from 'write-excel-file/browser'
 
 export async function fetchEntries(range: string, progress: (message: string) => void) {
@@ -48,8 +49,9 @@ export function workbook(rows: LedgerEntry[]) {
     add(totals, 'Genel toplam')
     add(days, e.entry_date)
     add(employees, e.employee_name || 'Seçilmedi')
-    add(plates, e.plate)
-    details.push([excelDay(e.entry_date), e.entry_time?.slice(0,8) ?? '', e.plate, e.employee_name,
+    const plateLabel = formatPlateForDisplay(e.plate)
+    add(plates, plateLabel)
+    details.push([excelDay(e.entry_date), e.entry_time?.slice(0,8) ?? '', plateLabel, e.employee_name,
       e.payment_method === 'card' ? 'Kart' : 'Nakit', money(sale), yes(e.has_guide), money(fee), money(sale-fee),
       yes(e.customer_paid), e.has_guide ? yes(e.guide_paid) : '', money(sale-received), money(fee-paid), e.notes,
       e.created_by_email, e.id, e.created_at, e.updated_at, e.employee_id])
