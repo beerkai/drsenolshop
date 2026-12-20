@@ -92,8 +92,8 @@ export default function ProductCard({
       ) : null}
       {productBadge ? (
         <span
-          className={`badge-product absolute z-[1] ${
-            discountLabel ? 'left-3 top-10' : 'left-3 top-3'
+          className={`badge-product absolute z-[1] left-3 top-3 ${
+            discountLabel ? 'badge-product--below-discount' : ''
           }`}
         >
           {productBadge}

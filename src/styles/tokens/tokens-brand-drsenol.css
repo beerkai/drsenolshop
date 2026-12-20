@@ -42,8 +42,9 @@ html:not([data-brand]),
   --brand-color-footer-muted: #d4c9b8;
   --brand-color-footer-accent: #cfb17c;
 
-  --brand-color-discount-badge-bg: #fffaf0;
-  --brand-color-discount-badge-text: #3d3428;
+  --brand-color-discount-badge-bg: #ffffff;
+  --brand-color-discount-badge-text: #1c392d;
+  --brand-color-discount-badge-border: #ab7340;
   --brand-color-discount-amount: #92531d;
 
   --brand-color-progress-track: #e8f0ea;

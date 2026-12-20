@@ -52,11 +52,6 @@ export default function ProductPriceRow({
     size === 'card'
       ? `ed-price-compare${onDark ? ' ed-price-compare--on-dark' : ''} font-price-tag text-price-tag line-through`
       : `ed-price-compare${onDark ? ' ed-price-compare--on-dark' : ''} font-price-tag text-sm line-through`
-  const badgeClass =
-    size === 'card'
-      ? 'ed-price-badge font-label-spec text-[10px] uppercase tracking-wider'
-      : 'ed-price-badge font-label-spec text-[9px] uppercase tracking-wider'
-
   const hasDiscount = price.original !== null && price.original > price.current && price.discount > 0
   const bundleCopy = isSetBundle
     ? bundleSavingsCopy(price.current, separatePurchaseTotal)
@@ -68,13 +63,10 @@ export default function ProductPriceRow({
         <span className={originalClass}>{formatPrice(price.original)}</span>
       ) : null}
       <span className={currentClass}>{formatPrice(price.current)}</span>
-      {showDiscountBadge && isSetBundle && hasDiscount ? (
-        <span className={`${badgeClass} px-1.5 py-0.5`}>{`-%${price.discount}`}</span>
-      ) : null}
-      {showDiscountBadge && hasDiscount && !isSetBundle ? (
-        <span className={`${badgeClass} px-1.5 py-0.5 ${size === 'inline' ? 'basis-full text-center' : ''}`}>
-          -%{price.discount}
-        </span>
+      {showDiscountBadge && hasDiscount ? (
+        <span
+          className={`badge-discount shrink-0 ${size === 'inline' ? 'basis-full justify-center' : ''}`}
+        >{`-%${price.discount}`}</span>
       ) : null}
     </div>
   )
@@ -82,11 +74,7 @@ export default function ProductPriceRow({
   return (
     <div className="flex flex-col gap-0.5" suppressHydrationWarning>
       {price.campaignLabel ? (
-        <span
-          className={`ed-price${onDark ? ' ed-price--on-dark' : ''} block max-w-full break-words font-label-spec text-[10px] uppercase leading-tight tracking-[0.08em]`}
-        >
-          {price.campaignLabel}
-        </span>
+        <span className="ed-campaign-label break-words">{price.campaignLabel}</span>
       ) : null}
       {layout === 'productDetail' ? (
         <div className="flex w-full items-end justify-between gap-3">
