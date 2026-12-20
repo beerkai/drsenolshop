@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
+import { FloatingPortal } from './FloatingPortal'
 
 export type SelectFieldOption = { value: string; label: string }
 
@@ -15,11 +16,9 @@ export interface SelectFieldProps {
   size?: 'sm' | 'md'
   'aria-label'?: string
   allowEmpty?: boolean
-  /** Mağaza editorial minimal görünüm */
   variant?: 'admin' | 'editorial'
 }
 
-/** Uygulama tasarımına uygun açılır seçici (masaüstü / Mac / iPhone tutarlı). */
 export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function SelectField(
   {
     id,
@@ -39,6 +38,8 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const portalRef = useRef<HTMLDivElement | null>(null)
   const listId = useId()
   const selected = options.find((o) => o.value === value)
   const prefix = variant === 'editorial' ? 'ed-native-select' : 'pn-native-select'
@@ -58,8 +59,11 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
     if (!open) return
     const idx = menuOptions.findIndex((o) => o.value === value)
     setActiveIndex(idx >= 0 ? idx : 0)
+    function contains(node: Node) {
+      return rootRef.current?.contains(node) || portalRef.current?.contains(node)
+    }
     function onDoc(e: MouseEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+      if (!contains(e.target as Node)) setOpen(false)
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') setOpen(false)
@@ -75,9 +79,11 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
   function pick(next: string) {
     onChange(next)
     setOpen(false)
+    triggerRef.current?.focus()
   }
 
   function onMenuKeyDown(e: React.KeyboardEvent) {
+    e.stopPropagation()
     if (!open) return
     if (e.key === 'ArrowDown') {
       e.preventDefault()
@@ -110,6 +116,7 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
         .join(' ')}
     >
       <button
+        ref={triggerRef}
         type="button"
         id={id}
         className={`${prefix}__trigger`}
@@ -134,11 +141,19 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
         </span>
         <span className={`${prefix}__chevron`} aria-hidden />
       </button>
-      {open && (
+      <FloatingPortal
+        open={open}
+        anchorRef={triggerRef}
+        panelRef={portalRef}
+        estimatedHeight={Math.min(320, menuOptions.length * 40 + 16)}
+        minWidth={200}
+        maxWidth={360}
+        className={variant === 'editorial' ? 'ed-floating-layer' : undefined}
+      >
         <ul
           id={listId}
           role="listbox"
-          className={`${prefix}__menu`}
+          className={[`${prefix}__menu`, `${prefix}__menu--floating`].join(' ')}
           aria-label={ariaLabel ?? placeholder}
           onKeyDown={onMenuKeyDown}
           tabIndex={-1}
@@ -164,7 +179,7 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
             </li>
           ))}
         </ul>
-      )}
+      </FloatingPortal>
     </div>
   )
 })

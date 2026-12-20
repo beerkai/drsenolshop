@@ -1543,6 +1543,21 @@ a {
   box-shadow: 0 12px 36px rgba(10, 9, 8, 0.12);
   border-radius: var(--brand-radius-lg);
 }
+.ed-native-select__menu--floating {
+  position: static;
+  min-width: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.ed-floating-layer {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: 0 16px 48px rgba(10, 9, 8, 0.14);
+  border-radius: var(--brand-radius-lg);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .ed-native-select__option {
   display: block;
   width: 100%;

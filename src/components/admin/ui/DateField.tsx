@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 import { DateCalendar } from './DateCalendar'
+import { FloatingPortal } from './FloatingPortal'
 
 export function formatDateKeyDisplay(dateKey: string): string {
   if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return ''
@@ -34,7 +35,6 @@ export type DateFieldHandle = {
   open: () => void
 }
 
-/** Uygulama tasarımında tarih alanı + özel takvim paneli (tarayıcı picker yok). */
 export const DateField = forwardRef<DateFieldHandle, DateFieldProps>(function DateField(
   { id, value, onChange, min, max, disabled, className, size = 'md', 'aria-label': ariaLabel },
   ref
@@ -42,6 +42,7 @@ export const DateField = forwardRef<DateFieldHandle, DateFieldProps>(function Da
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const portalRef = useRef<HTMLDivElement>(null)
   const popoverId = useId()
 
   const display = formatDateKeyDisplay(value)
@@ -57,8 +58,11 @@ export const DateField = forwardRef<DateFieldHandle, DateFieldProps>(function Da
 
   useEffect(() => {
     if (!open) return
+    function contains(node: Node) {
+      return rootRef.current?.contains(node) || portalRef.current?.contains(node)
+    }
     function onDoc(e: MouseEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) close()
+      if (!contains(e.target as Node)) close()
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') close()
@@ -117,11 +121,20 @@ export const DateField = forwardRef<DateFieldHandle, DateFieldProps>(function Da
           </svg>
         </span>
       </button>
-      {open && (
-        <div id={popoverId} className="pn-date-popover" role="presentation" onKeyDown={(e) => e.stopPropagation()}>
+      <FloatingPortal
+        open={open}
+        anchorRef={triggerRef}
+        panelRef={portalRef}
+        estimatedHeight={380}
+        minWidth={280}
+        maxWidth={320}
+        sheetBelowVp={520}
+        className="pn-date-popover pn-date-popover--floating"
+      >
+        <div id={popoverId} role="presentation" onKeyDown={(e) => e.stopPropagation()}>
           <DateCalendar value={value} min={min} max={max} onSelect={pick} onCancel={close} />
         </div>
-      )}
+      </FloatingPortal>
     </div>
   )
 })
