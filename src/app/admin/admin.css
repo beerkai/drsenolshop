@@ -8,42 +8,6 @@
 .admin-shell {
   overflow-x: hidden;
   max-width: 100%;
-  /* Editorial — globals.css @theme ile hizalı (bone / ink / gold) */
-  --ad-bg: var(--color-bone, #F4F0E8);
-  --ad-surface: #FFFFFF;
-  --ad-surface-2: var(--color-bone-2, #EBE5D8);
-  --ad-surface-3: var(--color-bone-3, #E0D8C7);
-  --ad-surface-sunken: var(--color-bone-2, #EBE5D8);
-
-  --ad-line-faint: var(--color-bone-3, #E0D8C7);
-  --ad-line: #C9C0B0;
-  --ad-line-strong: var(--color-cream-muted, #B8B0A0);
-
-  --ad-fg: var(--color-ink, #15110D);
-  --ad-fg-muted: #6B6258;
-  --ad-fg-faint: var(--color-cream-muted, #B8B0A0);
-
-  --ad-gold: var(--color-gold, #C9A961);
-  --ad-gold-deep: var(--color-gold-deep, #9C7C3C);
-  --ad-gold-faint: rgb(201 169 97 / 0.12);
-  --ad-gold-line: rgb(201 169 97 / 0.35);
-  --ad-primary: var(--color-ink, #15110D);
-  --ad-primary-hover: var(--color-ink-2, #1C1814);
-  --ad-on-primary: #F4F0E8;
-
-  /* Semantik */
-  --ad-success: #4F7A2A;
-  --ad-success-faint: rgba(79, 122, 42, 0.1);
-  --ad-warning: #B8722E;
-  --ad-warning-faint: rgba(184, 114, 46, 0.1);
-  --ad-danger: #B83A24;
-  --ad-danger-faint: rgba(184, 58, 36, 0.1);
-  --ad-info: #2E5C7A;
-  --ad-info-faint: rgba(46, 92, 122, 0.1);
-
-  /* Canlı bağlantı */
-  --ad-live: #DC2626;
-  --ad-live-glow: rgba(220, 38, 38, 0.4);
 
   background-color: var(--ad-bg);
   color: var(--ad-fg);
@@ -331,11 +295,12 @@
 .pn-date-calendar {
   width: 300px;
   max-width: calc(100vw - 24px);
-  padding: 12px;
-  border: 1px solid var(--ad-line);
-  background: var(--ad-surface);
-  box-shadow: 0 16px 48px rgba(10, 9, 8, 0.16);
-  border-radius: 2px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--ad-line-faint);
+  background: #ffffff;
+  background: var(--ad-surface, #ffffff);
+  box-shadow: 0 12px 40px rgba(26, 25, 22, 0.14), 0 2px 8px rgba(26, 25, 22, 0.06);
+  border-radius: 14px;
   outline: none;
 }
 .pn-date-calendar__head {
@@ -343,32 +308,37 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .pn-date-calendar__title {
   margin: 0;
   flex: 1;
   text-align: center;
-  font-family: var(--font-display), serif;
-  font-size: 17px;
-  font-weight: 500;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ad-fg);
   text-transform: capitalize;
 }
 .pn-date-calendar__nav {
   width: 32px;
   height: 32px;
-  border: 1px solid var(--ad-line);
+  border: none;
   background: var(--ad-surface-2);
   color: var(--ad-fg-muted);
   cursor: pointer;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
-  border-radius: 2px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .pn-date-calendar__nav:hover {
-  border-color: var(--ad-gold);
-  color: var(--ad-gold-deep);
+  background: var(--ad-gold-faint);
+  color: var(--ad-fg);
 }
 .pn-date-calendar__weekdays {
   display: grid;
@@ -378,11 +348,12 @@
 }
 .pn-date-calendar__weekday {
   text-align: center;
-  font-family: var(--font-jetbrains), monospace;
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--ad-fg-faint);
-  text-transform: uppercase;
+  text-transform: none;
 }
 .pn-date-calendar__grid {
   display: grid;
@@ -401,28 +372,32 @@
   width: 100%;
   height: 100%;
   min-height: 36px;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
   font-family: var(--font-inter), sans-serif;
-  font-size: 13px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
   color: var(--ad-fg);
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: 10px;
+  transition: background-color 100ms ease, color 100ms ease, box-shadow 100ms ease;
 }
 .pn-date-calendar__day:hover:not(:disabled) {
-  background: var(--ad-gold-faint);
-  color: var(--ad-gold-deep);
+  background: var(--ad-surface-2);
+  color: var(--ad-fg);
 }
 .pn-date-calendar__day.is-today {
-  border-color: var(--ad-line-strong);
+  box-shadow: inset 0 0 0 1.5px var(--ad-line-strong);
 }
 .pn-date-calendar__day.is-selected {
-  background: var(--ad-gold);
-  color: var(--ad-primary);
+  background: var(--ad-primary);
+  color: var(--ad-on-primary);
   font-weight: 600;
+  box-shadow: none;
 }
 .pn-date-calendar__day.is-focused:not(.is-selected) {
-  box-shadow: inset 0 0 0 1px var(--ad-gold);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ad-primary) 45%, transparent);
+  background: var(--ad-surface-2);
 }
 .pn-date-calendar__day:disabled {
   opacity: 0.35;
@@ -436,13 +411,18 @@
 .pn-date-calendar__today {
   border: none;
   background: transparent;
-  font-family: var(--font-jetbrains), monospace;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ad-gold-deep);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ad-link);
   cursor: pointer;
-  padding: 6px 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.pn-date-calendar__today:hover:not(:disabled) {
+  background: var(--ad-surface-2);
 }
 .pn-date-calendar__today:disabled {
   opacity: 0.4;
@@ -603,13 +583,26 @@
   box-shadow: 0 12px 40px rgba(10, 9, 8, 0.14);
   border-radius: 2px;
 }
+.pn-floating-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 249;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(26, 25, 22, 0.22);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
 .pn-floating-layer {
-  background-color: var(--ad-surface);
-  border: 1px solid var(--ad-line);
-  box-shadow: 0 16px 48px rgba(10, 9, 8, 0.16);
-  border-radius: 2px;
+  background-color: #ffffff;
+  background-color: var(--ad-surface, #ffffff);
+  border: 1px solid var(--ad-line-faint);
+  box-shadow: 0 12px 40px rgba(26, 25, 22, 0.14), 0 2px 8px rgba(26, 25, 22, 0.06);
+  border-radius: 14px;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+  isolation: isolate;
 }
 .pn-native-select__menu--floating,
 .ed-native-select__menu--floating {
@@ -637,6 +630,8 @@
   max-width: none;
   box-shadow: none;
   border: none;
+  border-radius: 14px;
+  background: transparent;
 }
 .pn-native-select__option {
   display: block;
@@ -1885,6 +1880,8 @@
    değerlerin yerine geçer. Mağaza sayfaları bu dosyayı yüklemez.
    ═══════════════════════════════════════════════════════════════ */
 
+/* Portal katmanları document.body altında; token'lar html'de olmalı */
+html:has(.admin-shell),
 .admin-shell {
   --ad-forest: #1C392D;
   --ad-forest-hover: #152C22;
@@ -1919,6 +1916,11 @@
   --ad-danger-faint: rgb(194 65 45 / 0.10);
   --ad-info: #2C5F8A;
   --ad-info-faint: rgb(44 95 138 / 0.10);
+  --ad-live: #DC2626;
+  --ad-live-glow: rgba(220, 38, 38, 0.4);
+}
+
+.admin-shell {
   background-color: var(--ad-bg);
   color: var(--ad-fg);
   font-family: var(--font-inter), system-ui, sans-serif;
