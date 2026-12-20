@@ -433,6 +433,24 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           flex: 1 1 140px;
           min-height: 44px;
         }
+        .pn-ledger-pay-toggle.is-on {
+          background: #1C392D !important;
+          border-color: #1C392D !important;
+          color: #FDFBF6 !important;
+          font-weight: 700;
+        }
+        .pn-ledger-pay-toggle.is-off {
+          background: #fff !important;
+          border-color: #D4D1C8 !important;
+          color: #5C5852 !important;
+          font-weight: 500;
+        }
+        .pn-ledger-pay-hint {
+          margin: 8px 0 0;
+          font-size: 12px;
+          line-height: 1.4;
+          color: var(--ad-fg-muted);
+        }
         .pn-ledger-emp-chips {
           display: flex;
           flex-wrap: wrap;
@@ -699,16 +717,16 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
               <PaymentToggle
                 active={form.guide_paid}
                 onClick={() => {
-                  if (!form.has_guide) {
-                    handleHasGuideToggle(true)
-                    return
-                  }
+                  if (!form.has_guide) return
                   update('guide_paid', !form.guide_paid)
                 }}
                 label="Rehbere ödendi"
                 compact
               />
             </div>
+            {!form.has_guide ? (
+              <p className="pn-ledger-pay-hint">Rehber kapalı. Rehber açılınca rehbere ödendi seçili gelir.</p>
+            ) : null}
           </div>
 
           <div style={{ marginBottom: '8px' }}>
@@ -783,7 +801,8 @@ function PaymentToggle({
     <button
       type="button"
       onClick={onClick}
-      className={compact ? 'pn-ledger-pay-toggle' : undefined}
+      aria-pressed={active}
+      className={`${compact ? 'pn-ledger-pay-toggle' : 'pn-ledger-pay-toggle'} ${active ? 'is-on' : 'is-off'}`}
       style={{
         flex: 1,
         minHeight: 44,
@@ -792,13 +811,13 @@ function PaymentToggle({
         fontSize: '12px',
         letterSpacing: '0.12em',
         textTransform: 'uppercase',
-        border: `1px solid ${active ? 'var(--ad-gold)' : 'var(--ad-line)'}`,
-        backgroundColor: active ? 'var(--ad-gold-faint)' : 'var(--ad-surface)',
-        color: active ? 'var(--ad-gold-deep)' : 'var(--ad-fg-muted)',
+        border: `1px solid ${active ? '#1C392D' : 'var(--ad-line)'}`,
+        backgroundColor: active ? '#1C392D' : '#fff',
+        color: active ? '#FDFBF6' : 'var(--ad-fg-muted)',
         cursor: 'pointer',
       }}
     >
-      {label}
+      {active ? '✓ ' : ''}{label}
     </button>
   )
 }
