@@ -244,7 +244,7 @@ export async function createLedgerEntry(input: CreateLedgerInput, createdByEmail
   else if (!isValidPlate(plate)) errors.push('Plaka/etiket formatı geçersiz. Örn: 34BRK1234, MERCAN-KADIR veya BİLİNMEYEN')
 
   const sale = resolveSaleAmountTl(input.sale_amount)
-  if (sale == null || sale <= 0) errors.push('Satış miktarı geçersiz.')
+  if (sale == null || sale < 0) errors.push('Satış miktarı geçersiz.')
 
   if (input.payment_method !== 'cash' && input.payment_method !== 'card') {
     errors.push('Ödeme yöntemi geçersiz.')
@@ -324,7 +324,7 @@ export async function updateLedgerEntry(id: string, patch: UpdateLedgerInput): P
   const fields: UpdateLedgerInput & { employee_name?: string | null } = { ...rest }
   if (saleRaw !== undefined) {
     const sale = resolveSaleAmountTl(saleRaw)
-    if (sale == null || sale <= 0) return false
+    if (sale == null || sale < 0) return false
     fields.sale_amount = sale
   }
   if (patch.employee_id !== undefined) {

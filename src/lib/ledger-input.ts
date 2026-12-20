@@ -103,7 +103,7 @@ function parseSaleProductTl(part: string): number | null {
   let productTl = 1
   for (const factor of factors) {
     const c = cents(factor)
-    if (c == null || c <= 0) return null
+    if (c == null || c < 0) return null
     productTl *= c / 100
     if (!Number.isFinite(productTl) || productTl > 99999999.99) return null
   }
@@ -111,7 +111,7 @@ function parseSaleProductTl(part: string): number | null {
 }
 
 function tlToCents(tl: number): number | null {
-  if (!Number.isFinite(tl) || tl <= 0) return null
+  if (!Number.isFinite(tl) || tl < 0) return null
   const centValue = Math.round(tl * 100)
   return centValue <= 9999999999 ? centValue : null
 }
@@ -154,7 +154,7 @@ function evalSaleExpression(raw: string): number | null {
 /** Satış tutarı: düz TL ya da +, *, ×, x ve defter kısayolu / (toplam). */
 export function parseSaleAmount(raw: string): SaleAmountResult {
   const centValue = evalSaleExpression(raw)
-  if (centValue == null || centValue <= 0) {
+  if (centValue == null || centValue < 0) {
     return { ok: false, message: SALE_AMOUNT_ERROR }
   }
   return { ok: true, cents: centValue, display: formatSaleAmountFromCents(centValue) }

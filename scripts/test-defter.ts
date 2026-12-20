@@ -46,7 +46,15 @@ async function test() {
   const dot = parseSaleAmount('1250.50')
   assert(dot.ok)
   if (dot.ok) assert.equal(dot.cents, 125050)
-  for (const bad of ['', '0', '-1', '1+', '*2', 'abc', '1500/0']) {
+  const zero = parseSaleAmount('0')
+  assert(zero.ok)
+  if (zero.ok) {
+    assert.equal(zero.cents, 0)
+    assert.equal(zero.display, '0')
+  }
+  assert(parseSaleAmount('0,00').ok)
+  assert.equal(parseLine({ ...blank(), id: randomUUID(), plate: '34ABC123', amount: '0', guide: false, paid: true }).sale_amount, 0)
+  for (const bad of ['', '-1', '1+', '*2', 'abc', '-5']) {
     assert.equal(parseSaleAmount(bad).ok, false)
   }
   assert.equal(resolveSaleAmountTl('7675*2'), 15350)
