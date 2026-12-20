@@ -91,7 +91,7 @@ export function KeyboardGuide({
     <div className="ql-guide" role="presentation">
       <button type="button" className="ql-guide-backdrop" aria-label="Kılavuzu kapat" onClick={onClose} />
       <div
-        className="ql-guide-panel"
+        className="ql-guide-panel pn-shortcut-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ql-guide-title"

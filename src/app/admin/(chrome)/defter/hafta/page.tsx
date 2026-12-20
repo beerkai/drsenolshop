@@ -75,7 +75,7 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
           </h1>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="pn-toolbar">
           <Link
             href={`/admin/defter/hafta?from=${prevWeek}`}
             aria-label="Önceki hafta"

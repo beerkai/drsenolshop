@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Employee } from '@/lib/ledger'
 import { blank, cents, FIRST_DAY, guideCommissionRate, MAX_BATCH, parseLine, validDay, type Line } from '@/lib/ledger-input'
 import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } from '@/lib/ledger-keys'
@@ -13,6 +13,10 @@ type Draft = { date: string; lines: Line[]; current: Line }
 type Props = { owner: string; start: string; today: string; employees: Employee[] }
 const dayText = (date: string) => date.split('-').reverse().join('.')
 const dirty = (row: Line) => !!(row.plate || row.amount || row.note || row.time || row.commission)
+
+function ShortcutHint({ children }: { children: ReactNode }) {
+  return <span className="pn-shortcut-hint">{children}</span>
+}
 
 export default function QuickLedger({ owner, start, today, employees }: Props) {
   const storageKey = 'defter:v1:' + owner
@@ -302,62 +306,71 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       </div>
       <div className="ql-head-actions">
         <button type="button" className="ql-guide-btn" onClick={() => setGuideOpen(true)} aria-haspopup="dialog">
-          Klavye Kılavuzu · {hint('guide')}
+          Klavye Kılavuzu<ShortcutHint> · {hint('guide')}</ShortcutHint>
         </button>
         <a href={'/admin/defter?date=' + date} className="pn-btn pn-btn-secondary">Günlük defter</a>
       </div>
     </header>
     <fieldset disabled={busy || guideOpen}>
-      <div className="ql-tools">
+      <div className="ql-tools ql-date-nav">
         <button type="button" onClick={() => move(shiftDateKey(date, -1))} aria-label="Önceki gün">‹</button>
         <input ref={dateField} type="date" aria-label="Satış tarihi" min={FIRST_DAY} max={today} value={date}
           disabled={blocked} onChange={e => { if (validDay(e.target.value)) move(e.target.value) }} />
         <button type="button" onClick={() => move(shiftDateKey(date, 1))} aria-label="Sonraki gün">›</button>
         <button type="button" onClick={() => move(FIRST_DAY)}>1 Ocak 2026</button>
         <button type="button" onClick={() => move(today)}>Bugün</button>
-        <span>{hint('date')} · tarih &nbsp; {hint('prevDay')} / {hint('nextDay')} · gün değiştir</span>
+        <ShortcutHint>
+          <span>{hint('date')} · tarih &nbsp; {hint('prevDay')} / {hint('nextDay')} · gün değiştir</span>
+        </ShortcutHint>
       </div>
       <div className="ql-box">
         <div className="ql-bar"><strong>{editIndex >= 0 ? (editIndex + 1) + '. satırı düzenle' : 'Yeni satış'}</strong>
-          <span>Plaka {hint('next')} &nbsp; Tutar {hint('next')} &nbsp; Sonraki satır</span>
+          <ShortcutHint>
+            <span>Plaka {hint('next')} &nbsp; Tutar {hint('next')} &nbsp; Sonraki satır</span>
+          </ShortcutHint>
         </div>
         <div className="ql-main">
           <label>Plaka / Etiket<input ref={plate} autoCapitalize="characters" spellCheck={false} autoComplete="off" enterKeyHint="next"
             placeholder="34ABC123" value={row.plate} onChange={e => patch({ plate: e.target.value })} /></label>
           <label>Satış · TL<input ref={amount} inputMode="decimal" autoComplete="off" enterKeyHint="done"
             placeholder="0,00" value={row.amount} onChange={e => patch({ amount: e.target.value })} /></label>
-          <label>Çalışan · {hint('worker')}<select ref={worker} value={row.employee} onChange={e => patch({ employee: e.target.value })}>
+          <label>Çalışan<ShortcutHint> · {hint('worker')}</ShortcutHint><select ref={worker} value={row.employee} onChange={e => patch({ employee: e.target.value })}>
             <option value="">Seçilmedi</option>{employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
           </select></label>
         </div>
         <div className="ql-tools">
-          <button type="button" aria-pressed={row.card} onClick={() => patch({ card: !row.card })}>{row.card ? 'Kart' : 'Nakit'} · {hint('card')}</button>
+          <button type="button" aria-pressed={row.card} onClick={() => patch({ card: !row.card })}>{row.card ? 'Kart' : 'Nakit'}<ShortcutHint> · {hint('card')}</ShortcutHint></button>
           <button type="button" aria-pressed={row.guide} onClick={() => patch({ guide: !row.guide, commission: '', guidePaid: false })}>
-            {row.guide ? 'Rehberli' : 'Rehbersiz'} · {hint('rehber')}</button>
-          <label><input type="checkbox" checked={row.paid} onChange={e => patch({ paid: e.target.checked })}/> Müşteri ödedi · {hint('paid')}</label>
-          {row.guide && <label><input type="checkbox" checked={row.guidePaid} onChange={e => patch({ guidePaid: e.target.checked })}/> Rehbere ödendi · {hint('guidePaid')}</label>}
+            {row.guide ? 'Rehberli' : 'Rehbersiz'}<ShortcutHint> · {hint('rehber')}</ShortcutHint></button>
+          <label><input type="checkbox" checked={row.paid} onChange={e => patch({ paid: e.target.checked })}/> Müşteri ödedi<ShortcutHint> · {hint('paid')}</ShortcutHint></label>
+          {row.guide && <label><input type="checkbox" checked={row.guidePaid} onChange={e => patch({ guidePaid: e.target.checked })}/> Rehbere ödendi<ShortcutHint> · {hint('guidePaid')}</ShortcutHint></label>}
         </div>
         <div className="ql-main">
           {row.guide && <label>Komisyon · TL (boşsa %{Math.round(rate*10000)/100})<input ref={commission} inputMode="decimal" placeholder={auto}
             value={row.commission} onChange={e => patch({ commission: e.target.value })}/></label>}
           <label>Saat · isteğe bağlı<input type="time" value={row.time} onChange={e => patch({ time: e.target.value })}/></label>
-          <label>Not · {hint('note')}<input value={row.note} maxLength={1000} ref={note} onChange={e => patch({ note: e.target.value })}/></label>
+          <label>Not<ShortcutHint> · {hint('note')}</ShortcutHint><input value={row.note} maxLength={1000} ref={note} onChange={e => patch({ note: e.target.value })}/></label>
         </div>
         <div className="ql-tools">
-          <button type="button" className="ql-primary" onClick={stage}>{editIndex >= 0 ? 'Düzelt' : 'Taslağa ekle'} {hint('next')}</button>
-          <button type="button" onClick={discard}>Vazgeç · Esc</button>
-          <span>Çalışan, ödeme yöntemi ve rehber seçimi korunur. {row.guide && 'Tutar alanında Shift + Enter ile komisyon girin.'}</span>
+          <button type="button" className="ql-primary" onClick={stage}>{editIndex >= 0 ? 'Düzelt' : 'Taslağa ekle'}<ShortcutHint> {hint('next')}</ShortcutHint></button>
+          <button type="button" onClick={discard}>Vazgeç<ShortcutHint> · Esc</ShortcutHint></button>
+          <span>
+            Çalışan, ödeme yöntemi ve rehber seçimi korunur.
+            {row.guide && (
+              <ShortcutHint> Tutar alanında Shift + Enter ile komisyon girin.</ShortcutHint>
+            )}
+          </span>
         </div>
       </div>
       <div className="ql-bar ql-totals">
         <div><strong>{lines.length} / {MAX_BATCH} taslak · {formatPrice(total / 100)}</strong>
           <p>Komisyon sonrası {formatPrice(net / 100)}</p></div>
-        <button type="button" className="ql-primary" disabled={!lines.length} onClick={save}>Deftere kaydet · {hint('save')}</button>
+        <button type="button" className="ql-primary" disabled={!lines.length} onClick={save}>Deftere kaydet<ShortcutHint> · {hint('save')}</ShortcutHint></button>
       </div>
       <p role="status">{notice || 'Taslak yalnızca bu cihazda tutulur. Deftere kaydetmek için internet gerekir.'}</p>
       {warning && <p role="alert">{warning}</p>}
       {lines.length > 0 && <div>
-        <div className="ql-bar"><span>Son satırı düzenle · {hint('editLast')}</span>
+        <div className="ql-bar"><span>Son satırı düzenle<ShortcutHint> · {hint('editLast')}</ShortcutHint></span>
           <button type="button" onClick={() => { if (confirm('Bu taslaktaki tüm satırlar silinsin mi?')) change({ date, lines: [], current: blank() }) }}>Taslağı sil</button>
         </div>
         {[...lines].reverse().map((l, k) => {

@@ -80,7 +80,7 @@ export default function ProductOrderList({
 
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+      <div className="pn-toolbar" style={{ marginBottom: 12 }}>
         {canReorder ? (
           sorting ? (
             <>

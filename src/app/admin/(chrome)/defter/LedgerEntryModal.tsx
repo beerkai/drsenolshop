@@ -551,7 +551,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
 
         {/* Footer — sadece masaüstünde tam, mobile'da kompakt (Kaydet butonu zaten üstte) */}
         <div className="pn-modal-footer" style={{ padding: '12px 18px', borderTop: '1px solid var(--ad-line-faint)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', backgroundColor: 'var(--ad-surface-2)', flexShrink: 0 }}>
-          <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
+          <span className="pn-mono pn-shortcut-hint" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
             <span className="pn-kbd">esc</span> kapat · <span className="pn-kbd">⌘</span><span className="pn-kbd">↵</span> kaydet
           </span>
           <div style={{ display: 'flex', gap: '8px' }}>

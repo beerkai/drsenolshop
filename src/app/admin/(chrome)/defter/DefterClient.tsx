@@ -120,15 +120,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
   return (
     <div>
       {/* Başlık + tarih nav */}
-      <div className="defter-header" style={{ marginBottom: '20px', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px' }}>
-        <style>{`
-          @media (max-width: 768px) {
-            .defter-header h1 { font-size: 22px !important; }
-            .defter-header .defter-nav { width: 100%; flex-wrap: wrap; }
-            .defter-header .defter-nav input[type="date"] { flex: 1; min-width: 120px; }
-            .defter-header .defter-nav .pn-btn { flex: 1; min-width: 90px; }
-          }
-        `}</style>
+      <div className="defter-header">
         <div>
           <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Defter</p>
           <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
@@ -139,42 +131,46 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
           </h1>
         </div>
 
-        <div className="defter-nav" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, -1) })} aria-label="Önceki gün" className="pn-icon-btn">‹</button>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => updateUrl({ date: e.target.value })}
-            className="pn-input"
-            style={{ width: '160px', padding: '8px 12px', fontSize: '12px' }}
-          />
-          <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, +1) })} aria-label="Sonraki gün" className="pn-icon-btn">›</button>
-          {!isToday && (
-            <button type="button" onClick={() => updateUrl({ date: todayKeyTR() })} className="pn-btn pn-btn-secondary pn-btn-sm">
-              Bugüne dön
+        <div className="defter-nav">
+          <div className="defter-nav-date">
+            <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, -1) })} aria-label="Önceki gün" className="pn-icon-btn">‹</button>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => updateUrl({ date: e.target.value })}
+              className="pn-input"
+              style={{ padding: '8px 12px', fontSize: '12px' }}
+            />
+            <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, +1) })} aria-label="Sonraki gün" className="pn-icon-btn">›</button>
+            {!isToday && (
+              <button type="button" onClick={() => updateUrl({ date: todayKeyTR() })} className="pn-btn pn-btn-secondary pn-btn-sm">
+                Bugüne dön
+              </button>
+            )}
+          </div>
+          <div className="defter-nav-actions">
+            <Link href={`/admin/defter/hafta?from=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">
+              Haftalık
+            </Link>
+            <Link href="/admin/defter/arsiv" className="pn-btn pn-btn-secondary pn-btn-sm">
+              Arşiv
+            </Link>
+            <a
+              href={`/api/admin/defter/export?from=${date}&to=${date}`}
+              className="pn-btn pn-btn-secondary pn-btn-sm"
+              download
+              title="Bugünün defterini CSV olarak indir"
+            >
+              CSV
+            </a>
+            <button
+              type="button"
+              onClick={() => { setEditingEntry(null); setModalOpen(true) }}
+              className="pn-btn pn-btn-primary"
+            >
+              + Kayıt Ekle <span className="pn-kbd">N</span>
             </button>
-          )}
-          <Link href={`/admin/defter/hafta?from=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">
-            Haftalık
-          </Link>
-          <Link href="/admin/defter/arsiv" className="pn-btn pn-btn-secondary pn-btn-sm">
-            Arşiv
-          </Link>
-          <a
-            href={`/api/admin/defter/export?from=${date}&to=${date}`}
-            className="pn-btn pn-btn-secondary pn-btn-sm"
-            download
-            title="Bugünün defterini CSV olarak indir"
-          >
-            CSV
-          </a>
-          <button
-            type="button"
-            onClick={() => { setEditingEntry(null); setModalOpen(true) }}
-            className="pn-btn pn-btn-primary"
-          >
-            + Kayıt Ekle <span className="pn-kbd">N</span>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -267,7 +263,10 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
       {entries.length === 0 ? (
         <div className="pn-empty">
           <p className="pn-empty-title">{isToday ? 'Bugün için kayıt yok.' : 'Bu gün için kayıt yok.'}</p>
-          <p className="pn-empty-hint">+ Kayıt Ekle ile yeni satış girebilirsin (kısayol: <span className="pn-kbd">N</span>).</p>
+          <p className="pn-empty-hint">
+            + Kayıt Ekle ile yeni satış girebilirsin
+            <span className="pn-shortcut-hint"> (kısayol: <span className="pn-kbd">N</span>)</span>.
+          </p>
         </div>
       ) : (
       <>
@@ -661,7 +660,9 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
       </div>}
       {/* Alt bilgi */}
       <p className="pn-mono" style={{ marginTop: '16px', fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
-        {total} kayıt · <span className="pn-kbd">N</span> yeni kayıt · plakaya tıklayınca geçmiş açılır
+        {total} kayıt
+        <span className="pn-shortcut-hint"> · <span className="pn-kbd">N</span> yeni kayıt</span>
+        {' '}· plakaya tıklayınca geçmiş açılır
       </p>
 
       {/* Modal'lar */}
