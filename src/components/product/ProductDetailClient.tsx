@@ -76,6 +76,10 @@ export default function ProductDetailClient({
   const priceData = selectedVariant ? getVariantPrice(selectedVariant, Date.now(), product.slug) : null
   const basePrice = product.base_price ?? 0
   const currentPrice = priceData?.current ?? (basePrice > 0 ? basePrice : 0)
+  const hasDiscount =
+    priceData?.original != null &&
+    priceData.original > currentPrice &&
+    (priceData.discount ?? 0) > 0
   const stock = selectedVariant ? getVariantStock(selectedVariant) : (product.stock_quantity ?? 0)
   const inStock = stock > 0
   const scarcity = stockScarcityLabel(stock, product.low_stock_threshold)
@@ -183,7 +187,7 @@ export default function ProductDetailClient({
   }
 
   return (
-    <div className="product-detail-root w-full bg-surface">
+    <div className="product-detail-root brand-ui w-full bg-surface">
       <style>{`
           .product-detail-root .pdc-gallery {
             display: flex;
@@ -605,6 +609,11 @@ export default function ProductDetailClient({
                         className="object-contain p-space-md"
                       />
                       )
+                    ) : null}
+                    {hasDiscount ? (
+                      <span className="badge-discount absolute left-3 top-3 z-[2]">
+                        {`-%${priceData!.discount}`}
+                      </span>
                     ) : null}
                     {imageCount > 1 ? (
                       <>

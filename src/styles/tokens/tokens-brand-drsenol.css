@@ -42,8 +42,10 @@ html:not([data-brand]),
   --brand-color-footer-muted: #d4c9b8;
   --brand-color-footer-accent: #cfb17c;
 
-  --brand-color-discount-badge-bg: #fffaf0;
-  --brand-color-discount-badge-text: #3d3428;
+  /* İndirim rozeti — dolu orman yeşili zemin, krem yazı, bakır çerçeve (krem kartta kaybolmaz) */
+  --brand-color-discount-badge-bg: #1c392d;
+  --brand-color-discount-badge-text: #fdfbf6;
+  --brand-color-discount-badge-border: #c49a6a;
   --brand-color-discount-amount: #92531d;
 
   --brand-color-progress-track: #e8f0ea;

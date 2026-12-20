@@ -90,6 +90,8 @@ export type LinksFeaturedCard = {
   price: string
   /** Kampanyasız / liste fiyatı (çizili); yoksa null */
   comparePrice: string | null
+  /** Örn. -%30 — comparePrice varsa */
+  discountLabel: string | null
   href: string
   imageSrc: string | null
   imageAlt: string
@@ -135,6 +137,8 @@ function cardFromProduct(
   const quote = getProductStartingPrice(product)
   if (!quote) return null
 
+  const hasDiscount =
+    quote.original !== null && quote.original > quote.current && quote.discount > 0
   const imageSrc = linksProductImageSrc(product) ?? getProductImage(product)
   const name = shortDisplayName(product.name)
   return {
@@ -149,6 +153,7 @@ function cardFromProduct(
       quote.original !== null && quote.original > quote.current
         ? formatPrice(quote.original)
         : null,
+    discountLabel: hasDiscount ? `-%${quote.discount}` : null,
     href: localePath(`/urun/${product.slug}`, locale),
     imageSrc,
     imageAlt: name,
@@ -230,6 +235,7 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
       sizeLabel: fb.sizeLabel,
       price: '',
       comparePrice: null,
+      discountLabel: null,
       href: localePath(`/urun/${item.slug}`, locale),
       imageSrc: fallbackImageSrc(fb.image),
       imageAlt: fb.name,

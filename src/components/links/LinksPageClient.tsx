@@ -276,6 +276,11 @@ export default function LinksPageClient({
           flex-wrap: wrap;
           align-items: baseline;
           gap: 6px;
+          row-gap: 4px;
+        }
+        .lt-prod-prices .badge-discount {
+          flex-shrink: 0;
+          align-self: center;
         }
         .lt-prod-compare {
           font-family: var(--font-body-sm);
@@ -501,6 +506,9 @@ export default function LinksPageClient({
                   {card.sizeLabel ? <span className="lt-prod-size">{card.sizeLabel}</span> : null}
                   {card.price ? (
                     <span className="lt-prod-prices">
+                      {card.discountLabel ? (
+                        <span className="badge-discount">{card.discountLabel}</span>
+                      ) : null}
                       {card.comparePrice ? (
                         <span className="lt-prod-compare">{card.comparePrice}</span>
                       ) : null}

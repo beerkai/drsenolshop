@@ -367,8 +367,8 @@ export default function ProductDetailMobile({
                 )
               ) : null}
               {hasDiscount ? (
-                <span className="badge-discount absolute left-3 top-3 z-[2] rounded-md px-2 py-1 font-label-spec text-[11px] font-medium">
-                  -%{pricePayload!.discount}
+                <span className="badge-discount absolute left-3 top-3 z-[2]">
+                  {`-%${pricePayload!.discount}`}
                 </span>
               ) : null}
             </div>
