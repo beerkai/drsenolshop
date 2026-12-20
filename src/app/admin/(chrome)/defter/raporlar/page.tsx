@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { requireAdmin } from '@/lib/admin-auth'
 import { buildLedgerReport, parseLedgerReportParams, type LedgerReportMode } from '@/lib/ledger-report'
 import { DefterReportsClient } from './DefterReportsClient'
+import './defter-report-print.css'
 
 type SP = Promise<{
   mode?: string
@@ -41,7 +42,7 @@ export default async function DefterRaporlarPage({ searchParams }: { searchParam
   }
 
   return (
-    <div className="pn-page" style={{ maxWidth: 'none' }}>
+    <div className="pn-page defter-raporlar-page" style={{ maxWidth: 'none' }}>
       <nav style={{ marginBottom: '14px', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
         <Link
           href="/admin/defter"
