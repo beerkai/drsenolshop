@@ -108,7 +108,7 @@ function shortDisplayName(name: string): string {
 }
 
 function linksCardSizeLabel(product: ProductWithRelations): string {
-  if (isIntroPackageSlug(product.slug)) return introPackageMetaLine()
+  if (isIntroPackageSlug(product.slug)) return INTRO_PACK_LABEL
 
   const meta = getProductCardMetaLine(product)
   const parts = meta
