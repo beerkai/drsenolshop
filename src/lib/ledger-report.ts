@@ -257,10 +257,10 @@ export async function buildLedgerReport(parsed: {
 
   const today = todayKeyTR()
   let daily: LedgerDailyDetail | null = null
-  if (parsed.mode === 'today') {
-    const day = parsed.date
+  if (parsed.mode === 'today' || parsed.mode === 'live') {
+    const day = parsed.mode === 'today' ? parsed.date : parsed.from
     const dayRows = rows.filter((r) => r.entry_date === day)
-    daily = await buildDailyDetail(day, dayRows)
+    daily = await buildDailyDetail(day, dayRows, { includeEcommerce: parsed.mode === 'today' })
   }
 
   const { title, subtitle } = reportTitles(parsed)
@@ -326,7 +326,7 @@ function reportTitles(parsed: {
     case 'live':
       return {
         title: 'Canlı · Bugün',
-        subtitle: 'Europe/Istanbul · sekme açıkken otomatik yenilenir',
+        subtitle: 'Bugünün canlı dökümü — plaka detayı dahil, e-ticaret yok',
       }
     case 'today': {
       const human = formatDayLabel(parsed.date)
@@ -499,10 +499,14 @@ function buildNamedBreakdown(
     .sort((a, b) => b.totalSale - a.totalSale || b.count - a.count)
 }
 
-async function buildDailyDetail(date: string, dayRows: ReportRow[]): Promise<LedgerDailyDetail> {
+async function buildDailyDetail(
+  date: string,
+  dayRows: ReportRow[],
+  opts?: { includeEcommerce?: boolean },
+): Promise<LedgerDailyDetail> {
   const plates = buildNamedBreakdown(dayRows, (r) => formatPlateForDisplay(r.plate))
   const entries = dayRows as LedgerEntry[]
-  const ecommerce = await fetchEcommerceForDay(date)
+  const ecommerce = opts?.includeEcommerce === false ? null : await fetchEcommerceForDay(date)
   const today = todayKeyTR()
   return {
     date,

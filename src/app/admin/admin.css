@@ -3083,6 +3083,26 @@ html:has(.admin-shell) body {
   min-width: 720px;
 }
 
+.defter-excel-fold {
+  margin-bottom: 12px;
+  border: 1px solid var(--ad-line-faint);
+  background: var(--ad-surface);
+  padding: 8px 12px;
+}
+.defter-excel-fold > summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ad-fg-muted);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 767px) {
+  .defter-metrics--compact {
+    display: none;
+  }
+}
+
 @media (min-width: 720px) {
   .defter-toolbar__main {
     flex-direction: row;
@@ -3201,10 +3221,11 @@ html:has(.admin-shell) body {
     box-shadow: none;
   }
   .pn-ledger-modal .pn-modal-footer {
-    display: none !important;
+    display: flex !important;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .pn-ledger-modal .pn-ledger-form {
     padding: 14px 16px !important;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: 12px !important;
   }
 }

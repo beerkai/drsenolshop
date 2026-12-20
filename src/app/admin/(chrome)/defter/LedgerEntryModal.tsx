@@ -18,7 +18,7 @@ interface Props {
   employees: Employee[]
   initial: LedgerEntry | null
   onClose: () => void
-  onSaved: () => void
+  onSaved: (opts?: { again?: boolean }) => void
 }
 
 interface FormState {
@@ -33,6 +33,14 @@ interface FormState {
   notes: string
 }
 
+interface EntryPrefs {
+  employee_id: string
+  payment_method: 'cash' | 'card'
+  has_guide: boolean
+}
+
+const PREFS_KEY = 'defter:entry-prefs'
+
 const DEFAULT_FORM: FormState = {
   plate: '',
   employee_id: '',
@@ -40,12 +48,11 @@ const DEFAULT_FORM: FormState = {
   sale_amount: '',
   has_guide: false,
   guide_commission: '',
-  customer_paid: true,    // varsayılan: müşteri ödedi
-  guide_paid: true,       // varsayılan: rehbere ödendi (rehberli satışlarda)
+  customer_paid: true,
+  guide_paid: true,
   notes: '',
 }
 
-/** Komisyon, seçili çalışanın oranıyla örtüşüyor mu? Oran yoksa %50. */
 function isRateOf(commission: string, sale: string, rate: number): boolean {
   const c = Number(commission)
   const s = saleAmountTl(sale)
@@ -64,39 +71,82 @@ function rateOf(employees: Employee[], employeeId: string): number {
   return guideCommissionRate(employees.find((e) => e.id === employeeId))
 }
 
+function readPrefs(): EntryPrefs | null {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<EntryPrefs>
+    if (parsed.payment_method !== 'cash' && parsed.payment_method !== 'card') return null
+    return {
+      employee_id: typeof parsed.employee_id === 'string' ? parsed.employee_id : '',
+      payment_method: parsed.payment_method,
+      has_guide: parsed.has_guide === true,
+    }
+  } catch {
+    return null
+  }
+}
+
+function writePrefs(form: FormState) {
+  try {
+    const prefs: EntryPrefs = {
+      employee_id: form.employee_id,
+      payment_method: form.payment_method,
+      has_guide: form.has_guide,
+    }
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+  } catch {
+    /* cihaz yazamazsa sessiz geç */
+  }
+}
+
+function formFromInitial(initial: LedgerEntry): FormState {
+  return {
+    plate: formatPlateForDisplay(initial.plate),
+    employee_id: initial.employee_id ?? '',
+    payment_method: initial.payment_method,
+    sale_amount: String(initial.sale_amount),
+    has_guide: initial.has_guide,
+    guide_commission: initial.guide_commission != null ? String(initial.guide_commission) : '',
+    customer_paid: initial.customer_paid,
+    guide_paid: initial.guide_paid,
+    notes: initial.notes ?? '',
+  }
+}
+
+function formFromPrefs(employees: Employee[]): FormState {
+  const prefs = typeof window === 'undefined' ? null : readPrefs()
+  const employeeOk = prefs?.employee_id && employees.some((e) => e.id === prefs.employee_id)
+  return {
+    ...DEFAULT_FORM,
+    employee_id: employeeOk ? prefs!.employee_id : '',
+    payment_method: prefs?.payment_method ?? 'cash',
+    has_guide: prefs?.has_guide === true,
+    guide_paid: true,
+  }
+}
+
 export default function LedgerEntryModal({ date, employees, initial, onClose, onSaved }: Props) {
   const plateRef = useRef<HTMLInputElement>(null)
   const saleRef = useRef<HTMLInputElement>(null)
-  const [form, setForm] = useState<FormState>(() => {
-    if (!initial) return DEFAULT_FORM
-    return {
-      plate: formatPlateForDisplay(initial.plate),
-      employee_id: initial.employee_id ?? '',
-      payment_method: initial.payment_method,
-      sale_amount: String(initial.sale_amount),
-      has_guide: initial.has_guide,
-      guide_commission: initial.guide_commission != null ? String(initial.guide_commission) : '',
-      customer_paid: initial.customer_paid,
-      guide_paid: initial.guide_paid,
-      notes: initial.notes ?? '',
-    }
-  })
-
-  // Komisyon "auto" mu? — true ise sale_amount değiştikçe komisyon güncellenir.
-  // Toggle ilk açıldığında auto'ya geçer. Kullanıcı manuel değiştirirse auto kapanır.
+  const [form, setForm] = useState<FormState>(() => (initial ? formFromInitial(initial) : DEFAULT_FORM))
   const [commissionAuto, setCommissionAuto] = useState(
     initial
       ? initial.has_guide && initial.guide_commission != null && isRateOf(String(initial.guide_commission), String(initial.sale_amount), rateOf(employees, initial.employee_id ?? ''))
-      : true
+      : true,
   )
-
   const [saving, setSaving] = useState(false)
   const [employeeQuickAdd, setEmployeeQuickAdd] = useState(false)
   const [newEmpName, setNewEmpName] = useState('')
-
+  const [notesOpen, setNotesOpen] = useState(!!initial?.notes)
+  const [salePreview, setSalePreview] = useState<string | null>(null)
   const isEdit = !!initial
 
-  // Yeni kayıtta plaka; düzenlemede satış tutarı
+  useEffect(() => {
+    if (initial) return
+    setForm(formFromPrefs(employees))
+  }, [employees, initial])
+
   useEffect(() => {
     const t = window.setTimeout(() => {
       if (isEdit) saleRef.current?.focus()
@@ -105,16 +155,27 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     return () => window.clearTimeout(t)
   }, [isEdit])
 
-  // Esc → kapat
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      const meta = e.metaKey || e.ctrlKey
+      if (meta && (e.key === 'y' || e.key === 'Y')) {
+        e.preventDefault()
+        handleHasGuideToggle(!form.has_guide)
+        return
+      }
+      if (meta && e.key === 'Enter') {
+        e.preventDefault()
+        void submit(false)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  })
 
-  // Body scroll lock
   useEffect(() => {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -125,7 +186,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
-  /** sale_amount değişince, eğer auto modda VE rehber açıksa komisyonu güncelle */
   function handleSaleAmountChange(v: string) {
     setForm((prev) => {
       const next = { ...prev, sale_amount: v }
@@ -135,6 +195,8 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       }
       return next
     })
+    const parsed = parseSaleAmount(v)
+    setSalePreview(parsed.ok && parsed.display !== v.trim() ? parsed.display : null)
   }
 
   function handleSaleAmountBlur() {
@@ -144,6 +206,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       toast.error(parsed.message)
       return
     }
+    setSalePreview(null)
     setForm((prev) => {
       const next = { ...prev, sale_amount: parsed.display }
       if (prev.has_guide && commissionAuto) {
@@ -153,7 +216,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     })
   }
 
-  /** Rehber toggle değişince: açılınca otomatik yarı tutar; kapanınca temizle */
   function handleHasGuideToggle(v: boolean) {
     if (v) {
       setCommissionAuto(true)
@@ -170,17 +232,15 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         guide_commission: '',
         guide_paid: false,
       }))
-      setCommissionAuto(true) // bir dahaki açılışta tekrar auto başlar
+      setCommissionAuto(true)
     }
   }
 
-  /** Komisyon inputu kullanıcı tarafından değişti → auto modu kapat */
   function handleCommissionChange(v: string) {
     setCommissionAuto(false)
     setForm((prev) => ({ ...prev, guide_commission: v }))
   }
 
-  /** Auto modu manuel tekrar aç (komisyon = sale / 2) */
   function resetCommissionAuto() {
     setCommissionAuto(true)
     setForm((prev) => ({ ...prev, guide_commission: formatCommission(prev.sale_amount, rateOf(employees, prev.employee_id)) }))
@@ -188,6 +248,16 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
 
   function handlePlateChange(raw: string) {
     update('plate', formatPlateForDisplay(normalizePlate(raw)))
+  }
+
+  function selectEmployee(employeeId: string) {
+    setForm((prev) => {
+      const next = { ...prev, employee_id: employeeId }
+      if (prev.has_guide && commissionAuto) {
+        next.guide_commission = formatCommission(prev.sale_amount, rateOf(employees, employeeId))
+      }
+      return next
+    })
   }
 
   async function handleQuickAddEmployee() {
@@ -205,22 +275,33 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         return
       }
       toast.success(`${data.employee.name} eklendi.`)
-      // Employee'leri yenilemek için sayfayı refresh edeceğiz — şimdilik
-      // listede yok ama seçili yapabiliriz, sayfa refresh edince düzelir
       update('employee_id', data.employee.id)
       setEmployeeQuickAdd(false)
       setNewEmpName('')
-      // Sayfayı yenilemiyoruz; modal kalsın, kullanıcı kaydet butonuna basınca onSaved çalışır.
     } catch {
       toast.error('Ağ hatası.')
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  function resetForNext() {
+    const prefs = readPrefs()
+    setForm({
+      ...DEFAULT_FORM,
+      employee_id: prefs?.employee_id && employees.some((e) => e.id === prefs.employee_id) ? prefs.employee_id : form.employee_id,
+      payment_method: prefs?.payment_method ?? form.payment_method,
+      has_guide: prefs?.has_guide ?? form.has_guide,
+      guide_paid: true,
+    })
+    setCommissionAuto(true)
+    setNotesOpen(false)
+    setSalePreview(null)
+    setSaving(false)
+    window.setTimeout(() => plateRef.current?.focus(), 0)
+  }
+
+  async function submit(again: boolean) {
     if (saving) return
 
-    // Client-side validasyon
     if (!form.plate) {
       toast.error('Plaka gerekli.')
       plateRef.current?.focus()
@@ -234,6 +315,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     const parsedSale = parseSaleAmount(form.sale_amount)
     if (!parsedSale.ok) {
       toast.error(parsedSale.message)
+      saleRef.current?.focus()
       return
     }
     const sale = parsedSale.cents / 100
@@ -251,7 +333,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     setSaving(true)
     try {
       if (isEdit && initial) {
-        // Edit — PATCH
         const res = await fetch(`/api/admin/defter/${initial.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -278,7 +359,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         toast.success(`${form.plate} kaydı güncellendi.`)
         onSaved()
       } else {
-        // Create — POST
         const res = await fetch('/api/admin/defter', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -303,7 +383,13 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           setSaving(false)
           return
         }
+        writePrefs(form)
         toast.success(`${form.plate} kaydı eklendi.`)
+        if (again) {
+          resetForNext()
+          onSaved({ again: true })
+          return
+        }
         onSaved()
       }
     } catch (err) {
@@ -311,6 +397,11 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       toast.error('Ağ hatası.')
       setSaving(false)
     }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    void submit(false)
   }
 
   const plateValid = !form.plate || isValidPlate(form.plate)
@@ -323,15 +414,10 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(10,9,8,0.45)', backdropFilter: 'blur(3px)', zIndex: 80 }}
       />
       <style>{`
-        @media (max-width: 640px) {
-          .pn-modal-footer { display: none !important; }
-          .pn-ledger-form { padding: 14px 16px !important; }
-          .pn-ledger-form > div { margin-bottom: 12px !important; }
-        }
         .pn-ledger-form-grid {
           display: grid;
-          gap: 14px;
-          margin-bottom: 14px;
+          gap: 12px;
+          margin-bottom: 12px;
         }
         @media (min-width: 520px) {
           .pn-ledger-form-grid--split {
@@ -345,6 +431,37 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         }
         .pn-ledger-pay-row .pn-ledger-pay-toggle {
           flex: 1 1 140px;
+          min-height: 44px;
+        }
+        .pn-ledger-emp-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-bottom: 8px;
+        }
+        .pn-ledger-emp-chip {
+          min-height: 40px;
+          padding: 8px 12px;
+          border: 1px solid var(--ad-line);
+          background: var(--ad-surface);
+          color: var(--ad-fg);
+          font-size: 13px;
+          cursor: pointer;
+        }
+        .pn-ledger-emp-chip.is-active {
+          border-color: var(--ad-gold);
+          background: var(--ad-gold-faint);
+          color: var(--ad-gold-deep);
+          font-weight: 600;
+        }
+        .pn-ledger-unknown {
+          margin-top: 6px;
+        }
+        @media (max-width: 640px) {
+          .pn-ledger-modal .pn-modal-footer {
+            display: flex !important;
+          }
+          .pn-ledger-form { padding: 14px 16px 12px !important; }
         }
       `}</style>
       <div className="pn-modal-anchor">
@@ -353,40 +470,37 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         aria-label={isEdit ? 'Defter kaydını düzenle' : 'Yeni defter kaydı'}
         className="pn-ledger-modal"
       >
-        {/* Header — sticky-top action bar */}
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--ad-line-faint)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', backgroundColor: 'var(--ad-surface)', flexShrink: 0 }}>
+        <div style={{ padding: '12px 16px', paddingTop: 'max(12px, env(safe-area-inset-top, 0px))', borderBottom: '1px solid var(--ad-line-faint)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', backgroundColor: 'var(--ad-surface)', flexShrink: 0 }}>
           <button
             type="button"
             onClick={onClose}
             aria-label="Kapat"
             className="pn-icon-btn"
-            style={{ flexShrink: 0 }}
+            style={{ flexShrink: 0, minWidth: 44, minHeight: 44 }}
           >
             ✕
           </button>
           <div style={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
             <p className="pn-eyebrow" style={{ marginBottom: '2px', fontSize: '9px' }}>
-              {isEdit ? 'Düzenle' : 'Yeni Kayıt'}
+              {isEdit ? 'Düzenle' : 'Yeni kayıt'}
             </p>
             <h2 className="pn-display" style={{ fontSize: '16px', fontWeight: 500, color: 'var(--ad-fg)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              Defter Kaydı
+              {isEdit ? formatPlateForDisplay(initial?.plate ?? '') : 'Deftere satış ekle'}
             </h2>
           </div>
           <button
             type="button"
-            onClick={(e) => handleSubmit(e as unknown as React.FormEvent)}
+            onClick={() => void submit(false)}
             disabled={saving}
             className="pn-btn pn-btn-primary"
-            style={{ flexShrink: 0, padding: '9px 14px', fontSize: '11px', letterSpacing: '0.18em', minWidth: '92px' }}
+            style={{ flexShrink: 0, padding: '9px 14px', fontSize: '12px', minWidth: '92px', minHeight: 44 }}
           >
-            {saving ? '…' : isEdit ? 'Kaydet' : '+ Ekle'}
+            {saving ? '…' : isEdit ? 'Kaydet' : 'Ekle'}
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="pn-ledger-form" style={{ flex: 1, overflowY: 'auto', padding: '20px 24px', WebkitOverflowScrolling: 'touch' }}>
-          {/* Plaka / Etiket */}
-          <div style={{ marginBottom: '14px' }}>
+        <form onSubmit={handleSubmit} className="pn-ledger-form" style={{ flex: 1, overflowY: 'auto', padding: '16px 20px', WebkitOverflowScrolling: 'touch' }}>
+          <div style={{ marginBottom: '12px' }}>
             <label className="pn-label" htmlFor="plate">Plaka / Tur Etiketi</label>
             <input
               ref={plateRef}
@@ -395,136 +509,166 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
               required
               value={form.plate}
               onChange={(e) => handlePlateChange(e.target.value)}
-              placeholder="34BRK1234 · MERCAN-KADIR · BİLİNMEYEN"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  saleRef.current?.focus()
+                }
+              }}
+              placeholder="34ABC1234 veya tur adı"
               className="pn-input pn-mono"
               style={{
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
-                fontSize: '15px',
+                fontSize: '16px',
                 fontWeight: 500,
+                minHeight: 48,
                 borderColor: form.plate && !plateValid ? 'var(--ad-danger)' : undefined,
               }}
               autoComplete="off"
               spellCheck={false}
+              enterKeyHint="next"
             />
-            <p className="pn-mono" style={{ fontSize: '10px', color: form.plate && !plateValid ? 'var(--ad-danger)' : 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.05em', lineHeight: 1.5 }}>
-              {form.plate && !plateValid
-                ? 'Geçersiz format. Örn: 34BRK1234, MERCAN-KADIR veya BİLİNMEYEN'
-                : 'Plaka, tur etiketi veya plakası bilinmeyen müşteri için BİLİNMEYEN. Boşluk ve özel karakter yok, tire serbest.'}
-            </p>
-          </div>
-
-          <div className="pn-ledger-form-grid pn-ledger-form-grid--split">
-          {/* Çalışan */}
-          <div>
-            <label className="pn-label" htmlFor="employee">İlgilenen Çalışan</label>
-            {!employeeQuickAdd ? (
-              <>
-                <SelectField
-                  id="employee"
-                  value={form.employee_id}
-                  placeholder="— Seçiniz —"
-                  aria-label="İlgilenen çalışan"
-                  options={employees.map((emp) => ({ value: emp.id, label: emp.name }))}
-                  onChange={(employeeId) => {
-                    setForm((prev) => {
-                      const next = { ...prev, employee_id: employeeId }
-                      if (prev.has_guide && commissionAuto) {
-                        next.guide_commission = formatCommission(prev.sale_amount, rateOf(employees, employeeId))
-                      }
-                      return next
-                    })
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setEmployeeQuickAdd(true)}
-                  className="pn-btn pn-btn-ghost pn-btn-sm"
-                  style={{ marginTop: '6px' }}
-                >
-                  + Yeni Çalışan Ekle
-                </button>
-              </>
-            ) : (
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <input
-                  type="text"
-                  value={newEmpName}
-                  onChange={(e) => setNewEmpName(e.target.value)}
-                  placeholder="Çalışan adı"
-                  className="pn-input"
-                  style={{ flex: 1 }}
-                  autoFocus
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleQuickAddEmployee() } }}
-                />
-                <button type="button" onClick={handleQuickAddEmployee} className="pn-btn pn-btn-primary pn-btn-sm">Ekle</button>
-                <button type="button" onClick={() => { setEmployeeQuickAdd(false); setNewEmpName('') }} className="pn-btn pn-btn-ghost pn-btn-sm">İptal</button>
-              </div>
-            )}
-          </div>
-
-          {/* Ödeme yöntemi */}
-          <div>
-            <label className="pn-label">Ödeme Yöntemi</label>
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <PaymentToggle
-                active={form.payment_method === 'cash'}
-                onClick={() => update('payment_method', 'cash')}
-                label="Nakit"
-              />
-              <PaymentToggle
-                active={form.payment_method === 'card'}
-                onClick={() => update('payment_method', 'card')}
-                label="Kart"
-              />
+            <div className="pn-ledger-unknown">
+              <button
+                type="button"
+                className="pn-btn pn-btn-secondary pn-btn-sm"
+                onClick={() => handlePlateChange('BILINMEYEN')}
+              >
+                Plaka yok · BİLİNMEYEN
+              </button>
             </div>
-          </div>
+            {form.plate && !plateValid ? (
+              <p className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-danger)', marginTop: '4px' }}>
+                Geçersiz format. Örn: 34BRK1234, MERCAN-KADIR veya BİLİNMEYEN
+              </p>
+            ) : null}
           </div>
 
-          {/* Satış miktarı */}
-          <div style={{ marginBottom: '14px' }}>
-            <label className="pn-label" htmlFor="sale">Satış Miktarı (TL)</label>
+          <div style={{ marginBottom: '12px' }}>
+            <label className="pn-label" htmlFor="sale">Satış tutarı (TL)</label>
             <input
               ref={saleRef}
               id="sale"
               type="text"
-              inputMode="text"
+              inputMode="decimal"
               autoComplete="off"
               spellCheck={false}
               required
               value={form.sale_amount}
               onChange={(e) => handleSaleAmountChange(e.target.value)}
               onBlur={handleSaleAmountBlur}
-              placeholder="1250,50 veya 7675*2"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  void submit(false)
+                }
+              }}
+              placeholder="1250 veya 7675*2"
               className="pn-input pn-mono"
-              style={{ fontSize: '15px', fontWeight: 500 }}
+              style={{ fontSize: '18px', fontWeight: 500, minHeight: 48 }}
+              enterKeyHint="done"
             />
+            <p className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', marginTop: '4px', lineHeight: 1.45 }}>
+              {salePreview
+                ? `Hesaplanan tutar: ${salePreview} TL`
+                : 'Çarpım 7675*2, toplam 1500+1500, yan yana 1500/1500 yazılabilir.'}
+            </p>
           </div>
 
-          {/* Rehber */}
-          <div style={{ marginBottom: '14px', padding: '14px', border: '1px solid var(--ad-line-faint)', backgroundColor: 'var(--ad-surface-2)' }}>
+          <div className="pn-ledger-form-grid">
+            <div>
+              <label className="pn-label">İlgilenen çalışan</label>
+              {!employeeQuickAdd ? (
+                <>
+                  <div className="pn-ledger-emp-chips" role="listbox" aria-label="Çalışan seç">
+                    {employees.map((emp) => (
+                      <button
+                        key={emp.id}
+                        type="button"
+                        className={form.employee_id === emp.id ? 'pn-ledger-emp-chip is-active' : 'pn-ledger-emp-chip'}
+                        onClick={() => selectEmployee(emp.id)}
+                      >
+                        {emp.name}
+                      </button>
+                    ))}
+                  </div>
+                  {employees.length > 8 ? (
+                    <SelectField
+                      id="employee"
+                      value={form.employee_id}
+                      placeholder="Listeden seç"
+                      aria-label="İlgilenen çalışan"
+                      options={employees.map((emp) => ({ value: emp.id, label: emp.name }))}
+                      onChange={selectEmployee}
+                    />
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setEmployeeQuickAdd(true)}
+                    className="pn-btn pn-btn-ghost pn-btn-sm"
+                  >
+                    + Yeni çalışan
+                  </button>
+                </>
+              ) : (
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <input
+                    type="text"
+                    value={newEmpName}
+                    onChange={(e) => setNewEmpName(e.target.value)}
+                    placeholder="Çalışan adı"
+                    className="pn-input"
+                    style={{ flex: 1 }}
+                    autoFocus
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleQuickAddEmployee() } }}
+                  />
+                  <button type="button" onClick={() => void handleQuickAddEmployee()} className="pn-btn pn-btn-primary pn-btn-sm">Ekle</button>
+                  <button type="button" onClick={() => { setEmployeeQuickAdd(false); setNewEmpName('') }} className="pn-btn pn-btn-ghost pn-btn-sm">İptal</button>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="pn-label">Ödeme</label>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <PaymentToggle
+                  active={form.payment_method === 'cash'}
+                  onClick={() => update('payment_method', 'cash')}
+                  label="Nakit"
+                />
+                <PaymentToggle
+                  active={form.payment_method === 'card'}
+                  onClick={() => update('payment_method', 'card')}
+                  label="Kart"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '12px', padding: '12px', border: '1px solid var(--ad-line-faint)', backgroundColor: 'var(--ad-surface-2)' }}>
             <ToggleRow
               label="Rehberle geldi"
-              hint="Komisyon, seçili çalışanın rehber oranıdır"
+              hint="Komisyon, seçili çalışanın rehber oranından gelir"
               checked={form.has_guide}
               onChange={handleHasGuideToggle}
             />
             {form.has_guide && (
               <div style={{ marginTop: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <label className="pn-label" htmlFor="comm" style={{ marginBottom: 0 }}>Rehber Komisyonu (TL)</label>
+                  <label className="pn-label" htmlFor="comm" style={{ marginBottom: 0 }}>Rehber komisyonu (TL)</label>
                   {commissionAuto ? (
-                    <span className="pn-mono" style={{ fontSize: '9px', letterSpacing: '0.18em', color: 'var(--ad-success)', textTransform: 'uppercase' }}>
-                      otomatik · satışın 1/2'si
+                    <span className="pn-mono" style={{ fontSize: '9px', letterSpacing: '0.12em', color: 'var(--ad-success)', textTransform: 'uppercase' }}>
+                      otomatik
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={resetCommissionAuto}
                       className="pn-mono"
-                      style={{ fontSize: '9px', letterSpacing: '0.18em', color: 'var(--ad-gold-deep)', background: 'transparent', border: 'none', cursor: 'pointer', textTransform: 'uppercase', padding: 0 }}
+                      style={{ fontSize: '9px', letterSpacing: '0.12em', color: 'var(--ad-gold-deep)', background: 'transparent', border: 'none', cursor: 'pointer', textTransform: 'uppercase', padding: 0 }}
                     >
-                      otomatik moda dön ↻
+                      otomatik moda dön
                     </button>
                   )}
                 </div>
@@ -537,17 +681,14 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
                   onChange={(e) => handleCommissionChange(e.target.value)}
                   placeholder="0"
                   className="pn-input pn-mono"
+                  style={{ minHeight: 44 }}
                 />
-                <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.05em' }}>
-                  Seçili çalışanın rehber oranı otomatik gelir; istersen düzenleyebilirsin. Oran tanımlı değilse %50 kullanılır.
-                </p>
               </div>
             )}
           </div>
 
-          {/* Ödeme durumu */}
-          <div style={{ marginBottom: '14px', padding: '14px', border: '1px solid var(--ad-line-faint)', backgroundColor: 'var(--ad-surface)' }}>
-            <p className="pn-eyebrow-muted" style={{ marginBottom: '10px' }}>Ödeme Durumu</p>
+          <div style={{ marginBottom: '12px' }}>
+            <p className="pn-eyebrow-muted" style={{ marginBottom: '8px' }}>Ödeme durumu</p>
             <div className="pn-ledger-pay-row">
               <PaymentToggle
                 active={form.customer_paid}
@@ -566,34 +707,54 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             </div>
           </div>
 
-          {/* Notlar */}
-          <div style={{ marginBottom: '14px' }}>
-            <label className="pn-label" htmlFor="notes">Ekstra Notlar <span style={{ textTransform: 'lowercase', letterSpacing: 0, color: 'var(--ad-fg-faint)' }}>(opsiyonel)</span></label>
-            <textarea
-              id="notes"
-              value={form.notes}
-              onChange={(e) => update('notes', e.target.value)}
-              className="pn-textarea"
-              rows={3}
-              placeholder="Ekstrem durumlar için..."
-            />
+          <div style={{ marginBottom: '8px' }}>
+            {notesOpen ? (
+              <>
+                <label className="pn-label" htmlFor="notes">Not <span style={{ textTransform: 'lowercase', letterSpacing: 0, color: 'var(--ad-fg-faint)' }}>(isteğe bağlı)</span></label>
+                <textarea
+                  id="notes"
+                  value={form.notes}
+                  onChange={(e) => update('notes', e.target.value)}
+                  className="pn-textarea"
+                  rows={2}
+                  placeholder="Kısa not"
+                />
+              </>
+            ) : (
+              <button
+                type="button"
+                className="pn-btn pn-btn-ghost pn-btn-sm"
+                onClick={() => setNotesOpen(true)}
+              >
+                + Not ekle
+              </button>
+            )}
           </div>
         </form>
 
-        {/* Footer — sadece masaüstünde tam, mobile'da kompakt (Kaydet butonu zaten üstte) */}
-        <div className="pn-modal-footer" style={{ padding: '12px 18px', borderTop: '1px solid var(--ad-line-faint)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', backgroundColor: 'var(--ad-surface-2)', flexShrink: 0 }}>
+        <div className="pn-modal-footer" style={{ padding: '10px 16px', paddingBottom: 'max(10px, env(safe-area-inset-bottom, 0px))', borderTop: '1px solid var(--ad-line-faint)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', backgroundColor: 'var(--ad-surface-2)', flexShrink: 0, flexWrap: 'wrap' }}>
           <span className="pn-mono pn-shortcut-hint" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
-            <span className="pn-kbd">esc</span> kapat · <span className="pn-kbd">⌘</span><span className="pn-kbd">↵</span> kaydet
+            <span className="pn-kbd">esc</span> kapat · <span className="pn-kbd">⌘</span><span className="pn-kbd">Y</span> rehber · <span className="pn-kbd">⌘</span><span className="pn-kbd">↵</span> kaydet
           </span>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
             <button type="button" onClick={onClose} className="pn-btn pn-btn-secondary pn-btn-sm">Vazgeç</button>
+            {!isEdit ? (
+              <button
+                type="button"
+                onClick={() => void submit(true)}
+                disabled={saving}
+                className="pn-btn pn-btn-secondary"
+              >
+                Ekle ve yeni
+              </button>
+            ) : null}
             <button
               type="button"
-              onClick={(e) => handleSubmit(e as unknown as React.FormEvent)}
+              onClick={() => void submit(false)}
               disabled={saving}
               className="pn-btn pn-btn-primary"
             >
-              {saving ? 'Kaydediliyor…' : isEdit ? 'Değişiklikleri Kaydet' : '+ Kaydı Ekle'}
+              {saving ? 'Kaydediliyor…' : isEdit ? 'Kaydet' : 'Kaydı ekle'}
             </button>
           </div>
         </div>
@@ -621,16 +782,16 @@ function PaymentToggle({
       className={compact ? 'pn-ledger-pay-toggle' : undefined}
       style={{
         flex: 1,
+        minHeight: 44,
         padding: compact ? '12px 10px' : '11px',
         fontFamily: 'var(--font-jetbrains), monospace',
         fontSize: '12px',
-        letterSpacing: '0.15em',
+        letterSpacing: '0.12em',
         textTransform: 'uppercase',
         border: `1px solid ${active ? 'var(--ad-gold)' : 'var(--ad-line)'}`,
         backgroundColor: active ? 'var(--ad-gold-faint)' : 'var(--ad-surface)',
         color: active ? 'var(--ad-gold-deep)' : 'var(--ad-fg-muted)',
         cursor: 'pointer',
-        transition: 'all 120ms',
       }}
     >
       {label}
@@ -640,34 +801,31 @@ function PaymentToggle({
 
 function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', minHeight: 44 }}>
       <span
         style={{
-          width: '34px',
-          height: '20px',
+          width: '42px',
+          height: '24px',
           backgroundColor: checked ? 'var(--ad-gold)' : 'var(--ad-line)',
           position: 'relative',
-          transition: 'background-color 160ms',
           flexShrink: 0,
         }}
       >
         <span
           style={{
             position: 'absolute',
-            top: '2px',
-            left: checked ? '16px' : '2px',
-            width: '16px',
-            height: '16px',
+            top: '3px',
+            left: checked ? '21px' : '3px',
+            width: '18px',
+            height: '18px',
             backgroundColor: checked ? 'var(--ad-primary)' : 'var(--ad-surface)',
-            transition: 'left 160ms, background-color 160ms',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
           }}
         />
       </span>
       <span style={{ flex: 1 }}>
-        <span style={{ color: 'var(--ad-fg)', fontSize: '13px', display: 'block', fontWeight: 500 }}>{label}</span>
+        <span style={{ color: 'var(--ad-fg)', fontSize: '14px', display: 'block', fontWeight: 500 }}>{label}</span>
         {hint && (
-          <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.05em' }}>
+          <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.04em' }}>
             {hint}
           </span>
         )}
@@ -676,4 +834,3 @@ function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: s
     </label>
   )
 }
-

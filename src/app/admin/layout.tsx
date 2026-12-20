@@ -49,6 +49,15 @@ export const metadata: Metadata = {
   description: 'Dr. Şenol Shop yönetim paneli — sipariş, stok, defter.',
   robots: { index: false, follow: false },
   manifest: '/admin/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'Yönetim',
+    statusBarStyle: 'black-translucent',
+  },
+  other: {
+    'apple-mobile-web-app-capable': 'yes',
+    'mobile-web-app-capable': 'yes',
+  },
   icons: {
     icon: [
       { url: '/admin/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
@@ -67,18 +76,13 @@ export const metadata: Metadata = {
  * Chrome (TopBar + Sidebar) `(chrome)/layout.tsx`'te — login sayfası
  * o route group'a dahil olmadığı için chrome görmüyor.
  */
-/** Panelde servis çalışanı kullanılmıyor; eski kayıtları sessizce sil. */
-const ADMIN_SW_PURGE = `
+/** Yalnızca /admin kapsamı: statik varlıklar önbellekte, sayfalar ağdan. */
+const ADMIN_SW_REGISTER = `
 (function () {
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.getRegistrations().then(function (regs) {
-    return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
-  }).catch(function () {});
-  if (window.caches) {
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (key) { return caches.delete(key); }));
-    }).catch(function () {});
-  }
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(function () {});
+  });
 })();
 `
 
@@ -202,7 +206,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
       className={`${inter.variable} ${cormorant.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <body>
-        <script id="admin-sw-purge" dangerouslySetInnerHTML={{ __html: ADMIN_SW_PURGE }} />
+        <script id="admin-sw-register" dangerouslySetInnerHTML={{ __html: ADMIN_SW_REGISTER }} />
         <style id="admin-ios-shell" dangerouslySetInnerHTML={{ __html: ADMIN_IOS_SHELL }} />
         <div className="admin-shell">{children}</div>
       </body>

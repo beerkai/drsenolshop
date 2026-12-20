@@ -243,7 +243,7 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
         {mode === 'live' && (
           <p style={{ margin: 0, fontSize: 13, color: 'var(--ad-fg-muted)' }}>
             Bugünün özet görünümü; sekme görünürken yaklaşık {Math.round(POLL_MS / 1000)} saniyede bir güncellenir.
-            Tam plaka dökümü için <strong>Günlük rapor</strong> modunu kullanın.
+            Plaka dökümü bu görünümde yer alır; e-ticaret detayı yalnızca <strong>Günlük rapor</strong> modundadır.
           </p>
         )}
       </div>
@@ -308,7 +308,7 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
             </section>
           ) : null}
 
-          {report.daily ? <DailyReportSection daily={report.daily} /> : null}
+          {report.daily ? <DailyReportSection daily={report.daily} showEcommerce={report.mode === 'today'} /> : null}
           </div>
         </>
       )}
@@ -381,7 +381,13 @@ function BreakdownTable({
   )
 }
 
-function DailyReportSection({ daily }: { daily: NonNullable<LedgerReportSnapshot['daily']> }) {
+function DailyReportSection({
+  daily,
+  showEcommerce,
+}: {
+  daily: NonNullable<LedgerReportSnapshot['daily']>
+  showEcommerce: boolean
+}) {
   return (
     <section className="dr-daily-section pn-card" style={{ marginBottom: 24 }}>
       <div style={{ marginBottom: 16 }}>
@@ -396,7 +402,9 @@ function DailyReportSection({ daily }: { daily: NonNullable<LedgerReportSnapshot
           </p>
         ) : (
           <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--ad-fg-muted)' }}>
-            Plaka özetleri, satır dökümü ve (varsa) e-ticaret detayı yalnızca günlük raporda yer alır.
+            {showEcommerce
+              ? 'Plaka özetleri, satır dökümü ve (varsa) e-ticaret detayı bu günlük raporda yer alır.'
+              : 'Plaka özetleri ve satır dökümü canlı görünümde yer alır. E-ticaret yalnızca günlük rapordadır.'}
           </p>
         )}
       </div>
@@ -406,7 +414,7 @@ function DailyReportSection({ daily }: { daily: NonNullable<LedgerReportSnapshot
         <BreakdownTable rows={daily.plates} emptyLabel="Bu gün plaka kaydı yok." showPlate />
       </section>
 
-      {daily.ecommerce ? (
+      {showEcommerce && daily.ecommerce ? (
         <section className="dr-ecommerce dr-page-break-before" style={{ marginBottom: 20 }}>
           <p className="pn-eyebrow-muted" style={{ marginBottom: 8 }}>E-ticaret (drsenol.shop) · yalnızca günlük rapor</p>
           <p style={{ margin: '0 0 12px', fontSize: 13 }}>
@@ -441,9 +449,9 @@ function DailyReportSection({ daily }: { daily: NonNullable<LedgerReportSnapshot
             </table>
           </div>
         </section>
-      ) : (
+      ) : showEcommerce ? (
         <p style={{ fontSize: 13, color: 'var(--ad-fg-faint)', marginBottom: 20 }}>Bu gün için e-ticaret siparişi yok.</p>
-      )}
+      ) : null}
 
       <section>
         <p className="pn-eyebrow-muted" style={{ marginBottom: 10 }}>Gün içi kayıtlar</p>
@@ -556,12 +564,21 @@ const REPORT_STYLES = `
     color: #000;
     background: #fff;
   }
+  .defter-reports-root .dr-print-root.dr-print--fill-page {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
   body.defter-report-printing .defter-reports-root .dr-no-print,
   body.defter-report-printing .defter-reports-root .dr-screen-report {
     display: none !important;
   }
   body.defter-report-printing .defter-reports-root .dr-print-root {
     display: block !important;
+  }
+  body.defter-report-printing .defter-reports-root .dr-print-root.dr-print--fill-page {
+    display: flex !important;
+    flex-direction: column !important;
   }
 }
 `

@@ -55,7 +55,10 @@ function buildCrumbs(pathname: string): Crumb[] {
   for (let i = 0; i < segments.length; i++) {
     acc += '/' + segments[i]
     const isLast = i === segments.length - 1
-    const label = PATH_LABELS[segments[i]] ?? segments[i].toLocaleUpperCase('tr-TR')
+    const label =
+      segments[i] === 'raporlar' && segments[i - 1] === 'defter'
+        ? 'Defter raporları'
+        : (PATH_LABELS[segments[i]] ?? segments[i].toLocaleUpperCase('tr-TR'))
     crumbs.push({ label, href: isLast ? undefined : acc })
   }
   return crumbs

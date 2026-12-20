@@ -5,7 +5,9 @@ import { formatTimeTR } from '@/lib/datetime'
 import {
   defterPrintDensity,
   defterPrintFillPage,
+  defterPrintNarrative,
   defterPrintPageRule,
+  defterPrintTrendBuckets,
   type DefterPrintDensity,
 } from '@/lib/defter-print-layout'
 import {
@@ -33,6 +35,17 @@ export function DefterReportPrintView({ report }: Props) {
   const summary = report.summary
   const showDailyDetail = report.daily != null
   const showPlateTop = !showDailyDetail && report.byPlateTop.length > 0
+  const trend = defterPrintTrendBuckets(report.dailyTrend)
+  const trendRows = trend.buckets.map((b) => ({
+    date: b.key,
+    entryCount: b.entryCount,
+    totalSale: b.totalSale,
+    guideCommission: b.guideCommission,
+    netToUs: b.netToUs,
+  }))
+  const trendLabels = trend.buckets.map((b) => b.label)
+  const trendTitle =
+    trend.grain === 'month' ? 'Aylık satış trendi' : trend.grain === 'week' ? 'Haftalık satış trendi' : 'Günlük satış trendi'
 
   const rootClass = [
     'dr-print-root',
@@ -79,35 +92,43 @@ export function DefterReportPrintView({ report }: Props) {
         <StripItem label="Rehber borcu" value={formatPrice(summary.payable)} />
       </section>
 
-      {pageRule === 'single' && fillPage ? (
-        <section className="dr-p-wrap-ribbon" aria-label="Günün özeti şeridi">
-          <p className="dr-p-wrap-line">
-            <strong>{summary.entryCount}</strong> kayıt · ciro <strong>{formatPrice(summary.totalSale)}</strong> · net{' '}
-            <strong>{formatPrice(summary.netToUs)}</strong>
-          </p>
-          <p className="dr-p-wrap-line dr-p-wrap-sub">
-            Nakit {formatPrice(summary.cashSale)} · kart {formatPrice(summary.cardSale)} · komisyon{' '}
-            {formatPrice(summary.guideCommissionTotal)}
-          </p>
-        </section>
-      ) : pageRule === 'multi' ? (
-        <section className="dr-p-wrap-ribbon dr-p-wrap-ribbon--range" aria-label="Dönem özeti şeridi">
-          <p className="dr-p-wrap-line">
-            <strong>{summary.entryCount}</strong> kayıt · toplam <strong>{formatPrice(summary.totalSale)}</strong> · net{' '}
-            <strong>{formatPrice(summary.netToUs)}</strong>
-          </p>
-          <p className="dr-p-wrap-line dr-p-wrap-sub">
-            Nakit {formatPrice(summary.cashSale)} · kart {formatPrice(summary.cardSale)} · komisyon{' '}
-            {formatPrice(summary.guideCommissionTotal)} · rehberli {summary.guidedCount} · rehbersiz{' '}
-            {summary.unguidedCount}
-          </p>
-        </section>
-      ) : null}
+      <section className="dr-p-narrative" aria-label="Anlaşılır özet">
+        <p>{defterPrintNarrative(report)}</p>
+      </section>
 
       {pageRule === 'multi' && report.dailyTrend.length > 1 ? (
         <section className="dr-p-block dr-p-chart-block">
-          <h2 className="dr-p-h2">Dönem trendi</h2>
-          <TrendChart rows={report.dailyTrend} compact={report.dailyTrend.length > 20} printLayout />
+          <h2 className="dr-p-h2">{trendTitle}</h2>
+          <TrendChart
+            rows={trendRows}
+            labels={trendLabels}
+            compact={trendRows.length > 20}
+            printLayout
+          />
+          {trend.grain !== 'day' ? (
+            <table className="dr-p-table dr-p-trend-table">
+              <thead>
+                <tr>
+                  <th>{trend.grain === 'month' ? 'Ay' : 'Hafta'}</th>
+                  <th className="dr-p-num">Kayıt</th>
+                  <th className="dr-p-num">Satış</th>
+                  <th className="dr-p-num">Kom.</th>
+                  <th className="dr-p-num">Net</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trend.buckets.map((b) => (
+                  <tr key={b.key}>
+                    <td>{b.label}</td>
+                    <td className="dr-p-num">{b.entryCount}</td>
+                    <td className="dr-p-num">{formatPrice(b.totalSale)}</td>
+                    <td className="dr-p-num">{formatPrice(b.guideCommission)}</td>
+                    <td className="dr-p-num">{formatPrice(b.netToUs)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
         </section>
       ) : null}
 
@@ -149,7 +170,7 @@ export function DefterReportPrintView({ report }: Props) {
             </section>
           ) : null}
           {showPlateTop ? (
-            <section className="dr-p-block">
+            <section className="dr-p-block dr-p-plate-block">
               <h2 className="dr-p-h2">Plaka · en yüksek ciro</h2>
               <BreakdownPrintTable rows={report.byPlateTop} showPlate limit={15} />
             </section>

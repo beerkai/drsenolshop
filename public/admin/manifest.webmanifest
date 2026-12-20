@@ -9,7 +9,7 @@
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#FDFBF6",
-  "theme_color": "#FDFBF6",
+  "theme_color": "#1C392D",
   "lang": "tr",
   "icons": [
     {
