@@ -7,6 +7,7 @@
 import { getCurrentAdmin } from '@/lib/admin-auth'
 import { listLedgerEntries } from '@/lib/ledger'
 import { todayKeyTR } from '@/lib/datetime'
+import { formatPlateForDisplay } from '@/lib/ledger-input'
 
 function csvEscape(value: unknown): string {
   if (value == null) return ''
@@ -65,7 +66,7 @@ export async function GET(request: Request) {
     const cols = [
       e.entry_date,
       e.entry_time?.slice(0, 5) ?? '',
-      e.plate,
+      formatPlateForDisplay(e.plate),
       e.employee_name ?? '',
       e.payment_method === 'card' ? 'Kart' : 'Nakit',
       formatPriceCsv(sale),

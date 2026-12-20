@@ -5,7 +5,7 @@
 import { NextResponse } from 'next/server'
 import { getCurrentAdmin } from '@/lib/admin-auth'
 import { getPlateHistory } from '@/lib/ledger'
-import { normalizePlate } from '@/lib/ledger-input'
+import { formatPlateForDisplay, normalizePlate } from '@/lib/ledger-input'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ plate: string }> }) {
   const admin = await getCurrentAdmin()
@@ -14,5 +14,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pla
   const { plate } = await params
   const norm = normalizePlate(decodeURIComponent(plate))
   const entries = await getPlateHistory(norm, 60)
-  return NextResponse.json({ ok: true, plate: norm, entries })
+  return NextResponse.json({ ok: true, plate: formatPlateForDisplay(norm), entries })
 }

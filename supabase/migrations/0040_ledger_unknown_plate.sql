@@ -1,8 +1,8 @@
 -- ═══════════════════════════════════════════════════════════════
 -- 0040_ledger_unknown_plate.sql — BİLİNMEYEN plaka (Türkçe İ)
 -- ═══════════════════════════════════════════════════════════════
--- Uygulama UNKNOWN_PLATE olarak BİLİNMEYEN kaydeder; 0007 CHECK yalnızca
--- ASCII [A-Z] kabul ettiği için INSERT ledger_entries_plate_format_check ile düşer.
+-- Uygulama artık ASCII BILINMEYEN yazar; eski BİLİNMEYEN satırları ve isteğe bağlı
+-- doğrudan BİLİNMEYEN girişi için her iki literal da izinlidir.
 
 ALTER TABLE public.ledger_entries
   DROP CONSTRAINT IF EXISTS ledger_entries_plate_format_check;
