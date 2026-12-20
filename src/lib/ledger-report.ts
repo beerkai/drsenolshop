@@ -15,9 +15,9 @@ import type { LedgerEntry } from './ledger'
 import { applyBrandFilter } from './brand'
 import {
   isValidReportingOrder,
-  isTestOrder,
   orderReportingAmount,
 } from './order-reporting'
+import { paymentMethodLabelTr } from './monthly-report'
 
 export type LedgerReportMode = 'live' | 'today' | 'range' | 'month'
 
@@ -69,14 +69,33 @@ export interface DailyTrendRow {
   netToUs: number
 }
 
+export interface EcommerceOrderItemRow {
+  product_name: string
+  quantity: number
+}
+
 export interface EcommerceOrderRow {
   order_number: string
   created_at: string
   customer_name: string
   total_amount: number
   payment_method: string
+  payment_label: string
   status: string
   item_count: number
+  items: EcommerceOrderItemRow[]
+}
+
+/** Günlük rapor tablosu / yazdırma için tek satır metin */
+export function formatEcommerceItemsList(items: EcommerceOrderItemRow[]): string {
+  if (!items.length) return '—'
+  return items
+    .map((i) => {
+      const name = i.product_name?.trim() || 'Ürün'
+      const q = Number.isFinite(i.quantity) && i.quantity > 0 ? i.quantity : 1
+      return `${name} ×${q}`
+    })
+    .join(' · ')
 }
 
 export interface EcommerceDayDetail {
@@ -528,28 +547,42 @@ async function fetchEcommerceForDay(date: string): Promise<EcommerceDayDetail | 
   if (orders.length === 0) return null
 
   const ids = orders.map((o) => o.id)
-  const itemCounts = new Map<string, number>()
+  const itemsByOrder = new Map<string, EcommerceOrderItemRow[]>()
   if (ids.length > 0) {
     const { data: items } = await getSupabaseAdmin()
       .from('order_items')
-      .select('order_id, quantity')
+      .select('order_id, quantity, product_name')
       .in('order_id', ids)
+      .order('created_at', { ascending: true })
     for (const it of items ?? []) {
-      const oid = (it as { order_id: string }).order_id
-      const qty = Number((it as { quantity: number }).quantity ?? 1)
-      itemCounts.set(oid, (itemCounts.get(oid) ?? 0) + (Number.isFinite(qty) ? qty : 1))
+      const row = it as { order_id: string; quantity: number | string | null; product_name: string | null }
+      const oid = row.order_id
+      const qtyRaw = Number(row.quantity ?? 1)
+      const quantity = Number.isFinite(qtyRaw) && qtyRaw > 0 ? qtyRaw : 1
+      const list = itemsByOrder.get(oid) ?? []
+      list.push({
+        product_name: row.product_name?.trim() || 'Ürün',
+        quantity,
+      })
+      itemsByOrder.set(oid, list)
     }
   }
 
-  const rows: EcommerceOrderRow[] = orders.map((o) => ({
-    order_number: o.order_number,
-    created_at: o.created_at,
-    customer_name: o.customer_name,
-    total_amount: orderReportingAmount(o),
-    payment_method: o.payment_method,
-    status: o.status,
-    item_count: itemCounts.get(o.id) ?? 0,
-  }))
+  const rows: EcommerceOrderRow[] = orders.map((o) => {
+    const items = itemsByOrder.get(o.id) ?? []
+    const item_count = items.reduce((a, i) => a + i.quantity, 0)
+    return {
+      order_number: o.order_number,
+      created_at: o.created_at,
+      customer_name: o.customer_name,
+      total_amount: orderReportingAmount(o),
+      payment_method: o.payment_method,
+      payment_label: paymentMethodLabelTr(o.payment_method),
+      status: o.status,
+      item_count,
+      items,
+    }
+  })
 
   const totalRevenue = rows.reduce((a, r) => a + r.total_amount, 0)
   return { orderCount: rows.length, totalRevenue, orders: rows }
@@ -562,4 +595,5 @@ export const __ledgerReportTest = {
   buildGuideCompare,
   shouldPollLedgerReport,
   parseLedgerReportParams,
+  formatEcommerceItemsList,
 }

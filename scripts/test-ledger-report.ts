@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
 import { __ledgerReportTest } from '../src/lib/ledger-report'
 
-const { summarizeRows, buildPaymentBreakdown, buildGuideCompare, shouldPollLedgerReport, parseLedgerReportParams } =
-  __ledgerReportTest
+const {
+  summarizeRows,
+  buildPaymentBreakdown,
+  buildGuideCompare,
+  shouldPollLedgerReport,
+  parseLedgerReportParams,
+  formatEcommerceItemsList,
+} = __ledgerReportTest
 
 function row(partial: Record<string, unknown>) {
   return {
@@ -61,5 +67,18 @@ if (!('error' in parsed)) {
 }
 
 assert.equal(shouldPollLedgerReport({ mode: 'live', from: '2026-01-01', to: '2026-01-01' }), false)
+
+assert.equal(
+  formatEcommerceItemsList([
+    { product_name: 'Kestane Balı', quantity: 2 },
+    { product_name: 'Süzme Çiçek Balı', quantity: 1 },
+  ]),
+  'Kestane Balı ×2 · Süzme Çiçek Balı ×1',
+)
+
+const unknownPlateRows = [row({ plate: 'BİLİNMEYEN', sale_amount: 500 })]
+const plateBreak = __ledgerReportTest.summarizeRows(unknownPlateRows)
+assert.equal(plateBreak.totalSale, 500)
+assert.equal(plateBreak.entryCount, 1)
 
 console.log('Defter raporu · özet ve parametre testleri geçti.')

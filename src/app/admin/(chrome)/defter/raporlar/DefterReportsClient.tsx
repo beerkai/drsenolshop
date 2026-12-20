@@ -9,6 +9,7 @@ import {
   shouldPollLedgerReport,
   type LedgerReportMode,
   type LedgerReportSnapshot,
+  formatEcommerceItemsList,
 } from '@/lib/ledger-report'
 import { MetricCard } from '@/components/admin/dashboard/MetricCard'
 import {
@@ -390,6 +391,8 @@ function DailyReportSection({ daily }: { daily: NonNullable<LedgerReportSnapshot
                   <th>Sipariş</th>
                   <th>Saat</th>
                   <th>Müşteri</th>
+                  <th>Ürünler</th>
+                  <th className="is-right">Adet</th>
                   <th className="is-right">Tutar</th>
                   <th>Ödeme</th>
                 </tr>
@@ -400,8 +403,10 @@ function DailyReportSection({ daily }: { daily: NonNullable<LedgerReportSnapshot
                     <td className="pn-mono" style={{ fontSize: 11 }}>{o.order_number}</td>
                     <td>{formatTimeTR(o.created_at)}</td>
                     <td>{o.customer_name || '—'}</td>
+                    <td className="dr-ecom-products">{formatEcommerceItemsList(o.items)}</td>
+                    <td className="is-right">{o.item_count > 0 ? o.item_count : '—'}</td>
                     <td className="is-right">{formatPrice(o.total_amount)}</td>
-                    <td>{o.payment_method}</td>
+                    <td>{o.payment_label}</td>
                   </tr>
                 ))}
               </tbody>
@@ -502,6 +507,7 @@ const REPORT_STYLES = `
 .dr-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .dr-plate-cell { letter-spacing: 0.04em; font-size: 12px; }
 .dr-note-cell { max-width: 180px; font-size: 12px; color: var(--ad-fg-muted); word-break: break-word; }
+.dr-ecom-products { max-width: 280px; font-size: 12px; line-height: 1.45; word-break: break-word; }
 .dr-print-header { display: none; }
 @media (max-width: 767px) {
   .defter-reports-root .an-grid { grid-template-columns: repeat(2, 1fr) !important; }
@@ -509,6 +515,7 @@ const REPORT_STYLES = `
   .dr-entry-table { font-size: 11px; }
   .dr-note-cell { display: none; }
   .dr-entry-table th:last-child, .dr-entry-table td:last-child { display: none; }
+  .dr-ecom-products { max-width: 140px; font-size: 11px; }
 }
 @media print {
   .dr-no-print { display: none !important; }
