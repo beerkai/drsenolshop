@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Employee } from '@/lib/ledger'
 import { blank, cents, FIRST_DAY, formatPlateForDisplay, guideCommissionRate, MAX_BATCH, normalizePlate, parseLine, parseSaleAmount, validDay, type Line } from '@/lib/ledger-input'
 import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } from '@/lib/ledger-keys'
+import { isAdminPickerOverlayOpen, isInsideAdminFloatingPanel } from '@/lib/admin-picker'
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
 import { KeyboardGuide } from './KeyboardGuide'
@@ -245,6 +246,8 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         }
         return
       }
+
+      if (isAdminPickerOverlayOpen() || isInsideAdminFloatingPanel(target)) return
 
       if (now.busy) return
 

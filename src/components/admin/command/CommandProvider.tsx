@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
+import { isAdminPickerOverlayOpen, isInsideAdminFloatingPanel } from '@/lib/admin-picker'
 import { isSeriGuidePath } from '@/lib/ledger-keys'
 import { CommandPalette } from './CommandPalette'
 import { HelpDrawer } from './HelpDrawer'
@@ -53,6 +54,8 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
   // Global klavye dinleyici
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (isAdminPickerOverlayOpen() || isInsideAdminFloatingPanel(e.target)) return
+
       const isMod = e.metaKey || e.ctrlKey
 
       // ⌘K — paleti aç/kapat (her zaman çalışır, form içinde bile)

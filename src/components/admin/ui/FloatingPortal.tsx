@@ -64,10 +64,17 @@ export function FloatingPortal({
     .filter(Boolean)
     .join(' ')
 
+  const showBackdrop = floating.placement === 'sheet'
+
   return createPortal(
-    <div ref={panelRef} className={layerClass} style={style}>
-      {children}
-    </div>,
+    <>
+      {showBackdrop ? (
+        <button type="button" className="pn-floating-backdrop" tabIndex={-1} aria-label="Kapat" />
+      ) : null}
+      <div ref={panelRef} className={layerClass} style={style}>
+        {children}
+      </div>
+    </>,
     document.body
   )
 }
