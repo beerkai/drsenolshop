@@ -270,8 +270,20 @@ export default function LinksPageClient({
         .lt-prod-sub-part {
           white-space: nowrap;
         }
-        .lt-prod-price {
+        .lt-prod-prices {
           margin-top: 2px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          gap: 6px;
+        }
+        .lt-prod-compare {
+          font-family: var(--font-body-sm);
+          font-size: var(--text-body-sm);
+          color: var(--color-on-surface-variant);
+          text-decoration: line-through;
+        }
+        .lt-prod-price {
           font-family: var(--font-nav-caps);
           font-size: 12px;
           letter-spacing: 0.06em;
@@ -487,7 +499,14 @@ export default function LinksPageClient({
                     </span>
                   ) : null}
                   {card.sizeLabel ? <span className="lt-prod-size">{card.sizeLabel}</span> : null}
-                  {card.price ? <span className="lt-prod-price">{card.price}</span> : null}
+                  {card.price ? (
+                    <span className="lt-prod-prices">
+                      {card.comparePrice ? (
+                        <span className="lt-prod-compare">{card.comparePrice}</span>
+                      ) : null}
+                      <span className="lt-prod-price">{card.price}</span>
+                    </span>
+                  ) : null}
                 </span>
                 <ChevronIcon />
               </Link>

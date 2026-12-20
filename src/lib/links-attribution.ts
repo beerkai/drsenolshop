@@ -40,10 +40,15 @@ export function hasLinksAttribution(): boolean {
   return readAttribution() !== null
 }
 
-/** Links kaynaklı funnel olayları — oturum başına bir kez */
-export function trackLinksFunnel(eventName: string, props?: AnalyticsEventProps): void {
+/** Links kaynaklı funnel olayları — oturum başına bir kez (dedupeId ile sipariş bazlı) */
+export function trackLinksFunnel(
+  eventName: string,
+  props?: AnalyticsEventProps,
+  dedupeId?: string,
+): void {
   if (!hasLinksAttribution()) return
-  const key = `links_funnel_${eventName.replace(/\s+/g, '_').toLowerCase()}`
+  const base = `links_funnel_${eventName.replace(/\s+/g, '_').toLowerCase()}`
+  const key = dedupeId ? `${base}_${dedupeId}` : base
   trackEventOnce(key, eventName, { source: 'links', ...props })
 }
 

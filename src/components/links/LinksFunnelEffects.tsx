@@ -10,10 +10,17 @@ export function LinksCheckoutFunnel() {
   return null
 }
 
-export function LinksPurchaseFunnel({ orderNumber }: { orderNumber?: string | null }) {
+export function LinksPurchaseFunnel({
+  orderNumber,
+  paymentCaptured,
+}: {
+  orderNumber?: string | null
+  paymentCaptured: boolean
+}) {
   useEffect(() => {
-    if (!orderNumber?.trim()) return
-    trackLinksFunnel('Purchase Complete', { orderNumber: orderNumber.trim() })
-  }, [orderNumber])
+    const no = orderNumber?.trim()
+    if (!paymentCaptured || !no) return
+    trackLinksFunnel('Purchase Complete', { orderNumber: no }, no)
+  }, [orderNumber, paymentCaptured])
   return null
 }

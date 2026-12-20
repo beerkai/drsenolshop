@@ -88,6 +88,8 @@ export type LinksFeaturedCard = {
   subtitle: string
   sizeLabel: string
   price: string
+  /** Kampanyasız / liste fiyatı (çizili); yoksa null */
+  comparePrice: string | null
   href: string
   imageSrc: string | null
   imageAlt: string
@@ -143,6 +145,10 @@ function cardFromProduct(
     subtitle,
     sizeLabel: linksCardSizeLabel(product),
     price: formatPrice(quote.current),
+    comparePrice:
+      quote.original !== null && quote.original > quote.current
+        ? formatPrice(quote.original)
+        : null,
     href: localePath(`/urun/${product.slug}`, locale),
     imageSrc,
     imageAlt: name,
@@ -223,6 +229,7 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
       subtitle: item.subtitle,
       sizeLabel: fb.sizeLabel,
       price: '',
+      comparePrice: null,
       href: localePath(`/urun/${item.slug}`, locale),
       imageSrc: fallbackImageSrc(fb.image),
       imageAlt: fb.name,
