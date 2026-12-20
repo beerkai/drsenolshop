@@ -52,3 +52,4 @@ supabase/.temp/
 
 # Migration yedekleri (tam URL içerebilir)
 /backups/
+artifacts/defter-print-preview/
