@@ -2,11 +2,11 @@
 
 // ═══════════════════════════════════════════════════════════════
 // Sıralama — Editorial Minimal (Stitch koleksiyon)
-// ─ Zemin yok, çerçeve yok; sadece nav-caps metin + chevron
-// ─ Native <select> (erişilebilir, mobilde sistem picker'ı)
+// ─ Uygulama native açılır seçici (PopoverSelect)
 // ═══════════════════════════════════════════════════════════════
 
 import type { GridSortOption } from '@/lib/catalog-sort'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 export type SortOption = GridSortOption
 
@@ -14,7 +14,6 @@ interface SortDropdownProps {
   value: SortOption
   onChange: (value: SortOption) => void
   label?: string
-  /** Koleksiyon toolbar: tam genişlik, taşma yok */
   layout?: 'inline' | 'toolbar'
 }
 
@@ -50,33 +49,16 @@ export default function SortDropdown({
       </label>
 
       <div className={`relative flex min-w-0 items-center ${isToolbar ? 'flex-1 justify-end' : ''}`}>
-        <select
+        <SelectField
           id="ed-sort-select"
+          variant="editorial"
           value={value}
-          onChange={(e) => onChange(e.target.value as SortOption)}
-          className={`cursor-pointer appearance-none bg-transparent py-1 pr-5 font-nav-caps uppercase tracking-[0.12em] text-on-surface focus:outline-none focus-visible:underline focus-visible:decoration-primary focus-visible:underline-offset-4 ${
-            isToolbar
-              ? 'min-w-0 max-w-full flex-1 truncate text-right text-[11px] sm:text-nav-caps'
-              : 'text-nav-caps'
-          }`}
-        >
-          {OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          className="pointer-events-none absolute right-0 h-3.5 w-3.5 text-on-surface-variant"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+          allowEmpty={false}
+          aria-label="Ürün sıralaması"
+          options={OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          onChange={(v) => onChange(v as SortOption)}
+          className={isToolbar ? 'min-w-0 max-w-full flex-1' : ''}
+        />
       </div>
     </div>
   )

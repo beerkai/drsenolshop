@@ -306,6 +306,7 @@ export async function createLedgerEntry(input: CreateLedgerInput, createdByEmail
 
 // ─── Güncelle / Sil ─────────────────────────────────────────────
 export type UpdateLedgerInput = Partial<{
+  plate: string
   customer_paid: boolean
   guide_paid: boolean
   notes: string | null
@@ -320,8 +321,13 @@ export type UpdateLedgerInput = Partial<{
 export async function updateLedgerEntry(id: string, patch: UpdateLedgerInput): Promise<boolean> {
   if (!isSupabaseConfigured()) return false
   const supabase = getSupabaseAdmin()
-  const { sale_amount: saleRaw, ...rest } = patch
+  const { sale_amount: saleRaw, plate: plateRaw, ...rest } = patch
   const fields: UpdateLedgerInput & { employee_name?: string | null } = { ...rest }
+  if (plateRaw !== undefined) {
+    const plate = normalizePlate(plateRaw)
+    if (!plate || !isValidPlate(plate)) return false
+    fields.plate = plate
+  }
   if (saleRaw !== undefined) {
     const sale = resolveSaleAmountTl(saleRaw)
     if (sale == null || sale < 0) return false

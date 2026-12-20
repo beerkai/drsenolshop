@@ -7,6 +7,9 @@ import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } 
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
 import { KeyboardGuide } from './KeyboardGuide'
+import { DateField, type DateFieldHandle } from '@/components/admin/ui/DateField'
+import { SelectField } from '@/components/admin/ui/SelectField'
+import { TimeField } from '@/components/admin/ui/TimeField'
 import './seri.css'
 
 type Draft = { date: string; lines: Line[]; current: Line }
@@ -36,9 +39,10 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   const plate = useRef<HTMLInputElement>(null)
   const amount = useRef<HTMLInputElement>(null)
   const commission = useRef<HTMLInputElement>(null)
-  const worker = useRef<HTMLSelectElement>(null)
+  const worker = useRef<HTMLDivElement>(null)
   const note = useRef<HTMLInputElement>(null)
-  const dateField = useRef<HTMLInputElement>(null)
+  const dateField = useRef<DateFieldHandle>(null)
+  const dateWrap = useRef<HTMLDivElement>(null)
   const previous = useRef<string | null>(null)
   const { date, lines, current: row } = draft
   const employee = (id: string) => employees.find(e => e.id === id)
@@ -270,7 +274,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       }
       if (matched === 'worker') {
         e.preventDefault()
-        worker.current?.focus()
+        worker.current?.querySelector('button')?.focus()
         return
       }
       if (matched === 'date') {
@@ -279,7 +283,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
           setNotice('Önce günün taslağını kaydedin veya temizleyin.')
           return
         }
-        dateField.current?.focus()
+        dateField.current?.open()
         return
       }
       if (matched === 'note') {
@@ -314,7 +318,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       }
 
       if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return
-      if (target === worker.current) {
+      if (worker.current?.contains(target as Node)) {
         e.preventDefault()
         now.focusPlate()
         return
@@ -322,7 +326,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       if (!(target instanceof HTMLInputElement) || target.type === 'checkbox') return
       e.preventDefault()
       if (e.repeat) return
-      if (target === dateField.current) now.focusPlate()
+      if (dateWrap.current?.contains(target as Node)) now.focusPlate()
       else if (target === plate.current) { amount.current?.focus(); amount.current?.select() }
       else if (e.shiftKey && now.row.guide && target === amount.current) commission.current?.focus()
       else now.stage()
@@ -349,8 +353,18 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
     <fieldset disabled={busy || guideOpen}>
       <div className="ql-tools ql-date-nav">
         <button type="button" onClick={() => move(shiftDateKey(date, -1))} aria-label="Önceki gün">‹</button>
-        <input ref={dateField} type="date" aria-label="Satış tarihi" min={FIRST_DAY} max={today} value={date}
-          disabled={blocked} onChange={e => { if (validDay(e.target.value)) move(e.target.value) }} />
+        <div ref={dateWrap} style={{ flex: '1 1 140px', minWidth: 0 }}>
+          <DateField
+            ref={dateField}
+            size="sm"
+            aria-label="Satış tarihi"
+            min={FIRST_DAY}
+            max={today}
+            value={date}
+            disabled={blocked}
+            onChange={(v) => { if (validDay(v)) move(v) }}
+          />
+        </div>
         <button type="button" onClick={() => move(shiftDateKey(date, 1))} aria-label="Sonraki gün">›</button>
         <button type="button" onClick={() => move(FIRST_DAY)}>1 Ocak 2026</button>
         <button type="button" onClick={() => move(today)}>Bugün</button>
@@ -372,9 +386,16 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
             placeholder="1250,50 · 7675*2 · 1500/1500" value={row.amount}
             onChange={e => patch({ amount: e.target.value })}
             onBlur={() => { if (row.amount.trim()) normalizeCurrentAmount() }} /></label>
-          <label>Çalışan<ShortcutHint> · {hint('worker')}</ShortcutHint><select ref={worker} value={row.employee} onChange={e => patch({ employee: e.target.value })}>
-            <option value="">Seçilmedi</option>{employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
-          </select></label>
+          <label>Çalışan<ShortcutHint> · {hint('worker')}</ShortcutHint>
+            <SelectField
+              ref={worker}
+              value={row.employee}
+              placeholder="Seçilmedi"
+              aria-label="Çalışan"
+              options={employees.map((emp) => ({ value: emp.id, label: emp.name }))}
+              onChange={(v) => patch({ employee: v })}
+            />
+          </label>
         </div>
         <div className="ql-tools">
           <button type="button" aria-pressed={row.card} onClick={() => patch({ card: !row.card })}>{row.card ? 'Kart' : 'Nakit'}<ShortcutHint> · {hint('card')}</ShortcutHint></button>
@@ -389,7 +410,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         <div className="ql-main">
           {row.guide && <label>Komisyon · TL (boşsa %{Math.round(rate*10000)/100})<input ref={commission} inputMode="decimal" placeholder={auto}
             value={row.commission} onChange={e => patch({ commission: e.target.value })}/></label>}
-          <label>Saat · isteğe bağlı<input type="time" value={row.time} onChange={e => patch({ time: e.target.value })}/></label>
+          <label>Saat · isteğe bağlı<TimeField value={row.time} onChange={(t) => patch({ time: t })} aria-label="Satış saati" /></label>
           <label>Not<ShortcutHint> · {hint('note')}</ShortcutHint><input value={row.note} maxLength={1000} ref={note} onChange={e => patch({ note: e.target.value })}/></label>
         </div>
         <div className="ql-tools">
