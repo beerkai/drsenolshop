@@ -6,6 +6,8 @@ import { getOrderByNumber } from '@/lib/orders'
 import { getSupabaseServer } from '@/lib/supabase-server'
 import { maskEmail } from '@/lib/pii'
 import { formatPrice } from '@/types'
+import { LinksPurchaseFunnel } from '@/components/links/LinksFunnelEffects'
+import { isOrderPaymentCaptured } from '@/lib/order-payment-success'
 
 export const metadata: Metadata = {
   title: 'Ödeme Başarılı',
@@ -44,6 +46,10 @@ export default async function OdemeBasariliPage({ searchParams }: { searchParams
 
   return (
     <>
+      <LinksPurchaseFunnel
+        orderNumber={orderNumber}
+        paymentCaptured={isOrderPaymentCaptured(order?.payment_status)}
+      />
       <Header />
       <main className="brand-ui flex min-h-[70vh] items-center justify-center bg-surface px-margin py-[clamp(32px,8vw,96px)]">
         <div className="max-w-[600px] text-center">

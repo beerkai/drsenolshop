@@ -3,6 +3,7 @@
 import { createContext, useContext, useReducer, useEffect, useState, useRef, useCallback } from 'react'
 import type { Dispatch } from 'react'
 import { notifyCartAddEvent, notifyCartPulseOnce } from '@/lib/pulse-client'
+import { trackLinksFunnel } from '@/lib/links-attribution'
 import { MAX_CUSTOMER_ORDER_QTY } from '@/lib/order-qty'
 import type { CartTotals } from '@/lib/cart-totals'
 import type { CartCampaignSummary } from '@/lib/cart-summary'
@@ -122,6 +123,10 @@ function cartReducerWithPulse(items: CartItem[], action: CartAction): CartItem[]
       slug: action.item.slug,
       name: action.item.name,
       quantity: qty,
+    })
+    trackLinksFunnel('Add to Cart', {
+      productId: action.item.productId,
+      productSlug: action.item.slug,
     })
   }
   return next
