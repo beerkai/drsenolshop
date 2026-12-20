@@ -151,6 +151,31 @@ function cardFromProduct(
   }
 }
 
+async function fetchLiveStorefrontProductsBySlug(
+  slugs: string[],
+): Promise<Map<string, ProductWithRelations>> {
+  const unique = [...new Set(slugs.map((s) => s.trim().toLowerCase()).filter(Boolean))]
+  if (unique.length === 0) return new Map()
+
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.drsenol.shop').replace(/\/$/, '')
+  try {
+    const res = await fetch(`${site}/api/products?limit=200`, {
+      next: { revalidate: 120 },
+    })
+    if (!res.ok) return new Map()
+    const body = (await res.json()) as { products?: ProductWithRelations[] }
+    const list = body.products ?? []
+    const wanted = new Set(unique)
+    const map = new Map<string, ProductWithRelations>()
+    for (const p of list) {
+      if (wanted.has(p.slug)) map.set(p.slug, p)
+    }
+    return map
+  } catch {
+    return new Map()
+  }
+}
+
 export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
   sectionTitle: string
   cards: LinksFeaturedCard[]
@@ -166,12 +191,17 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
     byId.set(p.id, p)
   }
 
+  const liveBySlug =
+    isSupabaseConfigured() || products.length >= slugs.length
+      ? new Map<string, ProductWithRelations>()
+      : await fetchLiveStorefrontProductsBySlug(slugs)
+
   const cards: LinksFeaturedCard[] = []
   let position = 0
 
   for (const item of config.items.slice(0, config.maxItems)) {
     const fromId = item.productId ? byId.get(item.productId) : undefined
-    const product = fromId ?? bySlug.get(item.slug)
+    const product = fromId ?? bySlug.get(item.slug) ?? liveBySlug.get(item.slug)
 
     if (product) {
       position += 1
@@ -181,8 +211,6 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
       if (card) cards.push(card)
       continue
     }
-
-    if (isSupabaseConfigured()) continue
 
     const fb = DEFAULT_SLUG_FALLBACK[item.slug]
     if (!fb) continue
