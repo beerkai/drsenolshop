@@ -6,7 +6,18 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 import { todayKeyTR, nowTimeTR, daysBetween } from './datetime'
 
-import { normalizePlate, isValidPlate } from './ledger-input'
+import { normalizePlate, isValidPlate, parseSaleAmount } from './ledger-input'
+
+/** API gövdesinden satış tutarını TL cinsinden çöz (düz sayı veya ifade metni). */
+export function resolveSaleAmountTl(value: unknown): number | null {
+  if (typeof value === 'string') {
+    const parsed = parseSaleAmount(value)
+    return parsed.ok ? parsed.cents / 100 : null
+  }
+  const sale = Number(value)
+  if (!Number.isFinite(sale)) return null
+  return sale
+}
 
 // ─── Tipler ─────────────────────────────────────────────────────
 export interface Employee {
@@ -212,7 +223,7 @@ export interface CreateLedgerInput {
   plate: string               // ham (normalize edilecek)
   employee_id?: string | null
   payment_method: 'cash' | 'card'
-  sale_amount: number
+  sale_amount: number | string
   has_guide?: boolean
   guide_commission?: number | null
   customer_paid?: boolean
@@ -232,8 +243,8 @@ export async function createLedgerEntry(input: CreateLedgerInput, createdByEmail
   if (!plate) errors.push('Plaka gerekli.')
   else if (!isValidPlate(plate)) errors.push('Plaka/etiket formatı geçersiz. Örn: 34BRK1234 veya MERCAN-KADIR')
 
-  const sale = Number(input.sale_amount)
-  if (!Number.isFinite(sale) || sale < 0) errors.push('Satış miktarı geçersiz.')
+  const sale = resolveSaleAmountTl(input.sale_amount)
+  if (sale == null || sale <= 0) errors.push('Satış miktarı geçersiz.')
 
   if (input.payment_method !== 'cash' && input.payment_method !== 'card') {
     errors.push('Ödeme yöntemi geçersiz.')
@@ -298,7 +309,7 @@ export type UpdateLedgerInput = Partial<{
   customer_paid: boolean
   guide_paid: boolean
   notes: string | null
-  sale_amount: number
+  sale_amount: number | string
   guide_commission: number | null
   has_guide: boolean
   payment_method: 'cash' | 'card'
@@ -309,7 +320,13 @@ export type UpdateLedgerInput = Partial<{
 export async function updateLedgerEntry(id: string, patch: UpdateLedgerInput): Promise<boolean> {
   if (!isSupabaseConfigured()) return false
   const supabase = getSupabaseAdmin()
-  const fields: UpdateLedgerInput & { employee_name?: string | null } = { ...patch }
+  const { sale_amount: saleRaw, ...rest } = patch
+  const fields: UpdateLedgerInput & { employee_name?: string | null } = { ...rest }
+  if (saleRaw !== undefined) {
+    const sale = resolveSaleAmountTl(saleRaw)
+    if (sale == null || sale <= 0) return false
+    fields.sale_amount = sale
+  }
   if (patch.employee_id !== undefined) {
     fields.employee_name = null
     if (patch.employee_id) {

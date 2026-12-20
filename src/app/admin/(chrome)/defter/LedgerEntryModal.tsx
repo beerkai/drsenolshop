@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { toast } from '@/components/admin/toast/toast'
 import type { Employee, LedgerEntry } from '@/lib/ledger'
-import { normalizePlate, isValidPlate, guideCommissionRate } from '@/lib/ledger-input'
+import { normalizePlate, isValidPlate, guideCommissionRate, parseSaleAmount, saleAmountTl } from '@/lib/ledger-input'
 
 interface Props {
   date: string
@@ -40,14 +40,14 @@ const DEFAULT_FORM: FormState = {
 /** Komisyon, seçili çalışanın oranıyla örtüşüyor mu? Oran yoksa %50. */
 function isRateOf(commission: string, sale: string, rate: number): boolean {
   const c = Number(commission)
-  const s = Number(sale)
-  if (!Number.isFinite(c) || !Number.isFinite(s) || s === 0) return false
+  const s = saleAmountTl(sale)
+  if (!Number.isFinite(c) || s == null || s === 0) return false
   return Math.abs(c - s * rate) < 0.05
 }
 
 function formatCommission(sale: string, rate: number): string {
-  const s = Number(sale)
-  if (!Number.isFinite(s) || s <= 0) return ''
+  const s = saleAmountTl(sale)
+  if (s == null || s <= 0) return ''
   const amount = Math.round(s * rate * 100) / 100
   return Number.isInteger(amount) ? String(amount) : amount.toFixed(2)
 }
@@ -115,7 +115,24 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     setForm((prev) => {
       const next = { ...prev, sale_amount: v }
       if (prev.has_guide && commissionAuto) {
-        next.guide_commission = formatCommission(v, rateOf(employees, prev.employee_id))
+        const tl = saleAmountTl(v)
+        if (tl != null) next.guide_commission = formatCommission(v, rateOf(employees, prev.employee_id))
+      }
+      return next
+    })
+  }
+
+  function handleSaleAmountBlur() {
+    if (!form.sale_amount.trim()) return
+    const parsed = parseSaleAmount(form.sale_amount)
+    if (!parsed.ok) {
+      toast.error(parsed.message)
+      return
+    }
+    setForm((prev) => {
+      const next = { ...prev, sale_amount: parsed.display }
+      if (prev.has_guide && commissionAuto) {
+        next.guide_commission = formatCommission(parsed.display, rateOf(employees, prev.employee_id))
       }
       return next
     })
@@ -199,10 +216,14 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       plateRef.current?.focus()
       return
     }
-    const sale = Number(form.sale_amount)
-    if (!Number.isFinite(sale) || sale < 0) {
-      toast.error('Satış miktarı geçersiz.')
+    const parsedSale = parseSaleAmount(form.sale_amount)
+    if (!parsedSale.ok) {
+      toast.error(parsedSale.message)
       return
+    }
+    const sale = parsedSale.cents / 100
+    if (form.sale_amount !== parsedSale.display) {
+      setForm((prev) => ({ ...prev, sale_amount: parsedSale.display }))
     }
     if (form.has_guide) {
       const c = Number(form.guide_commission)
@@ -463,13 +484,15 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             <label className="pn-label" htmlFor="sale">Satış Miktarı (TL)</label>
             <input
               id="sale"
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              spellCheck={false}
               required
               value={form.sale_amount}
               onChange={(e) => handleSaleAmountChange(e.target.value)}
-              placeholder="0"
+              onBlur={handleSaleAmountBlur}
+              placeholder="1250,50 veya 7675*2"
               className="pn-input pn-mono"
               style={{ fontSize: '15px', fontWeight: 500 }}
             />

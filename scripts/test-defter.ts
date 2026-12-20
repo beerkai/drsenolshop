@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import write from 'write-excel-file/node'
-import { blank, cents, guideCommissionRate, parseLine, validDay } from '../src/lib/ledger-input'
+import { blank, cents, guideCommissionRate, parseLine, parseSaleAmount, validDay } from '../src/lib/ledger-input'
+import { resolveSaleAmountTl } from '../src/lib/ledger'
 import { fetchEntries, workbook } from '../src/lib/ledger-excel'
 import { isSeriGuidePath, matchSeriShortcut, shortcutHint } from '../src/lib/ledger-keys'
 import type { LedgerEntry } from '../src/lib/ledger'
@@ -17,11 +18,46 @@ async function test() {
   assert.equal(cents('50.25'), 5025)
   assert.equal(cents('0,01'), 1)
   for (const invalid of ['', '-5', '1,002', '0.0001', '1e3', '100000000']) assert.equal(cents(invalid), null)
+  const mul = parseSaleAmount('7675*2')
+  assert(mul.ok)
+  if (mul.ok) {
+    assert.equal(mul.cents, 1535000)
+    assert.equal(mul.display, '15350')
+  }
+  const displays: Array<[string, string]> = [
+    ['7675x2', '15350'],
+    ['7675X2', '15350'],
+    ['7675×2', '15350'],
+    ['1500/1500', '3000'],
+    ['1500+1500', '3000'],
+    ['1500/1500+500', '3500'],
+  ]
+  for (const [expr, expected] of displays) {
+    const r = parseSaleAmount(expr)
+    assert(r.ok, expr)
+    if (r.ok) assert.equal(r.display, expected, expr)
+  }
+  const tr = parseSaleAmount('1.250,50')
+  assert(tr.ok)
+  if (tr.ok) {
+    assert.equal(tr.cents, 125050)
+    assert.equal(tr.display, '1250,50')
+  }
+  const dot = parseSaleAmount('1250.50')
+  assert(dot.ok)
+  if (dot.ok) assert.equal(dot.cents, 125050)
+  for (const bad of ['', '0', '-1', '1+', '*2', 'abc', '1500/0']) {
+    assert.equal(parseSaleAmount(bad).ok, false)
+  }
+  assert.equal(resolveSaleAmountTl('7675*2'), 15350)
+  assert.equal(resolveSaleAmountTl(99.5), 99.5)
   assert(validDay('2026-01-01'))
   assert(!validDay('2026-02-29'))
   assert(validDay('2028-02-29'))
   assert.equal(guideCommissionRate(null), 0.5)
   assert.equal(guideCommissionRate({ guide_commission_rate: '0' }), 0)
+  const exprLine = { ...blank(), id: randomUUID(), plate: '34ABC123', amount: '7675*2', guide: false, paid: true }
+  assert.equal(parseLine(exprLine).sale_amount, 15350)
   const line = { ...blank(), id: randomUUID(), plate: 'şenol-İzmir', amount: '1.250,50', guide: true, commission: '250', paid: false, guidePaid: false }
   const item = parseLine(line)
   assert.equal(item.plate, 'SENOL-IZMIR')

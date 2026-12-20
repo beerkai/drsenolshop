@@ -58,6 +58,104 @@ export function cents(text: string): number | null {
   return value <= 9999999999 ? value : null
 }
 
+const SALE_AMOUNT_ERROR = 'Tutar ifadesi geçersiz. Örn. 1250,50, 7675*2 veya 1500/1500'
+
+export type SaleAmountResult =
+  | { ok: true; cents: number; display: string }
+  | { ok: false; message: string }
+
+/** Kuruş değerini defter alanında gösterilecek metne çevirir. */
+export function formatSaleAmountFromCents(centValue: number): string {
+  const whole = Math.floor(centValue / 100)
+  const frac = centValue % 100
+  if (frac === 0) return String(whole)
+  return `${whole},${String(frac).padStart(2, '0')}`
+}
+
+function normalizeSaleExprOperators(raw: string): string {
+  return raw
+    .trim()
+    .replace(/×/g, '*')
+    .replace(/(\d)\s*[xX]\s*(\d)/g, '$1*$2')
+    .replace(/\s+/g, '')
+}
+
+function looksLikeSaleExpression(s: string): boolean {
+  const norm = normalizeSaleExprOperators(s)
+  return /[+*/]/.test(norm) || s.includes('/') || /[xX×]/.test(s)
+}
+
+/** Çarpanlar TL cinsinden okunur; 7675*2 → 15350 TL. */
+function parseSaleProductTl(part: string): number | null {
+  const normalized = normalizeSaleExprOperators(part)
+  const factors = normalized.split('*').filter(Boolean)
+  if (!factors.length) return null
+  let productTl = 1
+  for (const factor of factors) {
+    const c = cents(factor)
+    if (c == null || c <= 0) return null
+    productTl *= c / 100
+    if (!Number.isFinite(productTl) || productTl > 99999999.99) return null
+  }
+  return productTl
+}
+
+function tlToCents(tl: number): number | null {
+  if (!Number.isFinite(tl) || tl <= 0) return null
+  const centValue = Math.round(tl * 100)
+  return centValue <= 9999999999 ? centValue : null
+}
+
+/** Kâğıt defterdeki 1500/1500 → iki payın toplamı (bölme değil). */
+function parseSlashSum(term: string): number | null {
+  const segments = term.split('/')
+  if (segments.length === 1) return tlToCents(parseSaleProductTl(segments[0]) ?? NaN)
+  let sumCents = 0
+  for (const segment of segments) {
+    const c = tlToCents(parseSaleProductTl(segment) ?? NaN)
+    if (c == null) return null
+    if (sumCents > 9999999999 - c) return null
+    sumCents += c
+  }
+  return sumCents
+}
+
+function evalSaleExpression(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  if (!looksLikeSaleExpression(trimmed)) return cents(trimmed)
+
+  const compact = trimmed.replace(/\s+/g, '')
+  if (/^[+*/]/.test(compact) || /[+*/]$/.test(compact) || compact.includes('//')) return null
+
+  const terms = trimmed.split('+').map(t => t.trim()).filter(Boolean)
+  if (trimmed.includes('+') && terms.length < 2) return null
+  if (!terms.length) return null
+  let total = 0
+  for (const term of terms) {
+    const c = parseSlashSum(term)
+    if (c == null) return null
+    if (total > 9999999999 - c) return null
+    total += c
+  }
+  return total
+}
+
+/** Satış tutarı: düz TL ya da +, *, ×, x ve defter kısayolu / (toplam). */
+export function parseSaleAmount(raw: string): SaleAmountResult {
+  const centValue = evalSaleExpression(raw)
+  if (centValue == null || centValue <= 0) {
+    return { ok: false, message: SALE_AMOUNT_ERROR }
+  }
+  return { ok: true, cents: centValue, display: formatSaleAmountFromCents(centValue) }
+}
+
+/** Komisyon ve API için TL cinsinden çözülmüş satış. */
+export function saleAmountTl(raw: string): number | null {
+  const r = parseSaleAmount(raw)
+  return r.ok ? r.cents / 100 : null
+}
+
 export type Line = {
   id: string
   plate: string
@@ -84,8 +182,9 @@ export function parseLine(line: Line) {
   if (!uuid.test(line.id)) throw Error('Satır kimliği geçersiz.')
   const plate = normalizePlate(line.plate)
   if (!isValidPlate(plate) || plate.length > 80) throw Error('Plaka veya etiket girin. Örn. 34ABC123 ya da MERCAN-KADIR.')
-  const amount = cents(line.amount)
-  if (amount == null) throw Error('Tutarı kontrol edin. Örn. 1250,50')
+  const amountParsed = parseSaleAmount(line.amount)
+  if (!amountParsed.ok) throw Error(amountParsed.message)
+  const amount = amountParsed.cents
   const fee = line.guide ? cents(line.commission) : null
   if (line.guide && (fee == null || fee > amount)) throw Error('Komisyon 0 ile satış tutarı arasında olmalı.')
   if (line.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(line.time)) throw Error('Saat geçersiz.')
