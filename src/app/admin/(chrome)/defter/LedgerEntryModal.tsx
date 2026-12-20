@@ -230,7 +230,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         ...prev,
         has_guide: false,
         guide_commission: '',
-        guide_paid: false,
+        guide_paid: true,
       }))
       setCommissionAuto(true)
     }
@@ -696,14 +696,18 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
                 label="Müşteri ödedi"
                 compact
               />
-              {form.has_guide && (
-                <PaymentToggle
-                  active={form.guide_paid}
-                  onClick={() => update('guide_paid', !form.guide_paid)}
-                  label="Rehbere ödendi"
-                  compact
-                />
-              )}
+              <PaymentToggle
+                active={form.guide_paid}
+                onClick={() => {
+                  if (!form.has_guide) {
+                    handleHasGuideToggle(true)
+                    return
+                  }
+                  update('guide_paid', !form.guide_paid)
+                }}
+                label="Rehbere ödendi"
+                compact
+              />
             </div>
           </div>
 

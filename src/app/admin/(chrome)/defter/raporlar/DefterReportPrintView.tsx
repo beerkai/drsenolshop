@@ -47,11 +47,17 @@ export function DefterReportPrintView({ report }: Props) {
   const trendTitle =
     trend.grain === 'month' ? 'Aylık satış trendi' : trend.grain === 'week' ? 'Haftalık satış trendi' : 'Günlük satış trendi'
 
+  const fewRecords =
+    fillPage &&
+    (report.daily?.entries.length ?? 0) > 0 &&
+    (report.daily?.entries.length ?? 0) <= 8 &&
+    !(report.daily?.ecommerce?.orders.length)
   const rootClass = [
     'dr-print-root',
     pageRule === 'single' ? 'dr-print--single' : 'dr-print--multi',
     `dr-print--${density}`,
     fillPage ? 'dr-print--fill-page' : '',
+    fewRecords ? 'dr-print--few' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -112,7 +118,7 @@ export function DefterReportPrintView({ report }: Props) {
                   <th>{trend.grain === 'month' ? 'Ay' : 'Hafta'}</th>
                   <th className="dr-p-num">Kayıt</th>
                   <th className="dr-p-num">Satış</th>
-                  <th className="dr-p-num">Kom.</th>
+                  <th className="dr-p-num">Komisyon</th>
                   <th className="dr-p-num">Net</th>
                 </tr>
               </thead>
@@ -164,15 +170,15 @@ export function DefterReportPrintView({ report }: Props) {
       ) : (
         <>
           {report.byEmployee.length > 0 ? (
-            <section className={`dr-p-block ${pageRule === 'multi' ? 'dr-p-breakable' : ''}`}>
+            <section className="dr-p-block dr-p-close-split">
               <h2 className="dr-p-h2">Çalışan bazında</h2>
               <BreakdownPrintTable rows={report.byEmployee} />
             </section>
           ) : null}
           {showPlateTop ? (
-            <section className="dr-p-block dr-p-plate-block">
+            <section className="dr-p-block dr-p-plate-block dr-p-close-split">
               <h2 className="dr-p-h2">Plaka · en yüksek ciro</h2>
-              <BreakdownPrintTable rows={report.byPlateTop} showPlate limit={15} />
+              <PlatePrintColumns rows={report.byPlateTop} />
             </section>
           ) : null}
         </>
@@ -234,7 +240,7 @@ function PaymentGuideCompactTable({
           <th className="dr-p-num">Kayıt</th>
           <th className="dr-p-num">Tutar</th>
           <th className="dr-p-num">Ciro %</th>
-          <th className="dr-p-num">Kom.</th>
+          <th className="dr-p-num">Komisyon</th>
         </tr>
       </thead>
       <tbody>
@@ -272,6 +278,19 @@ function ChartPanel({ title, children }: { title: string; children: React.ReactN
   )
 }
 
+function PlatePrintColumns({ rows }: { rows: NamedBreakdownRow[] }) {
+  const slice = rows.slice(0, 15)
+  if (slice.length === 0) return <p className="dr-p-empty">Kayıt yok.</p>
+  if (slice.length <= 7) return <BreakdownPrintTable rows={slice} showPlate />
+  const mid = Math.ceil(slice.length / 2)
+  return (
+    <div className="dr-p-plate-cols">
+      <BreakdownPrintTable rows={slice.slice(0, mid)} showPlate />
+      <BreakdownPrintTable rows={slice.slice(mid)} showPlate />
+    </div>
+  )
+}
+
 function BreakdownPrintTable({
   rows,
   showPlate,
@@ -290,7 +309,7 @@ function BreakdownPrintTable({
           <th>{showPlate ? 'Plaka' : 'Çalışan'}</th>
           <th className="dr-p-num">Adet</th>
           <th className="dr-p-num">Satış</th>
-          <th className="dr-p-num">Kom.</th>
+          <th className="dr-p-num">Komisyon</th>
           <th className="dr-p-num">Net</th>
         </tr>
       </thead>
@@ -313,10 +332,12 @@ function EntryPrintTable({
   rows,
   hideNotes,
   showNotes,
+  compactLabels,
 }: {
   rows: NonNullable<LedgerReportSnapshot['daily']>['entries']
   hideNotes?: boolean
   showNotes?: boolean
+  compactLabels?: boolean
 }) {
   const notesCol = showNotes && !hideNotes
   return (
@@ -325,10 +346,11 @@ function EntryPrintTable({
         <tr>
           <th>Saat</th>
           <th>Plaka</th>
-          <th>Çal.</th>
-          <th>Ö</th>
+          <th>Çalışan</th>
+          <th>Ödeme</th>
           <th className="dr-p-num">Satış</th>
-          <th className="dr-p-num">Kom</th>
+          <th className="dr-p-num">Komisyon</th>
+          <th>Rehber</th>
           {notesCol ? <th>Not</th> : null}
         </tr>
       </thead>
@@ -337,14 +359,15 @@ function EntryPrintTable({
           <tr key={e.id}>
             <td>{e.entry_time?.slice(0, 5) ?? '—'}</td>
             <td className="dr-p-plate">{formatPlateForDisplay(e.plate)}</td>
-            <td>{(e.employee_name ?? '—').split(' ')[0]}</td>
-            <td>{e.payment_method === 'card' ? 'K' : 'N'}</td>
+            <td>{compactLabels ? (e.employee_name ?? '—').split(' ')[0] : (e.employee_name ?? '—')}</td>
+            <td>{e.payment_method === 'card' ? 'Kart' : 'Nakit'}</td>
             <td className="dr-p-num">{formatPrice(Number(e.sale_amount))}</td>
             <td className="dr-p-num">
               {e.has_guide && e.guide_commission != null
                 ? formatPrice(Number(e.guide_commission))
                 : '—'}
             </td>
+            <td>{e.has_guide ? (e.guide_paid ? 'Ödendi' : 'Borç') : '—'}</td>
             {notesCol ? <td className="dr-p-note">{e.notes ?? ''}</td> : null}
           </tr>
         ))}
@@ -368,6 +391,10 @@ function DailyPrintSections({
 }) {
   const hideNotes = density !== 'comfortable'
   const ecomCompact = density !== 'comfortable'
+  const paidCustomers = daily.entries.filter((e) => e.customer_paid).length
+  const guided = daily.entries.filter((e) => e.has_guide)
+  const paidGuides = guided.filter((e) => e.guide_paid).length
+  const showNotes = daily.entries.some((e) => !!e.notes)
 
   return (
     <>
@@ -425,16 +452,25 @@ function DailyPrintSections({
 
       <section className="dr-p-block dr-p-entries">
         <h2 className="dr-p-h2">Gün içi kayıtlar ({daily.entries.length})</h2>
+        {daily.entries.length > 0 ? (
+          <p className="dr-p-status-line">
+            Müşteri ödedi {paidCustomers}/{daily.entries.length}
+            {guided.length > 0 ? ` · rehbere ödendi ${paidGuides}/${guided.length}` : ''}
+            {daily.entries.length - paidCustomers > 0
+              ? ` · açık müşteri ${daily.entries.length - paidCustomers}`
+              : ''}
+          </p>
+        ) : null}
         {daily.entries.length === 0 ? (
           <p className="dr-p-empty">Kayıt yok.</p>
         ) : pageRule === 'single' && daily.entries.length > 16 ? (
           <div className={fillPage ? 'dr-p-duo-split dr-p-entry-split dr-p-entry-fill' : 'dr-p-duo-split dr-p-entry-split'}>
-            <EntryPrintTable rows={daily.entries.slice(0, Math.ceil(daily.entries.length / 2))} hideNotes />
-            <EntryPrintTable rows={daily.entries.slice(Math.ceil(daily.entries.length / 2))} hideNotes />
+            <EntryPrintTable rows={daily.entries.slice(0, Math.ceil(daily.entries.length / 2))} hideNotes compactLabels />
+            <EntryPrintTable rows={daily.entries.slice(Math.ceil(daily.entries.length / 2))} hideNotes compactLabels />
           </div>
         ) : pageRule === 'single' ? (
           <div className="dr-p-entry-single">
-            <EntryPrintTable rows={daily.entries} hideNotes showNotes={false} />
+            <EntryPrintTable rows={daily.entries} hideNotes={!showNotes} showNotes={showNotes} />
           </div>
         ) : (
           <EntryPrintTable rows={daily.entries} hideNotes={hideNotes} showNotes={!hideNotes} />

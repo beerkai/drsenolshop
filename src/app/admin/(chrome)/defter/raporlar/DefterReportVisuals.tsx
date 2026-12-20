@@ -41,7 +41,7 @@ export function TrendChart({
   }
 
   const max = Math.max(...rows.map((r) => r.totalSale), 1)
-  const h = printLayout ? 150 : compact ? 120 : 160
+  const h = printLayout ? 84 : compact ? 120 : 160
   const stackPx = printLayout ? h - 18 : 0
   const gap = rows.length > 31 ? 2 : rows.length > 14 ? 3 : 5
   const showEvery = rows.length > 20 ? Math.ceil(rows.length / 10) : rows.length > 14 ? 2 : 1
