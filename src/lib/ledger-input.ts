@@ -75,7 +75,7 @@ export type Line = {
 
 export function blank(): Line {
   return { id: '', plate: '', amount: '', employee: '', card: false, guide: false,
-    commission: '', paid: true, guidePaid: false, time: '', note: '' }
+    commission: '', paid: true, guidePaid: true, time: '', note: '' }
 }
 
 export function parseLine(line: Line) {

@@ -33,7 +33,7 @@ const DEFAULT_FORM: FormState = {
   has_guide: false,
   guide_commission: '',
   customer_paid: true,    // varsayılan: müşteri ödedi
-  guide_paid: false,
+  guide_paid: true,       // varsayılan: rehbere ödendi (rehberli satışlarda)
   notes: '',
 }
 
@@ -129,6 +129,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         ...prev,
         has_guide: true,
         guide_commission: formatCommission(prev.sale_amount, rateOf(employees, prev.employee_id)),
+        guide_paid: true,
       }))
     } else {
       setForm((prev) => ({

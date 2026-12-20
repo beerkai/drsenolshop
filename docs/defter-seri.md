@@ -6,7 +6,7 @@ Yönetim → Defter → **1 Ocak 2026’dan başla** seçeneğini açın. Doğru
 
 1. **34 ABC 123** yazıp Enter'a basın. Plaka yoksa MERCAN-KADIR gibi bir etiket yazabilirsiniz. Boşluklar kaldırılır ve Türkçe harfler dönüştürülür.
 2. **1250,50** yazıp Enter'a basın. Satır taslağa eklenir ve imleç plakaya döner. 1.250,50 ve 1250.50 de kabul edilir. **1.250, bin iki yüz elli TL** olarak okunur.
-3. Kâğıttaki sonraki satıra geçin. İlk açılışta nakit, rehbersiz, müşteri ödedi seçilidir. Çalışan, kart/nakit ve rehber seçimi sonraki satırlarda korunur. Ödeme durumlarını her satışta kontrol edin. Saat boşsa bilinmiyor olarak saklanır.
+3. Kâğıttaki sonraki satıra geçin. İlk açılışta nakit, rehbersiz, müşteri ödedi seçilidir. Rehberli satışta **Rehbere ödendi** varsayılan işaretlidir. Çalışan, kart/nakit ve rehber seçimi sonraki satırlarda korunur. Müşteri/rehber ödeme kutularını her satışta kontrol edin. Saat boşsa bilinmiyor olarak saklanır.
 4. Toplamı kontrol edip **⌘ + Enter** (Windows/Linux: **Ctrl + Enter**) ile taslağı sunucuya gönderin. Kaydedildi mesajını bekleyin. 100 satır dolunca kaydedip aynı gün devam edin. Ekrandaki taslak toplamı yalnızca o paketi gösterir.
 5. **Page Down** ile sonraki güne geçin. Kaydedilmemiş satır varken tarih değişmez. Bir günün tamamını kontrol etmek için Günlük defter bağlantısını kullanın.
 
@@ -24,7 +24,7 @@ F tuşları kullanılmaz. Mac’te etiketler ⌘ ⇧ ↵, Windows ve Linux’ta 
 | ⌘↑ | Ctrl+↑ | Son taslak satırını düzelt. Enter ile değişikliği işle |
 | Esc | Esc | Açık satırı bırak. Kılavuz açıksa kapat |
 | ⌘⇧K | Ctrl+Shift+K | Kart ve nakit arasında geçiş |
-| ⌘⇧G | Ctrl+Shift+G | Rehber seçimini değiştir |
+| ⌘Y | Ctrl+Y | Rehber seçimini değiştir (Windows/Linux’ta tarayıcı “yeniden yap” yerine burada geçer) |
 | ⌘⇧E | Ctrl+Shift+E | Çalışanı seç. Enter ile plakaya dönün |
 | ⌘⇧U | Ctrl+Shift+U | Not alanı |
 | ⌘⇧M | Ctrl+Shift+M | Müşteri ödedi durumunu değiştir |
