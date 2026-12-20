@@ -44,7 +44,7 @@ export function DefterReportPrintView({ report }: Props) {
     .join(' ')
 
   return (
-    <div className={rootClass} aria-hidden>
+    <div className={rootClass}>
       <PrintPatternDefs />
 
       <header className="dr-p-header">
@@ -79,7 +79,7 @@ export function DefterReportPrintView({ report }: Props) {
         <StripItem label="Rehber borcu" value={formatPrice(summary.payable)} />
       </section>
 
-      {fillPage && pageRule === 'single' ? (
+      {pageRule === 'single' && fillPage ? (
         <section className="dr-p-wrap-ribbon" aria-label="Günün özeti şeridi">
           <p className="dr-p-wrap-line">
             <strong>{summary.entryCount}</strong> kayıt · ciro <strong>{formatPrice(summary.totalSale)}</strong> · net{' '}
@@ -88,6 +88,18 @@ export function DefterReportPrintView({ report }: Props) {
           <p className="dr-p-wrap-line dr-p-wrap-sub">
             Nakit {formatPrice(summary.cashSale)} · kart {formatPrice(summary.cardSale)} · komisyon{' '}
             {formatPrice(summary.guideCommissionTotal)}
+          </p>
+        </section>
+      ) : pageRule === 'multi' ? (
+        <section className="dr-p-wrap-ribbon dr-p-wrap-ribbon--range" aria-label="Dönem özeti şeridi">
+          <p className="dr-p-wrap-line">
+            <strong>{summary.entryCount}</strong> kayıt · toplam <strong>{formatPrice(summary.totalSale)}</strong> · net{' '}
+            <strong>{formatPrice(summary.netToUs)}</strong>
+          </p>
+          <p className="dr-p-wrap-line dr-p-wrap-sub">
+            Nakit {formatPrice(summary.cashSale)} · kart {formatPrice(summary.cardSale)} · komisyon{' '}
+            {formatPrice(summary.guideCommissionTotal)} · rehberli {summary.guidedCount} · rehbersiz{' '}
+            {summary.unguidedCount}
           </p>
         </section>
       ) : null}
@@ -394,10 +406,14 @@ function DailyPrintSections({
         <h2 className="dr-p-h2">Gün içi kayıtlar ({daily.entries.length})</h2>
         {daily.entries.length === 0 ? (
           <p className="dr-p-empty">Kayıt yok.</p>
-        ) : pageRule === 'single' ? (
+        ) : pageRule === 'single' && daily.entries.length > 16 ? (
           <div className={fillPage ? 'dr-p-duo-split dr-p-entry-split dr-p-entry-fill' : 'dr-p-duo-split dr-p-entry-split'}>
             <EntryPrintTable rows={daily.entries.slice(0, Math.ceil(daily.entries.length / 2))} hideNotes />
             <EntryPrintTable rows={daily.entries.slice(Math.ceil(daily.entries.length / 2))} hideNotes />
+          </div>
+        ) : pageRule === 'single' ? (
+          <div className="dr-p-entry-single">
+            <EntryPrintTable rows={daily.entries} hideNotes showNotes={false} />
           </div>
         ) : (
           <EntryPrintTable rows={daily.entries} hideNotes={hideNotes} showNotes={!hideNotes} />

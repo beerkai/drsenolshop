@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Cormorant_Garamond, DM_Sans, JetBrains_Mono } from 'next/font/google'
 import '../globals.css'
 import './admin.css'
+import './(chrome)/defter/raporlar/defter-report-print-gate.css'
 
 const inter = Inter({
   subsets: ['latin', 'latin-ext'],

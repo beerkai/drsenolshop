@@ -113,6 +113,18 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
     : false
 
   useEffect(() => {
+    const onBeforePrint = () => document.body.classList.add('defter-report-printing')
+    const onAfterPrint = () => document.body.classList.remove('defter-report-printing')
+    window.addEventListener('beforeprint', onBeforePrint)
+    window.addEventListener('afterprint', onAfterPrint)
+    return () => {
+      window.removeEventListener('beforeprint', onBeforePrint)
+      window.removeEventListener('afterprint', onAfterPrint)
+      document.body.classList.remove('defter-report-printing')
+    }
+  }, [])
+
+  useEffect(() => {
     if (!pollScope) return
     const tick = () => {
       if (document.visibilityState === 'hidden') return
@@ -531,5 +543,25 @@ const REPORT_STYLES = `
   .dr-note-cell { display: none; }
   .dr-entry-table th:last-child, .dr-entry-table td:last-child { display: none; }
   .dr-ecom-products { max-width: 140px; font-size: 11px; }
+}
+@media print {
+  .pn-topbar, .pn-sidebar, .pn-mobile-tabbar, .pn-pwa-install, .pn-toaster, .defter-raporlar-page > nav {
+    display: none !important;
+  }
+  .defter-reports-root .dr-no-print { display: none !important; }
+  .defter-reports-root .dr-screen-report { display: none !important; }
+  .defter-reports-root .dr-print-root {
+    display: block !important;
+    visibility: visible !important;
+    color: #000;
+    background: #fff;
+  }
+  body.defter-report-printing .defter-reports-root .dr-no-print,
+  body.defter-report-printing .defter-reports-root .dr-screen-report {
+    display: none !important;
+  }
+  body.defter-report-printing .defter-reports-root .dr-print-root {
+    display: block !important;
+  }
 }
 `

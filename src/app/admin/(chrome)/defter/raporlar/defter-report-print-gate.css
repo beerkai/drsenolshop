@@ -1,0 +1,51 @@
+/* Defter raporları — yazdırma geçişi (admin layout ile yüklenir, mobil Safari dahil) */
+
+@media print {
+  .pn-topbar,
+  .pn-sidebar,
+  .pn-mobile-tabbar,
+  .pn-pwa-install,
+  .pn-toaster,
+  .defter-raporlar-page > nav {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .admin-shell {
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .pn-shell-main,
+  .defter-raporlar-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .defter-reports-root .dr-no-print {
+    display: none !important;
+  }
+
+  .defter-reports-root .dr-screen-report {
+    display: none !important;
+  }
+
+  .defter-reports-root .dr-print-root {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  body.defter-report-printing .defter-reports-root .dr-no-print,
+  body.defter-report-printing .defter-reports-root .dr-screen-report {
+    display: none !important;
+  }
+
+  body.defter-report-printing .defter-reports-root .dr-print-root {
+    display: block !important;
+  }
+}
