@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Employee } from '@/lib/ledger'
-import { blank, cents, FIRST_DAY, guideCommissionRate, MAX_BATCH, parseLine, validDay, type Line } from '@/lib/ledger-input'
+import { blank, cents, FIRST_DAY, guideCommissionRate, MAX_BATCH, normalizePlate, parseLine, parseSaleAmount, validDay, type Line } from '@/lib/ledger-input'
 import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } from '@/lib/ledger-keys'
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
@@ -13,6 +13,12 @@ type Draft = { date: string; lines: Line[]; current: Line }
 type Props = { owner: string; start: string; today: string; employees: Employee[] }
 const dayText = (date: string) => date.split('-').reverse().join('.')
 const dirty = (row: Line) => !!(row.plate || row.amount || row.note || row.time || row.commission)
+
+function lineAmountCents(amount: string): number {
+  const parsed = parseSaleAmount(amount)
+  if (parsed.ok) return parsed.cents
+  return cents(amount) ?? 0
+}
 
 function ShortcutHint({ children }: { children: ReactNode }) {
   return <span className="pn-shortcut-hint">{children}</span>
@@ -37,10 +43,11 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   const { date, lines, current: row } = draft
   const employee = (id: string) => employees.find(e => e.id === id)
   const rate = guideCommissionRate(employee(row.employee))
-  const auto = (Math.round((cents(row.amount) ?? 0) * rate) / 100).toLocaleString('tr-TR', { useGrouping: false })
+  const saleCents = lineAmountCents(row.amount)
+  const auto = (Math.round(saleCents * rate) / 100).toLocaleString('tr-TR', { useGrouping: false })
   const editIndex = lines.findIndex(l => l.id === row.id)
   const blocked = !!lines.length || dirty(row)
-  const total = lines.reduce((sum, l) => sum + (cents(l.amount) ?? 0), 0)
+  const total = lines.reduce((sum, l) => sum + lineAmountCents(l.amount), 0)
   const net = total - lines.reduce((sum, l) => sum + (cents(l.commission) ?? 0), 0)
   const hint = (id: Parameters<typeof shortcutHint>[0]) => shortcutHint(id, platform)
 
@@ -96,6 +103,17 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
     change({ ...draft, current: { ...row, ...values } })
   }
 
+  function normalizeCurrentAmount(): boolean {
+    if (!row.amount.trim()) return true
+    const parsed = parseSaleAmount(row.amount)
+    if (!parsed.ok) {
+      setNotice(parsed.message)
+      return false
+    }
+    if (parsed.display !== row.amount) patch({ amount: parsed.display })
+    return true
+  }
+
   function move(next: string) {
     if (blocked) return setNotice('Önce günün taslağını kaydedin veya temizleyin.')
     if (!validDay(next) || next < FIRST_DAY || next > today) return setNotice('01.01.2026 ile bugün arasında bir gün seçin.')
@@ -116,7 +134,19 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       setNotice('Seri giriş için güncel bir tarayıcı ve HTTPS gerekir.')
       return
     }
-    const line = { ...row, id: row.id || crypto.randomUUID(), automatic: row.guide && !row.commission, commission: row.guide ? row.commission || auto : '' }
+    const amountResolved = parseSaleAmount(row.amount)
+    if (!amountResolved.ok) {
+      setNotice(amountResolved.message)
+      return
+    }
+    const autoFromSale = (Math.round(amountResolved.cents * rate) / 100).toLocaleString('tr-TR', { useGrouping: false })
+    const line = {
+      ...row,
+      amount: amountResolved.display,
+      id: row.id || crypto.randomUUID(),
+      automatic: row.guide && !row.commission,
+      commission: row.guide ? row.commission || autoFromSale : '',
+    }
     try {
       line.plate = parseLine(line).plate
     } catch (err) {
@@ -335,9 +365,12 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         </div>
         <div className="ql-main">
           <label>Plaka / Etiket<input ref={plate} autoCapitalize="characters" spellCheck={false} autoComplete="off" enterKeyHint="next"
-            placeholder="34ABC123" value={row.plate} onChange={e => patch({ plate: e.target.value })} /></label>
-          <label>Satış · TL<input ref={amount} inputMode="decimal" autoComplete="off" enterKeyHint="done"
-            placeholder="0,00" value={row.amount} onChange={e => patch({ amount: e.target.value })} /></label>
+            placeholder="34ABC123 · BİLİNMEYEN" value={row.plate} onChange={e => patch({ plate: e.target.value })}
+            onBlur={() => { if (row.plate.trim()) patch({ plate: normalizePlate(row.plate) }) }} /></label>
+          <label>Satış · TL<input ref={amount} type="text" inputMode="text" autoComplete="off" spellCheck={false} enterKeyHint="done"
+            placeholder="1250,50 · 7675*2 · 1500/1500" value={row.amount}
+            onChange={e => patch({ amount: e.target.value })}
+            onBlur={() => { if (row.amount.trim()) normalizeCurrentAmount() }} /></label>
           <label>Çalışan<ShortcutHint> · {hint('worker')}</ShortcutHint><select ref={worker} value={row.employee} onChange={e => patch({ employee: e.target.value })}>
             <option value="">Seçilmedi</option>{employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
           </select></label>
@@ -386,7 +419,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
             <button type="button" disabled={editIndex === i} onClick={() => edit(i)}>{i+1} · {l.plate} · Düzenle</button>
             <span>{[l.time, employee(l.employee)?.name, l.card ? 'Kart' : 'Nakit', !l.paid && 'Tahsil edilmedi',
               l.guide && ('Rehber ' + l.commission + ' TL' + (l.guidePaid ? ' ödendi' : ' bekliyor')), l.note].filter(Boolean).join(' · ')}</span>
-            <strong>{formatPrice((cents(l.amount) ?? 0)/100)}</strong>
+            <strong>{formatPrice(lineAmountCents(l.amount) / 100)}</strong>
             <button type="button" aria-label={(i+1) + '. satırı sil'} onClick={() => {
               if (confirm(l.plate + ' taslaktan silinsin mi?'))
                 change({ date, lines: lines.filter(item => item.id !== l.id), current: editIndex === i ? reset() : row })
