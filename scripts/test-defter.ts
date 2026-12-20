@@ -22,7 +22,7 @@ async function test() {
   assert(validDay('2028-02-29'))
   assert.equal(guideCommissionRate(null), 0.5)
   assert.equal(guideCommissionRate({ guide_commission_rate: '0' }), 0)
-  const line = { ...blank(), id: randomUUID(), plate: 'şenol-İzmir', amount: '1.250,50', guide: true, commission: '250', paid: false }
+  const line = { ...blank(), id: randomUUID(), plate: 'şenol-İzmir', amount: '1.250,50', guide: true, commission: '250', paid: false, guidePaid: false }
   const item = parseLine(line)
   assert.equal(item.plate, 'SENOL-IZMIR')
   assert.equal(item.entry_time, null)
@@ -62,7 +62,11 @@ async function test() {
   assert.doesNotMatch(seriUi, /\bF([2-9]|10)\b/)
   assert.equal(matchSeriShortcut(key({ key: 'k', code: 'KeyK', metaKey: true })), 'guide')
   assert.equal(matchSeriShortcut(key({ key: 'K', code: 'KeyK', ctrlKey: true, shiftKey: true })), 'card')
-  assert.equal(matchSeriShortcut(key({ key: 'g', code: 'KeyG', metaKey: true, shiftKey: true })), 'rehber')
+  assert.equal(matchSeriShortcut(key({ key: 'g', code: 'KeyG', metaKey: true, shiftKey: true })), null)
+  assert.equal(matchSeriShortcut(key({ key: 'y', code: 'KeyY', metaKey: true })), 'rehber')
+  assert.equal(blank().guidePaid, true)
+  assert.equal(shortcutHint('rehber', 'mac'), '⌘Y')
+  assert.equal(shortcutHint('rehber', 'pc'), 'Ctrl+Y')
   assert.equal(matchSeriShortcut(key({ key: 'Enter', code: 'Enter', metaKey: true })), 'save')
   assert.equal(matchSeriShortcut(key({ key: 'F2', code: 'F2' })), null)
   assert.equal(shortcutHint('save', 'mac'), '⌘↵')

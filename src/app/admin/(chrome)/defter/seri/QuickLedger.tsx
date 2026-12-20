@@ -229,8 +229,12 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         return
       }
       if (matched === 'rehber') {
+        // Ctrl+Y tarayıcıda genelde "yeniden yap" — yalnızca seri girişte engellenir.
         e.preventDefault()
-        if (!e.repeat) now.patch({ guide: !now.row.guide, commission: '', guidePaid: false })
+        if (!e.repeat) {
+          const nextGuide = !now.row.guide
+          now.patch({ guide: nextGuide, commission: '', guidePaid: nextGuide })
+        }
         return
       }
       if (matched === 'worker') {
@@ -340,7 +344,10 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         </div>
         <div className="ql-tools">
           <button type="button" aria-pressed={row.card} onClick={() => patch({ card: !row.card })}>{row.card ? 'Kart' : 'Nakit'}<ShortcutHint> · {hint('card')}</ShortcutHint></button>
-          <button type="button" aria-pressed={row.guide} onClick={() => patch({ guide: !row.guide, commission: '', guidePaid: false })}>
+          <button type="button" aria-pressed={row.guide} onClick={() => {
+            const nextGuide = !row.guide
+            patch({ guide: nextGuide, commission: '', guidePaid: nextGuide })
+          }}>
             {row.guide ? 'Rehberli' : 'Rehbersiz'}<ShortcutHint> · {hint('rehber')}</ShortcutHint></button>
           <label><input type="checkbox" checked={row.paid} onChange={e => patch({ paid: e.target.checked })}/> Müşteri ödedi<ShortcutHint> · {hint('paid')}</ShortcutHint></label>
           {row.guide && <label><input type="checkbox" checked={row.guidePaid} onChange={e => patch({ guidePaid: e.target.checked })}/> Rehbere ödendi<ShortcutHint> · {hint('guidePaid')}</ShortcutHint></label>}
