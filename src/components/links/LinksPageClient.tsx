@@ -277,11 +277,6 @@ export default function LinksPageClient({
           align-items: center;
           gap: 6px;
         }
-        .lt-prod-prices .badge-discount {
-          font-size: 0.625rem;
-          padding: 0.2rem 0.375rem;
-          letter-spacing: 0.04em;
-        }
         .lt-prod-compare {
           font-family: var(--font-body-sm);
           font-size: var(--text-body-sm);

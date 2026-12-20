@@ -86,7 +86,7 @@ export default function ProductCard({
   const imageSurface = (
     <>
       {discountLabel ? (
-        <span className="badge-discount absolute left-3 top-3 z-[1] font-nav-caps">
+        <span className="badge-discount absolute left-2.5 top-2.5 z-[1] sm:left-3 sm:top-3">
           {discountLabel}
         </span>
       ) : null}

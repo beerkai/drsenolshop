@@ -101,21 +101,30 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--brand-radius-md, 0.375rem);
-  padding: 0.3125rem 0.5rem;
+  padding: 0.4375rem 0.625rem;
   font-family: var(--brand-font-ui);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.25;
+  font-size: clamp(0.75rem, 2.9vw, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
   text-transform: uppercase;
   background-color: var(--brand-color-discount-badge-bg);
   color: var(--brand-color-discount-badge-text);
-  border: 1px solid var(--brand-color-discount-badge-border, #ab7340);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--brand-color-primary) 14%, transparent);
+  border: 1px solid var(--brand-color-discount-badge-border, #c49a6a);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand-color-discount-badge-border, #c49a6a) 55%, transparent),
+    0 2px 10px color-mix(in srgb, var(--brand-color-primary) 40%, transparent);
+}
+
+@media (max-width: 40rem) {
+  .brand-ui .badge-discount {
+    padding: 0.5rem 0.6875rem;
+    font-size: 0.8125rem;
+  }
 }
 
 .brand-ui .badge-product.badge-product--below-discount {
-  top: 2.875rem;
+  top: 3.5rem;
 }
 
 .brand-ui .badge-product,

@@ -250,7 +250,7 @@
 /* Fiyat rakamları. Bal/amber fiyatta kullanılmaz.
    Açık zemin: mürekkep #1A1C1B (≥15:1). Koyu kart: kemik #F4F0E8 (≥16:1).
    Üstü çizili eski fiyat soluk gri; açıkta #6B6258 (≥4.6:1), koyuda #C3BCA9 (≥9.8:1).
-   İndirim rozeti dolu amber zemin + kömür yazı (8.8:1). Yarı saydam amber yıkama koyu kartta ~1.6:1 kalır. */
+   İndirim rozeti dolu orman yeşili zemin + krem yazı (marka primary / on-primary). */
 .ed-price {
   color: var(--color-on-surface);
 }
@@ -264,9 +264,9 @@
   color: var(--color-cream-muted);
 }
 .ed-price-badge {
-  color: var(--brand-color-discount-badge-text, #1c392d);
-  background-color: var(--brand-color-discount-badge-bg, #ffffff);
-  border: 1px solid var(--brand-color-discount-badge-border, #ab7340);
+  color: var(--brand-color-discount-badge-text, #fdfbf6);
+  background-color: var(--brand-color-discount-badge-bg, #1c392d);
+  border: 1px solid var(--brand-color-discount-badge-border, #c49a6a);
 }
 
 /* PDP / fiyat satırı — kampanya adı (ör. Yılbaşı indirimi) */
