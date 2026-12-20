@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { toast } from '@/components/admin/toast/toast'
 import type { Employee, LedgerEntry } from '@/lib/ledger'
 import { normalizePlate, isValidPlate, guideCommissionRate, parseSaleAmount, saleAmountTl } from '@/lib/ledger-input'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 interface Props {
   date: string
@@ -58,6 +59,7 @@ function rateOf(employees: Employee[], employeeId: string): number {
 
 export default function LedgerEntryModal({ date, employees, initial, onClose, onSaved }: Props) {
   const plateRef = useRef<HTMLInputElement>(null)
+  const saleRef = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState<FormState>(() => {
     if (!initial) return DEFAULT_FORM
     return {
@@ -87,8 +89,14 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
 
   const isEdit = !!initial
 
-  // Plaka inputuna otomatik focus
-  useEffect(() => { plateRef.current?.focus() }, [])
+  // Yeni kayıtta plaka; düzenlemede satış tutarı (plaka kilitli)
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (isEdit) saleRef.current?.focus()
+      else plateRef.current?.focus()
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [isEdit])
 
   // Esc → kapat
   useEffect(() => {
@@ -326,6 +334,24 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           .pn-ledger-form { padding: 14px 16px !important; }
           .pn-ledger-form > div { margin-bottom: 12px !important; }
         }
+        .pn-ledger-form-grid {
+          display: grid;
+          gap: 14px;
+          margin-bottom: 14px;
+        }
+        @media (min-width: 520px) {
+          .pn-ledger-form-grid--split {
+            grid-template-columns: 1fr 1fr;
+          }
+        }
+        .pn-ledger-pay-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .pn-ledger-pay-row .pn-ledger-pay-toggle {
+          flex: 1 1 140px;
+        }
       `}</style>
       <div
         role="dialog"
@@ -410,16 +436,19 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             </p>
           </div>
 
+          <div className="pn-ledger-form-grid pn-ledger-form-grid--split">
           {/* Çalışan */}
-          <div style={{ marginBottom: '14px' }}>
+          <div>
             <label className="pn-label" htmlFor="employee">İlgilenen Çalışan</label>
             {!employeeQuickAdd ? (
               <>
-                <select
+                <SelectField
                   id="employee"
                   value={form.employee_id}
-                  onChange={(e) => {
-                    const employeeId = e.target.value
+                  placeholder="— Seçiniz —"
+                  aria-label="İlgilenen çalışan"
+                  options={employees.map((emp) => ({ value: emp.id, label: emp.name }))}
+                  onChange={(employeeId) => {
                     setForm((prev) => {
                       const next = { ...prev, employee_id: employeeId }
                       if (prev.has_guide && commissionAuto) {
@@ -428,13 +457,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
                       return next
                     })
                   }}
-                  className="pn-select"
-                >
-                  <option value="">— Seçiniz —</option>
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>{emp.name}</option>
-                  ))}
-                </select>
+                />
                 <button
                   type="button"
                   onClick={() => setEmployeeQuickAdd(true)}
@@ -463,7 +486,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           </div>
 
           {/* Ödeme yöntemi */}
-          <div style={{ marginBottom: '14px' }}>
+          <div>
             <label className="pn-label">Ödeme Yöntemi</label>
             <div style={{ display: 'flex', gap: '6px' }}>
               <PaymentToggle
@@ -478,11 +501,13 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
               />
             </div>
           </div>
+          </div>
 
           {/* Satış miktarı */}
           <div style={{ marginBottom: '14px' }}>
             <label className="pn-label" htmlFor="sale">Satış Miktarı (TL)</label>
             <input
+              ref={saleRef}
               id="sale"
               type="text"
               inputMode="text"
@@ -542,21 +567,25 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             )}
           </div>
 
-          {/* Ödeme durumu checkbox'ları */}
-          <div style={{ marginBottom: '14px', padding: '14px', border: '1px solid var(--ad-line-faint)' }}>
+          {/* Ödeme durumu */}
+          <div style={{ marginBottom: '14px', padding: '14px', border: '1px solid var(--ad-line-faint)', backgroundColor: 'var(--ad-surface)' }}>
             <p className="pn-eyebrow-muted" style={{ marginBottom: '10px' }}>Ödeme Durumu</p>
-            <CheckboxRow
-              label="Müşteriden ödeme alındı"
-              checked={form.customer_paid}
-              onChange={(v) => update('customer_paid', v)}
-            />
-            {form.has_guide && (
-              <CheckboxRow
-                label="Rehbere ödeme yapıldı"
-                checked={form.guide_paid}
-                onChange={(v) => update('guide_paid', v)}
+            <div className="pn-ledger-pay-row">
+              <PaymentToggle
+                active={form.customer_paid}
+                onClick={() => update('customer_paid', !form.customer_paid)}
+                label="Müşteri ödedi"
+                compact
               />
-            )}
+              {form.has_guide && (
+                <PaymentToggle
+                  active={form.guide_paid}
+                  onClick={() => update('guide_paid', !form.guide_paid)}
+                  label="Rehbere ödendi"
+                  compact
+                />
+              )}
+            </div>
           </div>
 
           {/* Notlar */}
@@ -595,14 +624,25 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
   )
 }
 
-function PaymentToggle({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+function PaymentToggle({
+  active,
+  onClick,
+  label,
+  compact,
+}: {
+  active: boolean
+  onClick: () => void
+  label: string
+  compact?: boolean
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
+      className={compact ? 'pn-ledger-pay-toggle' : undefined}
       style={{
         flex: 1,
-        padding: '11px',
+        padding: compact ? '12px 10px' : '11px',
         fontFamily: 'var(--font-jetbrains), monospace',
         fontSize: '12px',
         letterSpacing: '0.15em',
@@ -658,29 +698,3 @@ function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: s
   )
 }
 
-function CheckboxRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', padding: '6px 0' }}>
-      <span
-        style={{
-          width: '18px',
-          height: '18px',
-          border: `1px solid ${checked ? 'var(--ad-gold)' : 'var(--ad-line-strong)'}`,
-          backgroundColor: checked ? 'var(--ad-gold)' : 'var(--ad-surface)',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-          color: 'var(--ad-primary)',
-          fontFamily: 'var(--font-jetbrains), monospace',
-          fontSize: '12px',
-          fontWeight: 700,
-        }}
-      >
-        {checked && '✓'}
-      </span>
-      <span style={{ color: 'var(--ad-fg)', fontSize: '13px' }}>{label}</span>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={{ display: 'none' }} />
-    </label>
-  )
-}

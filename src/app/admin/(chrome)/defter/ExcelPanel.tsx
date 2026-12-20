@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { FIRST_DAY, validDay } from '@/lib/ledger-input'
 import { fetchEntries, workbook } from '@/lib/ledger-excel'
+import { DateField } from '@/components/admin/ui/DateField'
 
 export function ExcelPanel({ date }: { date: string }) {
   const [from, setFrom] = useState(date < FIRST_DAY ? date : FIRST_DAY)
@@ -32,15 +33,31 @@ export function ExcelPanel({ date }: { date: string }) {
       setBusy(false)
     }
   }
-  return <details style={{ marginBottom: 18, padding: 14, background: 'var(--ad-surface)', border: '1px solid var(--ad-line)', borderRadius: 12 }}>
-    <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--ad-forest)' }}>Excel indir (.xlsx) · Tarih aralığı veya tüm defter</summary>
-    <p style={{ fontSize: 13, marginBlock: 12, color: 'var(--ad-fg-muted)' }}>İki tarih de dahildir. Yalnızca kaydedilmiş satışlar alınır. Liste filtreleri uygulanmaz.</p>
-    <div className="excel-panel-fields">
-      <label>Başlangıç<input className="pn-input" type="date" value={from} onChange={e => setFrom(e.target.value)}/></label>
-      <label>Bitiş<input className="pn-input" type="date" value={to} onChange={e => setTo(e.target.value)}/></label>
-      <button type="button" className="pn-btn pn-btn-primary" disabled={busy} onClick={() => download(false)}>Aralığı indir</button>
-      <button type="button" className="pn-btn pn-btn-secondary" disabled={busy} onClick={() => download(true)}>Tüm defteri indir</button>
-    </div>
-    <p role="status" style={{ marginTop: 8 }}>{status}</p>
-  </details>
+  return (
+    <details className="excel-panel">
+      <summary>Excel indir (.xlsx) · Tarih aralığı veya tüm defter</summary>
+      <p style={{ fontSize: 13, marginBlock: 12, color: 'var(--ad-fg-muted)' }}>
+        İki tarih de dahildir. Yalnızca kaydedilmiş satışlar alınır. Liste filtreleri uygulanmaz.
+      </p>
+      <div className="excel-panel-fields">
+        <label>
+          <span className="pn-label" style={{ marginBottom: 0 }}>Başlangıç</span>
+          <DateField size="sm" value={from} onChange={setFrom} min={FIRST_DAY} aria-label="Excel başlangıç tarihi" />
+        </label>
+        <label>
+          <span className="pn-label" style={{ marginBottom: 0 }}>Bitiş</span>
+          <DateField size="sm" value={to} onChange={setTo} min={FIRST_DAY} aria-label="Excel bitiş tarihi" />
+        </label>
+        <button type="button" className="pn-btn pn-btn-primary pn-btn-sm" disabled={busy} onClick={() => download(false)}>
+          Aralığı indir
+        </button>
+        <button type="button" className="pn-btn pn-btn-secondary pn-btn-sm" disabled={busy} onClick={() => download(true)}>
+          Tüm defteri indir
+        </button>
+      </div>
+      <p role="status" style={{ marginTop: 8, fontSize: 13, color: 'var(--ad-fg-muted)' }}>
+        {status}
+      </p>
+    </details>
+  )
 }

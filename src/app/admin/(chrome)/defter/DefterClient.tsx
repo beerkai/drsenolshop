@@ -11,6 +11,7 @@ import type { Employee, LedgerEntry, LedgerSummary } from '@/lib/ledger'
 import { ExcelPanel } from './ExcelPanel'
 import LedgerEntryModal from './LedgerEntryModal'
 import PlateHistoryDrawer from './PlateHistoryDrawer'
+import { DateField } from '@/components/admin/ui/DateField'
 
 type Filter = 'all' | 'unpaid-customer' | 'unpaid-guide' | 'cash' | 'card'
 
@@ -134,12 +135,11 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
         <div className="defter-nav">
           <div className="defter-nav-date">
             <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, -1) })} aria-label="Önceki gün" className="pn-icon-btn">‹</button>
-            <input
-              type="date"
+            <DateField
+              size="sm"
               value={date}
-              onChange={(e) => updateUrl({ date: e.target.value })}
-              className="pn-input"
-              style={{ padding: '8px 12px', fontSize: '12px' }}
+              onChange={(next) => updateUrl({ date: next })}
+              aria-label="Görüntülenen gün"
             />
             <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, +1) })} aria-label="Sonraki gün" className="pn-icon-btn">›</button>
             {!isToday && (
@@ -174,9 +174,13 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-        <Link href={'/admin/defter/seri?date=' + date} className="pn-btn pn-btn-primary">Seri giriş · Klavye / Mobil</Link>
-        <Link href="/admin/defter/seri?date=2026-01-01" className="pn-btn pn-btn-secondary">1 Ocak 2026’dan başla</Link>
+      <div className="defter-quick-links">
+        <Link href={'/admin/defter/seri?date=' + date} className="pn-btn pn-btn-primary pn-btn-sm">
+          Seri giriş · Klavye / Mobil
+        </Link>
+        <Link href="/admin/defter/seri?date=2026-01-01" className="pn-btn pn-btn-secondary pn-btn-sm">
+          1 Ocak 2026’dan başla
+        </Link>
       </div>
       <ExcelPanel key={date} date={date} />
       <p style={{ fontSize: 13, marginBottom: 12 }}>

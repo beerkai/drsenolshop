@@ -7,6 +7,8 @@ import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } 
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
 import { KeyboardGuide } from './KeyboardGuide'
+import { DateField } from '@/components/admin/ui/DateField'
+import { SelectField } from '@/components/admin/ui/SelectField'
 import './seri.css'
 
 type Draft = { date: string; lines: Line[]; current: Line }
@@ -36,7 +38,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   const plate = useRef<HTMLInputElement>(null)
   const amount = useRef<HTMLInputElement>(null)
   const commission = useRef<HTMLInputElement>(null)
-  const worker = useRef<HTMLSelectElement>(null)
+  const worker = useRef<HTMLDivElement>(null)
   const note = useRef<HTMLInputElement>(null)
   const dateField = useRef<HTMLInputElement>(null)
   const previous = useRef<string | null>(null)
@@ -269,7 +271,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       }
       if (matched === 'worker') {
         e.preventDefault()
-        worker.current?.focus()
+        worker.current?.querySelector('button')?.focus()
         return
       }
       if (matched === 'date') {
@@ -313,7 +315,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       }
 
       if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return
-      if (target === worker.current) {
+      if (worker.current?.contains(target as Node)) {
         e.preventDefault()
         now.focusPlate()
         return
@@ -348,8 +350,16 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
     <fieldset disabled={busy || guideOpen}>
       <div className="ql-tools ql-date-nav">
         <button type="button" onClick={() => move(shiftDateKey(date, -1))} aria-label="Önceki gün">‹</button>
-        <input ref={dateField} type="date" aria-label="Satış tarihi" min={FIRST_DAY} max={today} value={date}
-          disabled={blocked} onChange={e => { if (validDay(e.target.value)) move(e.target.value) }} />
+        <DateField
+          ref={dateField}
+          size="sm"
+          aria-label="Satış tarihi"
+          min={FIRST_DAY}
+          max={today}
+          value={date}
+          disabled={blocked}
+          onChange={(v) => { if (validDay(v)) move(v) }}
+        />
         <button type="button" onClick={() => move(shiftDateKey(date, 1))} aria-label="Sonraki gün">›</button>
         <button type="button" onClick={() => move(FIRST_DAY)}>1 Ocak 2026</button>
         <button type="button" onClick={() => move(today)}>Bugün</button>
@@ -371,9 +381,16 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
             placeholder="1250,50 · 7675*2 · 1500/1500" value={row.amount}
             onChange={e => patch({ amount: e.target.value })}
             onBlur={() => { if (row.amount.trim()) normalizeCurrentAmount() }} /></label>
-          <label>Çalışan<ShortcutHint> · {hint('worker')}</ShortcutHint><select ref={worker} value={row.employee} onChange={e => patch({ employee: e.target.value })}>
-            <option value="">Seçilmedi</option>{employees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
-          </select></label>
+          <label>Çalışan<ShortcutHint> · {hint('worker')}</ShortcutHint>
+            <SelectField
+              ref={worker}
+              value={row.employee}
+              placeholder="Seçilmedi"
+              aria-label="Çalışan"
+              options={employees.map((emp) => ({ value: emp.id, label: emp.name }))}
+              onChange={(v) => patch({ employee: v })}
+            />
+          </label>
         </div>
         <div className="ql-tools">
           <button type="button" aria-pressed={row.card} onClick={() => patch({ card: !row.card })}>{row.card ? 'Kart' : 'Nakit'}<ShortcutHint> · {hint('card')}</ShortcutHint></button>

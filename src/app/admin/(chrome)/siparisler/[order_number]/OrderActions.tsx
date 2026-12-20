@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
 import { DEFAULT_COURIER_NAME, courierTrackingUrl } from '@/lib/courier'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 interface Props {
   orderId: string
@@ -75,20 +76,24 @@ export default function OrderActions(props: Props) {
 
       <div style={{ marginBottom: '14px' }}>
         <label className="pn-label">Sipariş Durumu</label>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="pn-select">
-          {STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
-          ))}
-        </select>
+        <SelectField
+          value={status}
+          onChange={setStatus}
+          allowEmpty={false}
+          options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          aria-label="Sipariş durumu"
+        />
       </div>
 
       <div style={{ marginBottom: '14px' }}>
         <label className="pn-label">Ödeme Durumu</label>
-        <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)} className="pn-select">
-          {PAYMENT_STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
-          ))}
-        </select>
+        <SelectField
+          value={paymentStatus}
+          onChange={setPaymentStatus}
+          allowEmpty={false}
+          options={PAYMENT_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          aria-label="Ödeme durumu"
+        />
       </div>
 
       <label

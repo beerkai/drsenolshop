@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
 import { formatPrice } from '@/types'
 import { formatCouponDateTimeTR, isoToIstanbulLocalInput } from '@/lib/coupon-datetime'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 export interface CouponRow {
   id: string
@@ -222,14 +223,16 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
             </div>
             <div>
               <label className="pn-label">İndirim tipi</label>
-              <select
+              <SelectField
                 value={form.discount_type}
-                onChange={(e) => setForm((f) => ({ ...f, discount_type: e.target.value as 'percent' | 'fixed' }))}
-                className="pn-input"
-              >
-                <option value="percent">Yüzde</option>
-                <option value="fixed">Sabit TL</option>
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, discount_type: v as 'percent' | 'fixed' }))}
+                allowEmpty={false}
+                aria-label="İndirim tipi"
+                options={[
+                  { value: 'percent', label: 'Yüzde' },
+                  { value: 'fixed', label: 'Sabit TL' },
+                ]}
+              />
             </div>
             <div>
               <label className="pn-label">{form.discount_type === 'percent' ? 'Yüzde (%)' : 'Tutar (TL)'}</label>
@@ -412,16 +415,18 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
                     >
                       <div>
                         <label className="pn-label">Tip</label>
-                        <select
+                        <SelectField
                           value={editForm.discount_type}
-                          onChange={(e) =>
-                            setEditForm((f) => ({ ...f, discount_type: e.target.value as 'percent' | 'fixed' }))
+                          onChange={(v) =>
+                            setEditForm((f) => ({ ...f, discount_type: v as 'percent' | 'fixed' }))
                           }
-                          className="pn-input"
-                        >
-                          <option value="percent">Yüzde</option>
-                          <option value="fixed">Sabit TL</option>
-                        </select>
+                          allowEmpty={false}
+                          aria-label="İndirim tipi"
+                          options={[
+                            { value: 'percent', label: 'Yüzde' },
+                            { value: 'fixed', label: 'Sabit TL' },
+                          ]}
+                        />
                       </div>
                       <div>
                         <label className="pn-label">Değer</label>

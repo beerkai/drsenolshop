@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
+import { SelectField } from '@/components/admin/ui/SelectField'
 
 export interface AdminProductOption {
   id: string
@@ -145,19 +146,13 @@ export function ReviewFormFields({
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
       <div style={{ gridColumn: '1 / -1' }}>
         <label style={fieldLabel}>Ürün</label>
-        <select
-          required
+        <SelectField
           value={form.product_id}
-          onChange={(e) => setForm((f) => ({ ...f, product_id: e.target.value }))}
-          style={inputStyle}
-        >
-          <option value="">Seçin…</option>
-          {products.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} ({p.slug})
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setForm((f) => ({ ...f, product_id: v }))}
+          placeholder="Seçin…"
+          aria-label="Ürün"
+          options={products.map((p) => ({ value: p.id, label: `${p.name} (${p.slug})` }))}
+        />
       </div>
       <div>
         <label style={fieldLabel}>Görünen isim</label>
@@ -183,17 +178,13 @@ export function ReviewFormFields({
       </div>
       <div>
         <label style={fieldLabel}>Puan</label>
-        <select
+        <SelectField
           value={form.rating}
-          onChange={(e) => setForm((f) => ({ ...f, rating: e.target.value }))}
-          style={inputStyle}
-        >
-          {[5, 4, 3, 2, 1].map((n) => (
-            <option key={n} value={String(n)}>
-              {n} yıldız
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setForm((f) => ({ ...f, rating: v }))}
+          allowEmpty={false}
+          aria-label="Puan"
+          options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} yıldız` }))}
+        />
       </div>
       <div>
         <label style={fieldLabel}>Görünen tarih</label>

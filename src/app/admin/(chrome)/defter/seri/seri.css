@@ -45,7 +45,9 @@
 .ql-guide-foot {margin:14px 0 0; font-size:12px; color:var(--ad-fg-muted)}
 
 .ql-tools.ql-date-nav {min-width:0; max-width:100%}
-.ql-tools.ql-date-nav input[type=date] {flex:1 1 140px; width:auto; min-width:0}
+.ql-tools.ql-date-nav .pn-date-field {flex:1 1 140px; width:auto; min-width:0}
+.ql-main .pn-native-select__trigger {min-height:44px; border-radius:9px}
+.ql-main .pn-date-field__face {min-height:44px; border-radius:9px}
 
 @media(max-width:600px){
   .ql-box {padding:2px 12px 10px}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { SelectField } from '@/components/admin/ui/SelectField'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
 import { Badge } from '@/components/admin/ui/Badge'
@@ -221,10 +222,16 @@ export default function AdminsPanel({ initialAdmins, currentAdminId }: { initial
               placeholder="Ad soyad (ops.)"
               className="pn-input"
             />
-            <select value={newRole} onChange={(e) => setNewRole(e.target.value as 'owner' | 'staff')} className="pn-select">
-              <option value="staff">staff</option>
-              <option value="owner">owner</option>
-            </select>
+            <SelectField
+              value={newRole}
+              onChange={(v) => setNewRole(v as 'owner' | 'staff')}
+              allowEmpty={false}
+              aria-label="Rol"
+              options={[
+                { value: 'staff', label: 'staff' },
+                { value: 'owner', label: 'owner' },
+              ]}
+            />
           </div>
           <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginBottom: '12px', letterSpacing: '0.05em' }}>
             ⚠ Buradan eklemek yetmez. Aynı email için Supabase Authentication&apos;dan da kullanıcı + şifre oluşturmalısın.
