@@ -22,6 +22,8 @@ import {
   PrintPatternDefs,
   TrendChart,
 } from './DefterReportVisuals'
+import { DefterReportPrintView } from './DefterReportPrintView'
+import './defter-report-print.css'
 
 const POLL_MS = 18_000
 
@@ -242,12 +244,9 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
         <p style={{ color: 'var(--ad-fg-faint)' }}>Veri yükleniyor…</p>
       ) : (
         <>
-          <div className="dr-print-header" aria-hidden>
-            <p className="pn-mono" style={{ fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Dr. Şenol Shop · Defter</p>
-            <h2 style={{ margin: '4px 0', fontSize: 22 }}>{report.title}</h2>
-            <p style={{ margin: 0, fontSize: 12 }}>{report.subtitle}</p>
-          </div>
+          <DefterReportPrintView report={report} />
 
+          <div className="dr-screen-report">
           <div className="an-grid" style={{ marginBottom: 24 }}>
             <MetricCard label="Toplam satış" value={formatPrice(summary.totalSale)} valueGold hint={`${summary.entryCount} kayıt`} />
             <MetricCard label="Rehber komisyonu" value={formatPrice(summary.guideCommissionTotal)} hint="Rehberli satışlardan" />
@@ -298,6 +297,7 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
           ) : null}
 
           {report.daily ? <DailyReportSection daily={report.daily} /> : null}
+          </div>
         </>
       )}
     </div>
@@ -524,7 +524,6 @@ const REPORT_STYLES = `
 .dr-plate-cell { letter-spacing: 0.04em; font-size: 12px; }
 .dr-note-cell { max-width: 180px; font-size: 12px; color: var(--ad-fg-muted); word-break: break-word; }
 .dr-ecom-products { max-width: 280px; font-size: 12px; line-height: 1.45; word-break: break-word; }
-.dr-print-header { display: none; }
 @media (max-width: 767px) {
   .defter-reports-root .an-grid { grid-template-columns: repeat(2, 1fr) !important; }
   .dr-entry-table-wrap { margin: 0 -16px; }
@@ -532,29 +531,5 @@ const REPORT_STYLES = `
   .dr-note-cell { display: none; }
   .dr-entry-table th:last-child, .dr-entry-table td:last-child { display: none; }
   .dr-ecom-products { max-width: 140px; font-size: 11px; }
-}
-@media print {
-  .dr-no-print { display: none !important; }
-  .dr-print-header { display: block !important; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; }
-  .defter-reports-root, .defter-reports-root .pn-card {
-    background: #fff !important; color: #000 !important; box-shadow: none !important;
-  }
-  .defter-reports-root {
-    font-size: 11pt;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .dr-bar-net, .dr-hbar-fill-guided, .dr-hbar-fill { background: #000 !important; }
-  .dr-bar-commission { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 6 L6 0' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") !important; }
-  .dr-hbar-fill-card { background: repeating-linear-gradient(90deg, #000 0 3px, #fff 3px 6px) !important; }
-  .dr-hbar-fill-unguided { background: repeating-linear-gradient(45deg, #888 0 2px, #fff 2px 4px) !important; }
-  .dr-hbar-fill-cash { background: #fff !important; box-shadow: inset 0 0 0 1.5px #000 !important; }
-  .pn-table th, .pn-table td { border-color: #000 !important; color: #000 !important; }
-  .dr-breakdown, .dr-daily-section, .dr-ecommerce { break-inside: avoid; page-break-inside: avoid; }
-  .dr-page-break-before { break-before: page; page-break-before: always; }
-  .dr-entry-table { font-size: 9pt; }
-  .dr-entry-table thead { display: table-header-group; }
-  .dr-entry-table tr { break-inside: avoid; page-break-inside: avoid; }
-  @page { margin: 14mm; size: A4; }
 }
 `

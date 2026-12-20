@@ -1,0 +1,421 @@
+/* Defter raporları — yalnızca yazdırma özeti (ekranda gizli) */
+
+.dr-print-root {
+  display: none;
+}
+
+@media print {
+  html,
+  body,
+  .admin-shell,
+  .preview-sheet {
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .pn-topbar,
+  .pn-sidebar,
+  .pn-mobile-tabbar,
+  .pn-pwa-install,
+  .pn-toaster,
+  .pn-page > nav {
+    display: none !important;
+  }
+
+  .pn-shell-main,
+  .pn-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .admin-shell {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .dr-screen-report {
+    display: none !important;
+  }
+
+  .dr-print-root {
+    display: block !important;
+    color: #000;
+    background: #fff;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm 9mm;
+  }
+
+  .dr-print--single {
+    page-break-after: avoid;
+    font-size: 8pt;
+  }
+
+  .dr-print--single.dr-print--compact {
+    font-size: 7.5pt;
+  }
+
+  .dr-print--single.dr-print--dense {
+    font-size: 7pt;
+  }
+
+  .dr-print--single .dr-p-header,
+  .dr-print--single .dr-p-kpi,
+  .dr-print--single .dr-p-strip {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .dr-print--multi .dr-p-breakable {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .dr-print--multi .dr-p-chart-block {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .dr-p-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .dr-p-eyebrow {
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 7pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .dr-p-title {
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-size: 17pt;
+    font-weight: 600;
+    margin: 0 0 4px;
+    line-height: 1.15;
+  }
+
+  .dr-p-sub {
+    margin: 0;
+    font-size: 8.5pt;
+    line-height: 1.35;
+    max-width: 42em;
+  }
+
+  .dr-p-meta {
+    text-align: right;
+    font-size: 7.5pt;
+    line-height: 1.45;
+    flex-shrink: 0;
+  }
+
+  .dr-p-mono {
+    font-family: var(--font-jetbrains), monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dr-p-kpi {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1.5px solid #000;
+    margin-bottom: 8px;
+  }
+
+  .dr-p-kpi-cell {
+    padding: 8px 10px;
+    border-right: 1px solid #000;
+    text-align: center;
+  }
+
+  .dr-p-kpi-cell:last-child {
+    border-right: none;
+  }
+
+  .dr-p-kpi-cell--emph {
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 3px,
+      rgba(0, 0, 0, 0.06) 3px,
+      rgba(0, 0, 0, 0.06) 6px
+    );
+  }
+
+  .dr-p-kpi-label {
+    display: block;
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--font-jetbrains), monospace;
+    margin-bottom: 4px;
+  }
+
+  .dr-p-kpi-value {
+    display: block;
+    font-size: 14pt;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .dr-p-kpi-hint {
+    display: block;
+    font-size: 6.5pt;
+    margin-top: 4px;
+    color: #333;
+  }
+
+  .dr-p-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 7.5pt;
+  }
+
+  .dr-p-strip-item {
+    border: 1px solid #000;
+    padding: 5px 6px;
+    text-align: center;
+  }
+
+  .dr-p-strip-label {
+    display: block;
+    font-size: 6.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 2px;
+  }
+
+  .dr-p-strip-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dr-p-h2 {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-family: var(--font-jetbrains), monospace;
+    margin: 0 0 6px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 3px;
+  }
+
+  .dr-p-block {
+    margin-bottom: 10px;
+  }
+
+  .dr-p-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .dr-p-duo--tight .dr-p-mini-chart {
+    margin-bottom: 0;
+  }
+
+  .dr-p-mini-chart .dr-hbar-meta {
+    font-size: 8pt;
+  }
+
+  .dr-p-mini-chart .pn-display {
+    font-size: 14pt !important;
+    color: #000 !important;
+  }
+
+  .dr-p-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    line-height: 1.25;
+  }
+
+  .dr-p-table th,
+  .dr-p-table td {
+    border: 1px solid #000;
+    padding: 2px 4px;
+    vertical-align: top;
+  }
+
+  .dr-p-table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 6.5pt;
+    letter-spacing: 0.04em;
+    background: #f0f0f0;
+  }
+
+  .dr-p-num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dr-p-plate {
+    font-family: var(--font-jetbrains), monospace;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .dr-p-note,
+  .dr-p-ecom-items {
+    font-size: 7pt;
+    word-break: break-word;
+    max-width: 22mm;
+  }
+
+  .dr-p-ecom-sum {
+    margin: 0 0 4px;
+    font-size: 8pt;
+  }
+
+  .dr-p-order-no {
+    font-size: 6.5pt;
+  }
+
+  .dr-p-empty {
+    margin: 0;
+    font-size: 8pt;
+    color: #444;
+  }
+
+  .dr-p-inline-text {
+    margin: 0;
+    font-size: 9pt;
+  }
+
+  .dr-print--single .dr-p-foot {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .dr-print--single .dr-p-table {
+    font-size: 6pt;
+  }
+
+  .dr-print--single .dr-p-table--entries {
+    font-size: 5.5pt;
+  }
+
+  .dr-print--single .dr-p-kpi-value {
+    font-size: 11pt;
+  }
+
+  .dr-print--single .dr-p-title {
+    font-size: 14pt;
+  }
+
+  .dr-print--single .dr-p-duo-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+
+  .dr-print--single .dr-p-entry-split .dr-p-table--entries {
+    font-size: 5pt;
+  }
+
+  .dr-print--single .dr-p-ecom .dr-p-table {
+    font-size: 5.5pt;
+  }
+
+  .dr-print--single .dr-p-table--entries th,
+  .dr-print--single .dr-p-table--entries td {
+    padding: 1px 3px;
+  }
+
+  .dr-p-foot {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #000;
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.5pt;
+    color: #333;
+  }
+
+  /* Yoğunluk: tek A4 */
+  .dr-print--compact .dr-p-table {
+    font-size: 6.8pt;
+  }
+
+  .dr-print--compact .dr-p-kpi-value {
+    font-size: 12pt;
+  }
+
+  .dr-print--compact .dr-p-title {
+    font-size: 15pt;
+  }
+
+  .dr-print--dense .dr-p-table {
+    font-size: 6pt;
+  }
+
+  .dr-print--dense .dr-p-kpi-value {
+    font-size: 11pt;
+  }
+
+  .dr-print--dense .dr-p-title {
+    font-size: 14pt;
+  }
+
+  .dr-print--dense .dr-p-strip,
+  .dr-print--dense .dr-p-kpi-hint {
+    font-size: 6pt;
+  }
+
+  .dr-print--dense .dr-p-block {
+    margin-bottom: 6px;
+  }
+
+  .dr-print-root .dr-bar-net,
+  .dr-print-root .dr-hbar-fill,
+  .dr-print-root .dr-hbar-fill-guided {
+    background: #000 !important;
+  }
+
+  .dr-print-root .dr-bar-commission {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 6 L6 0' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  }
+
+  .dr-print-root .dr-hbar-fill-card {
+    background: repeating-linear-gradient(90deg, #000 0 3px, #fff 3px 6px) !important;
+  }
+
+  .dr-print-root .dr-hbar-fill-cash {
+    background: #fff !important;
+    box-shadow: inset 0 0 0 1.2px #000 !important;
+  }
+
+  .dr-print-root .dr-hbar-fill-unguided {
+    background: repeating-linear-gradient(45deg, #888 0 2px, #fff 2px 4px) !important;
+  }
+
+  .dr-print-root .pn-eyebrow-muted,
+  .dr-print-root .dr-hbar-meta,
+  .dr-print-root p {
+    color: #000 !important;
+  }
+}
