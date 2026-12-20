@@ -5,6 +5,7 @@
 import { getLinksPageConfig } from '@/lib/cms/links-page-config'
 import { introPackageMetaLine, isIntroPackageSlug } from '@/lib/intro-packages'
 import { getProductsBySlugs } from '@/lib/products'
+import { isSupabaseConfigured } from '@/lib/supabase'
 import type { Locale } from '@/lib/i18n/locale'
 import type { LinksPageConfig } from '@/types/links-page'
 import {
@@ -16,35 +17,67 @@ import {
 } from '@/types'
 import { getProductCardMetaLine } from '@/lib/product-card-present'
 import { isLikelyEnglish } from '@/lib/text-lang'
-import { getOptimizedImageUrl } from '@/lib/images'
+import { getImageUrl, getOptimizedImageUrl } from '@/lib/images'
 
-/** Supabase yokken veya ürün bulunamadığında yalnızca varsayılan dört slug için */
+/** Yalnızca Supabase yapılandırılmamış önizleme / build için */
 const DEFAULT_SLUG_FALLBACK: Record<
   string,
-  { name: string; imagePath: string; sizeLabel: string; nameLang?: 'en' | 'tr' }
+  {
+    name: string
+    image: string
+    sizeLabel: string
+    nameLang?: 'en' | 'tr'
+  }
 > = {
   'matcha-blend': {
     name: 'Matcha Blend',
-    imagePath: 'matcha-blend/355/0.webp',
+    image: 'matcha-blend/0.webp',
     sizeLabel: '355 g',
     nameLang: 'en',
   },
   'kestane-bali': {
     name: 'Kestane Balı',
-    imagePath: 'kestane-bali/355/0.webp',
+    image: 'kestane-bali/0.webp',
     sizeLabel: '355 g / 850 g',
   },
   'superblend-5': {
     name: 'Superblend 5',
-    imagePath: 'superblend-5/355/0.webp',
-    sizeLabel: 'Standart',
+    image: 'superblend-5/0.webp',
+    sizeLabel: '',
     nameLang: 'en',
   },
   'klasik-tanisma-paketi': {
     name: 'Klasik Tanışma Paketi',
-    imagePath: 'klasik-tanisma-paketi/355/0.webp',
+    image: '/paketler/siyah-kutu/klasik-tanisma-paketi/klasik-studyo-1200.webp',
     sizeLabel: '3 × 355 g',
   },
+}
+
+function linksProductImageSrc(product: ProductWithRelations): string | null {
+  const candidates = [
+    product.image_url,
+    ...(product.images ?? []),
+  ]
+    .map((v) => (v != null ? String(v).trim() : ''))
+    .filter(Boolean)
+
+  for (const raw of candidates) {
+    const optimized = getOptimizedImageUrl(raw)
+    if (optimized) return optimized
+    const full = getImageUrl(raw)
+    if (full) return full
+  }
+
+  return null
+}
+
+function fallbackImageSrc(image: string): string | null {
+  const v = image.trim()
+  if (!v) return null
+  if (v.startsWith('/')) return v
+  const optimized = getOptimizedImageUrl(v)
+  if (optimized) return optimized
+  return getImageUrl(v) || null
 }
 
 export type LinksFeaturedCard = {
@@ -74,12 +107,21 @@ function shortDisplayName(name: string): string {
   return name.trim()
 }
 
-function sizeLabelForProduct(product: ProductWithRelations): string {
+function linksCardSizeLabel(product: ProductWithRelations): string {
   if (isIntroPackageSlug(product.slug)) return introPackageMetaLine()
+
   const meta = getProductCardMetaLine(product)
-  const parts = meta.split(' · ')
-  if (parts.length <= 1) return parts[0] ?? ''
-  return parts.slice(1).join(' · ')
+  const parts = meta
+    .split(' · ')
+    .map((p) => p.trim())
+    .filter(Boolean)
+
+  if (parts.length <= 1) return ''
+
+  const sizePart = parts.slice(1).join(' · ')
+  if (!sizePart || sizePart === 'Standart') return ''
+
+  return sizePart
 }
 
 function cardFromProduct(
@@ -89,7 +131,9 @@ function cardFromProduct(
   locale: Locale,
 ): LinksFeaturedCard | null {
   const quote = getProductStartingPrice(product)
-  const imageSrc = getProductImage(product)
+  if (!quote) return null
+
+  const imageSrc = linksProductImageSrc(product) ?? getProductImage(product)
   const name = shortDisplayName(product.name)
   return {
     id: product.id,
@@ -97,8 +141,8 @@ function cardFromProduct(
     name,
     nameLang: isLikelyEnglish(name) ? 'en' : 'tr',
     subtitle,
-    sizeLabel: sizeLabelForProduct(product),
-    price: quote ? formatPrice(quote.current) : '',
+    sizeLabel: linksCardSizeLabel(product),
+    price: formatPrice(quote.current),
     href: localePath(`/urun/${product.slug}`, locale),
     imageSrc,
     imageAlt: name,
@@ -138,6 +182,8 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
       continue
     }
 
+    if (isSupabaseConfigured()) continue
+
     const fb = DEFAULT_SLUG_FALLBACK[item.slug]
     if (!fb) continue
     position += 1
@@ -150,7 +196,7 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
       sizeLabel: fb.sizeLabel,
       price: '',
       href: localePath(`/urun/${item.slug}`, locale),
-      imageSrc: getOptimizedImageUrl(fb.imagePath) || null,
+      imageSrc: fallbackImageSrc(fb.image),
       imageAlt: fb.name,
       position,
       inStock: true,

@@ -9,6 +9,7 @@ import {
   trackLinksClick,
   trackLinksPageView,
 } from '@/lib/links-attribution'
+import SignatureMark from '@/components/brand-ui/SignatureMark'
 import {
   HEPSIBURADA_STORE_URL,
   INSTAGRAM_URL,
@@ -87,6 +88,7 @@ function copyFor(locale: Locale): Copy {
       { href: '/hikaye', label: 'Hikâyemiz' },
       { href: '/siparis-takibi', label: 'Sipariş takibi' },
       { href: SITE_DIRECTIONS_URL, label: 'Yol tarifi', external: true, lang: 'en' },
+      { href: INSTAGRAM_URL, label: 'Instagram', external: true, lang: 'en' },
       { href: mailto(SITE_EMAILS.hello), label: 'E-posta', external: true, lang: 'en' },
     ],
     langLabel: 'Dil',
@@ -172,12 +174,11 @@ export default function LinksPageClient({
           color: inherit;
           margin-bottom: 18px;
         }
-        .lt-name {
-          font-family: var(--font-headline-lg);
-          font-weight: 500;
-          font-size: clamp(1.35rem, 1.1rem + 1vw, 1.65rem);
-          line-height: 1.1;
-          letter-spacing: -0.02em;
+        .lt-logo {
+          display: block;
+          width: clamp(95px, 28vw, 117px);
+          height: auto;
+          margin-bottom: 2px;
         }
         .lt-kicker {
           margin-top: 10px;
@@ -264,7 +265,10 @@ export default function LinksPageClient({
           font-family: var(--font-body-sm);
           font-size: var(--text-body-sm);
           color: var(--color-on-surface-variant);
-          line-height: 1.3;
+          line-height: 1.35;
+        }
+        .lt-prod-sub-part {
+          white-space: nowrap;
         }
         .lt-prod-price {
           margin-top: 2px;
@@ -287,11 +291,10 @@ export default function LinksPageClient({
           min-height: 52px;
           padding: 14px 18px;
           text-decoration: none;
-          font-family: var(--font-nav-caps);
-          font-size: 13px;
-          font-weight: var(--text-nav-caps--font-weight);
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
+          font-family: var(--font-body-sm);
+          font-size: 15px;
+          font-weight: 600;
+          letter-spacing: 0.01em;
           text-align: center;
           color: var(--color-on-primary);
           background: var(--color-primary);
@@ -325,10 +328,10 @@ export default function LinksPageClient({
           min-height: 48px;
           padding: 0 20px;
           text-decoration: none;
-          font-family: var(--font-nav-caps);
-          font-size: 12px;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
+          font-family: var(--font-body-sm);
+          font-size: 14px;
+          font-weight: 500;
+          letter-spacing: 0;
           color: var(--color-on-surface);
           border: 1px solid var(--color-outline);
           border-radius: var(--brand-radius-pill);
@@ -437,9 +440,7 @@ export default function LinksPageClient({
         )}
 
         <Link href={localePath('/', locale)} className="lt-brand" aria-label="Dr. Şenol">
-          <span className="lt-name" lang="tr">
-            Dr. Şenol
-          </span>
+          <SignatureMark tone="forest" className="lt-logo" />
           <span className="lt-kicker" lang="en">
             The Honey Scientist
           </span>
@@ -480,7 +481,11 @@ export default function LinksPageClient({
                   <span className="lt-prod-name" lang={card.nameLang}>
                     {card.name}
                   </span>
-                  {card.subtitle ? <span className="lt-prod-sub">{card.subtitle}</span> : null}
+                  {card.subtitle ? (
+                    <span className="lt-prod-sub">
+                      <SubtitleLine text={card.subtitle} />
+                    </span>
+                  ) : null}
                   {card.sizeLabel ? <span className="lt-prod-size">{card.sizeLabel}</span> : null}
                   {card.price ? <span className="lt-prod-price">{card.price}</span> : null}
                 </span>
@@ -594,6 +599,21 @@ export default function LinksPageClient({
         </footer>
       </div>
     </main>
+  )
+}
+
+function SubtitleLine({ text }: { text: string }) {
+  const parts = text.split('·').map((p) => p.trim()).filter(Boolean)
+  if (parts.length <= 1) return <>{text}</>
+  return (
+    <>
+      {parts.map((part, i) => (
+        <span key={`${i}-${part}`}>
+          {i > 0 ? <span aria-hidden> · </span> : null}
+          <span className="lt-prod-sub-part">{part}</span>
+        </span>
+      ))}
+    </>
   )
 }
 
