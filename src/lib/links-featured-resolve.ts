@@ -3,7 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getLinksPageConfig } from '@/lib/cms/links-page-config'
-import { introPackageMetaLine, isIntroPackageSlug } from '@/lib/intro-packages'
+import { INTRO_PACK_LABEL, isIntroPackageSlug } from '@/lib/intro-packages'
 import { getProductsBySlugs } from '@/lib/products'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import type { Locale } from '@/lib/i18n/locale'
