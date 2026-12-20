@@ -1,5 +1,100 @@
 import assert from 'node:assert/strict'
-import { __ledgerReportTest } from '../src/lib/ledger-report'
+import { __defterPrintLayoutTest } from '../src/lib/defter-print-layout'
+import { __ledgerReportTest, type LedgerReportSnapshot } from '../src/lib/ledger-report'
+import type { LedgerEntry } from '../src/lib/ledger'
+
+const { defterPrintPageRule, defterPrintDensity, defterPrintFillPage } = __defterPrintLayoutTest
+
+function minimalReport(mode: LedgerReportSnapshot['mode'], extra?: Partial<LedgerReportSnapshot>): LedgerReportSnapshot {
+  return {
+    ok: true,
+    mode,
+    title: 'Test',
+    subtitle: 'Test',
+    from: '2026-03-01',
+    to: '2026-03-31',
+    generatedAt: '2026-03-15T12:00:00.000Z',
+    fingerprint: '0:',
+    summary: {
+      entryCount: 0,
+      totalSale: 0,
+      cashSale: 0,
+      cardSale: 0,
+      guideCommissionTotal: 0,
+      netToUs: 0,
+      receivable: 0,
+      payable: 0,
+      guidedSale: 0,
+      unguidedSale: 0,
+      guidedCount: 0,
+      unguidedCount: 0,
+    },
+    dailyTrend: [],
+    paymentBreakdown: [],
+    guideCompare: [],
+    byEmployee: [],
+    byPlateTop: [],
+    daily: null,
+    ...extra,
+  }
+}
+
+assert.equal(defterPrintPageRule(minimalReport('today')), 'single')
+assert.equal(defterPrintPageRule(minimalReport('live')), 'single')
+assert.equal(defterPrintPageRule(minimalReport('month')), 'multi')
+assert.equal(
+  defterPrintPageRule(minimalReport('range', { from: '2026-03-01', to: '2026-03-01' })),
+  'single',
+)
+assert.equal(
+  defterPrintPageRule(minimalReport('range', { from: '2026-03-01', to: '2026-03-10' })),
+  'multi',
+)
+
+const denseDaily = minimalReport('today', {
+  from: '2026-03-01',
+  to: '2026-03-01',
+  summary: { ...minimalReport('today').summary, entryCount: 60 },
+  daily: {
+    date: '2026-03-01',
+    dateLabel: '1 Mart 2026',
+    isHistoricalDailyReport: false,
+    entries: Array.from({ length: 50 }, (_, i) => ({
+      id: String(i),
+      entry_date: '2026-03-01',
+      entry_time: '10:00',
+      plate: '34ABC123',
+      employee_name: 'Ali',
+      employee_id: null,
+      payment_method: 'cash' as const,
+      sale_amount: 100,
+      has_guide: false,
+      guide_commission: null,
+      customer_paid: true,
+      guide_paid: true,
+      notes: null,
+      created_by_email: null,
+      created_at: '2026-03-01T07:00:00Z',
+      updated_at: null,
+    })) as LedgerEntry[],
+    plates: Array.from({ length: 20 }, (_, i) => ({
+      key: String(i),
+      label: `34ABC${i}`,
+      count: 1,
+      totalSale: 100,
+      guideCommission: 0,
+      netToUs: 100,
+    })),
+    ecommerce: {
+      orderCount: 5,
+      totalRevenue: 500,
+      orders: [],
+    },
+  },
+})
+assert.equal(defterPrintDensity(denseDaily), 'dense')
+assert.equal(defterPrintFillPage(denseDaily), false)
+assert.equal(defterPrintFillPage(minimalReport('today')), true)
 
 const {
   summarizeRows,

@@ -24,36 +24,63 @@ export function PrintPatternDefs() {
   )
 }
 
-export function TrendChart({ rows, compact }: { rows: DailyTrendRow[]; compact?: boolean }) {
+export function TrendChart({
+  rows,
+  compact,
+  printLayout,
+}: {
+  rows: DailyTrendRow[]
+  compact?: boolean
+  /** Yazdırma özeti — sabit yükseklik ve yatay bar şeridi */
+  printLayout?: boolean
+}) {
   if (rows.length === 0) {
     return <p style={{ color: 'var(--ad-fg-faint)', fontSize: 13, margin: 0 }}>Bu dönemde kayıt yok.</p>
   }
 
   const max = Math.max(...rows.map((r) => r.totalSale), 1)
-  const h = compact ? 120 : 160
+  const h = printLayout ? 150 : compact ? 120 : 160
+  const stackPx = printLayout ? h - 18 : 0
   const gap = rows.length > 31 ? 2 : rows.length > 14 ? 3 : 5
-  const showEvery = rows.length > 20 ? Math.ceil(rows.length / 10) : 1
+  const showEvery = rows.length > 20 ? Math.ceil(rows.length / 10) : rows.length > 14 ? 2 : 1
 
   return (
-    <div className="dr-trend-wrap">
-      <div className="pn-chart-scroll">
+    <div className={printLayout ? 'dr-trend-wrap dr-trend-wrap--print' : 'dr-trend-wrap'}>
+      <div className={printLayout ? 'dr-trend-scroll-print' : 'pn-chart-scroll'}>
         <div className="dr-trend-bars" style={{ height: h, gap }}>
           {rows.map((d, i) => {
             const totalH = (d.totalSale / max) * 100
             const netH = (d.netToUs / max) * 100
             const commH = Math.max(0, totalH - netH)
             const label = d.date.slice(8)
+            const commPx = printLayout ? Math.max(0, (commH / 100) * stackPx) : 0
+            const netPx = printLayout ? Math.max(d.netToUs > 0 ? 2 : 0, (netH / 100) * stackPx) : 0
             return (
               <div key={d.date} className="dr-trend-col" title={`${d.date} · ${d.entryCount} kayıt · ${formatPrice(d.totalSale)}`}>
-                <div className="dr-trend-stack" style={{ height: '100%' }}>
+                <div
+                  className="dr-trend-stack"
+                  style={printLayout ? { height: stackPx } : { height: '100%' }}
+                >
                   {commH > 0 ? (
                     <span
                       className="dr-bar dr-bar-commission"
-                      style={{ height: `${commH}%` }}
+                      style={
+                        printLayout
+                          ? { height: commPx, minHeight: commPx > 0 ? 2 : 0 }
+                          : { height: `${commH}%` }
+                      }
                       aria-hidden
                     />
                   ) : null}
-                  <span className="dr-bar dr-bar-net" style={{ height: `${netH}%`, minHeight: d.netToUs > 0 ? 2 : 0 }} aria-hidden />
+                  <span
+                    className="dr-bar dr-bar-net"
+                    style={
+                      printLayout
+                        ? { height: netPx, minHeight: d.netToUs > 0 ? 2 : 0 }
+                        : { height: `${netH}%`, minHeight: d.netToUs > 0 ? 2 : 0 }
+                    }
+                    aria-hidden
+                  />
                 </div>
                 {i % showEvery === 0 ? (
                   <span className="dr-trend-label pn-mono">{label}</span>
@@ -87,8 +114,10 @@ export function PaymentChart({ rows }: { rows: PaymentBreakdownRow[] }) {
                 <i className={`dr-swatch ${isCard ? 'dr-swatch-card' : 'dr-swatch-cash'}`} />
                 {r.label}
               </span>
-              <span className="pn-mono" style={{ fontSize: 11, color: 'var(--ad-fg-muted)' }}>
-                {r.count} kayıt · {formatPrice(r.totalSale)} ({pct}%)
+              <span className="pn-mono dr-hbar-stats" style={{ fontSize: 11, color: 'var(--ad-fg-muted)' }}>
+                <span className="dr-hbar-count">{r.count} kayıt</span>
+                <span aria-hidden> · </span>
+                {formatPrice(r.totalSale)} ({pct}%)
               </span>
             </div>
             <div className="dr-hbar-track" role="presentation">
@@ -116,8 +145,10 @@ export function GuideCompareChart({ rows }: { rows: GuideCompareRow[] }) {
             <p className="pn-display" style={{ fontSize: 22, margin: '0 0 4px', color: 'var(--ad-fg)' }}>
               {formatPrice(r.totalSale)}
             </p>
-            <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--ad-fg-muted)' }}>
-              {r.count} kayıt · net {formatPrice(r.netToUs)}
+            <p className="dr-guide-stats" style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--ad-fg-muted)' }}>
+              <span className="dr-hbar-count">{r.count} kayıt</span>
+              <span aria-hidden> · </span>
+              net {formatPrice(r.netToUs)}
               {guided && r.guideCommission > 0 ? ` · komisyon ${formatPrice(r.guideCommission)}` : ''}
             </p>
             <div className="dr-hbar-track">

@@ -1,0 +1,17 @@
+/* Önizleme HTML — ekranda yazdırma düzenini göster */
+.preview-sheet {
+  margin: 0;
+  padding: 16px;
+  background: #e8e4dc;
+}
+
+@media screen {
+  .preview-sheet .dr-print-root {
+    display: block !important;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10mm 11mm;
+    background: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+}
