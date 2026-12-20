@@ -273,9 +273,13 @@ CREATE TABLE IF NOT EXISTS public.ledger_entries (
   created_by_email TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ,
-  -- 0007: gevşetilmiş plaka formatı
+  -- 0007 + 0040: plaka / etiket; BİLİNMEYEN (Türkçe İ) ayrı izin
   CONSTRAINT ledger_entries_plate_format_check
-    CHECK (plate ~ '^([0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(-[A-Z0-9]+)*)$')
+    CHECK (
+      plate = 'BİLİNMEYEN'
+      OR plate = 'BILINMEYEN'
+      OR plate ~ '^([0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(-[A-Z0-9]+)*)$'
+    )
 );
 
 -- ─── telegram oturumu (0026) ─────────────────────────────────────

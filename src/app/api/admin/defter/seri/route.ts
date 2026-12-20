@@ -68,6 +68,9 @@ export async function POST(request: Request) {
     ...row, employee_name: names.get(row.employee_id) ?? null,
     created_at: new Date(now + index).toISOString(),
   })))
-  if (error) return fail('Kayıt doğrulanamadı. Taslağı değiştirmeden tekrar deneyin.', 503)
+  if (error) {
+    console.error('[defter/seri insert]', error.message, error.code)
+    return fail('Kayıt doğrulanamadı. Taslağı değiştirmeden tekrar deneyin.', 503)
+  }
   return Response.json({ ok: true, count: rows.length }, { status: 201 })
 }

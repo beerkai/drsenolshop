@@ -65,6 +65,10 @@ async function test() {
   }
   const unknownLine = { ...blank(), id: randomUUID(), plate: 'bilinmeyen', amount: '100', guide: false, paid: true }
   assert.equal(parseLine(unknownLine).plate, UNKNOWN_PLATE)
+  // DB CHECK (0007) yalnızca ASCII A-Z — BİLİNMEYEN için 0040 migration gerekir
+  const asciiPlateCheck = /^([0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(-[A-Z0-9]+)*)$/
+  assert(!asciiPlateCheck.test(UNKNOWN_PLATE))
+  assert(asciiPlateCheck.test('BILINMEYEN'))
   assert(validDay('2026-01-01'))
   assert(!validDay('2026-02-29'))
   assert(validDay('2028-02-29'))
