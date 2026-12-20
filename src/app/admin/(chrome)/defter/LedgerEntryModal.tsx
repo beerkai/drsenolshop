@@ -249,6 +249,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            plate: form.plate,
             payment_method: form.payment_method,
             sale_amount: sale,
             has_guide: form.has_guide,
@@ -427,7 +428,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
               }}
               autoComplete="off"
               spellCheck={false}
-              disabled={isEdit}
             />
             <p className="pn-mono" style={{ fontSize: '10px', color: form.plate && !plateValid ? 'var(--ad-danger)' : 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.05em', lineHeight: 1.5 }}>
               {form.plate && !plateValid

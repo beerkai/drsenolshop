@@ -6,6 +6,7 @@ import { toast } from '@/components/admin/toast/toast'
 import { formatPrice } from '@/types'
 import { formatCouponDateTimeTR, isoToIstanbulLocalInput } from '@/lib/coupon-datetime'
 import { SelectField } from '@/components/admin/ui/SelectField'
+import { DateTimeField } from '@/components/admin/ui/DateTimeField'
 
 export interface CouponRow {
   id: string
@@ -271,21 +272,11 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
             </div>
             <div>
               <label className="pn-label">Başlangıç (opsiyonel)</label>
-              <input
-                type="datetime-local"
-                value={form.valid_from}
-                onChange={(e) => setForm((f) => ({ ...f, valid_from: e.target.value }))}
-                className="pn-input pn-mono"
-              />
+              <DateTimeField value={form.valid_from} onChange={(v) => setForm((f) => ({ ...f, valid_from: v }))} aria-label="Kupon başlangıç" />
             </div>
             <div>
               <label className="pn-label">Bitiş (opsiyonel)</label>
-              <input
-                type="datetime-local"
-                value={form.valid_until}
-                onChange={(e) => setForm((f) => ({ ...f, valid_until: e.target.value }))}
-                className="pn-input pn-mono"
-              />
+              <DateTimeField value={form.valid_until} onChange={(v) => setForm((f) => ({ ...f, valid_until: v }))} aria-label="Kupon bitiş" />
             </div>
           </div>
           <div style={{ marginBottom: '12px' }}>
@@ -462,20 +453,18 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
                       </div>
                       <div>
                         <label className="pn-label">Başlangıç</label>
-                        <input
-                          type="datetime-local"
+                        <DateTimeField
                           value={editForm.valid_from}
-                          onChange={(e) => setEditForm((f) => ({ ...f, valid_from: e.target.value }))}
-                          className="pn-input pn-mono"
+                          onChange={(v) => setEditForm((f) => ({ ...f, valid_from: v }))}
+                          aria-label="Kupon başlangıç düzenle"
                         />
                       </div>
                       <div>
                         <label className="pn-label">Bitiş</label>
-                        <input
-                          type="datetime-local"
+                        <DateTimeField
                           value={editForm.valid_until}
-                          onChange={(e) => setEditForm((f) => ({ ...f, valid_until: e.target.value }))}
-                          className="pn-input pn-mono"
+                          onChange={(v) => setEditForm((f) => ({ ...f, valid_until: v }))}
+                          aria-label="Kupon bitiş düzenle"
                         />
                       </div>
                     </div>

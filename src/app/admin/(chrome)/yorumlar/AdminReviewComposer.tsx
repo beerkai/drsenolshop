@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
 import { SelectField } from '@/components/admin/ui/SelectField'
+import { DateTimeField } from '@/components/admin/ui/DateTimeField'
 
 export interface AdminProductOption {
   id: string
@@ -188,11 +189,10 @@ export function ReviewFormFields({
       </div>
       <div>
         <label style={fieldLabel}>Görünen tarih</label>
-        <input
-          type="datetime-local"
+        <DateTimeField
           value={form.created_at}
-          onChange={(e) => setForm((f) => ({ ...f, created_at: e.target.value }))}
-          style={inputStyle}
+          onChange={(v) => setForm((f) => ({ ...f, created_at: v }))}
+          aria-label="Görünen tarih"
         />
       </div>
       <div style={{ gridColumn: '1 / -1' }}>

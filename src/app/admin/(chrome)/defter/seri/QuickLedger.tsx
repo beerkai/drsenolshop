@@ -7,7 +7,7 @@ import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } 
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
 import { KeyboardGuide } from './KeyboardGuide'
-import { DateField } from '@/components/admin/ui/DateField'
+import { DateField, type DateFieldHandle } from '@/components/admin/ui/DateField'
 import { SelectField } from '@/components/admin/ui/SelectField'
 import './seri.css'
 
@@ -40,7 +40,8 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   const commission = useRef<HTMLInputElement>(null)
   const worker = useRef<HTMLDivElement>(null)
   const note = useRef<HTMLInputElement>(null)
-  const dateField = useRef<HTMLInputElement>(null)
+  const dateField = useRef<DateFieldHandle>(null)
+  const dateWrap = useRef<HTMLDivElement>(null)
   const previous = useRef<string | null>(null)
   const { date, lines, current: row } = draft
   const employee = (id: string) => employees.find(e => e.id === id)
@@ -280,7 +281,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
           setNotice('Önce günün taslağını kaydedin veya temizleyin.')
           return
         }
-        dateField.current?.focus()
+        dateField.current?.open()
         return
       }
       if (matched === 'note') {
@@ -323,7 +324,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
       if (!(target instanceof HTMLInputElement) || target.type === 'checkbox') return
       e.preventDefault()
       if (e.repeat) return
-      if (target === dateField.current) now.focusPlate()
+      if (dateWrap.current?.contains(target as Node)) now.focusPlate()
       else if (target === plate.current) { amount.current?.focus(); amount.current?.select() }
       else if (e.shiftKey && now.row.guide && target === amount.current) commission.current?.focus()
       else now.stage()
@@ -350,16 +351,18 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
     <fieldset disabled={busy || guideOpen}>
       <div className="ql-tools ql-date-nav">
         <button type="button" onClick={() => move(shiftDateKey(date, -1))} aria-label="Önceki gün">‹</button>
-        <DateField
-          ref={dateField}
-          size="sm"
-          aria-label="Satış tarihi"
-          min={FIRST_DAY}
-          max={today}
-          value={date}
-          disabled={blocked}
-          onChange={(v) => { if (validDay(v)) move(v) }}
-        />
+        <div ref={dateWrap} style={{ flex: '1 1 140px', minWidth: 0 }}>
+          <DateField
+            ref={dateField}
+            size="sm"
+            aria-label="Satış tarihi"
+            min={FIRST_DAY}
+            max={today}
+            value={date}
+            disabled={blocked}
+            onChange={(v) => { if (validDay(v)) move(v) }}
+          />
+        </div>
         <button type="button" onClick={() => move(shiftDateKey(date, 1))} aria-label="Sonraki gün">›</button>
         <button type="button" onClick={() => move(FIRST_DAY)}>1 Ocak 2026</button>
         <button type="button" onClick={() => move(today)}>Bugün</button>

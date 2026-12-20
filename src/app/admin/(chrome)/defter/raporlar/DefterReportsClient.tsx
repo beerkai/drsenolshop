@@ -12,6 +12,8 @@ import {
   formatEcommerceItemsList,
 } from '@/lib/ledger-report'
 import { MetricCard } from '@/components/admin/dashboard/MetricCard'
+import { DateField } from '@/components/admin/ui/DateField'
+import { SelectField } from '@/components/admin/ui/SelectField'
 import {
   DualSparkline,
   GuideCompareChart,
@@ -174,7 +176,7 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
             <div>
               <label className="pn-label" htmlFor="dr-day">Gün (günlük rapor)</label>
-              <input id="dr-day" type="date" className="pn-input" value={date} onChange={(e) => setDate(e.target.value)} />
+              <DateField id="dr-day" value={date} onChange={setDate} aria-label="Günlük rapor günü" />
             </div>
             <p style={{ margin: 0, fontSize: 12, color: 'var(--ad-fg-muted)', maxWidth: 420 }}>
               Geçmiş bir gün seçerseniz o günün günlük raporu oluşturulur; e-ticaret detayı yalnızca günlük raporda
@@ -186,11 +188,11 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
           <div className="pn-filter-bar" style={{ margin: 0, border: 'none', padding: 0, boxShadow: 'none' }}>
             <div>
               <label className="pn-label" htmlFor="dr-from">Başlangıç</label>
-              <input id="dr-from" type="date" className="pn-input" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DateField id="dr-from" value={from} onChange={setFrom} aria-label="Rapor başlangıç" />
             </div>
             <div>
               <label className="pn-label" htmlFor="dr-to">Bitiş</label>
-              <input id="dr-to" type="date" className="pn-input" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DateField id="dr-to" value={to} onChange={setTo} aria-label="Rapor bitiş" />
             </div>
           </div>
         )}
@@ -198,15 +200,28 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
           <div className="pn-filter-bar" style={{ margin: 0, border: 'none', padding: 0, boxShadow: 'none' }}>
             <div>
               <label className="pn-label" htmlFor="dr-month">Ay</label>
-              <select id="dr-month" className="pn-select" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
-                {MONTHS_TR.map((label, i) => (
-                  <option key={label} value={i + 1}>{label}</option>
-                ))}
-              </select>
+              <SelectField
+                id="dr-month"
+                value={String(month)}
+                allowEmpty={false}
+                aria-label="Rapor ayı"
+                onChange={(v) => setMonth(Number(v))}
+                options={MONTHS_TR.map((label, i) => ({ value: String(i + 1), label }))}
+              />
             </div>
             <div>
               <label className="pn-label" htmlFor="dr-year">Yıl</label>
-              <input id="dr-year" type="number" className="pn-input" value={year} min={2024} max={2100} onChange={(e) => setYear(Number(e.target.value))} />
+              <SelectField
+                id="dr-year"
+                value={String(year)}
+                allowEmpty={false}
+                aria-label="Rapor yılı"
+                onChange={(v) => setYear(Number(v))}
+                options={Array.from({ length: 8 }, (_, i) => 2024 + i).map((yr) => ({
+                  value: String(yr),
+                  label: String(yr),
+                }))}
+              />
             </div>
           </div>
         )}

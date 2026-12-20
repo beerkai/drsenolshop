@@ -14,8 +14,9 @@ export interface SelectFieldProps {
   className?: string
   size?: 'sm' | 'md'
   'aria-label'?: string
-  /** Boş değer satırını menüde göster (varsayılan: true) */
   allowEmpty?: boolean
+  /** Mağaza editorial minimal görünüm */
+  variant?: 'admin' | 'editorial'
 }
 
 /** Uygulama tasarımına uygun açılır seçici (masaüstü / Mac / iPhone tutarlı). */
@@ -31,13 +32,20 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
     size = 'md',
     'aria-label': ariaLabel,
     allowEmpty = true,
+    variant = 'admin',
   },
   ref
 ) {
   const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const listId = useId()
   const selected = options.find((o) => o.value === value)
+  const prefix = variant === 'editorial' ? 'ed-native-select' : 'pn-native-select'
+
+  const menuOptions = allowEmpty
+    ? [{ value: '', label: placeholder }, ...options]
+    : options
 
   useEffect(() => {
     const root = rootRef.current
@@ -48,6 +56,8 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
 
   useEffect(() => {
     if (!open) return
+    const idx = menuOptions.findIndex((o) => o.value === value)
+    setActiveIndex(idx >= 0 ? idx : 0)
     function onDoc(e: MouseEvent) {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
@@ -60,21 +70,40 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
       document.removeEventListener('mousedown', onDoc)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, menuOptions, value])
 
   function pick(next: string) {
     onChange(next)
     setOpen(false)
   }
 
+  function onMenuKeyDown(e: React.KeyboardEvent) {
+    if (!open) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActiveIndex((i) => Math.min(menuOptions.length - 1, i + 1))
+      return
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveIndex((i) => Math.max(0, i - 1))
+      return
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      const item = menuOptions[activeIndex]
+      if (item) pick(item.value)
+    }
+  }
+
   return (
     <div
       ref={rootRef}
       className={[
-        'pn-native-select',
-        size === 'sm' ? 'pn-native-select--sm' : '',
-        open ? 'pn-native-select--open' : '',
-        disabled ? 'pn-native-select--disabled' : '',
+        prefix,
+        size === 'sm' ? `${prefix}--sm` : '',
+        open ? `${prefix}--open` : '',
+        disabled ? `${prefix}--disabled` : '',
         className ?? '',
       ]
         .filter(Boolean)
@@ -83,7 +112,7 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
       <button
         type="button"
         id={id}
-        className="pn-native-select__trigger"
+        className={`${prefix}__trigger`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
@@ -98,34 +127,37 @@ export const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(function
           }
         }}
       >
-        <span className={['pn-native-select__value', !selected && value === '' ? 'is-placeholder' : ''].filter(Boolean).join(' ')}>
+        <span
+          className={[`${prefix}__value`, !selected && value === '' ? 'is-placeholder' : ''].filter(Boolean).join(' ')}
+        >
           {selected?.label ?? (value ? value : placeholder)}
         </span>
-        <span className="pn-native-select__chevron" aria-hidden />
+        <span className={`${prefix}__chevron`} aria-hidden />
       </button>
       {open && (
-        <ul id={listId} role="listbox" className="pn-native-select__menu" aria-label={ariaLabel ?? placeholder}>
-          {allowEmpty && (
-            <li role="presentation">
-              <button
-                type="button"
-                role="option"
-                aria-selected={value === ''}
-                className="pn-native-select__option"
-                onClick={() => pick('')}
-              >
-                {placeholder}
-              </button>
-            </li>
-          )}
-          {options.map((o) => (
-            <li key={o.value} role="presentation">
+        <ul
+          id={listId}
+          role="listbox"
+          className={`${prefix}__menu`}
+          aria-label={ariaLabel ?? placeholder}
+          onKeyDown={onMenuKeyDown}
+          tabIndex={-1}
+        >
+          {menuOptions.map((o, i) => (
+            <li key={`${o.value || 'empty'}-${i}`} role="presentation">
               <button
                 type="button"
                 role="option"
                 aria-selected={o.value === value}
-                className={['pn-native-select__option', o.value === value ? 'is-active' : ''].filter(Boolean).join(' ')}
+                className={[
+                  `${prefix}__option`,
+                  o.value === value ? 'is-active' : '',
+                  i === activeIndex ? 'is-focused' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 onClick={() => pick(o.value)}
+                onMouseEnter={() => setActiveIndex(i)}
               >
                 {o.label}
               </button>

@@ -5,17 +5,7 @@ import { parseMonthYearParams } from '@/lib/datetime'
 import { getMonthlyReport, paymentMethodLabelTr } from '@/lib/monthly-report'
 import { formatPrice } from '@/types'
 import { MetricCard } from '@/components/admin/dashboard/MetricCard'
-
-const BRAND_FILTERS = [
-  { value: '', label: 'Tümü' },
-  { value: 'drsenol', label: 'Dr. Şenol' },
-  { value: 'goldylium', label: 'Goldylium' },
-] as const
-
-const MONTHS_TR = [
-  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
-]
+import { MonthlyReportFilterBar } from './MonthlyReportFilterBar'
 
 type SP = Promise<{ year?: string; month?: string; brand?: string }>
 
@@ -53,35 +43,13 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
         ) : null}
       </div>
 
-      {/* Filtreler */}
-      <form method="get" className="pn-card pn-filter-bar" style={{ marginBottom: '20px' }}>
-        <div>
-          <label className="pn-label" htmlFor="report-month">Ay</label>
-          <select id="report-month" name="month" defaultValue={String(month)} className="pn-select">
-            {MONTHS_TR.map((label, idx) => (
-              <option key={label} value={String(idx + 1)}>{label}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="pn-label" htmlFor="report-year">Yıl</label>
-          <select id="report-year" name="year" defaultValue={String(year)} className="pn-select">
-            {yearOptions.map((y) => (
-              <option key={y} value={String(y)}>{y}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="pn-label" htmlFor="report-brand">Marka</label>
-          <select id="report-brand" name="brand" defaultValue={sp.brand ?? ''} className="pn-select">
-            {BRAND_FILTERS.map((f) => (
-              <option key={f.value || 'all'} value={f.value}>{f.label}</option>
-            ))}
-          </select>
-        </div>
-        <button type="submit" className="pn-btn pn-btn-primary pn-btn-sm">Göster</button>
-        <a href={csvHref} className="pn-btn pn-btn-secondary pn-btn-sm">CSV indir</a>
-      </form>
+      <MonthlyReportFilterBar
+        month={month}
+        year={year}
+        brand={sp.brand ?? ''}
+        yearOptions={yearOptions}
+        csvHref={csvHref}
+      />
 
       <div className="an-grid" style={{ marginBottom: '24px' }}>
         <MetricCard label="Geçerli sipariş" value={report.validOrderCount} hint="Test / iptal / iade hariç" />

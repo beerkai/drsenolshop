@@ -1,6 +1,15 @@
 'use client'
 
-import { forwardRef, useCallback, useRef } from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
+import { DateCalendar } from './DateCalendar'
 
 export function formatDateKeyDisplay(dateKey: string): string {
   if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return ''
@@ -20,54 +29,85 @@ export interface DateFieldProps {
   'aria-label'?: string
 }
 
-/** Görünüm uygulama tasarımında; tıklanınca platformun yerel tarih seçicisi açılır. */
-export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField(
+export type DateFieldHandle = {
+  focus: () => void
+  open: () => void
+}
+
+/** Uygulama tasarımında tarih alanı + özel takvim paneli (tarayıcı picker yok). */
+export const DateField = forwardRef<DateFieldHandle, DateFieldProps>(function DateField(
   { id, value, onChange, min, max, disabled, className, size = 'md', 'aria-label': ariaLabel },
   ref
 ) {
-  const innerRef = useRef<HTMLInputElement | null>(null)
-
-  const setRefs = useCallback(
-    (el: HTMLInputElement | null) => {
-      innerRef.current = el
-      if (typeof ref === 'function') ref(el)
-      else if (ref) ref.current = el
-    },
-    [ref]
-  )
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const popoverId = useId()
 
   const display = formatDateKeyDisplay(value)
 
-  function openPicker() {
-    if (disabled) return
-    const el = innerRef.current
-    if (!el) return
-    el.focus()
-    try {
-      el.showPicker?.()
-    } catch {
-      el.click()
+  const close = useCallback(() => setOpen(false), [])
+
+  useImperativeHandle(ref, () => ({
+    focus: () => triggerRef.current?.focus(),
+    open: () => {
+      if (!disabled) setOpen(true)
+    },
+  }))
+
+  useEffect(() => {
+    if (!open) return
+    function onDoc(e: MouseEvent) {
+      if (!rootRef.current?.contains(e.target as Node)) close()
     }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') close()
+    }
+    document.addEventListener('mousedown', onDoc)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDoc)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, close])
+
+  function pick(next: string) {
+    onChange(next)
+    close()
+    triggerRef.current?.focus()
   }
 
   return (
     <div
+      ref={rootRef}
       className={[
         'pn-date-field',
         size === 'sm' ? 'pn-date-field--sm' : '',
         disabled ? 'pn-date-field--disabled' : '',
+        open ? 'pn-date-field--open' : '',
         className ?? '',
       ]
         .filter(Boolean)
         .join(' ')}
     >
       <button
+        ref={triggerRef}
+        id={id}
         type="button"
-        className="pn-date-field__face"
-        onClick={openPicker}
+        className="pn-date-field__face pn-date-field__trigger"
         disabled={disabled}
-        tabIndex={-1}
-        aria-hidden
+        aria-label={ariaLabel ?? 'Tarih seçin'}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-controls={open ? popoverId : undefined}
+        onClick={() => !disabled && setOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (disabled) return
+          if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            setOpen(true)
+          }
+        }}
       >
         <span className="pn-date-field__value">{display || '—'}</span>
         <span className="pn-date-field__icon" aria-hidden>
@@ -77,18 +117,11 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
           </svg>
         </span>
       </button>
-      <input
-        ref={setRefs}
-        id={id}
-        type="date"
-        className="pn-date-field__input"
-        value={value}
-        min={min}
-        max={max}
-        disabled={disabled}
-        aria-label={ariaLabel ?? 'Tarih seçin'}
-        onChange={(e) => onChange(e.target.value)}
-      />
+      {open && (
+        <div id={popoverId} className="pn-date-popover" role="presentation">
+          <DateCalendar value={value} min={min} max={max} onSelect={pick} onCancel={close} />
+        </div>
+      )}
     </div>
   )
 })
