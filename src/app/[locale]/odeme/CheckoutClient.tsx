@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { ChevronDown } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
+import { LinksCheckoutFunnel } from '@/components/links/LinksFunnelEffects'
 import { summarizeCartAmounts } from '@/lib/cart-totals'
 import { formatPrice, normalizeVariantLabelText } from '@/lib/format'
 
@@ -367,6 +368,7 @@ export default function CheckoutClient({
       data-brand-preview="drsenol"
       style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '40px', paddingBottom: '80px' }}
     >
+      <LinksCheckoutFunnel />
       {/* Header */}
       <div style={{ marginBottom: '44px' }}>
         <p className="ck-eyebrow">Adım 1 / 1 · Ödeme</p>

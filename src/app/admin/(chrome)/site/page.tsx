@@ -28,6 +28,11 @@ const DOORS = [
     body: 'Koleksiyonda ürünlerin dizilişi.',
   },
   {
+    href: '/admin/links',
+    title: 'Instagram /links',
+    body: 'Biyografi bağlantısı sayfasındaki öne çıkan ürünler ve başlık.',
+  },
+  {
     href: '/admin/analizler',
     title: 'Laboratuvar',
     body: 'Yayımlanan analiz PDF’leri.',

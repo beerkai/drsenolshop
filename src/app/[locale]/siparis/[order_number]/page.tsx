@@ -11,6 +11,7 @@ import { getSupabaseServer } from '@/lib/supabase-server'
 import { maskEmail, maskPhone, maskFullName, maskAddressLine } from '@/lib/pii'
 import { formatPrice } from '@/types'
 import CancelOrderButton from './CancelOrderButton'
+import { LinksPurchaseFunnel } from '@/components/links/LinksFunnelEffects'
 
 type Props = { params: Promise<{ order_number: string }> }
 
@@ -72,6 +73,7 @@ export default async function OrderPage({ params }: Props) {
 
   return (
     <>
+      <LinksPurchaseFunnel orderNumber={order_number} />
       <Header />
       <BrandUiPageRoot>
       <main style={{ backgroundColor: 'var(--color-surface)', minHeight: '70vh' }}>
