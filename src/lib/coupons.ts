@@ -5,6 +5,7 @@
 
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 import { getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
+import { normalizeCouponCode } from '@/lib/coupon-code'
 
 export interface Coupon {
   id: string
@@ -29,7 +30,7 @@ export async function validateCoupon(code: string, subtotal: number): Promise<Va
   if (!isSupabaseConfigured()) {
     return { ok: false, code: 'NO_CONFIG', message: 'Sistem hazır değil.' }
   }
-  const normalizedCode = code.trim().toUpperCase()
+  const normalizedCode = normalizeCouponCode(code)
   if (!normalizedCode) {
     return { ok: false, code: 'NOT_FOUND', message: 'Kupon kodu girin.' }
   }
@@ -70,7 +71,7 @@ export async function validateCoupon(code: string, subtotal: number): Promise<Va
 export async function incrementCouponUsage(code: string, brand?: string): Promise<void> {
   if (!isSupabaseConfigured()) return
   const supabase = getSupabaseAdmin()
-  const args: { p_code: string; p_brand?: string } = { p_code: code.trim().toUpperCase() }
+  const args: { p_code: string; p_brand?: string } = { p_code: normalizeCouponCode(code) }
   if (isBrandDbFilterEnabled()) {
     args.p_brand = brand ?? getBrand()
   }

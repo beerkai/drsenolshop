@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
 import { LinksCheckoutFunnel } from '@/components/links/LinksFunnelEffects'
 import { summarizeCartAmounts } from '@/lib/cart-totals'
+import { normalizeCouponCode } from '@/lib/coupon-code'
 import { formatPrice, normalizeVariantLabelText } from '@/lib/format'
 
 interface ValidatedLine {
@@ -871,7 +872,7 @@ function CheckoutOrderSummary({
                 className="ck-field"
                 type="text"
                 value={couponInput}
-                onChange={(e) => onCouponInputChange(e.target.value.toUpperCase())}
+                onChange={(e) => onCouponInputChange(normalizeCouponCode(e.target.value))}
                 placeholder="Kupon"
                 autoCapitalize="characters"
                 style={{ padding: '11px 12px' }}

@@ -6,6 +6,7 @@
 import { NextResponse } from 'next/server'
 import { getCurrentAdmin } from '@/lib/admin-auth'
 import { applyBrandFilter, getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
+import { normalizeCouponCode } from '@/lib/coupon-code'
 import { fetchCouponOrderMetrics } from '@/lib/coupon-admin-metrics'
 import { istanbulLocalInputToIso } from '@/lib/coupon-datetime'
 import { getSupabaseAdmin } from '@/lib/supabase'
@@ -48,7 +49,7 @@ export async function GET() {
   }
 
   const coupons = (data ?? []).map((row) => {
-    const code = String(row.code ?? '').toUpperCase()
+    const code = normalizeCouponCode(String(row.code ?? ''))
     const m = metrics.get(code) ?? { usage_count: 0, attributed_revenue: 0 }
     return {
       ...row,
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: 'Geçersiz JSON' }, { status: 400 })
   }
 
-  const code = body.code?.trim().toUpperCase()
+  const code = normalizeCouponCode(body.code ?? '')
   if (!code) return NextResponse.json({ ok: false, message: 'Kod gerekli.' }, { status: 400 })
   if (!/^[A-Z0-9_-]{3,40}$/.test(code)) {
     return NextResponse.json({ ok: false, message: 'Kod 3-40 karakter, harf/rakam/_/- içerebilir.' }, { status: 400 })

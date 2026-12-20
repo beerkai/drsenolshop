@@ -12,6 +12,7 @@
     "test:defter": "tsx scripts/test-defter.ts",
     "test:ledger-report": "tsx scripts/test-ledger-report.ts",
     "test:coupon-subtotal": "tsx scripts/test-coupon-subtotal.ts",
+    "test:coupon-code-normalize": "tsx scripts/test-coupon-code-normalize.ts",
     "test:campaign-pricing": "tsx scripts/test-campaign-pricing.ts",
     "test:intro-packages": "tsx scripts/test-intro-packages.ts",
     "test:product-description": "tsx scripts/test-product-description.ts",
