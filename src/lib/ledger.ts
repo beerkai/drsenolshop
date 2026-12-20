@@ -241,7 +241,7 @@ export async function createLedgerEntry(input: CreateLedgerInput, createdByEmail
   const errors: string[] = []
   const plate = normalizePlate(input.plate ?? '')
   if (!plate) errors.push('Plaka gerekli.')
-  else if (!isValidPlate(plate)) errors.push('Plaka/etiket formatı geçersiz. Örn: 34BRK1234 veya MERCAN-KADIR')
+  else if (!isValidPlate(plate)) errors.push('Plaka/etiket formatı geçersiz. Örn: 34BRK1234, MERCAN-KADIR veya BİLİNMEYEN')
 
   const sale = resolveSaleAmountTl(input.sale_amount)
   if (sale == null || sale <= 0) errors.push('Satış miktarı geçersiz.')

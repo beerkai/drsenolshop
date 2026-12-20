@@ -212,7 +212,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       return
     }
     if (!isValidPlate(form.plate)) {
-      toast.error('Plaka/etiket formatı geçersiz. Örn: 34BRK1234 veya MERCAN-KADIR')
+      toast.error('Plaka/etiket formatı geçersiz. Örn: 34BRK1234, MERCAN-KADIR veya BİLİNMEYEN')
       plateRef.current?.focus()
       return
     }
@@ -390,7 +390,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
               required
               value={form.plate}
               onChange={(e) => handlePlateChange(e.target.value)}
-              placeholder="34BRK1234 veya MERCAN-KADIR"
+              placeholder="34BRK1234 · MERCAN-KADIR · BİLİNMEYEN"
               className="pn-input pn-mono"
               style={{
                 textTransform: 'uppercase',
@@ -405,8 +405,8 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             />
             <p className="pn-mono" style={{ fontSize: '10px', color: form.plate && !plateValid ? 'var(--ad-danger)' : 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.05em', lineHeight: 1.5 }}>
               {form.plate && !plateValid
-                ? 'Geçersiz format. Örn: 34BRK1234 veya MERCAN-KADIR'
-                : 'Plaka veya tur kodu (şirket-rehber). Boşluk ve özel karakter yok, tire serbest.'}
+                ? 'Geçersiz format. Örn: 34BRK1234, MERCAN-KADIR veya BİLİNMEYEN'
+                : 'Plaka, tur etiketi veya plakası bilinmeyen müşteri için BİLİNMEYEN. Boşluk ve özel karakter yok, tire serbest.'}
             </p>
           </div>
 

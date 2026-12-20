@@ -4,7 +4,7 @@
 
 Yönetim → Defter → **1 Ocak 2026’dan başla** seçeneğini açın. Doğrudan adres `/admin/defter/seri?date=2026-01-01`. Günlük kullanırken **Seri giriş** seçili günden başlar. PWA kısayolu bugünü açar. Bekleyen taslak varsa kendi tarihiyle geri gelir. Ekrandaki tarihi kontrol edin.
 
-1. **34 ABC 123** yazıp Enter'a basın. Plaka yoksa MERCAN-KADIR gibi bir etiket yazabilirsiniz. Boşluklar kaldırılır ve Türkçe harfler dönüştürülür.
+1. **34 ABC 123** yazıp Enter'a basın. Plaka yoksa MERCAN-KADIR gibi bir etiket yazabilirsiniz. Plakası bilinmeyen müşteriler için **BİLİNMEYEN** yazın (`bilinmeyen`, `BILINMEYEN` de kabul edilir; kayıt **BİLİNMEYEN** olur). Aynı gün birden fazla BİLİNMEYEN satışı girebilirsiniz. Boşluklar kaldırılır; plaka dışındaki Türkçe harfler dönüştürülür.
 2. **1250,50** yazıp Enter'a basın. Satır taslağa eklenir ve imleç plakaya döner. 1.250,50 ve 1250.50 de kabul edilir. **1.250, bin iki yüz elli TL** olarak okunur. Deftere toplam yazmak için **7675\*2**, **1500+1500** veya kâğıttaki gibi **1500/1500** (iki payın toplamı, bölme değil) yazabilirsiniz; alanı terk edince veya Enter ile sonuç görünür.
 3. Kâğıttaki sonraki satıra geçin. İlk açılışta nakit, rehbersiz, müşteri ödedi seçilidir. Rehberli satışta **Rehbere ödendi** varsayılan işaretlidir. Çalışan, kart/nakit ve rehber seçimi sonraki satırlarda korunur. Müşteri/rehber ödeme kutularını her satışta kontrol edin. Saat boşsa bilinmiyor olarak saklanır.
 4. Toplamı kontrol edip **⌘ + Enter** (Windows/Linux: **Ctrl + Enter**) ile taslağı sunucuya gönderin. Kaydedildi mesajını bekleyin. 100 satır dolunca kaydedip aynı gün devam edin. Ekrandaki taslak toplamı yalnızca o paketi gösterir.
@@ -40,7 +40,7 @@ Dokunmatik ekranda aynı kontroller düğme olarak bulunur. Rehber açıkken kom
 
 - **Enter taslağa ekler. ⌘ + Enter veya Ctrl + Enter sunucuya kaydeder.** Taslak, tarayıcıda kullanıcıya göre yerel olarak tutulur. Paylaşılan cihazda açık taslak bırakmayın. Çerezleri ve site verilerini silmek taslağı kaybettirebilir. Tek sekmede çalışın.
 - Ekran önceden açıksa bağlantı kesildiğinde yazmaya devam edebilirsiniz. İlk açılış, oturum doğrulaması, kayıt ve Excel internet gerektirir. Otomatik arka plan gönderimi yoktur.
-- Bağlantı hatasında satırları yeniden yazmadan aynı taslağı tekrar gönderin. Gün, plaka ve tutar eşleşirse olası tekrar için satır numaralarını kontrol edin. Onay yalnızca gerçekten farklı satışlar için verilmelidir.
+- Bağlantı hatasında satırları yeniden yazmadan aynı taslağı tekrar gönderin. Gün, plaka ve tutar eşleşirse olası tekrar için satır numaralarını kontrol edin (BİLİNMEYEN satırları bu uyarıya dahil değildir). Onay yalnızca gerçekten farklı satışlar için verilmelidir.
 - Daha önce Telegram üzerinden girilen satışlar da defterde kalır. Önce tüm defteri indirip hangi günlerin dolu olduğunu kontrol edin.
 
 ## Excel

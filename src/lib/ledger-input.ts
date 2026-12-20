@@ -14,6 +14,14 @@ export function guideCommissionRate(emp: { guide_commission_rate?: number | stri
 // Türkçe karakterler ASCII'ye: İ→I, Ş→S, Ğ→G, Ü→U, Ö→O, Ç→C
 const PLATE_REGEX = /^(?:[0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)$/
 
+/** Plakası bilinmeyen müşteriler — kayıtta Türkçe İ ile saklanır. */
+export const UNKNOWN_PLATE = 'BİLİNMEYEN'
+
+export function isUnknownPlateInput(raw: string): boolean {
+  const compact = raw.trim().replace(/\s+/g, '').toLocaleUpperCase('tr-TR')
+  return compact.replace(/İ/g, 'I') === 'BILINMEYEN'
+}
+
 const TR_TO_ASCII: Record<string, string> = {
   'İ': 'I',
   'Ş': 'S',
@@ -25,6 +33,7 @@ const TR_TO_ASCII: Record<string, string> = {
 
 export function normalizePlate(raw: string): string {
   if (!raw) return ''
+  if (isUnknownPlateInput(raw)) return UNKNOWN_PLATE
   let s = raw.toLocaleUpperCase('tr-TR')
   s = s.replace(/[İŞĞÜÖÇ]/g, (c) => TR_TO_ASCII[c] ?? c)
   // Sadece A-Z, 0-9, - kalsın
@@ -35,6 +44,7 @@ export function normalizePlate(raw: string): string {
 }
 
 export function isValidPlate(plate: string): boolean {
+  if (plate === UNKNOWN_PLATE) return true
   return PLATE_REGEX.test(plate)
 }
 
@@ -181,7 +191,9 @@ export function parseLine(line: Line) {
     throw Error('Eksik veya hatalı satır.')
   if (!uuid.test(line.id)) throw Error('Satır kimliği geçersiz.')
   const plate = normalizePlate(line.plate)
-  if (!isValidPlate(plate) || plate.length > 80) throw Error('Plaka veya etiket girin. Örn. 34ABC123 ya da MERCAN-KADIR.')
+  if (!isValidPlate(plate) || plate.length > 80) {
+    throw Error('Plaka veya etiket girin. Örn. 34ABC123, MERCAN-KADIR veya BİLİNMEYEN.')
+  }
   const amountParsed = parseSaleAmount(line.amount)
   if (!amountParsed.ok) throw Error(amountParsed.message)
   const amount = amountParsed.cents

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Employee } from '@/lib/ledger'
-import { blank, cents, FIRST_DAY, guideCommissionRate, MAX_BATCH, parseLine, parseSaleAmount, validDay, type Line } from '@/lib/ledger-input'
+import { blank, cents, FIRST_DAY, guideCommissionRate, MAX_BATCH, normalizePlate, parseLine, parseSaleAmount, validDay, type Line } from '@/lib/ledger-input'
 import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } from '@/lib/ledger-keys'
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
@@ -365,7 +365,8 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         </div>
         <div className="ql-main">
           <label>Plaka / Etiket<input ref={plate} autoCapitalize="characters" spellCheck={false} autoComplete="off" enterKeyHint="next"
-            placeholder="34ABC123" value={row.plate} onChange={e => patch({ plate: e.target.value })} /></label>
+            placeholder="34ABC123 · BİLİNMEYEN" value={row.plate} onChange={e => patch({ plate: e.target.value })}
+            onBlur={() => { if (row.plate.trim()) patch({ plate: normalizePlate(row.plate) }) }} /></label>
           <label>Satış · TL<input ref={amount} type="text" inputMode="text" autoComplete="off" spellCheck={false} enterKeyHint="done"
             placeholder="1250,50 · 7675*2 · 1500/1500" value={row.amount}
             onChange={e => patch({ amount: e.target.value })}
