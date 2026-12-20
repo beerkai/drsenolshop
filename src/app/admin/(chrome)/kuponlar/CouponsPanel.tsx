@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from '@/components/admin/toast/toast'
 import { formatPrice } from '@/types'
 import { formatCouponDateTimeTR, isoToIstanbulLocalInput } from '@/lib/coupon-datetime'
+import { normalizeCouponCode } from '@/lib/coupon-code'
 import { SelectField } from '@/components/admin/ui/SelectField'
 import { DateTimeField } from '@/components/admin/ui/DateTimeField'
 
@@ -215,7 +216,7 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
               <input
                 type="text"
                 value={form.code}
-                onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
+                onChange={(e) => setForm((f) => ({ ...f, code: normalizeCouponCode(e.target.value) }))}
                 placeholder="HOSGELDIN10"
                 className="pn-input pn-mono"
                 style={{ letterSpacing: '0.08em' }}

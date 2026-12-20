@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getBrand, isBrandDbFilterEnabled } from '@/lib/brand'
+import { normalizeCouponCode } from '@/lib/coupon-code'
 import { getSupabaseAdmin } from '@/lib/supabase'
 
 export type CouponCodeMetrics = {
@@ -32,7 +33,7 @@ export async function fetchCouponOrderMetrics(): Promise<Map<string, CouponCodeM
 
   const map = new Map<string, CouponCodeMetrics>()
   for (const row of data ?? []) {
-    const code = String(row.coupon_code ?? '').trim().toUpperCase()
+    const code = normalizeCouponCode(String(row.coupon_code ?? ''))
     if (!code) continue
     const status = String(row.status ?? '')
     if (VALID_ORDER_STATUSES.has(status)) continue
