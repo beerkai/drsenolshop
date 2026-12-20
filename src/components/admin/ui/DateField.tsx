@@ -118,7 +118,7 @@ export const DateField = forwardRef<DateFieldHandle, DateFieldProps>(function Da
         </span>
       </button>
       {open && (
-        <div id={popoverId} className="pn-date-popover" role="presentation">
+        <div id={popoverId} className="pn-date-popover" role="presentation" onKeyDown={(e) => e.stopPropagation()}>
           <DateCalendar value={value} min={min} max={max} onSelect={pick} onCancel={close} />
         </div>
       )}

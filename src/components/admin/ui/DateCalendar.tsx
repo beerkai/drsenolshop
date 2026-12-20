@@ -46,6 +46,7 @@ export function DateCalendar({ value, onSelect, min, max, onCancel }: DateCalend
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
+    e.stopPropagation()
     if (e.key === 'Escape') {
       e.preventDefault()
       onCancel?.()
