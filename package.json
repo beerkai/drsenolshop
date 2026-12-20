@@ -10,6 +10,7 @@
     "build:cf": "DISABLE_SENTRY=1 NEXT_IMAGE_UNOPTIMIZED=1 opennextjs-cloudflare build",
     "preview:cf": "DISABLE_SENTRY=1 NEXT_IMAGE_UNOPTIMIZED=1 opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "test:defter": "tsx scripts/test-defter.ts",
+    "test:ledger-report": "tsx scripts/test-ledger-report.ts",
     "test:coupon-subtotal": "tsx scripts/test-coupon-subtotal.ts",
     "test:campaign-pricing": "tsx scripts/test-campaign-pricing.ts",
     "test:intro-packages": "tsx scripts/test-intro-packages.ts",

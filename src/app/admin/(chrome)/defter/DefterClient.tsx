@@ -149,6 +149,9 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
             )}
           </div>
           <div className="defter-nav-actions">
+            <Link href="/admin/defter/raporlar" className="pn-btn pn-btn-secondary pn-btn-sm">
+              Raporlar
+            </Link>
             <Link href={`/admin/defter/hafta?from=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">
               Haftalık
             </Link>
