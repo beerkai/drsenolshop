@@ -445,12 +445,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           color: #5C5852 !important;
           font-weight: 500;
         }
-        .pn-ledger-pay-hint {
-          margin: 8px 0 0;
-          font-size: 12px;
-          line-height: 1.4;
-          color: var(--ad-fg-muted);
-        }
         .pn-ledger-emp-chips {
           display: flex;
           flex-wrap: wrap;
@@ -724,9 +718,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
                 compact
               />
             </div>
-            {!form.has_guide ? (
-              <p className="pn-ledger-pay-hint">Rehber kapalı. Rehber açılınca rehbere ödendi seçili gelir.</p>
-            ) : null}
           </div>
 
           <div style={{ marginBottom: '8px' }}>
