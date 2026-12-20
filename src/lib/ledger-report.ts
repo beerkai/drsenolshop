@@ -12,6 +12,7 @@ import {
   todayKeyTR,
 } from './datetime'
 import type { LedgerEntry } from './ledger'
+import { formatPlateForDisplay } from './ledger-input'
 import { applyBrandFilter } from './brand'
 import {
   isValidReportingOrder,
@@ -252,7 +253,7 @@ export async function buildLedgerReport(parsed: {
   const paymentBreakdown = buildPaymentBreakdown(rows)
   const guideCompare = buildGuideCompare(rows)
   const byEmployee = buildNamedBreakdown(rows, (r) => r.employee_name?.trim() || '— Atanmamış —')
-  const byPlateTop = buildNamedBreakdown(rows, (r) => r.plate).slice(0, 15)
+  const byPlateTop = buildNamedBreakdown(rows, (r) => formatPlateForDisplay(r.plate)).slice(0, 15)
 
   const today = todayKeyTR()
   let daily: LedgerDailyDetail | null = null
@@ -499,7 +500,7 @@ function buildNamedBreakdown(
 }
 
 async function buildDailyDetail(date: string, dayRows: ReportRow[]): Promise<LedgerDailyDetail> {
-  const plates = buildNamedBreakdown(dayRows, (r) => r.plate)
+  const plates = buildNamedBreakdown(dayRows, (r) => formatPlateForDisplay(r.plate))
   const entries = dayRows as LedgerEntry[]
   const ecommerce = await fetchEcommerceForDay(date)
   const today = todayKeyTR()

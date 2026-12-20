@@ -2960,33 +2960,58 @@ html:has(.admin-shell) body {
 }
 
 .defter-date-strip {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 34px;
-  gap: 8px;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
+  gap: 8px;
   min-width: 0;
   width: 100%;
+  max-width: 100%;
 }
 
-.defter-date-strip .pn-icon-btn:first-of-type {
-  grid-column: 1;
+.defter-date-strip .pn-icon-btn {
+  flex-shrink: 0;
 }
 
 .defter-date-strip .pn-date-field {
-  grid-column: 2;
-  width: 100%;
-  min-width: 0;
-  max-width: none;
-}
-
-.defter-date-strip .pn-icon-btn:nth-of-type(2) {
-  grid-column: 3;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 120px;
+  max-width: min(200px, 42vw);
 }
 
 .defter-back-today {
-  grid-column: 1 / -1;
-  justify-self: start;
-  max-width: 100%;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .defter-date-strip {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    flex-wrap: unset;
+  }
+
+  .defter-date-strip .pn-icon-btn:first-of-type {
+    grid-column: 1;
+  }
+
+  .defter-date-strip .pn-date-field {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .defter-date-strip .pn-icon-btn:nth-of-type(2) {
+    grid-column: 3;
+  }
+
+  .defter-back-today {
+    grid-column: 1 / -1;
+    justify-self: start;
+    max-width: 100%;
+  }
 }
 
 .defter-actions {

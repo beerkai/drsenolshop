@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Employee } from '@/lib/ledger'
-import { blank, cents, FIRST_DAY, guideCommissionRate, MAX_BATCH, normalizePlate, parseLine, parseSaleAmount, validDay, type Line } from '@/lib/ledger-input'
+import { blank, cents, FIRST_DAY, formatPlateForDisplay, guideCommissionRate, MAX_BATCH, normalizePlate, parseLine, parseSaleAmount, validDay, type Line } from '@/lib/ledger-input'
 import { detectKeyPlatform, matchSeriShortcut, shortcutHint, type KeyPlatform } from '@/lib/ledger-keys'
 import { shiftDateKey } from '@/lib/datetime'
 import { formatPrice } from '@/lib/format'
@@ -167,7 +167,8 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
   function edit(index: number) {
     if (dirty(row) && !confirm('Açık alanlardaki değişiklikler bırakılsın mı?')) return
     const item = lines[index]
-    change({ ...draft, current: item.automatic ? { ...item, commission: '' } : item })
+    const current = item.automatic ? { ...item, commission: '' } : item
+    change({ ...draft, current: { ...current, plate: formatPlateForDisplay(current.plate) } })
     focusPlate()
   }
 
@@ -380,7 +381,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         <div className="ql-main">
           <label>Plaka / Etiket<input ref={plate} autoCapitalize="characters" spellCheck={false} autoComplete="off" enterKeyHint="next"
             placeholder="34ABC123 · BİLİNMEYEN" value={row.plate} onChange={e => patch({ plate: e.target.value })}
-            onBlur={() => { if (row.plate.trim()) patch({ plate: normalizePlate(row.plate) }) }} /></label>
+            onBlur={() => { if (row.plate.trim()) patch({ plate: formatPlateForDisplay(normalizePlate(row.plate)) }) }} /></label>
           <label>Satış · TL<input ref={amount} type="text" inputMode="text" autoComplete="off" spellCheck={false} enterKeyHint="done"
             placeholder="1250,50 · 7675*2 · 1500/1500" value={row.amount}
             onChange={e => patch({ amount: e.target.value })}
@@ -437,7 +438,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         {[...lines].reverse().map((l, k) => {
           const i = lines.length - k - 1
           return <div key={l.id} className="ql-line">
-            <button type="button" disabled={editIndex === i} onClick={() => edit(i)}>{i+1} · {l.plate} · Düzenle</button>
+            <button type="button" disabled={editIndex === i} onClick={() => edit(i)}>{i+1} · {formatPlateForDisplay(l.plate)} · Düzenle</button>
             <span>{[l.time, employee(l.employee)?.name, l.card ? 'Kart' : 'Nakit', !l.paid && 'Tahsil edilmedi',
               l.guide && ('Rehber ' + l.commission + ' TL' + (l.guidePaid ? ' ödendi' : ' bekliyor')), l.note].filter(Boolean).join(' · ')}</span>
             <strong>{formatPrice(lineAmountCents(l.amount) / 100)}</strong>

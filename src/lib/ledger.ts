@@ -6,7 +6,7 @@
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase'
 import { todayKeyTR, nowTimeTR, daysBetween } from './datetime'
 
-import { normalizePlate, isValidPlate, parseSaleAmount } from './ledger-input'
+import { isUnknownPlate, normalizePlate, isValidPlate, parseSaleAmount } from './ledger-input'
 
 /** API gövdesinden satış tutarını TL cinsinden çöz (düz sayı veya ifade metni). */
 export function resolveSaleAmountTl(value: unknown): number | null {
@@ -498,12 +498,17 @@ export async function getPlateHistory(plate: string, limit = 50): Promise<Ledger
   const norm = normalizePlate(plate)
   if (!isValidPlate(norm)) return []
   const supabase = getSupabaseAdmin()
-  const { data } = await supabase
+  let q = supabase
     .from('ledger_entries')
     .select('*')
-    .eq('plate', norm)
     .order('entry_date', { ascending: false })
     .order('entry_time', { ascending: false })
     .limit(limit)
+  if (isUnknownPlate(norm)) {
+    q = q.in('plate', ['BILINMEYEN', 'BİLİNMEYEN'])
+  } else {
+    q = q.eq('plate', norm)
+  }
+  const { data } = await q
   return (data ?? []) as LedgerEntry[]
 }

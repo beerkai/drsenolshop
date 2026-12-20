@@ -8,6 +8,7 @@ import { toast } from '@/components/admin/toast/toast'
 import { Badge } from '@/components/admin/ui/Badge'
 import { todayKeyTR, shiftDateKey } from '@/lib/datetime'
 import type { Employee, LedgerEntry, LedgerSummary } from '@/lib/ledger'
+import { formatPlateForDisplay } from '@/lib/ledger-input'
 import { ExcelPanel } from './ExcelPanel'
 import LedgerEntryModal from './LedgerEntryModal'
 import PlateHistoryDrawer from './PlateHistoryDrawer'
@@ -103,7 +104,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
   }
 
   async function handleDelete(entry: LedgerEntry) {
-    if (!confirm(`${entry.plate} plakalı kayıt silinsin mi? Bu işlem geri alınamaz.`)) return
+    if (!confirm(`${formatPlateForDisplay(entry.plate)} plakalı kayıt silinsin mi? Bu işlem geri alınamaz.`)) return
     try {
       const res = await fetch(`/api/admin/defter/${entry.id}`, { method: 'DELETE' })
       const data = await res.json()
@@ -435,7 +436,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
               <div className="defter-card-row">
                 <div className="plate-hero">
                   <button type="button" onClick={() => setPlateDrawer(e.plate)} className="plate-btn" title="Plaka geçmişi">
-                    {e.plate}
+                    {formatPlateForDisplay(e.plate)}
                   </button>
                 </div>
                 <Badge tone={e.payment_method === 'card' ? 'info' : 'success'} bracketed>
@@ -558,7 +559,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
                       }}
                       title="Bu plakanın geçmişi"
                     >
-                      {e.plate}
+                      {formatPlateForDisplay(e.plate)}
                     </button>
                   </td>
                   <td data-label="Çalışan" style={{ color: 'var(--ad-fg)', fontSize: '13px' }}>

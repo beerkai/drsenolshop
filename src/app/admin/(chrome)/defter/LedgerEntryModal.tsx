@@ -3,7 +3,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { toast } from '@/components/admin/toast/toast'
 import type { Employee, LedgerEntry } from '@/lib/ledger'
-import { normalizePlate, isValidPlate, guideCommissionRate, parseSaleAmount, saleAmountTl } from '@/lib/ledger-input'
+import {
+  normalizePlate,
+  isValidPlate,
+  guideCommissionRate,
+  parseSaleAmount,
+  saleAmountTl,
+  formatPlateForDisplay,
+} from '@/lib/ledger-input'
 import { SelectField } from '@/components/admin/ui/SelectField'
 
 interface Props {
@@ -63,7 +70,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
   const [form, setForm] = useState<FormState>(() => {
     if (!initial) return DEFAULT_FORM
     return {
-      plate: initial.plate,
+      plate: formatPlateForDisplay(initial.plate),
       employee_id: initial.employee_id ?? '',
       payment_method: initial.payment_method,
       sale_amount: String(initial.sale_amount),
@@ -180,7 +187,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
   }
 
   function handlePlateChange(raw: string) {
-    update('plate', normalizePlate(raw))
+    update('plate', formatPlateForDisplay(normalizePlate(raw)))
   }
 
   async function handleQuickAddEmployee() {

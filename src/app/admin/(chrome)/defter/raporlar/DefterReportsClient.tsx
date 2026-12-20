@@ -11,6 +11,7 @@ import {
   type LedgerReportSnapshot,
   formatEcommerceItemsList,
 } from '@/lib/ledger-report'
+import { formatPlateForDisplay } from '@/lib/ledger-input'
 import { MetricCard } from '@/components/admin/dashboard/MetricCard'
 import { DateField } from '@/components/admin/ui/DateField'
 import { SelectField } from '@/components/admin/ui/SelectField'
@@ -455,7 +456,7 @@ function DailyReportSection({ daily }: { daily: NonNullable<LedgerReportSnapshot
                 {daily.entries.map((e) => (
                   <tr key={e.id}>
                     <td>{e.entry_time?.slice(0, 5) ?? '—'}</td>
-                    <td className="pn-mono dr-plate-cell">{e.plate}</td>
+                    <td className="pn-mono dr-plate-cell">{formatPlateForDisplay(e.plate)}</td>
                     <td>{e.employee_name ?? '—'}</td>
                     <td>{e.payment_method === 'card' ? 'Kart' : 'Nakit'}</td>
                     <td className="is-right">{formatPrice(Number(e.sale_amount))}</td>
