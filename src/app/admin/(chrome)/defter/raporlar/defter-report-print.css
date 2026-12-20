@@ -55,6 +55,12 @@
     print-color-adjust: exact;
   }
 
+  .dr-print-root.dr-print--fill-page {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
   @page {
     size: A4 portrait;
     margin: 8mm 9mm;
@@ -66,7 +72,7 @@
   }
 
   .dr-print--single.dr-print--fill-page {
-    min-height: 281mm;
+    min-height: 268mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -78,6 +84,73 @@
     flex-direction: column;
     gap: 8px;
     padding: 2px 0 0;
+  }
+
+  .dr-p-narrative {
+    border: 1px solid #000;
+    padding: 8px 10px;
+    margin: 0 0 10px;
+    background: #fff;
+  }
+
+  .dr-p-narrative p {
+    margin: 0;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    color: #000 !important;
+  }
+
+  .dr-p-trend-table {
+    margin-top: 8px;
+  }
+
+  .dr-print--multi .dr-p-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .dr-print--multi thead {
+    display: table-header-group;
+  }
+
+  .dr-print--multi .dr-p-plate-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .dr-p-plate-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+
+  .dr-p-status-line {
+    margin: 0 0 6px;
+    font-size: 8pt;
+    line-height: 1.35;
+  }
+
+  .dr-print--multi .dr-p-close-split .dr-p-table {
+    font-size: 6.5pt;
+  }
+
+  .dr-print--multi .dr-p-close-split .dr-p-table th,
+  .dr-print--multi .dr-p-close-split .dr-p-table td {
+    padding: 1px 3px;
+  }
+
+  .dr-print--multi .dr-p-trend-table th,
+  .dr-print--multi .dr-p-trend-table td {
+    padding: 1px 4px;
+  }
+
+  .dr-print--multi .dr-p-chart-block {
+    margin-bottom: 8px;
+  }
+
+  .dr-print--multi .dr-p-block {
+    margin-bottom: 8px;
   }
 
   .dr-p-wrap-ribbon {
@@ -128,7 +201,7 @@
   .dr-print--multi .dr-p-chart-block {
     break-inside: avoid;
     page-break-inside: avoid;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
 
   .dr-p-header {
@@ -444,6 +517,19 @@
     padding: 3px 5px;
   }
 
+  .dr-print--single.dr-print--fill-page .dr-p-entry-single .dr-p-table--entries {
+    font-size: 8.5pt;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-entry-single .dr-p-table--entries th,
+  .dr-print--single.dr-print--fill-page .dr-p-entry-single .dr-p-table--entries td {
+    padding: 6px 6px;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-entries {
+    flex: 1 1 auto;
+  }
+
   .dr-print--single .dr-p-ecom .dr-p-table {
     font-size: 5.5pt;
   }
@@ -451,6 +537,78 @@
   .dr-print--single .dr-p-table--entries th,
   .dr-print--single .dr-p-table--entries td {
     padding: 1px 3px;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-table--entries th,
+  .dr-print--single.dr-print--fill-page .dr-p-table--entries td {
+    padding: 5px 5px;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-entry-single .dr-p-table--entries th,
+  .dr-print--single.dr-print--fill-page .dr-p-entry-single .dr-p-table--entries td {
+    padding: 6px 6px;
+  }
+
+  .dr-print--few .dr-p-entries {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dr-print--few .dr-p-entry-single {
+    flex: 1 1 auto;
+    display: flex;
+  }
+
+  .dr-print--few .dr-p-entry-single .dr-p-table--entries {
+    width: 100%;
+    height: 100%;
+    font-size: 9.5pt;
+  }
+
+  .dr-print--few .dr-p-entry-single .dr-p-table--entries th,
+  .dr-print--few .dr-p-entry-single .dr-p-table--entries td {
+    padding: 7px 6px;
+    vertical-align: middle;
+  }
+
+  .dr-print--few .dr-p-narrative p {
+    font-size: 9pt;
+  }
+
+  .dr-print--few .dr-p-table th,
+  .dr-print--few .dr-p-table td {
+    padding: 4px 5px;
+  }
+
+  .dr-print--few .dr-p-entry-single .dr-p-table--entries thead tr {
+    height: 8mm;
+  }
+
+  .dr-print--few .dr-p-entry-single .dr-p-table--entries tbody tr {
+    height: 12mm;
+  }
+
+  .dr-print--single.dr-print--fill-page:not(.dr-print--few) .dr-p-table th,
+  .dr-print--single.dr-print--fill-page:not(.dr-print--few) .dr-p-table td {
+    padding: 2px 3px;
+  }
+
+  .dr-print--single.dr-print--fill-page:not(.dr-print--few) .dr-p-entry-single .dr-p-table--entries {
+    font-size: 7.5pt;
+  }
+
+  .dr-print--single.dr-print--fill-page:not(.dr-print--few) .dr-p-entry-single .dr-p-table--entries th,
+  .dr-print--single.dr-print--fill-page:not(.dr-print--few) .dr-p-entry-single .dr-p-table--entries td {
+    padding: 2px 4px;
+  }
+
+  .dr-print--multi .dr-p-plate-cols .dr-p-table {
+    font-size: 6.2pt;
+  }
+
+  .dr-print--multi .dr-p-plate-cols .dr-p-plate {
+    letter-spacing: 0;
   }
 
   .dr-p-foot {
@@ -461,6 +619,38 @@
     justify-content: space-between;
     font-size: 6.5pt;
     color: #333;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-before: avoid;
+    page-break-before: avoid;
+  }
+
+  .dr-print--multi .dr-p-chart-block .dr-trend-bars {
+    height: 84px !important;
+    overflow: hidden;
+  }
+
+  .dr-print--multi .dr-p-chart-block .dr-trend-stack {
+    max-height: 66px;
+  }
+
+  .dr-print--multi .dr-p-trend-table {
+    font-size: 6.4pt;
+  }
+
+  .dr-print--multi .dr-p-kpi-cell {
+    padding: 6px 8px;
+  }
+
+  .dr-print--multi .dr-p-narrative {
+    margin-bottom: 6px;
+    padding: 6px 8px;
+  }
+
+  .dr-print--multi .dr-p-foot {
+    margin-top: 4px;
+    break-before: avoid;
+    page-break-before: avoid;
   }
 
   /* Yoğunluk: tek A4 */

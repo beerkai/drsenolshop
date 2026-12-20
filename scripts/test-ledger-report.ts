@@ -3,7 +3,7 @@ import { __defterPrintLayoutTest } from '../src/lib/defter-print-layout'
 import { __ledgerReportTest, type LedgerReportSnapshot } from '../src/lib/ledger-report'
 import type { LedgerEntry } from '../src/lib/ledger'
 
-const { defterPrintPageRule, defterPrintDensity, defterPrintFillPage } = __defterPrintLayoutTest
+const { defterPrintPageRule, defterPrintDensity, defterPrintFillPage, defterPrintTrendBuckets, defterPrintNarrative } = __defterPrintLayoutTest
 
 function minimalReport(mode: LedgerReportSnapshot['mode'], extra?: Partial<LedgerReportSnapshot>): LedgerReportSnapshot {
   return {
@@ -95,6 +95,22 @@ const denseDaily = minimalReport('today', {
 assert.equal(defterPrintDensity(denseDaily), 'dense')
 assert.equal(defterPrintFillPage(denseDaily), false)
 assert.equal(defterPrintFillPage(minimalReport('today')), true)
+
+const longTrend = Array.from({ length: 200 }, (_, i) => {
+  const day = String((i % 28) + 1).padStart(2, '0')
+  const month = String(Math.floor(i / 28) + 1).padStart(2, '0')
+  return {
+    date: `2026-${month}-${day}`,
+    entryCount: 2,
+    totalSale: 1000,
+    guideCommission: 100,
+    netToUs: 900,
+  }
+})
+const buckets = defterPrintTrendBuckets(longTrend)
+assert.equal(buckets.grain, 'month')
+assert.ok(buckets.buckets.length <= 12)
+assert.ok(defterPrintNarrative(minimalReport('today', { from: '2026-12-20', to: '2026-12-20' })).includes('satış'))
 
 const {
   summarizeRows,

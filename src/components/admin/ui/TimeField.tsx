@@ -38,7 +38,7 @@ export function TimeField({
       <SelectField
         size={size}
         value={hour}
-        placeholder="—"
+        placeholder="Saat"
         disabled={disabled}
         aria-label="Saat"
         options={HOUR_OPTIONS}
@@ -50,7 +50,7 @@ export function TimeField({
       <SelectField
         size={size}
         value={minute}
-        placeholder="—"
+        placeholder="Dk"
         disabled={disabled}
         aria-label="Dakika"
         options={MINUTE_OPTIONS}

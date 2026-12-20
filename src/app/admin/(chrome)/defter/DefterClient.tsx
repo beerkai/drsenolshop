@@ -175,7 +175,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
             <button
               type="button"
               onClick={() => { setEditingEntry(null); setModalOpen(true) }}
-              className="defter-actions__primary pn-btn pn-btn-primary pn-btn-sm"
+              className="defter-actions__primary pn-btn pn-btn-primary"
             >
               + Kayıt Ekle <span className="pn-kbd">N</span>
             </button>
@@ -191,17 +191,20 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
         </div>
       </section>
 
-      <ExcelPanel key={date} date={date} />
+      <details className="defter-excel-fold">
+        <summary>Excel indir</summary>
+        <ExcelPanel key={date} date={date} />
+      </details>
 
       <p className="defter-summary-line">
-        Tahsil edilen <strong>{formatPrice(summary.totalSale - summary.receivable)}</strong>
+        {summary.entryCount} kayıt · tahsil {formatPrice(summary.totalSale - summary.receivable)}
         {' · '}
-        Müşteri alacağı <strong>{formatPrice(summary.receivable)}</strong>
+        alacak {formatPrice(summary.receivable)}
         {' · '}
-        Rehber borcu <strong>{formatPrice(summary.payable)}</strong>
+        rehber borcu {formatPrice(summary.payable)}
       </p>
 
-      <div className="defter-metrics" style={{ marginBottom: '20px' }}>
+      <div className="defter-metrics defter-metrics--compact" style={{ marginBottom: '16px' }}>
 
         <Metric label="Kayıt" value={String(summary.entryCount)} />
         <Metric
@@ -398,12 +401,13 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
               gap: 4px;
             }
             .defter-card .act-btn {
-              background: transparent;
-              border: 1px solid var(--ad-line-faint);
-              padding: 4px 9px;
+              background: var(--ad-surface);
+              border: 1px solid var(--ad-line);
+              padding: 8px 12px;
+              min-height: 40px;
               font-size: 13px;
               cursor: pointer;
-              color: var(--ad-fg-muted);
+              color: var(--ad-fg);
               line-height: 1;
             }
             .defter-card .act-btn.del { color: var(--ad-danger); }
@@ -502,7 +506,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
                     title="Düzenle"
                     aria-label="Düzenle"
                   >
-                    ✎
+                    Düzenle
                   </button>
                   <button
                     type="button"
@@ -649,7 +653,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
                         className="pn-btn pn-btn-ghost pn-btn-sm"
                         title="Düzenle"
                       >
-                        ✎
+                        Düzenle
                       </button>
                       <button
                         type="button"
@@ -689,7 +693,15 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
           employees={employees}
           initial={editingEntry}
           onClose={() => { setModalOpen(false); setEditingEntry(null) }}
-          onSaved={() => { setModalOpen(false); setEditingEntry(null); router.refresh() }}
+          onSaved={(opts) => {
+            router.refresh()
+            if (opts?.again) {
+              setEditingEntry(null)
+              return
+            }
+            setModalOpen(false)
+            setEditingEntry(null)
+          }}
         />
       )}
 

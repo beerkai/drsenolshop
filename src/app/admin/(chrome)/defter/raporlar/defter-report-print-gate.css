@@ -40,6 +40,12 @@
     visibility: visible !important;
   }
 
+  .defter-reports-root .dr-print-root.dr-print--fill-page {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
   body.defter-report-printing .defter-reports-root .dr-no-print,
   body.defter-report-printing .defter-reports-root .dr-screen-report {
     display: none !important;
@@ -47,5 +53,10 @@
 
   body.defter-report-printing .defter-reports-root .dr-print-root {
     display: block !important;
+  }
+
+  body.defter-report-printing .defter-reports-root .dr-print-root.dr-print--fill-page {
+    display: flex !important;
+    flex-direction: column !important;
   }
 }

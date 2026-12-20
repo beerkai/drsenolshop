@@ -28,18 +28,20 @@ export function TrendChart({
   rows,
   compact,
   printLayout,
+  labels,
 }: {
   rows: DailyTrendRow[]
   compact?: boolean
   /** Yazdırma özeti — sabit yükseklik ve yatay bar şeridi */
   printLayout?: boolean
+  labels?: string[]
 }) {
   if (rows.length === 0) {
     return <p style={{ color: 'var(--ad-fg-faint)', fontSize: 13, margin: 0 }}>Bu dönemde kayıt yok.</p>
   }
 
   const max = Math.max(...rows.map((r) => r.totalSale), 1)
-  const h = printLayout ? 150 : compact ? 120 : 160
+  const h = printLayout ? 84 : compact ? 120 : 160
   const stackPx = printLayout ? h - 18 : 0
   const gap = rows.length > 31 ? 2 : rows.length > 14 ? 3 : 5
   const showEvery = rows.length > 20 ? Math.ceil(rows.length / 10) : rows.length > 14 ? 2 : 1
@@ -52,7 +54,7 @@ export function TrendChart({
             const totalH = (d.totalSale / max) * 100
             const netH = (d.netToUs / max) * 100
             const commH = Math.max(0, totalH - netH)
-            const label = d.date.slice(8)
+            const label = labels?.[i] ?? d.date.slice(8)
             const commPx = printLayout ? Math.max(0, (commH / 100) * stackPx) : 0
             const netPx = printLayout ? Math.max(d.netToUs > 0 ? 2 : 0, (netH / 100) * stackPx) : 0
             return (
