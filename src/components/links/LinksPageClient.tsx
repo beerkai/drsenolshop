@@ -274,8 +274,13 @@ export default function LinksPageClient({
           margin-top: 2px;
           display: flex;
           flex-wrap: wrap;
-          align-items: center;
+          align-items: baseline;
           gap: 6px;
+          row-gap: 4px;
+        }
+        .lt-prod-prices .badge-discount {
+          flex-shrink: 0;
+          align-self: center;
         }
         .lt-prod-compare {
           font-family: var(--font-body-sm);

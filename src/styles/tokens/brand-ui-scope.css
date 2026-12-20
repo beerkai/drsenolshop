@@ -118,8 +118,13 @@
 
 @media (max-width: 40rem) {
   .brand-ui .badge-discount {
-    padding: 0.5rem 0.6875rem;
-    font-size: 0.8125rem;
+    padding: 0.3125rem 0.5rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-ui .badge-product.badge-product--below-discount {
+    top: 3rem;
   }
 }
 
