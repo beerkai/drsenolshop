@@ -89,7 +89,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
 
   const isEdit = !!initial
 
-  // Yeni kayıtta plaka; düzenlemede satış tutarı (plaka kilitli)
+  // Yeni kayıtta plaka; düzenlemede satış tutarı
   useEffect(() => {
     const t = window.setTimeout(() => {
       if (isEdit) saleRef.current?.focus()
@@ -317,21 +317,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       />
       <style>{`
         @media (max-width: 640px) {
-          .pn-ledger-modal {
-            top: 0 !important;
-            left: 0 !important;
-            transform: none !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            max-height: 100vh !important;
-            max-height: 100dvh !important;
-            height: 100vh !important;
-            height: 100dvh !important;
-            border: none !important;
-          }
-          /* Mobile'da alt footer gizle — Kaydet zaten üstte */
           .pn-modal-footer { display: none !important; }
-          /* Compact form padding */
           .pn-ledger-form { padding: 14px 16px !important; }
           .pn-ledger-form > div { margin-bottom: 12px !important; }
         }
@@ -354,26 +340,11 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           flex: 1 1 140px;
         }
       `}</style>
+      <div className="pn-modal-anchor">
       <div
         role="dialog"
         aria-label={isEdit ? 'Defter kaydını düzenle' : 'Yeni defter kaydı'}
         className="pn-ledger-modal"
-        style={{
-          position: 'fixed',
-          top: '6vh',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: 'calc(100% - 32px)',
-          maxWidth: '620px',
-          maxHeight: '88vh',
-          backgroundColor: 'var(--ad-surface)',
-          border: '1px solid var(--ad-line)',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.18)',
-          zIndex: 90,
-          display: 'flex',
-          flexDirection: 'column',
-          animation: 'pn-fadeup 0.2s ease-out both',
-        }}
       >
         {/* Header — sticky-top action bar */}
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--ad-line-faint)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', backgroundColor: 'var(--ad-surface)', flexShrink: 0 }}>
@@ -619,6 +590,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             </button>
           </div>
         </div>
+      </div>
       </div>
     </>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { HOUR_OPTIONS, MINUTE_OPTIONS } from '@/lib/time-options'
 import { DateField } from './DateField'
 import { SelectField } from './SelectField'
 
@@ -16,16 +17,6 @@ function joinLocal(date: string, hour: string, minute: string): string {
   if (!date) return ''
   return `${date}T${hour}:${minute}`
 }
-
-const HOURS = Array.from({ length: 24 }, (_, h) => ({
-  value: String(h).padStart(2, '0'),
-  label: String(h).padStart(2, '0'),
-}))
-
-const MINUTES = Array.from({ length: 60 }, (_, m) => ({
-  value: String(m).padStart(2, '0'),
-  label: String(m).padStart(2, '0'),
-}))
 
 export interface DateTimeFieldProps {
   id?: string
@@ -85,7 +76,7 @@ export function DateTimeField({
             allowEmpty={false}
             disabled={disabled || !parts.date}
             aria-label="Saat"
-            options={HOURS}
+            options={HOUR_OPTIONS}
             onChange={(h) => patch({ hour: h })}
           />
           <span className="pn-mono" style={{ color: 'var(--ad-fg-muted)' }}>
@@ -97,7 +88,7 @@ export function DateTimeField({
             allowEmpty={false}
             disabled={disabled || !parts.date}
             aria-label="Dakika"
-            options={MINUTES}
+            options={MINUTE_OPTIONS}
             onChange={(m) => patch({ minute: m })}
           />
         </div>

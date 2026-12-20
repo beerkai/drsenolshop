@@ -68,8 +68,8 @@
 }
 
 @keyframes pn-fadeup {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @keyframes pn-shimmer {
@@ -486,6 +486,54 @@
 }
 .pn-datetime-field__time .pn-native-select {
   width: 72px;
+}
+
+.pn-time-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+.pn-time-field .pn-native-select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.pn-time-field__sep {
+  font-family: var(--font-jetbrains), monospace;
+  color: var(--ad-fg-muted);
+  flex-shrink: 0;
+}
+
+/* Ortalanmış modal — animasyon transform ile çakışmaz */
+.pn-modal-anchor {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 16px 24px;
+  pointer-events: none;
+}
+.pn-modal-anchor > .pn-ledger-modal {
+  pointer-events: auto;
+}
+.pn-ledger-modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: min(88vh, 920px);
+  background-color: var(--ad-surface);
+  border: 1px solid var(--ad-line);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  animation: pn-fadeup 0.2s ease-out both;
+}
+.pn-ledger-modal .pn-modal-footer .pn-btn-primary {
+  white-space: nowrap;
 }
 
 /* Yerel görünümlü açılır seçici */
@@ -2852,56 +2900,152 @@ html:has(.admin-shell) body {
   }
 }
 
-/* ═══ Defter başlık / araç çubuğu ═══ */
+/* ═══ Defter görüntüleme ═══ */
+
+.defter-view {
+  min-width: 0;
+  max-width: 100%;
+}
 
 .defter-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   min-width: 0;
-  max-width: 100%;
 }
 
-.defter-nav {
+.defter-header h1 {
+  font-size: clamp(22px, 4vw, 28px);
+}
+
+.defter-toolbar {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--ad-line-faint);
+  background: var(--ad-surface);
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  width: 100%;
+  gap: 12px;
   min-width: 0;
-  max-width: 100%;
 }
 
-.defter-nav-date,
-.defter-nav-actions {
+.defter-toolbar__main {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.defter-date-strip {
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  max-width: 100%;
 }
 
-.defter-nav-date .pn-date-field {
-  flex: 1 1 160px;
+.defter-date-strip .pn-date-field {
+  flex: 1 1 140px;
   width: auto;
-  min-width: 0;
-  max-width: 100%;
+  min-width: 120px;
+  max-width: 200px;
 }
 
-.defter-quick-links {
+.defter-back-today {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.defter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.defter-actions__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.defter-actions__primary {
+  flex: 1 1 100%;
+}
+
+.defter-toolbar__seri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ad-line-faint);
+}
+
+.defter-summary-line {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ad-fg-muted);
+  background: var(--ad-surface-2);
+  border: 1px solid var(--ad-line-faint);
+  border-radius: 2px;
+}
+
+.defter-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--ad-line-faint);
-  background: var(--ad-surface-2);
-  border-radius: 2px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ad-line-faint);
+  min-width: 0;
+}
+
+.defter-filters__search {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.defter-desktop-table.pn-table-wrap {
+  max-width: 100%;
+}
+
+.defter-table {
+  min-width: 720px;
+}
+
+@media (min-width: 720px) {
+  .defter-toolbar__main {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .defter-date-strip {
+    flex: 1 1 auto;
+  }
+  .defter-actions {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
+  .defter-actions__primary {
+    flex: 0 1 auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .defter-actions__secondary {
+    padding-right: 4px;
+    border-right: 1px solid var(--ad-line-faint);
+    margin-right: 4px;
+  }
 }
 
 .excel-panel {
@@ -2934,32 +3078,6 @@ html:has(.admin-shell) body {
   transform: rotate(90deg);
 }
 
-.defter-nav-actions {
-  justify-content: flex-start;
-}
-
-.defter-nav-actions .pn-btn-primary {
-  flex: 1 1 100%;
-}
-
-@media (max-width: 768px) {
-  .defter-header h1 {
-    font-size: 22px !important;
-  }
-}
-
-@media (min-width: 720px) {
-  .defter-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: flex-end;
-  }
-
-  .defter-nav-actions .pn-btn-primary {
-    flex: 0 1 auto;
-  }
-}
 
 /* Genel sarılabilir araç satırı */
 .pn-toolbar {
@@ -3007,9 +3125,24 @@ html:has(.admin-shell) body {
   }
 }
 
-/* Ledger modal: alt tab bar + güvenli alan */
+/* Ledger modal: tam ekran mobil + güvenli alan */
 @media (max-width: 640px) {
+  .pn-modal-anchor {
+    padding: 0;
+    align-items: stretch;
+  }
+  .pn-ledger-modal {
+    max-width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: none;
+    box-shadow: none;
+  }
+  .pn-ledger-modal .pn-modal-footer {
+    display: none !important;
+  }
   .pn-ledger-modal .pn-ledger-form {
+    padding: 14px 16px !important;
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }

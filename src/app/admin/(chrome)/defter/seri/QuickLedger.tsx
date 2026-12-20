@@ -9,6 +9,7 @@ import { formatPrice } from '@/lib/format'
 import { KeyboardGuide } from './KeyboardGuide'
 import { DateField, type DateFieldHandle } from '@/components/admin/ui/DateField'
 import { SelectField } from '@/components/admin/ui/SelectField'
+import { TimeField } from '@/components/admin/ui/TimeField'
 import './seri.css'
 
 type Draft = { date: string; lines: Line[]; current: Line }
@@ -408,7 +409,7 @@ export default function QuickLedger({ owner, start, today, employees }: Props) {
         <div className="ql-main">
           {row.guide && <label>Komisyon · TL (boşsa %{Math.round(rate*10000)/100})<input ref={commission} inputMode="decimal" placeholder={auto}
             value={row.commission} onChange={e => patch({ commission: e.target.value })}/></label>}
-          <label>Saat · isteğe bağlı<input type="time" value={row.time} onChange={e => patch({ time: e.target.value })}/></label>
+          <label>Saat · isteğe bağlı<TimeField value={row.time} onChange={(t) => patch({ time: t })} aria-label="Satış saati" /></label>
           <label>Not<ShortcutHint> · {hint('note')}</ShortcutHint><input value={row.note} maxLength={1000} ref={note} onChange={e => patch({ note: e.target.value })}/></label>
         </div>
         <div className="ql-tools">
