@@ -3,7 +3,7 @@ import { __defterPrintLayoutTest } from '../src/lib/defter-print-layout'
 import { __ledgerReportTest, type LedgerReportSnapshot } from '../src/lib/ledger-report'
 import type { LedgerEntry } from '../src/lib/ledger'
 
-const { defterPrintPageRule, defterPrintDensity } = __defterPrintLayoutTest
+const { defterPrintPageRule, defterPrintDensity, defterPrintFillPage } = __defterPrintLayoutTest
 
 function minimalReport(mode: LedgerReportSnapshot['mode'], extra?: Partial<LedgerReportSnapshot>): LedgerReportSnapshot {
   return {
@@ -93,6 +93,8 @@ const denseDaily = minimalReport('today', {
   },
 })
 assert.equal(defterPrintDensity(denseDaily), 'dense')
+assert.equal(defterPrintFillPage(denseDaily), false)
+assert.equal(defterPrintFillPage(minimalReport('today')), true)
 
 const {
   summarizeRows,

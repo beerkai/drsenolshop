@@ -4,11 +4,13 @@ import { formatPrice } from '@/types'
 import { formatTimeTR } from '@/lib/datetime'
 import {
   defterPrintDensity,
+  defterPrintFillPage,
   defterPrintPageRule,
   type DefterPrintDensity,
 } from '@/lib/defter-print-layout'
 import {
   formatEcommerceItemsList,
+  ledgerReportModeLabel,
   type LedgerReportSnapshot,
   type NamedBreakdownRow,
 } from '@/lib/ledger-report'
@@ -27,6 +29,7 @@ interface Props {
 export function DefterReportPrintView({ report }: Props) {
   const pageRule = defterPrintPageRule(report)
   const density = defterPrintDensity(report)
+  const fillPage = defterPrintFillPage(report)
   const summary = report.summary
   const showDailyDetail = report.daily != null
   const showPlateTop = !showDailyDetail && report.byPlateTop.length > 0
@@ -35,7 +38,10 @@ export function DefterReportPrintView({ report }: Props) {
     'dr-print-root',
     pageRule === 'single' ? 'dr-print--single' : 'dr-print--multi',
     `dr-print--${density}`,
-  ].join(' ')
+    fillPage ? 'dr-print--fill-page' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div className={rootClass} aria-hidden>
@@ -55,6 +61,7 @@ export function DefterReportPrintView({ report }: Props) {
         </div>
       </header>
 
+      <div className="dr-p-body">
       <section className="dr-p-kpi" aria-label="Özet rakamlar">
         <KpiCell label="Toplam satış" value={formatPrice(summary.totalSale)} hint={`${summary.entryCount} defter kaydı`} />
         <KpiCell
@@ -72,10 +79,23 @@ export function DefterReportPrintView({ report }: Props) {
         <StripItem label="Rehber borcu" value={formatPrice(summary.payable)} />
       </section>
 
+      {fillPage && pageRule === 'single' ? (
+        <section className="dr-p-wrap-ribbon" aria-label="Günün özeti şeridi">
+          <p className="dr-p-wrap-line">
+            <strong>{summary.entryCount}</strong> kayıt · ciro <strong>{formatPrice(summary.totalSale)}</strong> · net{' '}
+            <strong>{formatPrice(summary.netToUs)}</strong>
+          </p>
+          <p className="dr-p-wrap-line dr-p-wrap-sub">
+            Nakit {formatPrice(summary.cashSale)} · kart {formatPrice(summary.cardSale)} · komisyon{' '}
+            {formatPrice(summary.guideCommissionTotal)}
+          </p>
+        </section>
+      ) : null}
+
       {pageRule === 'multi' && report.dailyTrend.length > 1 ? (
         <section className="dr-p-block dr-p-chart-block">
           <h2 className="dr-p-h2">Dönem trendi</h2>
-          <TrendChart rows={report.dailyTrend} compact={report.dailyTrend.length > 20} />
+          <TrendChart rows={report.dailyTrend} compact={report.dailyTrend.length > 20} printLayout />
         </section>
       ) : null}
 
@@ -86,6 +106,7 @@ export function DefterReportPrintView({ report }: Props) {
           <PaymentGuideCompactTable
             payment={report.paymentBreakdown}
             guide={report.guideCompare}
+            totalSale={summary.totalSale}
           />
         </section>
       ) : (
@@ -105,6 +126,7 @@ export function DefterReportPrintView({ report }: Props) {
           density={density}
           employees={report.byEmployee}
           pageRule={pageRule}
+          fillPage={fillPage}
         />
       ) : (
         <>
@@ -122,10 +144,11 @@ export function DefterReportPrintView({ report }: Props) {
           ) : null}
         </>
       )}
+      </div>
 
       <footer className="dr-p-foot">
         <span>Yazdırma özeti · siyah-beyaz optimize</span>
-        <span className="dr-p-mono">{report.mode.toUpperCase()}</span>
+        <span className="dr-p-mono">{ledgerReportModeLabel(report.mode)}</span>
       </footer>
     </div>
   )
@@ -163,11 +186,13 @@ function StripItem({ label, value }: { label: string; value: string }) {
 function PaymentGuideCompactTable({
   payment,
   guide,
+  totalSale,
 }: {
   payment: LedgerReportSnapshot['paymentBreakdown']
   guide: LedgerReportSnapshot['guideCompare']
+  totalSale: number
 }) {
-  const totalPay = payment.reduce((a, r) => a + r.totalSale, 0) || 1
+  const ciroBase = totalSale > 0 ? totalSale : 1
   return (
     <table className="dr-p-table dr-p-table--compact-split">
       <thead>
@@ -175,7 +200,8 @@ function PaymentGuideCompactTable({
           <th>Kalem</th>
           <th className="dr-p-num">Kayıt</th>
           <th className="dr-p-num">Tutar</th>
-          <th className="dr-p-num">Pay</th>
+          <th className="dr-p-num">Ciro %</th>
+          <th className="dr-p-num">Kom.</th>
         </tr>
       </thead>
       <tbody>
@@ -184,7 +210,8 @@ function PaymentGuideCompactTable({
             <td>Ödeme · {r.label}</td>
             <td className="dr-p-num">{r.count}</td>
             <td className="dr-p-num">{formatPrice(r.totalSale)}</td>
-            <td className="dr-p-num">{Math.round((r.totalSale / totalPay) * 100)}%</td>
+            <td className="dr-p-num">{Math.round((r.totalSale / ciroBase) * 100)}%</td>
+            <td className="dr-p-num">—</td>
           </tr>
         ))}
         {guide.map((r) => (
@@ -192,8 +219,9 @@ function PaymentGuideCompactTable({
             <td>Satış · {r.label}</td>
             <td className="dr-p-num">{r.count}</td>
             <td className="dr-p-num">{formatPrice(r.totalSale)}</td>
+            <td className="dr-p-num">{Math.round((r.totalSale / ciroBase) * 100)}%</td>
             <td className="dr-p-num">
-              {r.guideCommission > 0 ? `−${formatPrice(r.guideCommission)}` : '—'}
+              {r.guideCommission > 0 ? formatPrice(r.guideCommission) : '—'}
             </td>
           </tr>
         ))}
@@ -297,11 +325,13 @@ function DailyPrintSections({
   density,
   employees,
   pageRule,
+  fillPage,
 }: {
   daily: NonNullable<LedgerReportSnapshot['daily']>
   density: DefterPrintDensity
   employees: NamedBreakdownRow[]
   pageRule: 'single' | 'multi'
+  fillPage: boolean
 }) {
   const hideNotes = density !== 'comfortable'
   const ecomCompact = density !== 'comfortable'
@@ -359,7 +389,7 @@ function DailyPrintSections({
         {daily.entries.length === 0 ? (
           <p className="dr-p-empty">Kayıt yok.</p>
         ) : pageRule === 'single' ? (
-          <div className="dr-p-duo-split dr-p-entry-split">
+          <div className={fillPage ? 'dr-p-duo-split dr-p-entry-split dr-p-entry-fill' : 'dr-p-duo-split dr-p-entry-split'}>
             <EntryPrintTable rows={daily.entries.slice(0, Math.ceil(daily.entries.length / 2))} hideNotes />
             <EntryPrintTable rows={daily.entries.slice(Math.ceil(daily.entries.length / 2))} hideNotes />
           </div>

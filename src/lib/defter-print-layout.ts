@@ -32,7 +32,13 @@ export function defterPrintDensity(report: LedgerReportSnapshot): DefterPrintDen
   return 'comfortable'
 }
 
+/** Tek A4 özetinde sayfayı dolu göstermek (çok yoğun günler hariç) */
+export function defterPrintFillPage(report: LedgerReportSnapshot): boolean {
+  return defterPrintPageRule(report) === 'single' && defterPrintDensity(report) !== 'dense'
+}
+
 export const __defterPrintLayoutTest = {
   defterPrintPageRule,
   defterPrintDensity,
+  defterPrintFillPage,
 }

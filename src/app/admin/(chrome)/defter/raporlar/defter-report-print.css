@@ -57,7 +57,47 @@
 
   .dr-print--single {
     page-break-after: avoid;
-    font-size: 8pt;
+    font-size: 8.5pt;
+  }
+
+  .dr-print--single.dr-print--fill-page {
+    min-height: 281mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 0 0;
+  }
+
+  .dr-p-wrap-ribbon {
+    border: 1.5px solid #000;
+    padding: 7px 10px;
+    text-align: center;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 4px,
+      rgba(0, 0, 0, 0.04) 4px,
+      rgba(0, 0, 0, 0.04) 8px
+    );
+  }
+
+  .dr-p-wrap-line {
+    margin: 0;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .dr-p-wrap-sub {
+    margin-top: 6px !important;
+    font-size: 8.5pt;
+    color: #222 !important;
   }
 
   .dr-print--single.dr-print--compact {
@@ -81,8 +121,9 @@
   }
 
   .dr-print--multi .dr-p-chart-block {
-    break-after: page;
-    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 14px;
   }
 
   .dr-p-header {
@@ -310,19 +351,67 @@
     padding-top: 4px;
   }
 
-  .dr-print--single .dr-p-table {
+  .dr-print--single.dr-print--compact .dr-p-table,
+  .dr-print--single.dr-print--dense .dr-p-table {
     font-size: 6pt;
   }
 
-  .dr-print--single .dr-p-table--entries {
+  .dr-print--single.dr-print--compact .dr-p-table--entries,
+  .dr-print--single.dr-print--dense .dr-p-table--entries {
     font-size: 5.5pt;
   }
 
-  .dr-print--single .dr-p-kpi-value {
+  .dr-print--single.dr-print--compact .dr-p-kpi-value,
+  .dr-print--single.dr-print--dense .dr-p-kpi-value {
     font-size: 11pt;
   }
 
-  .dr-print--single .dr-p-title {
+  .dr-print--single.dr-print--fill-page .dr-p-kpi-value {
+    font-size: 16pt;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-kpi-cell {
+    padding: 11px 12px;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-title {
+    font-size: 17pt;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-table {
+    font-size: 7.5pt;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-table--entries {
+    font-size: 7pt;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-table--entries th,
+  .dr-print--single.dr-print--fill-page .dr-p-table--entries td {
+    padding: 3px 4px;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-entry-fill .dr-p-table--entries td,
+  .dr-print--single.dr-print--fill-page .dr-p-entry-fill .dr-p-table--entries th {
+    padding: 2px 4px;
+    line-height: 1.35;
+  }
+
+  .dr-print--single.dr-print--fill-page .dr-p-foot {
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  .dr-print--single.dr-print--fill-page.dr-print--compact .dr-p-kpi-value {
+    font-size: 14pt;
+  }
+
+  .dr-print--single.dr-print--fill-page.dr-print--compact .dr-p-table--entries {
+    font-size: 6.5pt;
+  }
+
+  .dr-print--single.dr-print--compact .dr-p-title,
+  .dr-print--single.dr-print--dense .dr-p-title {
     font-size: 14pt;
   }
 
@@ -417,5 +506,125 @@
   .dr-print-root .dr-hbar-meta,
   .dr-print-root p {
     color: #000 !important;
+  }
+
+  /* Grafik bileşenleri (yazdırma özeti — DefterReportsClient stilleri dışında) */
+  .dr-print-root .dr-trend-wrap--print {
+    width: 100%;
+  }
+
+  .dr-print-root .dr-trend-scroll-print {
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .dr-print-root .dr-trend-bars {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-end;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dr-print-root .dr-trend-col {
+    flex: 1 1 0;
+    min-width: 3px;
+    max-width: none;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .dr-print-root .dr-trend-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .dr-print-root .dr-bar {
+    display: block;
+    width: 100%;
+    flex-shrink: 0;
+    border: 1px solid #000;
+    box-sizing: border-box;
+  }
+
+  .dr-print-root .dr-trend-label {
+    font-size: 6pt;
+    line-height: 1.1;
+    margin-top: 2px;
+    text-align: center;
+  }
+
+  .dr-print-root .dr-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 7pt;
+    color: #000 !important;
+  }
+
+  .dr-print-root .dr-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 9px;
+    margin-right: 5px;
+    vertical-align: middle;
+    border: 1px solid #000;
+  }
+
+  .dr-print-root .dr-hbars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dr-print-root .dr-hbar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+    font-size: 8pt;
+  }
+
+  .dr-print-root .dr-hbar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 0.25em;
+  }
+
+  .dr-print-root .dr-hbar-stats {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .dr-print-root .dr-hbar-track {
+    display: block;
+    height: 11px;
+    background: #fff;
+    border: 1px solid #000;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .dr-print-root .dr-hbar-fill {
+    display: block;
+    height: 100%;
+    min-width: 3px;
+  }
+
+  .dr-print-root .dr-guide-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 }
