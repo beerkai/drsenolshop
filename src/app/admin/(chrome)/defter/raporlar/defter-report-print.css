@@ -422,6 +422,15 @@
     align-items: start;
   }
 
+  .dr-print--single .dr-p-duo-split--many-employees .dr-p-table {
+    font-size: 5.8pt;
+  }
+
+  .dr-print--single .dr-p-duo-split--many-employees .dr-p-table th,
+  .dr-print--single .dr-p-duo-split--many-employees .dr-p-table td {
+    padding: 1px 3px;
+  }
+
   .dr-print--single .dr-p-entry-split .dr-p-table--entries {
     font-size: 5pt;
   }

@@ -339,15 +339,21 @@ function DailyPrintSections({
   return (
     <>
       <section className="dr-p-block">
-        <div className={pageRule === 'single' ? 'dr-p-duo-split' : undefined}>
+        <div
+          className={
+            pageRule === 'single'
+              ? `dr-p-duo-split${employees.length > 4 ? ' dr-p-duo-split--many-employees' : ''}`
+              : undefined
+          }
+        >
           <div>
             <h2 className="dr-p-h2">Plaka özeti</h2>
             <BreakdownPrintTable rows={daily.plates} showPlate />
           </div>
           {employees.length > 0 ? (
             <div>
-              <h2 className="dr-p-h2">Çalışan</h2>
-              <BreakdownPrintTable rows={employees} limit={pageRule === 'single' ? 5 : undefined} />
+              <h2 className="dr-p-h2">Çalışan ({employees.length})</h2>
+              <BreakdownPrintTable rows={employees} />
             </div>
           ) : null}
         </div>

@@ -23,6 +23,7 @@ export function defterPrintDensity(report: LedgerReportSnapshot): DefterPrintDen
     units += daily.plates.length
     units += daily.ecommerce?.orders.length ?? 0
     units += Math.ceil(daily.entries.length / 3)
+    units += report.byEmployee.length
   } else {
     units += report.byPlateTop.length
   }

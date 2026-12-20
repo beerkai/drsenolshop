@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { DefterReportPrintView } from '../src/app/admin/(chrome)/defter/raporlar/DefterReportPrintView'
 import type { LedgerReportSnapshot } from '../src/lib/ledger-report'
@@ -106,6 +107,10 @@ function dailyFixture(): LedgerReportSnapshot {
       { key: 'a', label: 'Ayşe', count: 8, totalSale: 5200, guideCommission: 240, netToUs: 4960 },
       { key: 'm', label: 'Mehmet', count: 7, totalSale: 4800, guideCommission: 320, netToUs: 4480 },
       { key: 'z', label: 'Zeynep', count: 4, totalSale: 2900, guideCommission: 120, netToUs: 2780 },
+      { key: 'c', label: 'Can', count: 3, totalSale: 2100, guideCommission: 80, netToUs: 2020 },
+      { key: 'e', label: 'Elif', count: 2, totalSale: 1400, guideCommission: 0, netToUs: 1400 },
+      { key: 'o', label: 'Onur', count: 2, totalSale: 1300, guideCommission: 60, netToUs: 1240 },
+      { key: 's', label: 'Selin', count: 1, totalSale: 875, guideCommission: 0, netToUs: 875 },
     ],
     byPlateTop: plates,
     daily: {
@@ -268,6 +273,7 @@ async function main() {
 
   const cases = [
     { name: 'daily', report: dailyFixture() },
+    { name: 'daily-seven-employees', report: dailyFixture() },
     { name: 'monthly', report: monthFixture() },
   ] as const
 
@@ -312,8 +318,10 @@ async function main() {
     console.log(`${name}: ${pages} page(s) → ${pdfPath}`)
     console.log(`  preview image: ${pngPath}`)
 
-    if (name === 'daily') {
-      assert.equal(pages, 1, 'Günlük rapor tek A4 sayfası olmalı')
+    if (name === 'daily' || name === 'daily-seven-employees') {
+      assert.equal(pages, 1, `${name}: günlük rapor tek A4 sayfası olmalı`)
+      const empCount = report.byEmployee.length
+      assert.ok(empCount > 5, `${name}: çalışan önizlemesi 5’ten fazla olmalı`)
     }
     if (name === 'monthly') {
       assert.ok(pages >= 1, 'Aylık rapor en az bir sayfa olmalı')
