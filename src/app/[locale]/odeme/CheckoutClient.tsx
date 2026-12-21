@@ -639,7 +639,7 @@ function CheckoutCouponBlock({
           type="text"
           value={couponInput}
           onChange={(e) => onCouponInputChange(normalizeCouponCode(e.target.value))}
-          placeholder="Örn. ILKYAZ10"
+          placeholder="Örn. KUPON10"
           autoCapitalize="characters"
           autoComplete="off"
           enterKeyHint="done"
