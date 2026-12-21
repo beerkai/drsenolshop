@@ -326,14 +326,19 @@ export default function ProductDetailMobile({
           border-radius: var(--brand-radius-xl, 0.75rem);
           background: var(--brand-color-surface-card-sand, #f0ebe3);
           overflow: hidden;
+          /* Yüzde yükseklik + scroll track için net kutu (aspect-ratio tek başına yetmiyor). */
+          contain: layout style;
         }
         .pdm-gallery-shell.is-square-pack {
           max-height: none;
         }
         .pdm-gallery-track {
+          position: absolute;
+          inset: 0;
           display: flex;
-          width: 100%;
-          height: 100%;
+          flex-wrap: nowrap;
+          align-items: stretch;
+          min-height: 0;
           overflow-x: auto;
           overflow-y: hidden;
           scroll-snap-type: x mandatory;
@@ -349,8 +354,10 @@ export default function ProductDetailMobile({
           position: relative;
           flex: 0 0 100%;
           width: 100%;
-          height: 100%;
-          scroll-snap-align: center;
+          min-width: 0;
+          min-height: 0;
+          align-self: stretch;
+          scroll-snap-align: start;
           scroll-snap-stop: always;
         }
         .pdm-gallery-slide img {
