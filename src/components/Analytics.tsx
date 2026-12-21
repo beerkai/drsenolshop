@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import Script from 'next/script'
-import { hasOptionalAnalyticsConsent, readCookieConsent } from '@/lib/cookie-consent-storage'
+import { hasOptionalAnalyticsConsent } from '@/lib/cookie-consent-storage'
+import { CONSENT_CHANGED_EVENT } from '@/lib/consent'
 
 // ═══════════════════════════════════════════════════════════════
-// Plausible — yalnızca çerez tercihi "accepted" sonrası
+// Plausible — yalnızca analitik izni sonrası (pazarlama izninden bağımsız)
 // ═══════════════════════════════════════════════════════════════
 
 export default function Analytics() {
@@ -16,18 +17,12 @@ export default function Analytics() {
     if (!domain) return
     const sync = () => setEnabled(hasOptionalAnalyticsConsent())
     sync()
-    const onChange = () => sync()
-    window.addEventListener('cookie-consent-changed', onChange)
-    window.addEventListener('storage', onChange)
+    window.addEventListener(CONSENT_CHANGED_EVENT, sync)
+    window.addEventListener('storage', sync)
     return () => {
-      window.removeEventListener('cookie-consent-changed', onChange)
-      window.removeEventListener('storage', onChange)
+      window.removeEventListener(CONSENT_CHANGED_EVENT, sync)
+      window.removeEventListener('storage', sync)
     }
-  }, [domain])
-
-  useEffect(() => {
-    if (!domain) return
-    if (readCookieConsent() === 'accepted') setEnabled(true)
   }, [domain])
 
   if (!domain || !enabled) return null

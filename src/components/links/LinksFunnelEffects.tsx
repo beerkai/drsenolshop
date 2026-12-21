@@ -20,7 +20,8 @@ export function LinksPurchaseFunnel({
   useEffect(() => {
     const no = orderNumber?.trim()
     if (!paymentCaptured || !no) return
-    trackLinksFunnel('Purchase Complete', { orderNumber: no }, no)
+    // Sipariş numarası sipariş sayfasının erişim anahtarıdır; olay özelliğine konmaz.
+    trackLinksFunnel('Purchase Complete', undefined, no)
   }, [orderNumber, paymentCaptured])
   return null
 }
