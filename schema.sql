@@ -803,7 +803,7 @@ CREATE TABLE IF NOT EXISTS public.consent_records (
   analytics BOOLEAN NOT NULL,
   marketing BOOLEAN NOT NULL,
   policy_version TEXT NOT NULL CHECK (char_length(policy_version) BETWEEN 1 AND 32),
-  source TEXT NOT NULL CHECK (source IN ('banner_accept_all', 'banner_reject_all', 'preferences', 'withdraw')),
+  source TEXT NOT NULL CHECK (source IN ('banner_accept_all', 'banner_reject_all', 'preferences', 'withdraw', 'resync')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ
 );

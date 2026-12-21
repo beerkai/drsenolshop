@@ -17,10 +17,15 @@ CREATE TABLE IF NOT EXISTS public.consent_records (
   analytics BOOLEAN NOT NULL,
   marketing BOOLEAN NOT NULL,
   policy_version TEXT NOT NULL CHECK (char_length(policy_version) BETWEEN 1 AND 32),
-  source TEXT NOT NULL CHECK (source IN ('banner_accept_all', 'banner_reject_all', 'preferences', 'withdraw')),
+  source TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ
 );
+
+-- Kaynak listesi değişebilir: kısıt her çalıştırmada yeniden kurulur.
+ALTER TABLE public.consent_records DROP CONSTRAINT IF EXISTS consent_records_source_check;
+ALTER TABLE public.consent_records ADD CONSTRAINT consent_records_source_check
+  CHECK (source IN ('banner_accept_all', 'banner_reject_all', 'preferences', 'withdraw', 'resync'));
 
 CREATE INDEX IF NOT EXISTS consent_records_subject_latest_idx
   ON public.consent_records (subject_id, id DESC);

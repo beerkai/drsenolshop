@@ -22,6 +22,8 @@ import {
   type ConsentState,
 } from '@/lib/consent'
 
+const RESYNC_FAILED_KEY = 'ds_consent_resync_failed'
+
 export function readConsentState(): ConsentState | null {
   if (typeof document === 'undefined') return null
   const fromCookie = readConsentFromCookieHeader(document.cookie)
@@ -59,10 +61,12 @@ async function recordOnServer(
   // Pazarlama hiç verilmediyse sunucuya kayıt/kimlik gerekmez.
   if (!choice.marketing && !previousSubjectId) return { recorded: true, subjectId: null }
   try {
+    // keepalive: karar sonrası hemen sayfa değişirse istek iptal olmasın.
     const res = await fetch('/api/consent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
+      keepalive: true,
       body: JSON.stringify({ ...choice, version: CONSENT_POLICY_VERSION }),
     })
     if (!res.ok) return { recorded: false, subjectId: null }
@@ -74,20 +78,50 @@ async function recordOnServer(
 }
 
 /**
- * Geri çekme sunucuya yazılamadıysa çerezde kimlik kalır (m=0); sonraki
- * sayfa açılışında yeniden denenir. O ana kadar da sunucu gönderimi
- * yapılmaz: tarayıcı kapısı kapalı, sipariş anında izin çerezi m=0.
+ * Sunucuya ulaşmamış kararı sayfa açılışında tamamlar:
+ * ─ Geri çekme yazılamadıysa çerezde kimlik kalır (m=0) ve yeniden denenir.
+ *   O ana kadar sunucu gönderimi yapılmaz: sipariş anında izin çerezi m=0.
+ * ─ Pazarlama verilmiş ama kimlik yoksa (istek yarıda kaldı) izin yeniden
+ *   kaydedilir. Kayıt olmadan sunucu doğrulaması geçmez, CAPI gönderilmez.
  */
-export async function syncPendingWithdrawal(): Promise<void> {
+export async function syncPendingConsent(): Promise<void> {
   const state = readConsentState()
-  if (!state || state.marketing || !state.subjectId || !isCurrentConsent(state)) return
-  const res = await recordOnServer(
-    { analytics: state.analytics, marketing: false, source: 'withdraw' },
-    state.subjectId,
-  )
-  if (!res.recorded) return
+  if (!state || !isCurrentConsent(state)) return
+
+  if (!state.marketing) {
+    if (!state.subjectId) return
+    const res = await recordOnServer(
+      { analytics: state.analytics, marketing: false, source: 'withdraw' },
+      state.subjectId,
+    )
+    if (!res.recorded) return
+    const latest = readConsentState()
+    if (latest && latest.decidedAt === state.decidedAt) writeConsentCookie({ ...latest, subjectId: null })
+    return
+  }
+
+  if (state.subjectId) return
+  // Sunucu reddettiyse (ör. tablo yok) bu oturumda aynı karar için yeniden POST yok.
+  const attemptKey = String(state.decidedAt)
+  try {
+    if (window.sessionStorage.getItem(RESYNC_FAILED_KEY) === attemptKey) return
+  } catch {
+    // sessiz
+  }
+  const res = await recordOnServer({ analytics: state.analytics, marketing: true, source: 'resync' }, null)
+  if (!res.recorded || !res.subjectId) {
+    try {
+      window.sessionStorage.setItem(RESYNC_FAILED_KEY, attemptKey)
+    } catch {
+      // sessiz
+    }
+    return
+  }
   const latest = readConsentState()
-  if (latest && latest.decidedAt === state.decidedAt) writeConsentCookie({ ...latest, subjectId: null })
+  if (!latest || latest.decidedAt !== state.decidedAt || !latest.marketing || latest.subjectId) return
+  const recorded: ConsentState = { ...latest, subjectId: res.subjectId }
+  writeConsentCookie(recorded)
+  window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT, { detail: recorded }))
 }
 
 /**

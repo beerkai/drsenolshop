@@ -47,6 +47,7 @@ export default function CerezPolitikasiPage() {
       <List
         items={[
           'ds_consent (birinci taraf çerez, 6 ay): çerez tercihiniz ve karar zamanı. Pazarlamaya izin verdiyseniz rastgele bir izin kaydı kimliği de içerir; ad, e-posta veya telefon içermez.',
+          'ds_consent_resync_failed (oturum deposu): izin kaydı sunucuya yazılamadıysa aynı oturumda tekrar denenmemesi için karar zamanı.',
           'Oturum çerezleri (yalnız giriş yaptıysanız): kimlik doğrulama.',
           'Sepet içeriği (tarayıcı deposu, drsenol-cart): sepetinizdeki ürünler.',
           'ds-visit (tarayıcı deposu): rastgele ziyaret kimliği; yalnız sitedeki anlık ziyaretçi sayısı için kullanılır, üçüncü tarafla paylaşılmaz.',
@@ -77,6 +78,7 @@ export default function CerezPolitikasiPage() {
           'Meta Pixel (connect.facebook.net): sayfa görüntüleme, ürün görüntüleme ve sepete ekleme olayları; ürün/varyant kimliği, adet, indirimli birim fiyat ve para birimi (TRY).',
           '_fbp (Meta, 90 gün): tarayıcı kimliği. _fbc (Meta, 90 gün): reklam tıklamasıyla geldiyseniz tıklama kimliği.',
           'Sunucudan Meta’ya (Conversions API): ödeme adımına geçiş ve ödemesi doğrulanmış satın alma; ürün kimlikleri, adetler, tahsil edilen tutar (TL), olay kimliği, IP adresi, tarayıcı bilgisi, _fbp/_fbc.',
+          'ds_meta_ic (oturum deposu, sekme kapanınca silinir): aynı sepet için ödeme adımı olayının iki kez gönderilmemesi için sepet özeti; kişisel veri içermez.',
           'Meta’ya ad, e-posta, telefon, adres, kart bilgisi veya sipariş numarası gönderilmez. Ödeme, sipariş takibi ve hesap sayfalarında Meta Pixel hiç yüklenmez.',
           'Sayfa adresinden yalnız reklam parametreleri (utm_*, fbclid) kalır; diğer sorgu parametreleri gönderilmez.',
         ]}

@@ -7,7 +7,7 @@ import {
   needsConsentDecision,
   readConsentState,
   saveConsentChoice,
-  syncPendingWithdrawal,
+  syncPendingConsent,
 } from '@/lib/cookie-consent-storage'
 import type { ConsentSource } from '@/lib/consent'
 
@@ -55,7 +55,7 @@ export default function CookieConsent() {
 
   useEffect(() => {
     if (needsConsentDecision()) setMode('banner')
-    void syncPendingWithdrawal()
+    void syncPendingConsent()
     const open = () => {
       const current = readConsentState()
       setAnalytics(Boolean(current?.analytics))

@@ -21,7 +21,8 @@ export const LEGACY_CONSENT_STORAGE_KEY = 'cookie-consent'
 export const CONSENT_CHANGED_EVENT = 'cookie-consent-changed'
 export const CONSENT_OPEN_PREFERENCES_EVENT = 'cookie-consent-open'
 
-export type ConsentSource = 'banner_accept_all' | 'banner_reject_all' | 'preferences' | 'withdraw'
+/** resync: tarayıcıda kayıtlı karar sunucuya ulaşmamıştı, sonraki sayfada yeniden gönderildi. */
+export type ConsentSource = 'banner_accept_all' | 'banner_reject_all' | 'preferences' | 'withdraw' | 'resync'
 
 export interface ConsentState {
   version: string

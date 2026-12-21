@@ -18,6 +18,7 @@ const SOURCES: ReadonlySet<ConsentSource> = new Set([
   'banner_reject_all',
   'preferences',
   'withdraw',
+  'resync',
 ])
 
 export async function POST(request: Request) {
