@@ -21,6 +21,7 @@ import { buildMetaCustomData, cartSignature, isValidMetaEventId, newMetaEventId,
 import { buildCapiUserData, redactSecrets, sendCapiEvents, type CapiServerEvent } from '../src/lib/meta/capi'
 import { getCapiConfig, isMetaPixelEnabled } from '../src/lib/meta/config'
 import { isSameOriginRequest } from '../src/lib/request-origin'
+import { isMissingRelationError } from '../src/lib/db-errors'
 
 let passed = 0
 function assert(cond: unknown, msg: string) {
@@ -284,6 +285,15 @@ async function capiTests() {
   assert(!badFbp.fbp, 'geçersiz _fbp atılır')
 }
 
+// ─── Tablo yok sınıflandırması ────────────────────────────────────
+{
+  assert(isMissingRelationError({ code: 'PGRST205', message: "Could not find the table 'public.x'" }), 'PGRST205')
+  assert(isMissingRelationError({ code: '42P01', message: 'relation "x" does not exist' }), '42P01')
+  assert(isMissingRelationError({}, 404), 'gövdesiz 404 (return=minimal)')
+  assert(!isMissingRelationError({ code: '23514', message: 'check constraint' }, 400), 'kısıt hatası tablo yok sayılmaz')
+  assert(!isMissingRelationError({ code: 'PGRST116', message: 'no rows' }, 404), 'kodlu 404 tablo yok sayılmaz')
+}
+
 // ─── Origin kontrolü ──────────────────────────────────────────────
 {
   const same = new Request('https://drsenol.shop/api/consent', { method: 'POST', headers: { host: 'drsenol.shop', origin: 'https://drsenol.shop' } })
@@ -294,9 +304,145 @@ async function capiTests() {
   assert(!isSameOriginRequest(none), 'origin yoksa red')
 }
 
+// ─── Tarayıcı izin deposu (sahte DOM) ─────────────────────────────
+async function browserStorageTests() {
+  const jar = new Map<string, string>()
+  const session = new Map<string, string>()
+  const posted: { marketing: boolean; source: string }[] = []
+  let respond: () => Promise<Response> = async () => Response.json({ ok: true, subjectId: SUBJECT })
+
+  const g = globalThis as unknown as Record<string, unknown>
+  g.document = {
+    get cookie() {
+      return [...jar].map(([k, v]) => `${k}=${v}`).join('; ')
+    },
+    set cookie(raw: string) {
+      const [pair, ...attrs] = raw.split(';').map((p) => p.trim())
+      const eq = pair.indexOf('=')
+      const name = pair.slice(0, eq)
+      if (attrs.some((a) => /^max-age=0$/i.test(a))) jar.delete(name)
+      else jar.set(name, pair.slice(eq + 1))
+    },
+  }
+  const storage = (m: Map<string, string>) => ({
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+  })
+  g.window = {
+    location: { protocol: 'https:' },
+    localStorage: storage(new Map()),
+    sessionStorage: storage(session),
+    dispatchEvent: () => true,
+  }
+  g.CustomEvent = class {
+    constructor(public type: string, public init?: unknown) {}
+  }
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    posted.push(JSON.parse(String(init.body)))
+    assert(init.keepalive === true, 'izin isteği keepalive ile gider')
+    return respond()
+  }) as typeof fetch
+
+  const store = await import('../src/lib/cookie-consent-storage')
+  const subjectInCookie = () => store.readConsentState()?.subjectId ?? null
+  try {
+    // Ret: sunucuya istek yok
+    await store.saveConsentChoice({ analytics: false, marketing: false, source: 'banner_reject_all' })
+    assert(posted.length === 0, 'pazarlama hiç verilmediyse sunucuya istek yok')
+    assert(store.hasMarketingConsentNow() === false, 'ret → pazarlama kapalı')
+
+    // Kabul yarıda kaldı (sayfa değişti / ağ hatası): çerez m=1, kimlik yok
+    respond = async () => {
+      throw new TypeError('aborted')
+    }
+    await store.saveConsentChoice({ analytics: true, marketing: true, source: 'banner_accept_all' })
+    assert(store.hasMarketingConsentNow() === true, 'kabul tarayıcı kapısını hemen açar')
+    assert(subjectInCookie() === null, 'sunucu kaydı yoksa kimlik yok')
+
+    // Sonraki sayfa: sunucu 503 → kimlik yok, aynı oturumda tekrar POST yok
+    respond = async () => new Response('{}', { status: 503 })
+    posted.length = 0
+    await store.syncPendingConsent()
+    await store.syncPendingConsent()
+    assert(posted.length === 1, `sunucu reddinde oturumda tek yeniden deneme (${posted.length})`)
+    assert(subjectInCookie() === null, '503 sonrası kimlik yazılmaz')
+
+    // Yeni oturum: kayıt başarılı → kimlik çereze yazılır, kaynak resync
+    session.clear()
+    respond = async () => Response.json({ ok: true, subjectId: SUBJECT })
+    posted.length = 0
+    await store.syncPendingConsent()
+    assert(posted.length === 1 && posted[0].source === 'resync' && posted[0].marketing === true, 'resync kaydı')
+    assert(subjectInCookie() === SUBJECT, 'resync sonrası kimlik çerezde')
+    await store.syncPendingConsent()
+    assert(posted.length === 1, 'kimlik varken yeniden kayıt yok')
+
+    // Geri çekme sunucuya yazılamadı → tarayıcı kapısı kapalı, kimlik kalır
+    respond = async () => new Response('{}', { status: 503 })
+    posted.length = 0
+    await store.saveConsentChoice({ analytics: false, marketing: false, source: 'withdraw' })
+    assert(store.hasMarketingConsentNow() === false, 'geri çekme kapıyı hemen kapatır')
+    assert(subjectInCookie() === SUBJECT, 'yazılamayan geri çekmede kimlik kalır')
+    assert(posted[0]?.source === 'withdraw' && posted[0]?.marketing === false, 'geri çekme isteği')
+
+    // Sonraki sayfa: geri çekme yeniden gönderilir ve kimlik silinir
+    respond = async () => Response.json({ ok: true, subjectId: null })
+    posted.length = 0
+    await store.syncPendingConsent()
+    assert(posted.length === 1 && posted[0].source === 'withdraw', 'bekleyen geri çekme yeniden gönderilir')
+    assert(subjectInCookie() === null, 'geri çekme kaydedilince kimlik silinir')
+    await store.syncPendingConsent()
+    assert(posted.length === 1, 'tamamlanan geri çekme tekrar gönderilmez')
+
+    // InitiateCheckout: sepet başına bir kez, ağ hatasında yeniden denenebilir,
+    // Pixel'i bırakmak için yenilenen sayfada gönderilmez.
+    const prevPixel = process.env.NEXT_PUBLIC_META_PIXEL_ID
+    process.env.NEXT_PUBLIC_META_PIXEL_ID = '1484132159236188'
+    try {
+      respond = async () => Response.json({ ok: true, subjectId: SUBJECT })
+      await store.saveConsentChoice({ analytics: true, marketing: true, source: 'banner_accept_all' })
+      const { sendInitiateCheckout } = await import('../src/lib/meta/initiate-checkout')
+      const pixel = await import('../src/lib/meta/pixel-client')
+      const lines = [{ productId: SUBJECT, variantId: null, quantity: 1 }]
+      const icPosts: string[] = []
+      let icFail = true
+      globalThis.fetch = (async (url: string) => {
+        icPosts.push(url)
+        if (icFail) throw new TypeError('network')
+        return Response.json({ ok: true, sent: true })
+      }) as typeof fetch
+      assert(sendInitiateCheckout(lines), 'IC gönderilir')
+      await new Promise((r) => setTimeout(r, 0))
+      icFail = false
+      assert(sendInitiateCheckout(lines), 'ağ hatasından sonra aynı sepet yeniden denenir')
+      await new Promise((r) => setTimeout(r, 0))
+      assert(!sendInitiateCheckout(lines), 'başarılı gönderimden sonra aynı sepet tekrar gönderilmez')
+      assert(sendInitiateCheckout([{ ...lines[0], quantity: 2 }]), 'sepet değişince yeni IC')
+      ;(globalThis as unknown as { window: { location: Record<string, unknown> } }).window.location.reload = () => {}
+      pixel.reloadWithoutPixel()
+      assert(!sendInitiateCheckout([{ ...lines[0], quantity: 3 }]), 'yenilenen (Pixel bırakan) sayfada IC yok')
+      assert(icPosts.length === 3 && icPosts.every((u) => u === '/api/meta/events'), `IC istek sayısı (${icPosts.length})`)
+      pixel.__resetPixelClientForTests()
+      await store.saveConsentChoice({ analytics: false, marketing: false, source: 'banner_reject_all' })
+      assert(!sendInitiateCheckout([{ ...lines[0], quantity: 4 }]), 'izin yokken IC yok')
+    } finally {
+      if (prevPixel === undefined) delete process.env.NEXT_PUBLIC_META_PIXEL_ID
+      else process.env.NEXT_PUBLIC_META_PIXEL_ID = prevPixel
+    }
+  } finally {
+    globalThis.fetch = realFetch
+    delete g.document
+    delete g.window
+    delete g.CustomEvent
+  }
+}
+
 ;(async () => {
   await consentRecordTests()
   await capiTests()
+  await browserStorageTests()
   console.log(`OK test-meta-consent (${passed} assert)`)
 })().catch((err) => {
   console.error(err)
