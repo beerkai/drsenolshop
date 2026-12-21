@@ -7,6 +7,7 @@ import { ChevronDown } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useCart } from '@/lib/cart-context'
 import { LinksCheckoutFunnel } from '@/components/links/LinksFunnelEffects'
+import { sendInitiateCheckout } from '@/lib/meta/initiate-checkout'
 import { summarizeCartAmounts } from '@/lib/cart-totals'
 import { normalizeCouponCode } from '@/lib/coupon-code'
 import { formatPrice, normalizeVariantLabelText } from '@/lib/format'
@@ -208,6 +209,7 @@ export default function CheckoutClient({
       .then((r) => r.json())
       .then((data) => {
         if (data.ok) {
+          sendInitiateCheckout(data.lines)
           setValidated({
             lines: data.lines,
             totals: data.totals,

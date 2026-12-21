@@ -8,6 +8,7 @@ import { Providers } from '../providers';
 import { getHomeContent } from '@/lib/cms/home-content';
 import CookieConsent from '@/components/editorial/EditorialCookieConsent';
 import Analytics from '@/components/Analytics';
+import MetaPixel from '@/components/MetaPixel';
 import PresenceBeacon from '@/components/PresenceBeacon';
 import { organizationLd, websiteLd, toJsonLdScript } from '@/lib/jsonld';
 import { defaultOgImages, withSocialSharing } from '@/lib/seo';
@@ -111,6 +112,7 @@ export default async function LocaleLayout({
           <WhatsAppButton />
           <CookieConsent />
           <Analytics />
+          <MetaPixel />
           <PresenceBeacon />
           <script
             type="application/ld+json"

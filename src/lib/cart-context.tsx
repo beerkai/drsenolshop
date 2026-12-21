@@ -7,6 +7,8 @@ import { trackLinksFunnel } from '@/lib/links-attribution'
 import { MAX_CUSTOMER_ORDER_QTY } from '@/lib/order-qty'
 import type { CartTotals } from '@/lib/cart-totals'
 import type { CartCampaignSummary } from '@/lib/cart-summary'
+import { buildMetaCustomData, newMetaEventId } from '@/lib/meta/events'
+import { canTrackInBrowser, trackBrowserEvent } from '@/lib/meta/pixel-client'
 
 export { MAX_CUSTOMER_ORDER_QTY, customerOrderCap } from '@/lib/order-qty'
 
@@ -110,6 +112,22 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null)
 
+type ValidatedLine = { productId: string; variantId: string | null; unitPrice: number }
+
+/** Sunucunun doğruladığı birim fiyatla (indirimli, KDV dahil) AddToCart. */
+function flushMetaAddToCart(pending: PendingMetaAdd[], lines: ValidatedLine[]): void {
+  if (pending.length === 0) return
+  const prices = new Map(lines.map((l) => [makeId(l.productId, l.variantId), Number(l.unitPrice)]))
+  for (const add of pending) {
+    const unitPrice = prices.get(add.lineId)
+    if (unitPrice === undefined || !(unitPrice > 0)) continue
+    const data = buildMetaCustomData([
+      { productId: add.productId, variantId: add.variantId, quantity: add.quantity, unitPrice },
+    ])
+    if (data) trackBrowserEvent('AddToCart', data, add.eventId)
+  }
+}
+
 function cartReducerWithPulse(items: CartItem[], action: CartAction): CartItem[] {
   const next = cartReducer(items, action)
   if (action.type === 'ADD') {
@@ -132,8 +150,27 @@ function cartReducerWithPulse(items: CartItem[], action: CartAction): CartItem[]
   return next
 }
 
+/** Aynı kalem için bu süre içinde gelen ikinci ADD çift tıklama sayılır. */
+const DOUBLE_ADD_WINDOW_MS = 600
+
+type PendingMetaAdd = {
+  lineId: string
+  productId: string
+  variantId: string | null
+  quantity: number
+  eventId: string
+}
+
+/** ADD'in sepete gerçekte eklediği adet (üst sınır dolmuşsa 0). */
+export function cartAddedQuantity(items: CartItem[], action: Extract<CartAction, { type: 'ADD' }>): number {
+  const id = makeId(action.item.productId, action.item.variantId)
+  const before = items.find((i) => i.id === id)?.quantity ?? 0
+  const after = cartReducer(items, action).find((i) => i.id === id)?.quantity ?? 0
+  return Math.max(0, after - before)
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, dispatch] = useReducer(cartReducerWithPulse, [])
+  const [items, rawDispatch] = useReducer(cartReducerWithPulse, [])
   const [isOpen, setIsOpen] = useState(false)
   const [hydrated, setHydrated] = useState(false)
   const [validation, setValidation] = useState<CartValidationSnapshot | null>(null)
@@ -141,6 +178,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [validationError, setValidationError] = useState<string | null>(null)
   const itemsRef = useRef(items)
   itemsRef.current = items
+  // Aynı olay döngüsündeki ardışık dispatch'ler için anlık sepet tahmini
+  const projectedRef = useRef(items)
+  projectedRef.current = items
+  const lastAddRef = useRef<{ key: string; at: number } | null>(null)
+  const pendingMetaAddsRef = useRef<PendingMetaAdd[]>([])
+
+  const dispatch = useCallback<Dispatch<CartAction>>((action) => {
+    if (action.type === 'ADD') {
+      const lineId = makeId(action.item.productId, action.item.variantId)
+      const key = `${lineId}:${action.quantity ?? 1}`
+      const now = Date.now()
+      if (lastAddRef.current && lastAddRef.current.key === key && now - lastAddRef.current.at < DOUBLE_ADD_WINDOW_MS) {
+        return
+      }
+      lastAddRef.current = { key, at: now }
+      const added = cartAddedQuantity(projectedRef.current, action)
+      if (added > 0 && canTrackInBrowser()) {
+        pendingMetaAddsRef.current.push({
+          lineId,
+          productId: action.item.productId,
+          variantId: action.item.variantId,
+          quantity: added,
+          eventId: newMetaEventId('atc'),
+        })
+      }
+    }
+    projectedRef.current = cartReducer(projectedRef.current, action)
+    rawDispatch(action)
+  }, [])
 
   const closeCart = useCallback(() => {
     setIsOpen(false)
@@ -155,7 +221,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (stored) dispatch({ type: 'LOAD', items: JSON.parse(stored) })
     } catch {}
     setHydrated(true)
-  }, [])
+  }, [dispatch])
 
   useEffect(() => {
     if (!hydrated) return
@@ -187,11 +253,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       .then((res) => res.json())
       .then((data) => {
         if (!data?.ok || !Array.isArray(data.lines)) {
+          // Sunucu sepeti reddetti: bekleyen AddToCart olayları başarısız ekleme sayılır.
+          pendingMetaAddsRef.current = []
           if (data?.code === 'OUT_OF_STOCK' && typeof data.message === 'string') {
             setValidationError(data.message)
           }
           return
         }
+        flushMetaAddToCart(pendingMetaAddsRef.current, data.lines)
+        pendingMetaAddsRef.current = []
         setValidationError(null)
         dispatch({
           type: 'REPRICE',
@@ -209,12 +279,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           })
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        // İptal: daha yeni doğrulama bekleyenleri gönderecek. Ağ hatası: doğrulanamayan
+        // ekleme için olay gönderilmez.
+        if (!controller.signal.aborted) pendingMetaAddsRef.current = []
+      })
       .finally(() => {
         if (!controller.signal.aborted) setValidationLoading(false)
       })
     return () => controller.abort()
-  }, [hydrated, priceSignature])
+  }, [dispatch, hydrated, priceSignature])
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : ''
