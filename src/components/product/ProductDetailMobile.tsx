@@ -138,13 +138,14 @@ export default function ProductDetailMobile({
   } = handlers
 
   const purchaseCtaRef = useRef<HTMLDivElement>(null)
+  const galleryTrackRef = useRef<HTMLDivElement>(null)
+  const galleryScrollRaf = useRef<number | null>(null)
   const [stickyBarVisible, setStickyBarVisible] = useState(false)
   const cookieBannerOpen = useCookieBannerOpen()
   useBelowFixedHeaderGap(12)
   const galleryId = useId()
   const imageCount = images.length
   const safeIndex = imageCount > 0 ? Math.min(activeImageIndex, imageCount - 1) : 0
-  const activeSrc = imageCount > 0 ? images[safeIndex] : null
 
   const grams = selectedVariant ? variantSizeGrams(selectedVariant) : null
   const unitPer100 =
@@ -219,6 +220,55 @@ export default function ProductDetailMobile({
     },
   ]
 
+  const scrollGalleryToIndex = (index: number, behavior: ScrollBehavior = 'smooth') => {
+    const el = galleryTrackRef.current
+    if (!el || imageCount <= 1) return
+    const clamped = Math.max(0, Math.min(index, imageCount - 1))
+    const left = clamped * el.clientWidth
+    el.scrollTo({ left, behavior })
+  }
+
+  useEffect(() => {
+    const el = galleryTrackRef.current
+    if (!el || imageCount <= 1) return
+
+    const syncIndexFromScroll = () => {
+      if (galleryScrollRaf.current != null) return
+      galleryScrollRaf.current = window.requestAnimationFrame(() => {
+        galleryScrollRaf.current = null
+        if (!el) return
+        const width = el.clientWidth
+        if (width <= 0) return
+        const next = Math.max(0, Math.min(imageCount - 1, Math.round(el.scrollLeft / width)))
+        if (next !== safeIndex) onActiveImageIndexChange(next)
+      })
+    }
+
+    el.addEventListener('scroll', syncIndexFromScroll, { passive: true })
+    return () => {
+      el.removeEventListener('scroll', syncIndexFromScroll)
+      if (galleryScrollRaf.current != null) {
+        window.cancelAnimationFrame(galleryScrollRaf.current)
+        galleryScrollRaf.current = null
+      }
+    }
+  }, [imageCount, safeIndex, onActiveImageIndexChange])
+
+  useEffect(() => {
+    scrollGalleryToIndex(safeIndex, 'instant')
+    // Yalnızca varyant / görsel listesi değişince konumu sıfırla (scroll handler döngüsü yok)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVariantId, images])
+
+  useEffect(() => {
+    const el = galleryTrackRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => scrollGalleryToIndex(safeIndex, 'instant'))
+    ro.observe(el)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeIndex])
+
   useEffect(() => {
     const el = purchaseCtaRef.current
     if (!el) return
@@ -268,26 +318,49 @@ export default function ProductDetailMobile({
             )
           );
         }
-        .pdm-gallery-main {
+        .pdm-gallery-shell {
           position: relative;
           width: 100%;
           max-height: min(42vh, 280px);
           aspect-ratio: 1 / 1;
-          overflow: hidden;
           border-radius: var(--brand-radius-xl, 0.75rem);
           background: var(--brand-color-surface-card-sand, #f0ebe3);
+          overflow: hidden;
         }
-        .pdm-gallery-main img {
+        .pdm-gallery-shell.is-square-pack {
+          max-height: none;
+        }
+        .pdm-gallery-track {
+          display: flex;
+          width: 100%;
+          height: 100%;
+          overflow-x: auto;
+          overflow-y: hidden;
+          scroll-snap-type: x mandatory;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          overscroll-behavior-x: contain;
+          touch-action: pan-x pan-y;
+        }
+        .pdm-gallery-track::-webkit-scrollbar {
+          display: none;
+        }
+        .pdm-gallery-slide {
+          position: relative;
+          flex: 0 0 100%;
+          width: 100%;
+          height: 100%;
+          scroll-snap-align: center;
+          scroll-snap-stop: always;
+        }
+        .pdm-gallery-slide img {
           object-fit: contain;
           object-position: center center;
           padding: 0.35rem !important;
           transform: scale(1.08);
           transform-origin: center center;
         }
-        .pdm-gallery-main.is-square-pack {
-          max-height: none;
-        }
-        .pdm-gallery-main.is-square-pack img {
+        .pdm-gallery-shell.is-square-pack .pdm-gallery-slide img {
           padding: 0 !important;
           transform: none;
         }
@@ -341,39 +414,51 @@ export default function ProductDetailMobile({
         <div className="flex flex-col gap-2.5 lg:hidden">
           {imageCount > 0 ? (
             <div
-              className={`pdm-gallery-main${isIntroPackageSlug(product.slug) ? ' is-square-pack' : ''}`}
-              aria-roledescription="carousel"
-              aria-label="Ürün görselleri"
+              className={`pdm-gallery-shell${isIntroPackageSlug(product.slug) ? ' is-square-pack' : ''}`}
             >
-              {activeSrc ? (
-                packageImageSrcSet(activeSrc) ? (
-                  <PackagePhoto
-                    key={`${selectedVariantId ?? 'base'}-${safeIndex}-${activeSrc}`}
-                    src={activeSrc}
-                    alt={introImageAlt(activeSrc) ?? `${product.name} — görsel ${safeIndex + 1}`}
-                    sizes="(max-width: 64rem) 92vw, 380px"
-                    priority={safeIndex === 0}
-                  />
-                ) : (
-                <Image
-                  key={`${selectedVariantId ?? 'base'}-${safeIndex}-${activeSrc}`}
-                  src={activeSrc}
-                  alt={`${product.name} — görsel ${safeIndex + 1}`}
-                  fill
-                  priority={safeIndex === 0}
-                  sizes="(max-width: 64rem) 92vw, 380px"
-                  className="object-contain"
-                />
-                )
-              ) : null}
+              <div
+                ref={galleryTrackRef}
+                className="pdm-gallery-track"
+                aria-roledescription="carousel"
+                aria-label="Ürün görselleri"
+              >
+                {images.map((src, i) => (
+                  <div
+                    key={`${selectedVariantId ?? 'base'}-${i}-${src}`}
+                    className="pdm-gallery-slide"
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`Görsel ${i + 1} / ${imageCount}`}
+                    aria-hidden={i !== safeIndex}
+                  >
+                    {packageImageSrcSet(src) ? (
+                      <PackagePhoto
+                        src={src}
+                        alt={introImageAlt(src) ?? `${product.name} — görsel ${i + 1}`}
+                        sizes="(max-width: 64rem) 92vw, 380px"
+                        priority={i === 0}
+                      />
+                    ) : (
+                      <Image
+                        src={src}
+                        alt={`${product.name} — görsel ${i + 1}`}
+                        fill
+                        priority={i === 0}
+                        sizes="(max-width: 64rem) 92vw, 380px"
+                        className="object-contain"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
               {hasDiscount ? (
-                <span className="badge-discount absolute left-3 top-3 z-[2]">
+                <span className="badge-discount pointer-events-none absolute left-3 top-3 z-[2]">
                   {`-%${pricePayload!.discount}`}
                 </span>
               ) : null}
             </div>
           ) : (
-            <div className="pdm-gallery-main" />
+            <div className="pdm-gallery-shell" />
           )}
 
           {imageCount > 1 ? (
@@ -385,7 +470,10 @@ export default function ProductDetailMobile({
                   role="tab"
                   aria-selected={i === safeIndex}
                   aria-label={`Görsel ${i + 1}`}
-                  onClick={() => onActiveImageIndexChange(i)}
+                  onClick={() => {
+                    onActiveImageIndexChange(i)
+                    scrollGalleryToIndex(i)
+                  }}
                   className={`h-1.5 rounded-full transition-all ${
                     i === safeIndex ? 'w-5 bg-primary' : 'w-1.5 bg-[var(--brand-color-outline)]'
                   }`}
