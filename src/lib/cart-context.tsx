@@ -7,7 +7,7 @@ import { trackLinksFunnel } from '@/lib/links-attribution'
 import { MAX_CUSTOMER_ORDER_QTY } from '@/lib/order-qty'
 import type { CartTotals } from '@/lib/cart-totals'
 import type { CartCampaignSummary } from '@/lib/cart-summary'
-import { buildMetaCustomData, newMetaEventId } from '@/lib/meta/events'
+import { buildMetaCustomData, newMetaEventId, type MetaCustomData } from '@/lib/meta/events'
 import { canTrackInBrowser, trackBrowserEvent } from '@/lib/meta/pixel-client'
 
 export { MAX_CUSTOMER_ORDER_QTY, customerOrderCap } from '@/lib/order-qty'
@@ -114,18 +114,33 @@ const CartContext = createContext<CartContextValue | null>(null)
 
 type ValidatedLine = { productId: string; variantId: string | null; unitPrice: number }
 
-/** Sunucunun doğruladığı birim fiyatla (indirimli, KDV dahil) AddToCart. */
-function flushMetaAddToCart(pending: PendingMetaAdd[], lines: ValidatedLine[]): void {
-  if (pending.length === 0) return
-  const prices = new Map(lines.map((l) => [makeId(l.productId, l.variantId), Number(l.unitPrice)]))
+/**
+ * Sunucunun doğruladığı birim fiyatla (indirimli, KDV dahil) AddToCart.
+ * /api/cart/validate satırları istek sırasını korur; varyantsız kalemde
+ * sunucu varsayılan varyantı çözer, içerik kimliği o varyant olur.
+ */
+export function buildMetaAddToCartEvents(
+  pending: PendingMetaAdd[],
+  requested: { productId: string; variantId: string | null }[],
+  lines: ValidatedLine[],
+): { eventId: string; data: MetaCustomData }[] {
+  if (pending.length === 0 || lines.length !== requested.length) return []
+  const byClientLine = new Map<string, ValidatedLine>()
+  requested.forEach((req, i) => {
+    const line = lines[i]
+    if (line && line.productId === req.productId) byClientLine.set(makeId(req.productId, req.variantId), line)
+  })
+  const events: { eventId: string; data: MetaCustomData }[] = []
   for (const add of pending) {
-    const unitPrice = prices.get(add.lineId)
-    if (unitPrice === undefined || !(unitPrice > 0)) continue
+    const line = byClientLine.get(add.lineId)
+    const unitPrice = Number(line?.unitPrice)
+    if (!line || !(unitPrice > 0)) continue
     const data = buildMetaCustomData([
-      { productId: add.productId, variantId: add.variantId, quantity: add.quantity, unitPrice },
+      { productId: line.productId, variantId: line.variantId, quantity: add.quantity, unitPrice },
     ])
-    if (data) trackBrowserEvent('AddToCart', data, add.eventId)
+    if (data) events.push({ eventId: add.eventId, data })
   }
+  return events
 }
 
 function cartReducerWithPulse(items: CartItem[], action: CartAction): CartItem[] {
@@ -153,7 +168,7 @@ function cartReducerWithPulse(items: CartItem[], action: CartAction): CartItem[]
 /** Aynı kalem için bu süre içinde gelen ikinci ADD çift tıklama sayılır. */
 const DOUBLE_ADD_WINDOW_MS = 600
 
-type PendingMetaAdd = {
+export type PendingMetaAdd = {
   lineId: string
   productId: string
   variantId: string | null
@@ -260,7 +275,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           }
           return
         }
-        flushMetaAddToCart(pendingMetaAddsRef.current, data.lines)
+        for (const event of buildMetaAddToCartEvents(pendingMetaAddsRef.current, payload, data.lines)) {
+          trackBrowserEvent('AddToCart', event.data, event.eventId)
+        }
         pendingMetaAddsRef.current = []
         setValidationError(null)
         dispatch({

@@ -21,6 +21,15 @@ export type CartSummaryAmounts = {
   estimatedTotal: number
 }
 
+/**
+ * Sepetin gerçek indirim oranı. Ürünün kendi indirimi kampanya oranından
+ * derinse (ör. %40) etiket kampanya taban oranını (%30) göstermesin.
+ */
+export function cartSavingsPercent(listSubtotal: number, savings: number, fallbackPercent: number): number {
+  if (!(listSubtotal > 0)) return fallbackPercent
+  return Math.round((Math.max(0, savings) / listSubtotal) * 100)
+}
+
 export function summarizeCartAmounts(
   totals: CartTotals,
   campaign: CartCampaignSummary | null,

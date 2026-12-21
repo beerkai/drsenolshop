@@ -10,6 +10,7 @@ import { calculateTotals } from '@/lib/cart-totals'
 import { getShippingConfigCached } from '@/lib/site-settings'
 import { standardShippingCost } from '@/lib/standard-shipping'
 import { getCampaignConfig, isCampaignActive, roundMoney } from '@/lib/campaign'
+import { cartSavingsPercent } from '@/lib/cart-summary'
 
 export async function POST(request: Request) {
   let body: unknown
@@ -51,10 +52,7 @@ export async function POST(request: Request) {
     validated.lines.reduce((sum, line) => sum + line.listUnitPrice * line.quantity, 0),
   )
   const campaignSavings = campaign ? roundMoney(Math.max(0, listSubtotal - totals.subtotal)) : 0
-  // Sepetteki gerçek indirim oranı: ürünün kendi indirimi kampanya oranından
-  // derinse (ör. %40) etiket kampanya taban oranını (%30) göstermesin.
-  const savingsPercent =
-    campaign && listSubtotal > 0 ? Math.round((campaignSavings / listSubtotal) * 100) : (campaign?.percent ?? 0)
+  const savingsPercent = campaign ? cartSavingsPercent(listSubtotal, campaignSavings, campaign.percent) : 0
 
   return NextResponse.json({
     ok: true,
