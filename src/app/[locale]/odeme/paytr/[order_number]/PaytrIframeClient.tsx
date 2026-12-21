@@ -42,30 +42,24 @@ export default function PaytrIframeClient({ orderNumber }: { orderNumber: string
 
   if (error) {
     return (
-      <div style={{ padding: '24px', border: '1px solid var(--color-error)', backgroundColor: 'rgba(200,71,45,0.08)', color: 'var(--color-on-surface)' }}>
-        <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.2em', color: 'var(--color-error)', textTransform: 'uppercase', margin: '0 0 10px' }}>
-          Hata
-        </p>
-        <p style={{ margin: 0, lineHeight: 1.7 }}>{error}</p>
+      <div className="checkout-paytr-notice checkout-paytr-notice--error" role="alert">
+        <p className="checkout-paytr-notice__eyebrow">Hata</p>
+        <p style={{ margin: 0 }}>{error}</p>
       </div>
     )
   }
 
   if (!iframeUrl) {
-    return (
-      <div style={{ padding: '48px', textAlign: 'center', color: 'var(--color-on-surface-variant)', fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase' }}>
-        Ödeme sayfası hazırlanıyor…
-      </div>
-    )
+    return <div className="checkout-paytr-loading">Ödeme sayfası hazırlanıyor…</div>
   }
 
   return (
-    <div style={{ background: 'var(--color-surface-container-low)', padding: '16px', border: '1px solid var(--color-hairline-light)' }}>
+    <div className="checkout-paytr-frame">
       <iframe
         id="paytriframe"
         src={iframeUrl}
         title="PayTR güvenli ödeme"
-        style={{ width: '100%', minHeight: '720px', border: 'none', display: 'block', background: '#FFFFFF' }}
+        style={{ width: '100%', minHeight: '720px', border: 'none', display: 'block', background: '#ffffff' }}
         allow="payment"
       />
       <Script
