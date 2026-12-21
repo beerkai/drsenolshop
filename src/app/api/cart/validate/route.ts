@@ -51,6 +51,10 @@ export async function POST(request: Request) {
     validated.lines.reduce((sum, line) => sum + line.listUnitPrice * line.quantity, 0),
   )
   const campaignSavings = campaign ? roundMoney(Math.max(0, listSubtotal - totals.subtotal)) : 0
+  // Sepetteki gerçek indirim oranı: ürünün kendi indirimi kampanya oranından
+  // derinse (ör. %40) etiket kampanya taban oranını (%30) göstermesin.
+  const savingsPercent =
+    campaign && listSubtotal > 0 ? Math.round((campaignSavings / listSubtotal) * 100) : (campaign?.percent ?? 0)
 
   return NextResponse.json({
     ok: true,
@@ -59,7 +63,7 @@ export async function POST(request: Request) {
     campaign: campaign
       ? {
           label: campaign.label,
-          percent: campaign.percent,
+          percent: savingsPercent,
           endsAt: campaign.endsAt,
           savings: campaignSavings,
         }

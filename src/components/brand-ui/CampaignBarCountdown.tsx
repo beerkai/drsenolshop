@@ -3,6 +3,7 @@
 import { Snowflake } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getCampaignConfig, isCampaignActive } from '@/lib/campaign'
+import { campaignOfferCopy } from '@/lib/campaign-bar-copy'
 
 const CHIP_TEXT = '#fdfbf6'
 const CHIP_ICON = '#cfb17c'
@@ -154,8 +155,7 @@ export default function CampaignBarCountdown({
     return <StaticLines mobile={fallbackMobile} desktop={fallbackDesktop} />
   }
 
-  const offerTr = `Yılbaşına özel %${percent}`
-  const offerEn = `New Year ${percent}% off`
+  const offer = campaignOfferCopy(percent, locale)
   const endsLabelTr = 'Bitmesine'
   const endsLabelEn = 'Ends in'
 
@@ -174,14 +174,11 @@ export default function CampaignBarCountdown({
     </span>
   )
 
-  const offerMobileTr = `Yılbaşı %${percent}`
-  const offerMobileEn = `New Year ${percent}%`
-
   return (
     <div className="mx-auto w-full max-w-[min(100%,44rem)] font-[family-name:var(--font-dm-sans)] tracking-normal">
       <p className="m-0 px-0.5 text-center text-[clamp(0.625rem,2.7vw,0.6875rem)] font-normal leading-none text-[var(--brand-color-announcement-text)] lg:hidden">
         <span className="inline-flex max-w-full flex-nowrap items-center justify-center gap-x-1 whitespace-nowrap">
-          <span>{locale === 'tr' ? offerMobileTr : offerMobileEn}</span>
+          <span>{offer.mobile}</span>
           <span className="text-[var(--brand-color-footer-accent)]" aria-hidden>
             ·
           </span>
@@ -192,7 +189,7 @@ export default function CampaignBarCountdown({
 
       <p className="m-0 hidden text-center text-[0.8125rem] font-normal leading-snug text-[var(--brand-color-announcement-text)] lg:block">
         <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-y-0.5 px-1">
-          <span>{locale === 'tr' ? offerTr : offerEn}</span>
+          <span>{offer.desktop}</span>
           {sep}
           <span className="inline-flex flex-wrap items-baseline justify-center gap-0.5">
             {locale === 'tr' ? endsLabelTr : endsLabelEn}

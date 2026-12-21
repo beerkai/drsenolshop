@@ -22,6 +22,21 @@ export type CampaignBarMessages = {
   shippingLong: string
 }
 
+/**
+ * Kampanya teklifi: oran ürün bazında en az kampanya yüzdesidir
+ * (effective = min(ürün indirimi, liste × (1−%))). Bazı ürünlerin kendi
+ * indirimi daha derin olabildiği için şerit "en az" der.
+ */
+export function campaignOfferCopy(
+  percent: number,
+  locale: 'tr' | 'en',
+): { mobile: string; desktop: string } {
+  if (locale === 'en') {
+    return { mobile: `New Year: ${percent}%+ off`, desktop: `New Year: at least ${percent}% off everything` }
+  }
+  return { mobile: `Yılbaşı en az %${percent}`, desktop: `Yılbaşına özel tüm ürünlerde en az %${percent}` }
+}
+
 function shippingLineTrLong(): string {
   const n = SHIPPING_FREE_THRESHOLD.toLocaleString('tr-TR')
   return `${n} TL ve üzeri ücretsiz kargo`
@@ -67,11 +82,12 @@ export function formatCampaignBarMessages(
   }
 
   const pct = config.percent
+  const offer = campaignOfferCopy(pct, locale)
 
   if (locale === 'en') {
     return {
-      mobile: `New Year ${pct}% off`,
-      desktop: `New Year selection: ${pct}% off${DESKTOP_SEP}${HEADER_ANNOUNCEMENT_EN}`,
+      mobile: offer.mobile,
+      desktop: `${offer.desktop}${DESKTOP_SEP}${HEADER_ANNOUNCEMENT_EN}`,
       locale,
       campaignActive: true,
       percent: pct,
@@ -82,8 +98,8 @@ export function formatCampaignBarMessages(
   }
 
   return {
-    mobile: `Yılbaşı %${pct}`,
-    desktop: `Yılbaşına özel %${pct} · ${shippingLong}`,
+    mobile: offer.mobile,
+    desktop: `${offer.desktop} · ${shippingLong}`,
     locale,
     campaignActive: true,
     percent: pct,

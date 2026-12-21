@@ -7,6 +7,7 @@ import type { CartTotals } from './cart-totals'
 
 export type CartCampaignSummary = {
   label: string
+  /** Sepetin gerçek indirim oranı (liste toplamına göre) */
   percent: number
   savings: number
 }
