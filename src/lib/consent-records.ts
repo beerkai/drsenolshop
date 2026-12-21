@@ -56,9 +56,9 @@ export function supabaseConsentRecordStore(): ConsentRecordStore {
     async insert(row) {
       if (!isSupabaseConfigured()) return false
       try {
-        const { error } = await getSupabaseAdmin().from(TABLE).insert(row)
+        const { error, status } = await getSupabaseAdmin().from(TABLE).insert(row)
         if (error) {
-          logStoreError('consentRecords.insert', error)
+          logStoreError('consentRecords.insert', error, status)
           return false
         }
         return true

@@ -106,19 +106,21 @@ export function supabaseMetaPurchaseStore(): MetaPurchaseStore {
     async claim(row, staleBeforeIso, nowIso) {
       const db = admin()
       if (!db) return 'unavailable'
-      const { data, error } = await db
+      const claimed = { status: 'sending' as const, attempts: row.attempts + 1, claimed_at: nowIso }
+      // PostgREST, representation dönerken filtreleri GÜNCEL satıra yeniden
+      // uygular (status artık 'sending') ve satır boş gelir. Bu yüzden satır
+      // değil etkilenen satır sayısı okunur; attempts eşitliği yarışı çözer.
+      const { count, error, status } = await db
         .from(TABLE)
-        .update({ status: 'sending', attempts: row.attempts + 1, claimed_at: nowIso })
+        .update(claimed, { count: 'exact' })
         .eq('event_id', row.event_id)
         .eq('attempts', row.attempts)
         .or(`status.in.(awaiting_payment,failed),and(status.eq.sending,claimed_at.lt.${staleBeforeIso})`)
-        .select(SELECT)
-        .maybeSingle()
       if (error) {
-        logStoreError('metaPurchaseStore.claim', error)
+        logStoreError('metaPurchaseStore.claim', error, status)
         return 'unavailable'
       }
-      return (data as PurchaseEventRow | null) ?? null
+      return count === 1 ? { ...row, ...claimed } : null
     },
     async finish(eventId, patch) {
       const db = admin()
@@ -126,8 +128,8 @@ export function supabaseMetaPurchaseStore(): MetaPurchaseStore {
       const { wipeMatchData, ...rest } = patch
       const update: Record<string, unknown> = { ...rest }
       if (wipeMatchData) update.match_data = null
-      const { error } = await db.from(TABLE).update(update).eq('event_id', eventId)
-      if (error) logStoreError('metaPurchaseStore.finish', error)
+      const { error, status } = await db.from(TABLE).update(update).eq('event_id', eventId)
+      if (error) logStoreError('metaPurchaseStore.finish', error, status)
     },
     async listRetryable(sinceIso, staleBeforeIso, maxAttempts, limit) {
       const db = admin()
@@ -151,17 +153,16 @@ export function supabaseMetaPurchaseStore(): MetaPurchaseStore {
     async expireAwaiting(beforeIso) {
       const db = admin()
       if (!db) return 0
-      const { data, error } = await db
+      const { count, error, status } = await db
         .from(TABLE)
-        .update({ status: 'skipped', skip_reason: 'payment_not_completed', match_data: null })
+        .update({ status: 'skipped', skip_reason: 'payment_not_completed', match_data: null }, { count: 'exact' })
         .eq('status', 'awaiting_payment')
         .lt('created_at', beforeIso)
-        .select('event_id')
       if (error) {
-        logStoreError('metaPurchaseStore.expireAwaiting', error)
+        logStoreError('metaPurchaseStore.expireAwaiting', error, status)
         return 0
       }
-      return data?.length ?? 0
+      return count ?? 0
     },
     async purgeBefore(beforeIso) {
       const db = admin()
