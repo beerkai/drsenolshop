@@ -76,3 +76,8 @@ DROP TRIGGER IF EXISTS meta_capi_events_set_updated_at ON public.meta_capi_event
 CREATE TRIGGER meta_capi_events_set_updated_at
   BEFORE UPDATE ON public.meta_capi_events
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- Supabase yeni tablolara anon/authenticated yetkisi verir; RLS zaten kapatır,
+-- yetki de kaldırılır (Data API'de görünmesinler).
+REVOKE ALL ON public.consent_records FROM anon, authenticated;
+REVOKE ALL ON public.meta_capi_events FROM anon, authenticated;
