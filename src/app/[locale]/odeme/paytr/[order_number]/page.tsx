@@ -7,6 +7,7 @@ import { getOrderByNumber } from '@/lib/orders'
 import { orderShopBrand } from '@/lib/brand'
 import { isPaytrConfiguredForBrand } from '@/lib/paytr'
 import PaytrIframeClient from './PaytrIframeClient'
+import '../../checkout-theme.css'
 
 export const metadata: Metadata = {
   title: 'Kart ile Ödeme',
@@ -28,13 +29,17 @@ export default async function PaytrOdemePage({ params }: { params: SP }) {
   return (
     <>
       <Header />
-      <main style={{ background: 'var(--color-surface)', minHeight: '70vh', padding: '40px 16px' }}>
-        <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-          <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '10px', letterSpacing: '0.3em', color: 'var(--color-honey-amber-text)', textTransform: 'uppercase', margin: '0 0 14px' }}>
-            Sipariş {order.order_number} · Kart ile Ödeme
+      <main
+        className="brand-ui checkout-page checkout-route checkout-route--paytr px-margin"
+        data-brand-preview="drsenol"
+        style={{ minHeight: '70vh' }}
+      >
+        <div className="checkout-paytr-shell">
+          <p className="ck-eyebrow">
+            Sipariş {order.order_number} · Kart ile ödeme
           </p>
-          <h1 style={{ fontFamily: 'var(--font-headline-lg)', color: 'var(--color-on-surface)', fontSize: 'clamp(28px, 4.5vw, 44px)', fontWeight: 500, margin: '0 0 32px', lineHeight: 1.1 }}>
-            Güvenli ödeme.
+          <h1 className="ck-title" style={{ marginBottom: '28px' }}>
+            Güvenli ödeme
           </h1>
 
           {!configured ? (
@@ -53,11 +58,9 @@ export default async function PaytrOdemePage({ params }: { params: SP }) {
 
 function NotConfiguredNotice() {
   return (
-    <div style={{ padding: '24px', border: '1px solid var(--color-error)', backgroundColor: 'rgba(209,123,106,0.08)', color: 'var(--color-on-surface)' }}>
-      <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.2em', color: 'var(--color-error)', textTransform: 'uppercase', margin: '0 0 10px' }}>
-        Hazırlık aşaması
-      </p>
-      <p style={{ margin: 0, lineHeight: 1.7 }}>
+    <div className="checkout-paytr-notice checkout-paytr-notice--error" role="alert">
+      <p className="checkout-paytr-notice__eyebrow">Hazırlık aşaması</p>
+      <p style={{ margin: 0 }}>
         Kart ile ödeme altyapısı (PayTR) onay aşamasında. Şu an havale/EFT ile ödeme yapabilirsiniz.
       </p>
     </div>
@@ -66,13 +69,14 @@ function NotConfiguredNotice() {
 
 function AlreadyPaidNotice({ orderNumber }: { orderNumber: string }) {
   return (
-    <div style={{ padding: '24px', border: '1px solid var(--color-success)', backgroundColor: 'rgba(92,122,63,0.1)', color: 'var(--color-on-surface)' }}>
-      <p style={{ fontFamily: 'var(--font-label-spec)', fontSize: '11px', letterSpacing: '0.2em', color: 'var(--color-success)', textTransform: 'uppercase', margin: '0 0 10px' }}>
-        ✓ Ödeme alındı
-      </p>
-      <p style={{ margin: 0, lineHeight: 1.7 }}>
+    <div className="checkout-paytr-notice checkout-paytr-notice--success" role="status">
+      <p className="checkout-paytr-notice__eyebrow">Ödeme alındı</p>
+      <p style={{ margin: 0 }}>
         Bu siparişin ödemesi tamamlanmış. Sipariş detayı için{' '}
-        <Link href={`/siparis/${orderNumber}`} style={{ color: 'var(--color-honey-amber-text)' }}>buraya tıklayın</Link>.
+        <Link href={`/siparis/${orderNumber}`} className="ck-link">
+          sipariş sayfasına gidin
+        </Link>
+        .
       </p>
     </div>
   )

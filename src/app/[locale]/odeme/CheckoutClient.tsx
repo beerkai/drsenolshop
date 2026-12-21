@@ -327,7 +327,7 @@ export default function CheckoutClient({
       <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
         <p className="ck-eyebrow">Ödeme</p>
         <h1 className="ck-title" style={{ marginBottom: '24px' }}>Sepetiniz boş.</h1>
-        <p style={{ color: 'var(--brand-color-on-surface-muted)', fontSize: '15px', marginBottom: '32px', fontFamily: 'var(--font-body-md)' }}>
+        <p className="ck-empty-lead">
           Önce sepetinize ürün ekleyin.
         </p>
         <Link href="/koleksiyon" className="ck-btn-primary" style={{ display: 'inline-flex', width: 'auto', textDecoration: 'none', justifyContent: 'center' }}>
@@ -352,7 +352,7 @@ export default function CheckoutClient({
   if (validationError || !validated) {
     return (
       <div className="brand-ui checkout-page px-margin" data-brand-preview="drsenol" style={{ maxWidth: '720px', margin: '0 auto', padding: '96px 0', textAlign: 'center' }}>
-        <p className="ck-eyebrow" style={{ color: 'var(--color-error)' }}>Hata</p>
+        <p className="ck-eyebrow" style={{ color: '#ba1a1a' }}>Hata</p>
         <h1 style={{ color: 'var(--brand-color-on-surface)', fontSize: '16px', fontWeight: 400, margin: '0 0 32px', fontFamily: 'var(--font-body-md)' }}>
           {validationError ?? 'Sepet doğrulanamadı.'}
         </h1>
@@ -404,12 +404,12 @@ export default function CheckoutClient({
             aria-expanded={mobileSummaryOpen}
             onClick={() => setMobileSummaryOpen((open) => !open)}
           >
-            <span className="min-w-0 truncate">
+            <span className="checkout-mobile-toggle-label">
               Sipariş özeti ·{' '}
-              <span className="font-semibold tabular-nums">{formatPrice(checkoutTotal)}</span>
+              <span className="checkout-mobile-toggle-total">{formatPrice(checkoutTotal)}</span>
             </span>
             <ChevronDown
-              className={`checkout-mobile-toggle-chevron h-5 w-5 text-on-surface-variant ${mobileSummaryOpen ? 'is-open' : ''}`}
+              className={`checkout-mobile-toggle-chevron ${mobileSummaryOpen ? 'is-open' : ''}`}
               strokeWidth={1.75}
               aria-hidden
             />
@@ -426,13 +426,29 @@ export default function CheckoutClient({
                 onApplyCoupon={applyCoupon}
                 onRemoveCoupon={removeCoupon}
                 checkoutTotal={checkoutTotal}
-                couponFieldId="coupon-code-mobile"
                 showHeading={false}
-                showCouponError={viewportIsMobile && mobileSummaryOpen}
+                showCouponInput={false}
               />
             </div>
           ) : null}
         </div>
+
+        {viewportIsMobile ? (
+          <section className="checkout-coupon-mobile" aria-label="Kupon kodu">
+            <p className="ck-coupon-heading">Kupon kodunuz var mı?</p>
+            <CheckoutCouponBlock
+              appliedCoupon={appliedCoupon}
+              couponInput={couponInput}
+              couponLoading={couponLoading}
+              couponError={couponError}
+              onCouponInputChange={setCouponInput}
+              onApplyCoupon={applyCoupon}
+              onRemoveCoupon={removeCoupon}
+              couponFieldId="coupon-code-mobile"
+              showCouponError
+            />
+          </section>
+        ) : null}
 
         {/* SOL — Form */}
         <form onSubmit={handleSubmit} noValidate style={{ minWidth: 0 }}>
@@ -441,16 +457,16 @@ export default function CheckoutClient({
             <h2 className="ck-section-title">İletişim</h2>
             <div style={{ marginBottom: '16px' }}>
               <label className="ck-label" htmlFor="email">E-posta</label>
-              <input className="ck-field" id="email" type="email" required value={form.email} onChange={(e) => updateField('email', e.target.value)} placeholder="ornek@mail.com" />
+              <input className="ck-field ck-input" id="email" type="email" required autoComplete="email" value={form.email} onChange={(e) => updateField('email', e.target.value)} placeholder="ornek@mail.com" />
             </div>
             <div className="form-row-2">
               <div>
                 <label className="ck-label" htmlFor="customer_name">Ad / Soyad</label>
-                <input className="ck-field" id="customer_name" type="text" required value={form.customer_name} onChange={(e) => updateField('customer_name', e.target.value)} />
+                <input className="ck-field ck-input" id="customer_name" type="text" required autoComplete="name" value={form.customer_name} onChange={(e) => updateField('customer_name', e.target.value)} />
               </div>
               <div>
                 <label className="ck-label" htmlFor="phone">Telefon</label>
-                <input className="ck-field" id="phone" type="tel" required value={form.phone} onChange={(e) => updateField('phone', e.target.value)} placeholder="0(5xx) xxx xx xx" />
+                <input className="ck-field ck-input" id="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={(e) => updateField('phone', e.target.value)} placeholder="0(5xx) xxx xx xx" />
               </div>
             </div>
           </section>
@@ -460,25 +476,25 @@ export default function CheckoutClient({
             <h2 className="ck-section-title">Teslimat adresi</h2>
             <div style={{ marginBottom: '16px' }}>
               <label className="ck-label" htmlFor="address1">Adres (cadde, sokak, no)</label>
-              <input className="ck-field" id="address1" type="text" required value={form.address_line1} onChange={(e) => updateField('address_line1', e.target.value)} />
+              <input className="ck-field ck-input" id="address1" type="text" required autoComplete="street-address" value={form.address_line1} onChange={(e) => updateField('address_line1', e.target.value)} />
             </div>
             <div style={{ marginBottom: '16px' }}>
               <label className="ck-label" htmlFor="address2">Apartman / daire (opsiyonel)</label>
-              <input className="ck-field" id="address2" type="text" value={form.address_line2} onChange={(e) => updateField('address_line2', e.target.value)} />
+              <input className="ck-field ck-input" id="address2" type="text" autoComplete="address-line2" value={form.address_line2} onChange={(e) => updateField('address_line2', e.target.value)} />
             </div>
             <div className="form-row-2" style={{ marginBottom: '16px' }}>
               <div>
                 <label className="ck-label" htmlFor="district">İlçe</label>
-                <input className="ck-field" id="district" type="text" required value={form.district} onChange={(e) => updateField('district', e.target.value)} />
+                <input className="ck-field ck-input" id="district" type="text" required value={form.district} onChange={(e) => updateField('district', e.target.value)} />
               </div>
               <div>
                 <label className="ck-label" htmlFor="city">İl</label>
-                <input className="ck-field" id="city" type="text" required value={form.city} onChange={(e) => updateField('city', e.target.value)} />
+                <input className="ck-field ck-input" id="city" type="text" required autoComplete="address-level1" value={form.city} onChange={(e) => updateField('city', e.target.value)} />
               </div>
             </div>
             <div>
               <label className="ck-label" htmlFor="postal">Posta kodu</label>
-              <input className="ck-field" id="postal" type="text" value={form.postal_code} onChange={(e) => updateField('postal_code', e.target.value)} style={{ maxWidth: '200px' }} />
+              <input className="ck-field ck-input" id="postal" type="text" autoComplete="postal-code" value={form.postal_code} onChange={(e) => updateField('postal_code', e.target.value)} style={{ maxWidth: '200px' }} />
             </div>
           </section>
 
@@ -486,9 +502,9 @@ export default function CheckoutClient({
           <section className="ck-section">
             <h2 className="ck-section-title">
               Sipariş notu{' '}
-              <span style={{ color: 'var(--brand-color-on-surface-muted)', fontFamily: 'var(--font-body-md)', fontSize: '14px', fontWeight: 400 }}>(opsiyonel)</span>
+              <span className="ck-optional">(opsiyonel)</span>
             </h2>
-            <textarea className="ck-field" rows={3} value={form.notes} onChange={(e) => updateField('notes', e.target.value)} style={{ resize: 'vertical', minHeight: '90px' }} placeholder="Teslimat tercihi, fatura bilgisi vb." />
+            <textarea className="ck-field ck-input" rows={3} value={form.notes} onChange={(e) => updateField('notes', e.target.value)} style={{ resize: 'vertical', minHeight: '90px' }} placeholder="Teslimat tercihi, fatura bilgisi vb." />
           </section>
 
           {/* Ödeme yöntemi */}
@@ -527,11 +543,17 @@ export default function CheckoutClient({
             &apos;ni elektronik ortamda kabul ettiğinizi beyan etmiş olursunuz.
           </p>
 
-          {submitError && (
-            <div style={{ padding: '14px 16px', border: '1px solid var(--color-error)', borderRadius: 'var(--ck-radius-card)', backgroundColor: 'rgba(186, 26, 26, 0.06)', color: 'var(--brand-color-on-surface)', fontSize: '14px', marginBottom: '20px', fontFamily: 'var(--font-body-md)' }}>
-              {submitError}
+          {paytrEnabled ? (
+            <div className="ck-trust" role="note">
+              <span className="ck-trust-strong">Güvenli ödeme</span>
+              <span aria-hidden>·</span>
+              <span>PayTR 3D Secure</span>
+              <span aria-hidden>·</span>
+              <span>Kart bilgileriniz saklanmaz</span>
             </div>
-          )}
+          ) : null}
+
+          {submitError ? <div className="ck-alert" role="alert">{submitError}</div> : null}
 
           <button type="submit" disabled={submitting} className="ck-btn-primary">
             {submitting ? 'Gönderiliyor…' : `Siparişi tamamla · ${formatPrice(checkoutTotal)}`}
@@ -554,11 +576,89 @@ export default function CheckoutClient({
             onRemoveCoupon={removeCoupon}
             checkoutTotal={checkoutTotal}
             couponFieldId="coupon-code"
-            showCouponError={!viewportIsMobile}
           />
         </aside>
       </div>
     </div>
+  )
+}
+
+function CheckoutCouponBlock({
+  appliedCoupon,
+  couponInput,
+  couponLoading,
+  couponError,
+  onCouponInputChange,
+  onApplyCoupon,
+  onRemoveCoupon,
+  couponFieldId = 'coupon-code',
+  showCouponError = true,
+  showLabel = true,
+}: {
+  appliedCoupon: AppliedCoupon | null
+  couponInput: string
+  couponLoading: boolean
+  couponError: string | null
+  onCouponInputChange: (v: string) => void
+  onApplyCoupon: () => void
+  onRemoveCoupon: () => void
+  couponFieldId?: string
+  showCouponError?: boolean
+  showLabel?: boolean
+}) {
+  if (appliedCoupon) {
+    return (
+      <div className="ck-coupon-applied">
+        <div style={{ fontFamily: 'var(--font-body-md)', fontSize: '13px', color: 'var(--brand-color-on-surface)', minWidth: 0 }}>
+          <span style={{ color: 'var(--ck-forest)', marginRight: '6px' }} aria-hidden>
+            ✓
+          </span>
+          Kupon: <strong>{appliedCoupon.code}</strong>
+          <span style={{ color: 'var(--brand-color-on-surface-muted)', marginLeft: '6px' }}>
+            −{formatPrice(appliedCoupon.discount)}
+          </span>
+        </div>
+        <button type="button" onClick={onRemoveCoupon} className="ck-coupon-remove" aria-label="Kuponu kaldır">
+          Kaldır
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {showLabel ? (
+        <label className="ck-label" htmlFor={couponFieldId}>
+          Kupon kodu <span className="ck-optional">(opsiyonel)</span>
+        </label>
+      ) : null}
+      <div className="checkout-coupon-row">
+        <input
+          id={couponFieldId}
+          className="ck-field ck-input"
+          type="text"
+          value={couponInput}
+          onChange={(e) => onCouponInputChange(normalizeCouponCode(e.target.value))}
+          placeholder="Örn. ILKYAZ10"
+          autoCapitalize="characters"
+          autoComplete="off"
+          enterKeyHint="done"
+        />
+        <button
+          type="button"
+          onClick={onApplyCoupon}
+          disabled={couponLoading || !couponInput.trim()}
+          className="ck-btn-coupon"
+        >
+          {couponLoading ? '…' : 'Uygula'}
+        </button>
+      </div>
+      {couponError && showCouponError ? (
+        <div className="ck-alert ck-alert--coupon" role="alert">
+          {couponError}
+        </div>
+      ) : null}
+    </>
   )
 }
 
@@ -574,7 +674,7 @@ function CheckoutOrderSummary({
   checkoutTotal,
   couponFieldId = 'coupon-code',
   showHeading = true,
-  showCouponError = true,
+  showCouponInput = true,
 }: {
   validated: {
     lines: ValidatedLine[]
@@ -592,8 +692,8 @@ function CheckoutOrderSummary({
   checkoutTotal: number
   couponFieldId?: string
   showHeading?: boolean
-  /** Yalnızca görünür özet kopyasında kupon hatası (mobil+masaüstü çift DOM) */
-  showCouponError?: boolean
+  /** Mobilde daraltılmış özet panelinde kupon alanı gösterme (üstte ayrı bölüm var) */
+  showCouponInput?: boolean
 }) {
   const amounts = useMemo(
     () => summarizeCartAmounts(validated.totals, validated.campaign),
@@ -817,83 +917,27 @@ function CheckoutOrderSummary({
         ) : null}
       </div>
 
-      <div
-        style={{
-          borderTop: '1px solid var(--ck-border)',
-          marginTop: '16px',
-          paddingTop: '16px',
-        }}
-      >
-        {appliedCoupon ? (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '8px',
-              padding: '10px 12px',
-              border: '1px solid var(--ck-border)',
-              borderRadius: 'var(--ck-radius-field)',
-              backgroundColor: 'var(--ck-cream-card)',
-            }}
-          >
-            <div style={{ fontFamily: 'var(--font-body-sm)', fontSize: '12px', color: 'var(--color-on-surface)', minWidth: 0 }}>
-              <span style={{ color: 'var(--ck-forest)', marginRight: '6px' }}>✓</span>
-              Kupon: <strong>{appliedCoupon.code}</strong>
-            </div>
-            <button
-              type="button"
-              onClick={onRemoveCoupon}
-              aria-label="Kuponu kaldır"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--color-on-surface-variant)',
-                fontFamily: 'var(--font-body-sm)',
-                fontSize: '11px',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-                cursor: 'pointer',
-                padding: '4px 6px',
-                flexShrink: 0,
-              }}
-            >
-              Kaldır
-            </button>
-          </div>
-        ) : (
-          <>
-            <label className="ck-label" htmlFor={couponFieldId}>
-              Kupon kodu (opsiyonel)
-            </label>
-            <div className="checkout-coupon-row">
-              <input
-                id={couponFieldId}
-                className="ck-field"
-                type="text"
-                value={couponInput}
-                onChange={(e) => onCouponInputChange(normalizeCouponCode(e.target.value))}
-                placeholder="Kupon"
-                autoCapitalize="characters"
-                style={{ padding: '11px 12px' }}
-              />
-              <button
-                type="button"
-                onClick={onApplyCoupon}
-                disabled={couponLoading || !couponInput.trim()}
-                className="ck-btn-coupon"
-              >
-                {couponLoading ? '…' : 'Uygula'}
-              </button>
-            </div>
-            {couponError && showCouponError ? (
-              <p role="alert" style={{ marginTop: '8px', fontSize: '12px', color: 'var(--color-error)', fontFamily: 'var(--font-body-md)' }}>
-                {couponError}
-              </p>
-            ) : null}
-          </>
-        )}
-      </div>
+      {showCouponInput ? (
+        <div
+          style={{
+            borderTop: '1px solid var(--ck-border)',
+            marginTop: '16px',
+            paddingTop: '16px',
+          }}
+        >
+          <CheckoutCouponBlock
+            appliedCoupon={appliedCoupon}
+            couponInput={couponInput}
+            couponLoading={couponLoading}
+            couponError={couponError}
+            onCouponInputChange={onCouponInputChange}
+            onApplyCoupon={onApplyCoupon}
+            onRemoveCoupon={onRemoveCoupon}
+            couponFieldId={couponFieldId}
+            showCouponError
+          />
+        </div>
+      ) : null}
 
       <div
         style={{
@@ -952,24 +996,12 @@ function PaymentOption({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
         <div
-          style={{
-            width: '16px',
-            height: '16px',
-            borderRadius: '50%',
-            border: `2px solid var(--ck-forest)`,
-            backgroundColor: selected ? 'var(--ck-forest)' : 'transparent',
-            boxShadow: selected ? 'inset 0 0 0 3px #fdfbf6' : 'none',
-            flexShrink: 0,
-          }}
+          className={`ck-payment-radio${selected ? ' is-selected' : ''}`}
           aria-hidden
         />
-        <p style={{ fontFamily: 'var(--font-headline-sm)', fontSize: '15px', fontWeight: 600, color: 'var(--ck-forest)', margin: 0 }}>
-          {title}
-        </p>
+        <p className="ck-payment-title">{title}</p>
       </div>
-      <p style={{ color: 'var(--brand-color-on-surface-muted)', fontSize: '14px', lineHeight: 1.65, margin: 0, fontFamily: 'var(--font-body-md)' }}>
-        {desc}
-      </p>
+      <p className="ck-payment-desc">{desc}</p>
     </button>
   )
 }
