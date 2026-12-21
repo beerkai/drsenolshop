@@ -35,6 +35,7 @@ declare global {
 let installedPixelId: string | null = null
 let lastPageViewPath: string | null = null
 let revoked = false
+let unloading = false
 
 function currentPath(): string {
   return window.location.pathname
@@ -160,9 +161,24 @@ export function pixelMustUnloadFor(pathname: string): boolean {
   return installedPixelId !== null && isMetaSensitivePath(pathname)
 }
 
+/**
+ * Betiksiz yeniden yükleme. reload() hemen durdurmaz; bu arada biten istekler
+ * (ör. ödeme sayfası sepet doğrulaması) olay göndermesin diye bayrak kalkar.
+ */
+export function reloadWithoutPixel(): void {
+  unloading = true
+  window.location.reload()
+}
+
+/** Sayfa Pixel'i bırakmak için yenileniyor mu? (Bu sayfada olay gönderilmez.) */
+export function isPixelUnloading(): boolean {
+  return unloading
+}
+
 /** Yalnız testler için. */
 export function __resetPixelClientForTests(): void {
   installedPixelId = null
   lastPageViewPath = null
   revoked = false
+  unloading = false
 }

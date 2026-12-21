@@ -12,7 +12,7 @@ import { usePathname } from 'next/navigation'
 import { CONSENT_CHANGED_EVENT } from '@/lib/consent'
 import { hasMarketingConsentNow } from '@/lib/cookie-consent-storage'
 import { isMetaPixelEnabled } from '@/lib/meta/config'
-import { pixelMustUnloadFor, revokeBrowserTracking, trackPageView } from '@/lib/meta/pixel-client'
+import { pixelMustUnloadFor, reloadWithoutPixel, revokeBrowserTracking, trackPageView } from '@/lib/meta/pixel-client'
 
 export default function MetaPixel() {
   const pathname = usePathname()
@@ -20,7 +20,7 @@ export default function MetaPixel() {
   useEffect(() => {
     if (!isMetaPixelEnabled()) return
     if (pixelMustUnloadFor(window.location.pathname)) {
-      window.location.reload()
+      reloadWithoutPixel()
       return
     }
     trackPageView()
