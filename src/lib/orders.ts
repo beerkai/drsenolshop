@@ -66,6 +66,8 @@ export interface CreateOrderInput {
   user_id?: string | null
   // Kupon kodu — server-side yeniden doğrulanır (race-safe)
   coupon_code?: string | null
+  /** Onaylı UTM içeren temizlenmiş iniş URL'si (yalnız pazarlama izni + sunucu doğrulaması sonrası yazılır) */
+  marketing_landing_url?: string | null
 }
 
 export type CreateOrderResult =
@@ -196,7 +198,10 @@ export async function validateCartItems(
 }
 
 // ─── Sipariş oluştur ────────────────────────────────────────────
-export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
+export async function createOrder(
+  input: CreateOrderInput,
+  opts: { marketingUtm?: { marketing_utm_campaign: string | null; marketing_utm_content: string | null } } = {},
+): Promise<CreateOrderResult> {
   if (!isSupabaseConfigured()) {
     return { ok: false, code: 'NO_CONFIG', message: 'Supabase yapılandırılmamış' }
   }
@@ -319,6 +324,10 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   if (appliedCouponCode) {
     orderInsert.coupon_code = appliedCouponCode
     orderInsert.coupon_consumed_at = consumeCouponNow ? new Date().toISOString() : null
+  }
+  if (opts.marketingUtm?.marketing_utm_campaign && opts.marketingUtm.marketing_utm_content) {
+    orderInsert.marketing_utm_campaign = opts.marketingUtm.marketing_utm_campaign
+    orderInsert.marketing_utm_content = opts.marketingUtm.marketing_utm_content
   }
 
   const inserted = await retryWithoutMissingColumns<Order>(orderInsert, async (payload) => {

@@ -9,6 +9,7 @@ import { sendOrderConfirmation } from '@/lib/email'
 import { getBankInfo } from '@/lib/site-settings'
 import { requireSupabaseServer } from '@/lib/supabase-server'
 import { recordPurchaseAttributionSafely } from '@/lib/meta/purchase'
+import { marketingUtmForOrderCreate } from '@/lib/meta/marketing-attribution'
 import { clientIpFromHeaders } from '@/lib/request-origin'
 
 export async function POST(request: Request) {
@@ -42,7 +43,13 @@ export async function POST(request: Request) {
     input.user_id = null
   }
 
-  const result = await createOrder(input)
+  const marketingUtm = await marketingUtmForOrderCreate({
+    cookieHeader: request.headers.get('cookie'),
+    marketingLandingUrl:
+      typeof input.marketing_landing_url === 'string' ? input.marketing_landing_url : null,
+  })
+
+  const result = await createOrder(input, { marketingUtm })
 
   if (!result.ok) {
     const status =

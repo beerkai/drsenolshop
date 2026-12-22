@@ -16,7 +16,8 @@ INSERT INTO public.products (id, slug, name, brand, is_active, category_id, base
   -- Klasik Tanışma Paketi bileşenleri (paket stoğu bunlardan hesaplanır)
   ('a0000000-0000-4000-8000-000000000011', 'kestane-ihlamur-bali', 'Kestane Ihlamur Balı', 'drsenol', true, 'c0000000-0000-4000-8000-000000000001', 700, 1, 30, 'Bileşen', 11),
   ('a0000000-0000-4000-8000-000000000012', 'cam-bali', 'Çam Balı', 'drsenol', true, 'c0000000-0000-4000-8000-000000000001', 650, 1, 30, 'Bileşen', 12),
-  ('a0000000-0000-4000-8000-000000000013', 'cicek-bali', 'Çiçek Balı', 'drsenol', true, 'c0000000-0000-4000-8000-000000000001', 600, 1, 30, 'Bileşen', 13);
+  ('a0000000-0000-4000-8000-000000000013', 'cicek-bali', 'Çiçek Balı', 'drsenol', true, 'c0000000-0000-4000-8000-000000000001', 600, 1, 30, 'Bileşen', 13),
+  ('a0000000-0000-4000-8000-000000000020', 'kestane-bali', 'Kestane Balı', 'drsenol', true, 'c0000000-0000-4000-8000-000000000001', 2000, 1, 20, 'Çok varyantlı bal', 20);
 
 INSERT INTO public.product_variants (id, product_id, label, variant_type, variant_value, price, discount_price, stock, stock_quantity, is_default, is_active, display_order, weight_grams) VALUES
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', '850 g', 'size', '850 g', 11300, 6780, 20, 20, true, true, 1, 850),
@@ -27,4 +28,6 @@ INSERT INTO public.product_variants (id, product_id, label, variant_type, varian
   ('b0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000005', '450 g', 'size', '450 g', 900, NULL, 0, 0, true, true, 1, 450),
   ('b0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000011', '355 g', 'size', '355 g', 700, NULL, 30, 30, true, true, 1, 355),
   ('b0000000-0000-4000-8000-000000000012', 'a0000000-0000-4000-8000-000000000012', '355 g', 'size', '355 g', 650, NULL, 30, 30, true, true, 1, 355),
-  ('b0000000-0000-4000-8000-000000000013', 'a0000000-0000-4000-8000-000000000013', '355 g', 'size', '355 g', 600, NULL, 30, 30, true, true, 1, 355);
+  ('b0000000-0000-4000-8000-000000000013', 'a0000000-0000-4000-8000-000000000013', '355 g', 'size', '355 g', 600, NULL, 30, 30, true, true, 1, 355),
+  ('b0000000-0000-4000-8000-000000000031', 'a0000000-0000-4000-8000-000000000020', '355 g', 'size', '355 g', 2000, NULL, 10, 10, true, true, 1, 355),
+  ('1be79887-99b8-4698-abfd-e43bbea81920', 'a0000000-0000-4000-8000-000000000020', '850 g', 'size', '850 g', 3900, NULL, 10, 10, false, true, 2, 850);

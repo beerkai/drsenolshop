@@ -801,6 +801,52 @@ scenario('bozulma: migration uygulanmamış (tablolar yok)', async () => {
   }
 })
 
+scenario('katalog: meta-products.csv + çok varyantlı derin bağlantı', async () => {
+  const feed = await rawRequest({ path: '/meta-products.csv' })
+  assert.equal(feed.status, 200, 'meta-products.csv 200')
+  const csvRes = await fetch(`${ORIGIN}/meta-products.csv`)
+  const csv = await csvRes.text()
+  assert.ok(csv.includes('id,title,description'), 'CSV başlık satırı')
+  assert.ok(csv.includes(V.matcha250), 'matcha 250g varyant id')
+  assert.ok(csv.includes('1be79887-99b8-4698-abfd-e43bbea81920'), 'kestane 850g id')
+  assert.ok(csv.includes('out of stock') || csv.includes('in stock'), 'availability')
+  assert.match(csv, /\d+\.\d{2} TRY/, 'fiyat biçimi')
+
+  for (const slug of AD_SLUGS) {
+    const res = await rawRequest({ path: `/urun/${slug}?${AD_QUERY}` })
+    assert.equal(res.status, 200, `${slug} reklam inişi 200`)
+  }
+
+  await metaReset()
+  const s = await newSession('kestane-deep-link')
+  await goto(s, '/')
+  await consentAction(s, 'accept')
+
+  for (const qs of [
+    '?variant=1be79887-99b8-4698-abfd-e43bbea81920',
+    '?vid=1be79887-99b8-4698-abfd-e43bbea81920',
+  ]) {
+    await goto(s, `/urun/kestane-bali${qs}`)
+    const unit = await s.page.locator('[data-unit-price]').first().getAttribute('data-unit-price')
+    assert.equal(unit, '2730', `${qs} birim fiyat 2730 olmalı, gelen: ${unit}`)
+    const body = await s.page.locator('body').innerText()
+    assert.ok(body.includes('2.730'), `${qs} vitrin 2.730 TL göstermeli`)
+    assert.ok(!body.includes('1.400'), `${qs} yanlış 1.400 TL görünmemeli`)
+  }
+  await waitFor(() => s.browserTracks('ViewContent').length >= 1, { label: 'VC kestane 850' })
+  const vc = s.browserTracks('ViewContent').find((t) =>
+    t.args[2]?.content_ids?.includes('1be79887-99b8-4698-abfd-e43bbea81920'),
+  )
+  assert.ok(vc, 'ViewContent content_ids 850g varyant UUID olmalı')
+  report.scenarios.push({
+    name: 'Meta katalog + Kestane 850g derin bağlantı',
+    browser: { ViewContent: '850g uuid' },
+    server: { feed: 'meta-products.csv' },
+    notes: 'variant + vid → 2.730 TL, content_ids varyant UUID',
+  })
+  await closeSession(s)
+})
+
 scenario('kampanya: Kış Işığı indirimi masaüstü + mobil + sepet + ödeme', async () => {
   for (const mobile of [false, true]) {
     const s = await newSession(mobile ? 'kampanya-mobil' : 'kampanya-masaustu', { mobile })
