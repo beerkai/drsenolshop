@@ -21,6 +21,7 @@ import { findAdminByEmailFallback, isActiveAdmin } from '@/lib/admin-whitelist'
 import { getSiteUrl } from '@/lib/site-url'
 import { routing } from '@/i18n/routing'
 import { turkishPathForHiddenEnglish } from '@/lib/i18n/english-storefront'
+import { isLocaleExemptRootFile } from '@/lib/i18n/locale-exempt-root-files'
 
 const intlMiddleware = createIntlMiddleware(routing)
 
@@ -54,23 +55,6 @@ function isAdminAuthExempt(pathname: string): boolean {
     pathname === '/admin/manifest.webmanifest' ||
     pathname === '/api/admin/login' ||
     pathname === '/api/admin/logout'
-}
-
-/**
- * app/ true root'ta yaşayan, [locale] dışı özel dosyalar — next-intl
- * middleware'ine hiç girmemeli, aksi halde /tr/sitemap.xml gibi olmayan
- * bir path'e rewrite edilip 404'e düşerler (sitemap.xml, robots.txt gibi
- * uzantılar proxy matcher'ının resim-uzantısı muafiyetine girmiyor).
- */
-function isLocaleExemptRootFile(pathname: string): boolean {
-  return pathname === '/sitemap.xml' ||
-    pathname === '/robots.txt' ||
-    pathname === '/feed.xml' ||
-    pathname === '/blog/rss.xml' ||
-    pathname === '/admin-sw.js' ||
-    pathname === '/sw-reset' ||
-    pathname === '/dev/brand-ui' ||
-    pathname.startsWith('/dev/')
 }
 
 function isHostAllowedForAdmin(host: string, allowed: Set<string> | null): boolean {
