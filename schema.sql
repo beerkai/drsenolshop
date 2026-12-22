@@ -176,6 +176,8 @@ CREATE TABLE IF NOT EXISTS public.orders (
   coupon_consumed_at TIMESTAMPTZ,
   -- 0033
   is_test BOOLEAN NOT NULL DEFAULT false,
+  marketing_utm_campaign TEXT,
+  marketing_utm_content TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ,
   shipped_at TIMESTAMPTZ,
@@ -860,3 +862,26 @@ CREATE TRIGGER meta_capi_events_set_updated_at
 
 REVOKE ALL ON public.consent_records FROM anon, authenticated;
 REVOKE ALL ON public.meta_capi_events FROM anon, authenticated;
+
+-- 0043: orders marketing UTM + meta_capi_delivery_log + meta_capi_events HTTP alanları
+CREATE TABLE IF NOT EXISTS public.meta_capi_delivery_log (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_name TEXT NOT NULL CHECK (event_name IN ('InitiateCheckout', 'Purchase')),
+  event_id TEXT NOT NULL,
+  delivery_status TEXT NOT NULL CHECK (delivery_status IN ('sent', 'failed', 'skipped')),
+  http_status INT,
+  events_received INT CHECK (events_received IS NULL OR events_received >= 0),
+  error_category TEXT,
+  attempt_count INT NOT NULL DEFAULT 1 CHECK (attempt_count >= 1),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS meta_capi_delivery_log_event_id_idx
+  ON public.meta_capi_delivery_log (event_id);
+
+ALTER TABLE public.meta_capi_events
+  ADD COLUMN IF NOT EXISTS meta_http_status INT,
+  ADD COLUMN IF NOT EXISTS meta_events_received INT;
+
+REVOKE ALL ON public.meta_capi_delivery_log FROM anon, authenticated;

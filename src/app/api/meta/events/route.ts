@@ -16,6 +16,7 @@ import { purchaseEventSourceUrl } from '@/lib/meta/purchase'
 import { validateCartItems, type ClientCartItem } from '@/lib/orders'
 import { clientIpFromHeaders, isSameOriginRequest } from '@/lib/request-origin'
 import { isUuid } from '@/lib/consent'
+import { logMetaCapiDelivery } from '@/lib/meta/delivery-log'
 
 export const dynamic = 'force-dynamic'
 
@@ -95,7 +96,24 @@ export async function POST(request: Request) {
   ])
   if (!result.ok) {
     console.error('[api/meta/events] InitiateCheckout gönderilemedi:', result.error)
+    void logMetaCapiDelivery({
+      event_name: 'InitiateCheckout',
+      event_id: body.event_id as string,
+      delivery_status: 'failed',
+      http_status: result.status ?? null,
+      events_received: 0,
+      error_category: result.error,
+      attempt_count: 1,
+    })
     return quiet(false, 'send_failed')
   }
+  void logMetaCapiDelivery({
+    event_name: 'InitiateCheckout',
+    event_id: body.event_id as string,
+    delivery_status: 'sent',
+    http_status: 200,
+    events_received: result.eventsReceived,
+    attempt_count: 1,
+  })
   return quiet(true)
 }

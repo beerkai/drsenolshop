@@ -32,6 +32,7 @@ import {
 } from '@/lib/meta/purchase-store'
 import { getSiteUrl } from '@/lib/site-url'
 import { isOrderPaymentCaptured } from '@/lib/order-payment-success'
+import { logMetaCapiDelivery } from '@/lib/meta/delivery-log'
 
 export const META_PURCHASE_MAX_ATTEMPTS = 5
 const CLAIM_STALE_MS = 2 * 60 * 1000
@@ -237,7 +238,17 @@ export async function processPaidOrderPurchase(
       value,
       currency: META_CURRENCY,
       last_error: null,
+      meta_http_status: 200,
+      meta_events_received: result.eventsReceived,
       wipeMatchData: true,
+    })
+    void logMetaCapiDelivery({
+      event_name: 'Purchase',
+      event_id: eventId,
+      delivery_status: 'sent',
+      http_status: 200,
+      events_received: result.eventsReceived,
+      attempt_count: claimed.attempts,
     })
     return { status: 'sent', eventId }
   }
@@ -246,7 +257,18 @@ export async function processPaidOrderPurchase(
   await deps.store.finish(eventId, {
     status: 'failed',
     last_error: result.error,
+    meta_http_status: result.status ?? null,
+    meta_events_received: null,
     wipeMatchData: final,
+  })
+  void logMetaCapiDelivery({
+    event_name: 'Purchase',
+    event_id: eventId,
+    delivery_status: 'failed',
+    http_status: result.status ?? null,
+    events_received: 0,
+    error_category: result.error,
+    attempt_count: claimed.attempts,
   })
   console.error('[metaPurchase] gönderilemedi:', result.error)
   return { status: 'failed', eventId, error: result.error, final }

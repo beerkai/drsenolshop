@@ -27,6 +27,9 @@ import { introImageAlt, isIntroPackageSlug, packageImageSrcSet } from '@/lib/int
 import PackagePhoto from '@/components/product/PackagePhoto'
 import { getProductPageHeading } from '@/lib/product-page-heading'
 import { useMetaViewContent } from '@/lib/meta/use-meta-view-content'
+import { captureMarketingLandingFromBrowser } from '@/lib/meta/marketing-attribution-client'
+import { CONSENT_CHANGED_EVENT } from '@/lib/consent'
+import { resolveInitialVariantId } from '@/lib/product-variant-deep-link'
 import {
   findDefaultVariant,
   getProductImage,
@@ -44,6 +47,8 @@ interface ProductDetailClientProps {
   provenanceLine?: string
   batchLabel?: string
   shippingConfig?: ShippingConfig
+  /** ?variant= / ?vid= derin bağlantısı (sunucu doğrulamalı) */
+  initialVariantId?: string | null
 }
 
 export default function ProductDetailClient({
@@ -51,6 +56,7 @@ export default function ProductDetailClient({
   provenanceLine = "1985'ten beri • Saitabat Köyü / Bursa",
   batchLabel,
   shippingConfig,
+  initialVariantId: initialVariantIdProp,
 }: ProductDetailClientProps) {
   const { dispatch, openCart, items: cartItems } = useCart()
   const labels = useProductLabels()
@@ -67,7 +73,9 @@ export default function ProductDetailClient({
     [variants]
   )
   const defaultVar = findDefaultVariant(variants)
-  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(defaultVar?.id ?? null)
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(() =>
+    resolveInitialVariantId(variants, initialVariantIdProp),
+  )
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
@@ -106,6 +114,12 @@ export default function ProductDetailClient({
     variantId: selectedVariant?.id ?? null,
     unitPrice: currentPrice,
   })
+
+  useEffect(() => {
+    captureMarketingLandingFromBrowser()
+    window.addEventListener(CONSENT_CHANGED_EVENT, captureMarketingLandingFromBrowser)
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, captureMarketingLandingFromBrowser)
+  }, [product.slug])
 
   const images = useMemo(
     () => getProductImagesForVariant(product, selectedVariant).map((src) => getOptimizedImageUrl(src)),

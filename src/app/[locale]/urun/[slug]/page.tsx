@@ -21,9 +21,12 @@ import { getShippingConfigCached } from '@/lib/site-settings'
 import { withCanonical } from '@/lib/seo'
 import { blogPostsForProduct } from '@/lib/blog/product-mentions'
 import { Link } from '@/i18n/navigation'
+import {
+  readVariantIdFromSearchParams,
+  resolveInitialVariantId,
+} from '@/lib/product-variant-deep-link'
 
 export const revalidate = 60
-export const dynamic = 'force-static'
 export const dynamicParams = true
 
 export async function generateStaticParams() {
@@ -43,7 +46,10 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }))
 }
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -60,10 +66,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-export default async function UrunPage({ params }: Props) {
+export default async function UrunPage({ params, searchParams }: Props) {
   const { slug } = await params
+  const sp = await searchParams
   const product = await getProductBySlug(slug)
   if (!product) notFound()
+  const initialVariantId = resolveInitialVariantId(
+    product.variants,
+    readVariantIdFromSearchParams(sp),
+  )
 
   const description = getProductDescription(product)
   const descriptionParagraphs = productDescriptionParagraphs(description)
@@ -108,7 +119,11 @@ export default async function UrunPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: toJsonLdScript([productSchema, breadcrumbLd(breadcrumbs)]) }}
       />
       <main className="min-h-screen w-full bg-surface">
-        <ProductDetailClient product={product} shippingConfig={shippingConfig} />
+        <ProductDetailClient
+          product={product}
+          shippingConfig={shippingConfig}
+          initialVariantId={initialVariantId}
+        />
 
         <ProductTrustPanel
           className="hidden lg:block"

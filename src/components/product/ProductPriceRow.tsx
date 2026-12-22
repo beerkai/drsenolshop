@@ -62,7 +62,9 @@ export default function ProductPriceRow({
       {price.original && price.original > price.current ? (
         <span className={originalClass}>{formatPrice(price.original)}</span>
       ) : null}
-      <span className={currentClass}>{formatPrice(price.current)}</span>
+      <span className={currentClass} data-unit-price={price.current}>
+        {formatPrice(price.current)}
+      </span>
       {showDiscountBadge && hasDiscount ? (
         <span
           className={`badge-discount shrink-0 ${size === 'inline' ? 'basis-full justify-center' : ''}`}

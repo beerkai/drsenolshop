@@ -199,6 +199,8 @@ export interface Order {
   coupon_consumed_at: string | null
   /** Test siparişi — raporlara dahil değil (0033) */
   is_test?: boolean
+  marketing_utm_campaign?: string | null
+  marketing_utm_content?: string | null
   created_at: string
   updated_at: string | null
   shipped_at: string | null

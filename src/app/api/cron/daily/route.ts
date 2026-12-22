@@ -10,6 +10,8 @@ import { NextResponse } from 'next/server'
 import { GET as lowStock } from '../low-stock/route'
 import { GET as orderReminders } from '../order-reminders/route'
 import { retryPendingMetaPurchases } from '@/lib/meta/purchase'
+import { buildDailyReconciliation, formatDailyReconciliationText } from '@/lib/meta/daily-reconciliation'
+import { todayKeyTR } from '@/lib/datetime'
 import { getSupabaseAdmin, isSupabaseConfigured } from '@/lib/supabase'
 import type { Order, OrderItem } from '@/types'
 
@@ -42,17 +44,26 @@ export async function GET(request: Request) {
     }
   }
 
-  const [stockRes, reminderRes, metaPurchases] = await Promise.all([
+  const [stockRes, reminderRes, metaPurchases, reconciliation] = await Promise.all([
     lowStock(request),
     orderReminders(request),
     metaPurchaseRetry(),
+    buildDailyReconciliation(todayKeyTR()),
   ])
   const stock = await stockRes.json().catch(() => ({ ok: false }))
   const reminders = await reminderRes.json().catch(() => ({ ok: false }))
 
   const ok = stockRes.ok && reminderRes.ok
   return NextResponse.json(
-    { ok, lowStock: stock, orderReminders: reminders, metaPurchases },
+    {
+      ok,
+      lowStock: stock,
+      orderReminders: reminders,
+      metaPurchases,
+      metaReconciliation: reconciliation
+        ? { summary: formatDailyReconciliationText(reconciliation), totals: reconciliation }
+        : null,
+    },
     { status: ok ? 200 : 500 },
   )
 }

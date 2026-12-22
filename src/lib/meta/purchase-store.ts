@@ -53,6 +53,8 @@ export interface MetaPurchaseStore {
       value?: number | null
       currency?: string | null
       sent_at?: string | null
+      meta_http_status?: number | null
+      meta_events_received?: number | null
       wipeMatchData: boolean
     },
   ): Promise<void>
