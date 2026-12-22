@@ -81,6 +81,26 @@ const nextConfig: NextConfig = {
         source: '/admin/:path*',
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
+      // Sipariş/ödeme/hesap adresleri (sipariş numarası = erişim anahtarı)
+      // sonraki sayfanın referrer'ına ve oradan üçüncü taraflara taşınmasın.
+      ...[
+        '/odeme',
+        '/odeme/:path*',
+        '/siparis/:path*',
+        '/siparis-takibi',
+        '/siparis-takibi/:path*',
+        '/hesabim',
+        '/hesabim/:path*',
+        '/en/odeme',
+        '/en/odeme/:path*',
+        '/en/siparis/:path*',
+        '/en/siparis-takibi',
+        '/en/hesabim',
+        '/en/hesabim/:path*',
+      ].map((source) => ({
+        source,
+        headers: [{ key: 'Referrer-Policy', value: 'origin' }],
+      })),
       {
         source: '/admin-sw.js',
         headers: [{ key: 'Cache-Control', value: 'no-store' }],

@@ -2,6 +2,8 @@
 // Plausible özel olayları — yalnızca tarayıcıda, domain varsa
 // ═══════════════════════════════════════════════════════════════
 
+import { hasOptionalAnalyticsConsent } from '@/lib/cookie-consent-storage'
+
 export type AnalyticsEventProps = Record<string, string | number | boolean>
 
 declare global {
@@ -13,8 +15,7 @@ declare global {
 export function trackEvent(name: string, props?: AnalyticsEventProps): void {
   if (typeof window === 'undefined') return
   try {
-    const consent = window.localStorage.getItem('cookie-consent')
-    if (consent !== 'accepted') return
+    if (!hasOptionalAnalyticsConsent()) return
     window.plausible?.(name, props ? { props } : undefined)
   } catch {
     // Analytics asla UX'i kırmamalı

@@ -26,6 +26,7 @@ import { getOptimizedImageUrl } from '@/lib/images'
 import { introImageAlt, isIntroPackageSlug, packageImageSrcSet } from '@/lib/intro-packages'
 import PackagePhoto from '@/components/product/PackagePhoto'
 import { getProductPageHeading } from '@/lib/product-page-heading'
+import { useMetaViewContent } from '@/lib/meta/use-meta-view-content'
 import {
   findDefaultVariant,
   getProductImage,
@@ -99,6 +100,12 @@ export default function ProductDetailClient({
         ? `${labels.addToCartShort} · %${priceData.discount}`
         : labels.addToCartShort
   const maxQty = inStock ? customerOrderCap(stock) : 1
+
+  useMetaViewContent({
+    productId: product.id,
+    variantId: selectedVariant?.id ?? null,
+    unitPrice: currentPrice,
+  })
 
   const images = useMemo(
     () => getProductImagesForVariant(product, selectedVariant).map((src) => getOptimizedImageUrl(src)),

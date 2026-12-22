@@ -2,7 +2,8 @@
 // PayTR bildirim (callback) işleyicisi — sunucu tarafı
 // ─ Hash doğrulanır (sipariş markasına göre merchant)
 // ─ Başarılıysa: paid + captured işaretle, stok düş, kupon konsumpsiyonu,
-//   sipariş onay maili + Telegram bildir
+//   sipariş onay maili + Telegram bildir; pazarlama izni kayıtlıysa
+//   Meta Purchase (CAPI) arka planda — ödeme yanıtı Meta'yı beklemez
 // ─ Başarısızsa: payment_status='failed', not ekle
 // ─ Idempotent: aynı sonuç tekrar gelirse sipariş ve Telegram no-op.
 //   Failed için tek satırlık koşullu UPDATE kazanır; PayTR timeout
@@ -27,6 +28,7 @@ import { PAYTR_FAILURE_CLAIM_FILTER, paytrFailureSendsTelegram } from '@/lib/pay
 import { decrementOrderStock, consumeCouponForOrder } from '@/lib/stock'
 import { retryWithoutMissingColumns } from '@/lib/order-schema-fallback'
 import { orderShopBrand } from '@/lib/brand'
+import { processPaidOrderPurchaseSafely } from '@/lib/meta/purchase'
 import type { Order, OrderItem } from '@/types'
 
 function plain(body: string, status = 200) {
@@ -120,8 +122,19 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
   const failReasonMsg = form.failed_reason_msg
 
   const supabase = getSupabaseAdmin()
+  const testModePayment = form.test_mode === '1'
 
   if (order.payment_status === 'captured' && status === 'success') {
+    // Yinelenen bildirim: önceki Meta gönderimi yarım kaldıysa tamamlar;
+    // gönderildiyse kalıcı kayıt sayesinde no-op.
+    after(() =>
+      processPaidOrderPurchaseSafely({
+        order,
+        items,
+        callbackTotalAmountKurus: totalAmount,
+        testModePayment,
+      }).then(() => undefined),
+    )
     return plain('OK', 200)
   }
 
@@ -160,6 +173,14 @@ export async function handlePaytrCallback(request: Request): Promise<Response> {
     after(() => {
       notifyOrderNotice('paid', paid, items).catch((err) => console.error('[paytr/callback] telegram:', err))
     })
+    after(() =>
+      processPaidOrderPurchaseSafely({
+        order: paid,
+        items,
+        callbackTotalAmountKurus: totalAmount,
+        testModePayment,
+      }).then(() => undefined),
+    )
 
     ;(async () => {
       try {

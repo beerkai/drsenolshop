@@ -17,6 +17,7 @@ import { Container } from '@/components/brand-ui'
 import SignatureMark from '@/components/brand-ui/SignatureMark'
 import { HOME_LINK_LABEL } from '@/lib/home-hero'
 import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
+import { openConsentPreferences } from '@/lib/cookie-consent-storage'
 
 const FALLBACK_LEGAL_LINKS: EditorialFooterContent['legalLinks'] = [
   { label: 'KVKK Aydınlatma Metni', href: '/kvkk-aydinlatma' },
@@ -183,6 +184,14 @@ export default function SiteFooter({ content }: SiteFooterProps) {
               {link.label}
             </Link>
           ))}
+          <button
+            type="button"
+            onClick={openConsentPreferences}
+            data-cookie-preferences-link
+            className="cursor-pointer border-0 bg-transparent p-0 font-body-sm text-[0.75rem] text-footer-muted underline-offset-2 transition-colors hover:text-[var(--brand-color-footer-text)] hover:underline"
+          >
+            Çerez tercihleri
+          </button>
         </nav>
 
         <div className="flex flex-col items-center justify-between gap-4 pt-8 md:flex-row">

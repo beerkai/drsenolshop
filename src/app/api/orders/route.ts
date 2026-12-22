@@ -8,6 +8,8 @@ import { notifyNewOrder } from '@/lib/telegram'
 import { sendOrderConfirmation } from '@/lib/email'
 import { getBankInfo } from '@/lib/site-settings'
 import { requireSupabaseServer } from '@/lib/supabase-server'
+import { recordPurchaseAttributionSafely } from '@/lib/meta/purchase'
+import { clientIpFromHeaders } from '@/lib/request-origin'
 
 export async function POST(request: Request) {
   let body: unknown
@@ -50,6 +52,21 @@ export async function POST(request: Request) {
       result.code === 'NO_CONFIG'           ? 503 :
       500
     return NextResponse.json(result, { status })
+  }
+
+  // Meta Purchase eşleştirmesi: yalnız kartlı ödeme + doğrulanmış pazarlama
+  // izni. Ödeme bildirimi gelmeden kayıt hazır olsun diye kısa süre beklenir;
+  // hata/zaman aşımı siparişi etkilemez (gecikmeli kayıt cron'da tamamlanır).
+  if (result.order.payment_method === 'paytr') {
+    await Promise.race([
+      recordPurchaseAttributionSafely({
+        order: result.order,
+        cookieHeader: request.headers.get('cookie'),
+        ip: clientIpFromHeaders(request.headers),
+        userAgent: request.headers.get('user-agent'),
+      }),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ])
   }
 
   // Telegram + e-mail bildirimleri — sipariş başarısını etkilemez

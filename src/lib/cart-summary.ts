@@ -7,6 +7,7 @@ import type { CartTotals } from './cart-totals'
 
 export type CartCampaignSummary = {
   label: string
+  /** Sepetin gerçek indirim oranı (liste toplamına göre) */
   percent: number
   savings: number
 }
@@ -18,6 +19,15 @@ export type CartSummaryAmounts = {
   discountLabel: string | null
   shipping: number
   estimatedTotal: number
+}
+
+/**
+ * Sepetin gerçek indirim oranı. Ürünün kendi indirimi kampanya oranından
+ * derinse (ör. %40) etiket kampanya taban oranını (%30) göstermesin.
+ */
+export function cartSavingsPercent(listSubtotal: number, savings: number, fallbackPercent: number): number {
+  if (!(listSubtotal > 0)) return fallbackPercent
+  return Math.round((Math.max(0, savings) / listSubtotal) * 100)
 }
 
 export function summarizeCartAmounts(
