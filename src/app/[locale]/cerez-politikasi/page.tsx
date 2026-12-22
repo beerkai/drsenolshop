@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import { Link } from '@/i18n/navigation'
 import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
-import LegalDraftNotice from '@/components/LegalDraftNotice'
 import CookiePreferencesButton from '@/components/CookiePreferencesButton'
 import { LEGAL_LAST_UPDATED, getLegalCompany } from '@/lib/legal-info'
 import { withCanonical } from '@/lib/seo'
@@ -24,11 +23,6 @@ export default function CerezPolitikasiPage() {
       intro={`Sitemizde kullanılan çerez türleri, amaçları ve tercih yönetimi. Son güncelleme: ${LEGAL_LAST_UPDATED}.`}
       breadcrumbs={[{ label: 'Çerez Politikası' }]}
     >
-      <LegalDraftNotice>
-        Pazarlama (Meta reklam ölçümü) bölümleri 21 Aralık 2026 tarihli taslaktır; yayına alınmadan önce
-        onaylanmalıdır. Onaya kadar pazarlama ölçümü kapalıdır.
-      </LegalDraftNotice>
-
       <Eyebrow>Çerez Nedir</Eyebrow>
       <H2>Tarayıcınıza yerleştirilen küçük dosyalar</H2>
       <P>

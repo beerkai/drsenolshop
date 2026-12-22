@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import StaticPageLayout from '@/components/StaticPageLayout'
 import LegalCompanyCard from '@/components/LegalCompanyCard'
-import LegalDraftNotice from '@/components/LegalDraftNotice'
 import CookiePreferencesButton from '@/components/CookiePreferencesButton'
 import { P, H2, Eyebrow, List, InfoBox } from '@/components/StaticContent'
 import { getLegalCompany, LEGAL_LAST_UPDATED } from '@/lib/legal-info'
@@ -25,11 +24,6 @@ export default function KvkkAydinlatmaPage() {
       intro={`6698 sayılı Kanun (KVKK) kapsamında veri sorumlusu olarak kişisel verilerinizi nasıl işlediğimizi açıklıyoruz. Son güncelleme: ${LEGAL_LAST_UPDATED}.`}
       breadcrumbs={[{ label: 'KVKK Aydınlatma Metni' }]}
     >
-      <LegalDraftNotice>
-        “Reklam ölçümü (Meta)” bölümleri 21 Aralık 2026 tarihli taslaktır; yayına alınmadan önce onaylanmalıdır.
-        Onaya kadar Meta ölçümü kapalıdır.
-      </LegalDraftNotice>
-
       <Eyebrow>Veri Sorumlusu</Eyebrow>
       <H2>Kim olduğumuz</H2>
       <P>
