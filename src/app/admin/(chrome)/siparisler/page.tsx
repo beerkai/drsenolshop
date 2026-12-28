@@ -43,14 +43,16 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const totalPages = Math.max(1, Math.ceil(total / limit))
 
   return (
-    <div>
-      {/* Başlık */}
-      <div style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Yönetim</p>
-        <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
-          Siparişler <span style={{ color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-jetbrains), monospace', fontSize: '0.55em', letterSpacing: '0.1em', marginLeft: '8px' }}>{total}</span>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Operasyon</p>
+        <h1 className="pn-display pn-page-title">
+          Siparişler{' '}
+          <span className="pn-mono" style={{ color: 'var(--ad-fg-faint)', fontSize: '0.55em', marginLeft: '6px' }}>
+            {total}
+          </span>
         </h1>
-      </div>
+      </header>
 
       <OrdersSearchForm initial={search} status={status} brand={sp.brand} test={sp.test} />
 

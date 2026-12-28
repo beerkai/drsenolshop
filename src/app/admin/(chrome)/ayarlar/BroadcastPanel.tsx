@@ -76,7 +76,7 @@ export default function BroadcastPanel({ recipientCount }: { recipientCount: num
         }
         className="pn-textarea"
         rows={6}
-        style={{ fontSize: '13px', minHeight: '120px', fontFamily: 'var(--font-inter), sans-serif' }}
+        style={{ fontSize: '13px', minHeight: '120px', fontFamily: 'var(--font-sans)' }}
         disabled={sending}
       />
 

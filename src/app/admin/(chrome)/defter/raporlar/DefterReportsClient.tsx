@@ -508,7 +508,7 @@ const REPORT_STYLES = `
   padding: 8px 14px;
   border-radius: 999px;
   cursor: pointer;
-  font-family: var(--font-jetbrains), monospace;
+  font-family: var(--font-mono);
   letter-spacing: 0.06em;
 }
 .defter-reports-root .dr-mode-tab.is-active {

@@ -186,7 +186,7 @@ export default function ReviewModerationList({
                         ✓ Alışveriş
                       </span>
                     )}
-                    <span className={r.is_approved ? '' : ''} style={{ fontFamily: 'var(--font-jetbrains)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: r.is_approved ? 'var(--ad-success)' : 'var(--ad-gold)' }}>
+                    <span className={r.is_approved ? '' : ''} style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: r.is_approved ? 'var(--ad-success)' : 'var(--ad-gold)' }}>
                       {r.is_approved ? 'Onaylı' : 'Bekliyor'}
                     </span>
                     {r.is_curated && (
@@ -206,7 +206,7 @@ export default function ReviewModerationList({
                     </p>
                   )}
                 </div>
-                <div style={{ textAlign: 'right', fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-jetbrains)' }}>
+                <div style={{ textAlign: 'right', fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)' }}>
                   <p style={{ margin: '0 0 2px', color: 'var(--ad-fg-muted)' }}>
                     {r.customer_name ?? r.customer_email.split('@')[0]}
                   </p>

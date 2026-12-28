@@ -109,7 +109,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
         .email-gallery-preview-frame.w-mobile { max-width: 390px; margin: 0 auto; }
         .email-gallery-preview-frame.w-mobile iframe { width: 100%; min-height: 640px; border: 0; display: block; }
         .email-gallery-filter-btn {
-          font-family: var(--font-jetbrains), monospace; font-size: 10px; letter-spacing: 0.12em;
+          font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em;
           text-transform: uppercase; padding: 6px 10px; cursor: pointer;
           border: 1px solid var(--ad-line-faint); background: transparent; color: var(--ad-fg-muted);
         }

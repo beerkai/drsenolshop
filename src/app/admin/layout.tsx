@@ -90,7 +90,7 @@ html, body {
   min-height: 34px !important;
   height: auto !important;
   max-height: none !important;
-  color: #1A1916 !important;
+  color: var(--ad-fg, #1A1916) !important;
   opacity: 1 !important;
   visibility: visible !important;
   position: static !important;
@@ -112,7 +112,7 @@ html, body {
   opacity: 1 !important;
   visibility: visible !important;
   transform: none !important;
-  background-color: #FFFFFF !important;
+  background-color: var(--ad-surface, #FFFFFF) !important;
 }
 .pn-shell-main .pn-door {
   display: flex !important;
@@ -122,7 +122,7 @@ html, body {
   min-height: 48px !important;
   opacity: 1 !important;
   visibility: visible !important;
-  background-color: #FFFFFF !important;
+  background-color: var(--ad-surface, #FFFFFF) !important;
 }
 @media (max-width: 1279px) {
   .pn-sidebar {

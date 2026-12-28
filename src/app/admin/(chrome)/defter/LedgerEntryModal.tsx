@@ -798,7 +798,7 @@ function PaymentToggle({
         flex: 1,
         minHeight: 44,
         padding: compact ? '12px 10px' : '11px',
-        fontFamily: 'var(--font-jetbrains), monospace',
+        fontFamily: 'var(--font-mono)',
         fontSize: '12px',
         letterSpacing: '0.12em',
         textTransform: 'uppercase',

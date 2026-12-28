@@ -154,7 +154,7 @@ export function CommandPalette({ open, onClose, onHelpRequest }: Props) {
               background: 'transparent',
               border: 'none',
               outline: 'none',
-              fontFamily: 'var(--font-inter), sans-serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: '16px',
               color: 'var(--ad-fg)',
             }}
@@ -178,7 +178,7 @@ export function CommandPalette({ open, onClose, onHelpRequest }: Props) {
                   <p
                     style={{
                       padding: '8px 18px 4px',
-                      fontFamily: 'var(--font-jetbrains), monospace',
+                      fontFamily: 'var(--font-mono)',
                       fontSize: '9.5px',
                       letterSpacing: '0.22em',
                       color: 'var(--ad-fg-faint)',
@@ -210,7 +210,7 @@ export function CommandPalette({ open, onClose, onHelpRequest }: Props) {
                           cursor: 'pointer',
                           textAlign: 'left',
                           color: 'var(--ad-fg)',
-                          fontFamily: 'var(--font-inter), sans-serif',
+                          fontFamily: 'var(--font-sans)',
                           fontSize: '13px',
                           gap: '12px',
                         }}
@@ -242,7 +242,7 @@ export function CommandPalette({ open, onClose, onHelpRequest }: Props) {
             padding: '10px 18px',
             borderTop: '1px solid var(--ad-line-faint)',
             backgroundColor: 'var(--ad-surface-2)',
-            fontFamily: 'var(--font-jetbrains), monospace',
+            fontFamily: 'var(--font-mono)',
             fontSize: '10px',
             letterSpacing: '0.1em',
             color: 'var(--ad-fg-faint)',

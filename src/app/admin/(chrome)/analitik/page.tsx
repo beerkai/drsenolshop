@@ -62,7 +62,7 @@ export default async function AdminAnalyticsPage() {
         </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontFamily: 'var(--font-jetbrains), monospace', fontSize: '9px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
           <span>{snap.series30[0]?.date.slice(5) ?? ''}</span>
           <span>{snap.series30[Math.floor(snap.series30.length / 2)]?.date.slice(5) ?? ''}</span>
           <span>{snap.series30[snap.series30.length - 1]?.date.slice(5) ?? ''}</span>

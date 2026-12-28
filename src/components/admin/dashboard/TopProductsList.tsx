@@ -13,7 +13,7 @@ export function TopProductsList({ items, periodLabel = 'Son 30 gün' }: Props) {
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px' }}>
         <p className="pn-eyebrow-muted">Çok Satan Ürünler</p>
-        <p style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.1em' }}>
+        <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.1em' }}>
           {periodLabel}
         </p>
       </div>
@@ -39,16 +39,16 @@ export function TopProductsList({ items, periodLabel = 'Son 30 gün' }: Props) {
                   transition: 'background-color 120ms',
                 }}
               >
-                <span style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '11px', color: 'var(--ad-gold)', letterSpacing: '0.1em', minWidth: '24px' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ad-gold)', letterSpacing: '0.1em', minWidth: '24px' }}>
                   {rank}
                 </span>
                 <span style={{ flex: 1, color: 'var(--ad-fg)', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {p.product_name}
                 </span>
-                <span style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '11px', color: 'var(--ad-fg-faint)', minWidth: '60px', textAlign: 'right' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ad-fg-faint)', minWidth: '60px', textAlign: 'right' }}>
                   {p.units} adet
                 </span>
-                <span style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '13px', color: 'var(--ad-fg)', fontWeight: 500, minWidth: '90px', textAlign: 'right' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--ad-fg)', fontWeight: 500, minWidth: '90px', textAlign: 'right' }}>
                   {formatPrice(p.revenue)}
                 </span>
               </Link>

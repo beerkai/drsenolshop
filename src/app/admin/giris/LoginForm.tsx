@@ -92,7 +92,7 @@ export default function LoginForm({ next }: { next: string }) {
               background: 'transparent',
               border: 'none',
               color: 'var(--ad-fg-muted)',
-              fontFamily: 'var(--font-inter), system-ui, sans-serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: '12px',
               fontWeight: 600,
               padding: '6px 8px',
@@ -117,9 +117,13 @@ export default function LoginForm({ next }: { next: string }) {
             display: 'flex',
             alignItems: 'flex-start',
             gap: '10px',
+            borderRadius: '10px',
           }}
         >
-          <span style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '11px', letterSpacing: '0.1em', flexShrink: 0 }}>
+          <span
+            className="pn-mono"
+            style={{ fontSize: '11px', letterSpacing: '0.1em', flexShrink: 0 }}
+          >
             ✕
           </span>
           <span>{error}</span>
@@ -156,7 +160,9 @@ export default function LoginForm({ next }: { next: string }) {
         ) : (
           <>
             <span>Giriş Yap</span>
-            <span style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '12px', opacity: 0.7 }}>→</span>
+            <span className="pn-mono" style={{ fontSize: '12px', opacity: 0.7 }}>
+              →
+            </span>
           </>
         )}
       </button>

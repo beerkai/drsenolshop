@@ -35,7 +35,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
       <Link
         href="/admin/siparisler"
         style={{
-          fontFamily: 'var(--font-jetbrains), monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px',
           letterSpacing: '0.22em',
           color: 'var(--ad-fg-muted)',
@@ -75,7 +75,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
           <h1 className="pn-display" style={{ fontSize: '26px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
             Sipariş Detayı
           </h1>
-          <p style={{ color: 'var(--ad-fg-faint)', fontSize: '12px', marginTop: '6px', fontFamily: 'var(--font-jetbrains), monospace' }}>
+          <p style={{ color: 'var(--ad-fg-faint)', fontSize: '12px', marginTop: '6px', fontFamily: 'var(--font-mono)' }}>
             {new Date(order.created_at).toLocaleString('tr-TR')}
           </p>
         </div>
@@ -156,7 +156,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                       href={`/urun/${it.product_slug}`}
                       target="_blank"
                       style={{
-                        fontFamily: 'var(--font-jetbrains), monospace',
+                        fontFamily: 'var(--font-mono)',
                         fontSize: '9.5px',
                         letterSpacing: '0.18em',
                         color: 'var(--ad-gold-deep)',

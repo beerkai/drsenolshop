@@ -22,10 +22,17 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
   const next = safeAdminNext(sp.next)
 
   return (
-    <div className="pn-grid-bg" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px' }}>
+    <div
+      className="pn-grid-bg"
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '40px 24px',
+      }}
+    >
       <div style={{ width: '100%', maxWidth: '440px' }}>
-
-        {/* Brand kart */}
         <div
           className="pn-login-card"
           style={{
@@ -50,9 +57,9 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
                 backgroundColor: 'var(--ad-primary)',
                 color: 'var(--ad-on-primary)',
                 borderRadius: '10px',
-                fontFamily: 'var(--font-jetbrains), monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: '11px',
-                fontWeight: 500,
+                fontWeight: 600,
                 letterSpacing: '0.06em',
               }}
               lang="en"
@@ -60,7 +67,17 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
               DRŞ
             </span>
             <div>
-              <p style={{ fontFamily: 'var(--font-dm-sans), sans-serif', fontSize: '18px', fontWeight: 400, color: 'var(--ad-fg)', margin: 0, lineHeight: 1.2, letterSpacing: '-0.01em' }}>
+              <p
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '18px',
+                  fontWeight: 600,
+                  color: 'var(--ad-fg)',
+                  margin: 0,
+                  lineHeight: 1.2,
+                  letterSpacing: '-0.02em',
+                }}
+              >
                 Dr. Şenol
               </p>
               <p style={{ fontSize: '12px', color: 'var(--ad-fg-muted)', margin: '2px 0 0' }}>
@@ -69,14 +86,32 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
             </div>
           </div>
 
-          {/* Status pill */}
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', borderRadius: '999px', backgroundColor: 'var(--ad-success-faint)', color: 'var(--ad-success)', fontSize: '12px', fontWeight: 600 }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--ad-success)' }} aria-hidden />
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '999px',
+              backgroundColor: 'var(--ad-success-faint)',
+              color: 'var(--ad-success)',
+              fontSize: '12px',
+              fontWeight: 600,
+            }}
+          >
+            <span
+              style={{
+                width: '6px',
+                height: '6px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--ad-success)',
+              }}
+              aria-hidden
+            />
             Hazır
           </span>
         </div>
 
-        {/* Giriş form kartı */}
         <div
           className="pn-login-card"
           style={{
@@ -86,13 +121,30 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
           }}
         >
           <div style={{ marginBottom: '28px' }}>
-            <p style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.04em', color: 'var(--ad-gold-deep)', margin: '0 0 8px' }}>
+            <p
+              className="pn-eyebrow"
+              style={{ marginBottom: '8px', color: 'var(--ad-gold-deep)' }}
+            >
               Oturum
             </p>
-            <h1 style={{ fontFamily: 'var(--font-dm-sans), sans-serif', fontSize: '28px', fontWeight: 500, color: 'var(--ad-fg)', margin: 0, lineHeight: 1.2, letterSpacing: '-0.03em' }}>
+            <h1
+              className="pn-display"
+              style={{
+                fontSize: '28px',
+                color: 'var(--ad-fg)',
+                margin: 0,
+              }}
+            >
               Panele giriş.
             </h1>
-            <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0', lineHeight: 1.55 }}>
+            <p
+              style={{
+                color: 'var(--ad-fg-muted)',
+                fontSize: '13px',
+                margin: '8px 0 0',
+                lineHeight: 1.55,
+              }}
+            >
               Yetkili admin hesabıyla devam edin.
             </p>
           </div>
@@ -110,9 +162,13 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: '10px',
+                borderRadius: '10px',
               }}
             >
-              <span style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '11px', letterSpacing: '0.1em', flexShrink: 0 }}>
+              <span
+                className="pn-mono"
+                style={{ fontSize: '11px', letterSpacing: '0.1em', flexShrink: 0 }}
+              >
                 ✕
               </span>
               <span>Bu hesap admin yetkisine sahip değil.</span>
@@ -122,7 +178,6 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
           <LoginForm next={next} />
         </div>
 
-        {/* Alt bar */}
         <div className="pn-login-foot">
           <span>Saitabat · Bursa</span>
           <span lang="en">lab.drsenol.shop</span>

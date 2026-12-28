@@ -281,7 +281,7 @@ export default function CategoryManagerClient({ categories }: { categories: Admi
           <span
             style={{
               color: 'var(--ad-fg-faint)',
-              fontFamily: 'var(--font-jetbrains), monospace',
+              fontFamily: 'var(--font-mono)',
               fontSize: '0.55em',
               letterSpacing: '0.1em',
               marginLeft: 6,

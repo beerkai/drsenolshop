@@ -37,16 +37,14 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
   }
 
   return (
-    <div>
-      <div style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Operasyon</p>
-        <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
-          Stok Takibi
-        </h1>
-        <p className="pn-page-sub" style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Operasyon</p>
+        <h1 className="pn-display pn-page-title">Stok Takibi</h1>
+        <p className="pn-page-lead">
           Sadece aktif varyantlar gösteriliyor. Toplu güncelleme bir sonraki iterasyonda.
         </p>
-      </div>
+      </header>
 
       {/* Filtre çubuğu */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '20px' }}>

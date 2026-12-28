@@ -41,7 +41,7 @@ const STATUS_MAP: Record<string, { tone: Tone; label: string }> = {
 
 export function StatusBadge({ value }: { value: string }) {
   const s = STATUS_MAP[value] ?? { tone: 'neutral' as Tone, label: value }
-  return <Badge tone={s.tone} bracketed>{s.label}</Badge>
+  return <Badge tone={s.tone}>{s.label}</Badge>
 }
 
 export function TestOrderBadge() {

@@ -31,7 +31,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
         <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>İlişkiler</p>
         <h1 className="pn-display pn-page-title" style={{ margin: 0 }}>
           Müşteriler{' '}
-          <span style={{ color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-jetbrains), monospace', fontSize: '0.55em', letterSpacing: '0.1em', marginLeft: '8px' }}>
+          <span style={{ color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)', fontSize: '0.55em', letterSpacing: '0.1em', marginLeft: '8px' }}>
             {total}
           </span>
         </h1>

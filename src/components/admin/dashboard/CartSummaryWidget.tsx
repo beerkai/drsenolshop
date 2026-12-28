@@ -61,7 +61,7 @@ export function CartSummaryWidget({ data }: CartSummaryWidgetProps) {
         }
         .pn-cart-widget-title {
           margin: 0;
-          font-family: var(--font-jetbrains), monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           letter-spacing: 0.12em;
           text-transform: uppercase;
@@ -69,7 +69,7 @@ export function CartSummaryWidget({ data }: CartSummaryWidgetProps) {
           font-weight: 500;
         }
         .pn-cart-widget-range {
-          font-family: var(--font-jetbrains), monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           letter-spacing: 0.06em;
           color: ${LABEL};
@@ -110,7 +110,7 @@ export function CartSummaryWidget({ data }: CartSummaryWidgetProps) {
           text-transform: uppercase;
           color: ${LABEL};
           margin-bottom: 4px;
-          font-family: var(--font-jetbrains), monospace;
+          font-family: var(--font-mono);
         }
         .pn-cart-widget-mini-value {
           font-size: 15px;
@@ -119,7 +119,7 @@ export function CartSummaryWidget({ data }: CartSummaryWidgetProps) {
           color: #fff;
         }
         .pn-cart-widget-chart-label {
-          font-family: var(--font-jetbrains), monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           letter-spacing: 0.1em;
           text-transform: uppercase;
@@ -163,7 +163,7 @@ export function CartSummaryWidget({ data }: CartSummaryWidgetProps) {
         .pn-cart-widget-bar-day {
           font-size: 9px;
           color: ${LABEL};
-          font-family: var(--font-jetbrains), monospace;
+          font-family: var(--font-mono);
         }
         .pn-cart-widget-top {
           margin-top: 20px;
@@ -173,7 +173,7 @@ export function CartSummaryWidget({ data }: CartSummaryWidgetProps) {
         .pn-cart-widget-top h3 {
           margin: 0 0 12px;
           font-size: 11px;
-          font-family: var(--font-jetbrains), monospace;
+          font-family: var(--font-mono);
           letter-spacing: 0.1em;
           text-transform: uppercase;
           color: ${LABEL};

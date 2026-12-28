@@ -163,7 +163,7 @@ export default async function DefterArsivPage({ searchParams }: { searchParams: 
                       <Link
                         href={href}
                         style={{
-                          fontFamily: mode === 'days' ? undefined : 'var(--font-jetbrains), monospace',
+                          fontFamily: mode === 'days' ? undefined : 'var(--font-mono)',
                           fontSize: mode === 'days' ? '13px' : '15px',
                           color: 'var(--ad-fg)',
                           textDecoration: 'none',

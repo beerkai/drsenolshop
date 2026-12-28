@@ -38,7 +38,7 @@ export default async function CustomerDetailPage({ params }: Props) {
       <Link
         href="/admin/musteriler"
         style={{
-          fontFamily: 'var(--font-jetbrains), monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px',
           letterSpacing: '0.22em',
           color: 'var(--ad-fg-muted)',

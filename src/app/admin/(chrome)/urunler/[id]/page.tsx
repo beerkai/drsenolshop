@@ -20,7 +20,7 @@ export default async function AdminProductEditPage({ params }: Props) {
       <Link
         href="/admin/urunler"
         style={{
-          fontFamily: 'var(--font-jetbrains), monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px',
           letterSpacing: '0.22em',
           color: 'var(--ad-fg-muted)',
@@ -47,7 +47,7 @@ export default async function AdminProductEditPage({ params }: Props) {
           href={`/urun/${product.slug}`}
           target="_blank"
           style={{
-            fontFamily: 'var(--font-jetbrains), monospace',
+            fontFamily: 'var(--font-mono)',
             fontSize: '10px',
             color: 'var(--ad-gold-deep)',
             letterSpacing: '0.15em',
