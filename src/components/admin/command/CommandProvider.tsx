@@ -28,7 +28,7 @@ const NAV_SHORTCUTS: Record<string, string> = {
   '4': '/admin/musteriler',
   '5': '/admin/analitik',
   '6': '/admin/stok',
-  '7': '/admin/gunluk',
+  '7': '/admin/notlarim',
   '8': '/admin/defter',
   ',': '/admin/ayarlar',
 }
