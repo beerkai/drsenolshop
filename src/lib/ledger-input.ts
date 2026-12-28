@@ -14,30 +14,50 @@ export function guideCommissionRate(emp: { guide_commission_rate?: number | stri
 // Türkçe karakterler ASCII'ye: İ→I, Ş→S, Ğ→G, Ü→U, Ö→O, Ç→C
 const PLATE_REGEX = /^(?:[0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)$/
 
+/** Hazır etiketler — DB ASCII; ekranda Türkçe İ ile gösterilir. */
+export const PLATE_PRESET_DISPLAY = {
+  KENDISI: 'KENDİSİ',
+  YERLI: 'YERLİ',
+  BILINMEYEN: 'BİLİNMEYEN',
+} as const
+
+export type PlatePresetKey = keyof typeof PLATE_PRESET_DISPLAY
+
+export const LEDGER_PLATE_PRESETS: ReadonlyArray<{ key: PlatePresetKey; label: (typeof PLATE_PRESET_DISPLAY)[PlatePresetKey] }> = [
+  { key: 'KENDISI', label: PLATE_PRESET_DISPLAY.KENDISI },
+  { key: 'YERLI', label: PLATE_PRESET_DISPLAY.YERLI },
+  { key: 'BILINMEYEN', label: PLATE_PRESET_DISPLAY.BILINMEYEN },
+]
+
 /** Veritabanı + API — ASCII; ledger_entries_plate_format_check ile uyumlu. */
-export const UNKNOWN_PLATE = 'BILINMEYEN'
+export const UNKNOWN_PLATE: PlatePresetKey = 'BILINMEYEN'
 
 /** Kullanıcı arayüzü, CSV/Excel ve mesajlarda gösterilen biçim. */
-export const UNKNOWN_PLATE_DISPLAY = 'BİLİNMEYEN'
+export const UNKNOWN_PLATE_DISPLAY = PLATE_PRESET_DISPLAY.BILINMEYEN
 
-const UNKNOWN_PLATE_ASCII = 'BILINMEYEN'
-
-function unknownPlateAsciiKey(plate: string): string {
+function plateAsciiKey(plate: string): string {
   return plate.trim().replace(/\s+/g, '').toLocaleUpperCase('tr-TR').replace(/İ/g, 'I')
 }
 
+export function matchPlatePresetKey(raw: string): PlatePresetKey | null {
+  const key = plateAsciiKey(raw)
+  if (key in PLATE_PRESET_DISPLAY) return key as PlatePresetKey
+  return null
+}
+
 export function isUnknownPlateInput(raw: string): boolean {
-  return unknownPlateAsciiKey(raw) === UNKNOWN_PLATE_ASCII
+  return matchPlatePresetKey(raw) === 'BILINMEYEN'
 }
 
 /** Kayıtlı veya taslak plaka bilinmeyen mi (BILINMEYEN veya eski BİLİNMEYEN)? */
 export function isUnknownPlate(plate: string): boolean {
-  return unknownPlateAsciiKey(plate) === UNKNOWN_PLATE_ASCII
+  return matchPlatePresetKey(plate) === 'BILINMEYEN'
 }
 
 /** Listeler, formlar, export — kullanıcıya Türkçe İ ile göster. */
 export function formatPlateForDisplay(plate: string): string {
-  return isUnknownPlate(plate) ? UNKNOWN_PLATE_DISPLAY : plate
+  const preset = matchPlatePresetKey(plate)
+  return preset ? PLATE_PRESET_DISPLAY[preset] : plate
 }
 
 const TR_TO_ASCII: Record<string, string> = {
@@ -51,7 +71,8 @@ const TR_TO_ASCII: Record<string, string> = {
 
 export function normalizePlate(raw: string): string {
   if (!raw) return ''
-  if (isUnknownPlateInput(raw)) return UNKNOWN_PLATE_ASCII
+  const preset = matchPlatePresetKey(raw)
+  if (preset) return preset
   let s = raw.toLocaleUpperCase('tr-TR')
   s = s.replace(/[İŞĞÜÖÇ]/g, (c) => TR_TO_ASCII[c] ?? c)
   // Sadece A-Z, 0-9, - kalsın
@@ -62,8 +83,9 @@ export function normalizePlate(raw: string): string {
 }
 
 export function isValidPlate(plate: string): boolean {
-  if (isUnknownPlate(plate)) return true
-  return PLATE_REGEX.test(plate)
+  if (matchPlatePresetKey(plate)) return true
+  const norm = normalizePlate(plate)
+  return PLATE_REGEX.test(norm)
 }
 
 export const FIRST_DAY = '2026-01-01'

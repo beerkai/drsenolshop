@@ -11,6 +11,8 @@ import {
   parseSaleAmount,
   saleAmountTl,
   formatPlateForDisplay,
+  LEDGER_PLATE_PRESETS,
+  matchPlatePresetKey,
 } from '@/lib/ledger-input'
 import { SelectField } from '@/components/admin/ui/SelectField'
 
@@ -251,6 +253,11 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     update('plate', formatPlateForDisplay(normalizePlate(raw)))
   }
 
+  function clearPlate() {
+    handlePlateChange('')
+    window.setTimeout(() => plateRef.current?.focus(), 0)
+  }
+
   function selectEmployee(employeeId: string) {
     setForm((prev) => {
       const next = { ...prev, employee_id: employeeId }
@@ -406,21 +413,12 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
   }
 
   const plateValid = !form.plate || isValidPlate(form.plate)
+  const activePlatePreset = matchPlatePresetKey(form.plate)
 
   const modal = (
     <>
       <div onClick={onClose} aria-hidden className="defter-ledger-modal-backdrop" />
       <style>{`
-        .pn-ledger-form-grid {
-          display: grid;
-          gap: 12px;
-          margin-bottom: 12px;
-        }
-        @media (min-width: 520px) {
-          .pn-ledger-form-grid--split {
-            grid-template-columns: 1fr 1fr;
-          }
-        }
         .pn-ledger-pay-row {
           display: flex;
           flex-wrap: wrap;
@@ -463,9 +461,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           background: color-mix(in srgb, var(--ad-forest) 8%, transparent);
           color: var(--ad-forest);
           font-weight: 600;
-        }
-        .pn-ledger-unknown {
-          margin-top: 6px;
         }
         @media (max-width: 640px) {
           .pn-ledger-modal .pn-modal-footer {
@@ -512,41 +507,61 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
         <form onSubmit={handleSubmit} className="pn-ledger-form" style={{ flex: 1, overflowY: 'auto', padding: '16px 20px', WebkitOverflowScrolling: 'touch' }}>
           <div style={{ marginBottom: '12px' }}>
             <label className="pn-label" htmlFor="plate">Plaka / Tur Etiketi</label>
-            <input
-              ref={plateRef}
-              id="plate"
-              type="text"
-              required
-              value={form.plate}
-              onChange={(e) => handlePlateChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  saleRef.current?.focus()
-                }
-              }}
-              placeholder="34ABC1234 veya tur adı"
-              className="pn-input pn-mono"
-              style={{
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                fontSize: '16px',
-                fontWeight: 500,
-                minHeight: 48,
-                borderColor: form.plate && !plateValid ? 'var(--ad-danger)' : undefined,
-              }}
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="next"
-            />
-            <div className="pn-ledger-unknown">
-              <button
-                type="button"
-                className="pn-btn pn-btn-secondary pn-btn-sm"
-                onClick={() => handlePlateChange('BILINMEYEN')}
-              >
-                Plaka yok · BİLİNMEYEN
-              </button>
+            <div className="pn-ledger-plate-wrap">
+              <input
+                ref={plateRef}
+                id="plate"
+                type="text"
+                required
+                value={form.plate}
+                onChange={(e) => handlePlateChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    saleRef.current?.focus()
+                  }
+                }}
+                placeholder="34ABC1234 veya tur adı"
+                className="pn-input pn-mono"
+                style={{
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  minHeight: 48,
+                  borderColor: form.plate && !plateValid ? 'var(--ad-danger)' : undefined,
+                }}
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="next"
+              />
+              {form.plate ? (
+                <button
+                  type="button"
+                  className="pn-ledger-plate-clear"
+                  aria-label="Plakayı temizle"
+                  onClick={clearPlate}
+                >
+                  ×
+                </button>
+              ) : null}
+            </div>
+            <div className="pn-ledger-plate-presets" role="group" aria-label="Hazır plaka etiketleri">
+              {LEDGER_PLATE_PRESETS.map((preset) => (
+                <button
+                  key={preset.key}
+                  type="button"
+                  className={
+                    activePlatePreset === preset.key
+                      ? 'pn-ledger-plate-preset is-active'
+                      : 'pn-ledger-plate-preset'
+                  }
+                  aria-pressed={activePlatePreset === preset.key}
+                  onClick={() => handlePlateChange(preset.label)}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
             {form.plate && !plateValid ? (
               <p className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-danger)', marginTop: '4px' }}>
@@ -586,7 +601,23 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             </p>
           </div>
 
-          <div className="pn-ledger-form-grid">
+          <div className="pn-ledger-form-grid pn-ledger-form-grid--split">
+            <div>
+              <label className="pn-label">Ödeme</label>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <PaymentToggle
+                  active={form.payment_method === 'cash'}
+                  onClick={() => update('payment_method', 'cash')}
+                  label="Nakit"
+                />
+                <PaymentToggle
+                  active={form.payment_method === 'card'}
+                  onClick={() => update('payment_method', 'card')}
+                  label="Kart"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="pn-label">İlgilenen çalışan</label>
               {!employeeQuickAdd ? (
@@ -637,22 +668,6 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
                   <button type="button" onClick={() => { setEmployeeQuickAdd(false); setNewEmpName('') }} className="pn-btn pn-btn-ghost pn-btn-sm">İptal</button>
                 </div>
               )}
-            </div>
-
-            <div>
-              <label className="pn-label">Ödeme</label>
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <PaymentToggle
-                  active={form.payment_method === 'cash'}
-                  onClick={() => update('payment_method', 'cash')}
-                  label="Nakit"
-                />
-                <PaymentToggle
-                  active={form.payment_method === 'card'}
-                  onClick={() => update('payment_method', 'card')}
-                  label="Kart"
-                />
-              </div>
             </div>
           </div>
 
