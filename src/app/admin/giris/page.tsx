@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import LoginForm from './LoginForm'
+import { AdminBrandMark } from '@/components/admin/shell/AdminBrandMark'
 
 export const metadata: Metadata = {
   title: 'Admin Giriş',
@@ -47,24 +48,7 @@ export default async function AdminGirisPage({ searchParams }: { searchParams: S
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span
-              style={{
-                width: '40px',
-                height: '40px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'linear-gradient(160deg, var(--ad-mark-from), var(--ad-mark-to))',
-                color: 'var(--ad-mark-fg)',
-                borderRadius: '8px',
-                fontFamily: 'var(--font-display)',
-                fontSize: '12px',
-                fontWeight: 700,
-                letterSpacing: '0.02em',
-              }}
-            >
-              DŞ
-            </span>
+            <AdminBrandMark size="login" />
             <div>
               <p
                 style={{

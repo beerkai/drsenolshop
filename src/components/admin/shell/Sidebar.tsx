@@ -9,6 +9,7 @@ import { useCommandPalette } from '../command/CommandProvider'
 import { LiveVisitors } from './LiveVisitors'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { ProfileCard } from './ProfileCard'
+import { AdminBrandMark } from './AdminBrandMark'
 
 export function Sidebar({ pendingOrders }: { pendingOrders?: number }) {
   const pathname = usePathname()
@@ -17,7 +18,7 @@ export function Sidebar({ pendingOrders }: { pendingOrders?: number }) {
   return (
     <aside className="pn-sidebar" aria-label="Yönetim menüsü">
       <Link href="/admin" className="pn-brand">
-        <span className="pn-brand-mark">DŞ</span>
+        <AdminBrandMark />
         <span className="pn-brand-copy">
           <span className="pn-brand-name">Dr. Şenol</span>
           <span className="pn-brand-stat">
