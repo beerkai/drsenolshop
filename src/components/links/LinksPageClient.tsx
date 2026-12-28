@@ -37,6 +37,8 @@ function whatsappSupportHref(locale: Locale): string {
 type Copy = {
   brandSince: string
   allProducts: string
+  directionsBtn: string
+  directionsSub: string
   whatsappTitle: string
   whatsappBtn: string
   channelsTitle: string
@@ -51,6 +53,8 @@ function copyFor(locale: Locale): Copy {
     return {
       brandSince: 'Since 1985 · Saitabat Village, Bursa',
       allProducts: 'Explore the full collection →',
+      directionsBtn: 'Get directions',
+      directionsSub: 'Saitabat Village, Bursa',
       whatsappTitle: 'Not sure which product to choose?',
       whatsappBtn: 'Ask us on WhatsApp',
       channelsTitle: 'Our other stores',
@@ -75,6 +79,8 @@ function copyFor(locale: Locale): Copy {
   return {
     brandSince: "1985'ten beri · Saitabat Köyü, Bursa",
     allProducts: 'Tüm ürünleri keşfet →',
+    directionsBtn: 'Yol tarifi al',
+    directionsSub: 'Saitabat Köyü, Bursa',
     whatsappTitle: 'Hangi ürünü seçeceğine karar veremedin mi?',
     whatsappBtn: "WhatsApp'tan bize sor",
     channelsTitle: 'Diğer satış kanallarımız',
@@ -323,8 +329,71 @@ export default function LinksPageClient({
           outline: 2px solid var(--color-primary);
           outline-offset: 3px;
         }
+        .lt-dir {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-top: 12px;
+          min-height: 52px;
+          padding: 12px 16px;
+          text-decoration: none;
+          color: var(--color-on-surface);
+          background: var(--color-surface-container-lowest);
+          border: 1px solid var(--color-outline);
+          border-radius: var(--brand-radius-lg);
+          -webkit-tap-highlight-color: transparent;
+        }
+        .lt-dir:focus-visible {
+          outline: 2px solid var(--color-primary);
+          outline-offset: 3px;
+        }
+        .lt-dir:active {
+          border-color: var(--color-honey-amber-text);
+        }
+        .lt-dir-main {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+          flex: 1;
+        }
+        .lt-dir-ico {
+          width: 20px;
+          height: 20px;
+          flex: 0 0 20px;
+          color: var(--color-honey-amber-text);
+        }
+        .lt-dir-text {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 2px;
+          min-width: 0;
+        }
+        .lt-dir-label {
+          font-family: var(--font-body-sm);
+          font-size: 15px;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+          line-height: 1.25;
+        }
+        .lt-dir-sub {
+          font-family: var(--font-body-sm);
+          font-size: 11px;
+          font-weight: 400;
+          line-height: 1.3;
+          color: var(--color-on-surface-variant);
+        }
+        .lt-dir-arrow {
+          flex: 0 0 auto;
+          font-family: var(--font-body-sm);
+          font-size: 14px;
+          color: var(--color-on-surface-variant);
+          opacity: 0.85;
+        }
         .lt-wa {
-          margin-top: 20px;
+          margin-top: 16px;
           padding: 16px 14px;
           text-align: center;
           border: 1px solid var(--color-outline);
@@ -531,6 +600,26 @@ export default function LinksPageClient({
           {copy.allProducts}
         </Link>
 
+        <a
+          className="lt-dir"
+          href={SITE_DIRECTIONS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          lang={locale}
+          onClick={() => trackLinksClick('directions')}
+        >
+          <span className="lt-dir-main">
+            <MapPinIcon />
+            <span className="lt-dir-text">
+              <span className="lt-dir-label">{copy.directionsBtn}</span>
+              <span className="lt-dir-sub">{copy.directionsSub}</span>
+            </span>
+          </span>
+          <span className="lt-dir-arrow" aria-hidden>
+            ↗
+          </span>
+        </a>
+
         <section className="lt-wa" aria-labelledby="lt-wa-heading">
           <p id="lt-wa-heading" className="lt-wa-title">
             {copy.whatsappTitle}
@@ -641,6 +730,24 @@ function SubtitleLine({ text }: { text: string }) {
         </span>
       ))}
     </>
+  )
+}
+
+function MapPinIcon() {
+  return (
+    <svg
+      className="lt-dir-ico"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20.5s5.5-4.6 5.5-9.1A5.5 5.5 0 0 0 6.5 11.4C6.5 15.9 12 20.5 12 20.5z" />
+      <circle cx="12" cy="11.2" r="1.8" />
+    </svg>
   )
 }
 

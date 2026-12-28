@@ -61,6 +61,7 @@ export function trackLinksClick(
   kind:
     | 'featured_product'
     | 'all_products'
+    | 'directions'
     | 'whatsapp'
     | 'trendyol'
     | 'hepsiburada'
@@ -71,6 +72,7 @@ export function trackLinksClick(
   const labels: Record<typeof kind, string> = {
     featured_product: 'Links Featured Product Click',
     all_products: 'Links All Products Click',
+    directions: 'Links Directions Click',
     whatsapp: 'Links WhatsApp Click',
     trendyol: 'Links Trendyol Click',
     hepsiburada: 'Links Hepsiburada Click',
