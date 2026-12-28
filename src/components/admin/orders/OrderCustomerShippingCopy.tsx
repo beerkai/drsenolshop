@@ -119,7 +119,7 @@ function CopyRow({
           border: 1px solid var(--ad-line);
           background: var(--ad-surface-2);
           color: var(--ad-fg-muted);
-          font-family: var(--font-jetbrains), monospace;
+          font-family: var(--font-mono);
           font-size: 9px;
           letter-spacing: 0.12em;
           text-transform: uppercase;

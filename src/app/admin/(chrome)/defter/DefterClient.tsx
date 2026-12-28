@@ -346,10 +346,10 @@ export function DefterClient({
           value={
             <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '12px', fontSize: '20px' }}>
               <span style={{ color: summary.unpaidCustomers > 0 ? 'var(--ad-warning)' : 'var(--ad-fg)' }}>
-                {summary.unpaidCustomers} <span style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-jetbrains), monospace', letterSpacing: '0.1em' }}>müşteri</span>
+                {summary.unpaidCustomers} <span style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)', letterSpacing: '0.1em' }}>müşteri</span>
               </span>
               <span style={{ color: summary.unpaidGuides > 0 ? 'var(--ad-warning)' : 'var(--ad-fg)' }}>
-                {summary.unpaidGuides} <span style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-jetbrains), monospace', letterSpacing: '0.1em' }}>rehber</span>
+                {summary.unpaidGuides} <span style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)', letterSpacing: '0.1em' }}>rehber</span>
               </span>
             </span>
           }
@@ -528,7 +528,7 @@ export function DefterClient({
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '6px',
-                          fontFamily: 'var(--font-jetbrains), monospace',
+                          fontFamily: 'var(--font-mono)',
                           fontSize: '10px',
                           letterSpacing: '0.05em',
                           color: e.customer_paid ? 'var(--ad-success)' : 'var(--ad-warning)',
@@ -550,7 +550,7 @@ export function DefterClient({
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '6px',
-                            fontFamily: 'var(--font-jetbrains), monospace',
+                            fontFamily: 'var(--font-mono)',
                             fontSize: '10px',
                             letterSpacing: '0.05em',
                             color: e.guide_paid ? 'var(--ad-success)' : 'var(--ad-warning)',

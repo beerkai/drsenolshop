@@ -33,7 +33,11 @@ export function Sidebar({ pendingOrders }: { pendingOrders?: number }) {
           </div>
         ))}
       </div>
-      <p className="pn-sidebar-foot">Dr. Şenol · Yönetim</p>
+      <p className="pn-sidebar-foot">
+        <span lang="en">Lab</span>
+        {' · '}
+        Dr. Şenol Yönetim
+      </p>
     </aside>
   )
 }

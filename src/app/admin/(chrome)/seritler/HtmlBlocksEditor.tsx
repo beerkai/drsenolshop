@@ -215,7 +215,7 @@ export default function HtmlBlocksEditor({ initialBlocks }: { initialBlocks: Hom
         .html-visual a { color: #8a6a2f; }
         .html-code {
           min-height: 280px;
-          font-family: var(--font-jetbrains), ui-monospace, monospace;
+          font-family: var(--font-mono), ui-monospace, monospace;
           font-size: 12px;
           line-height: 1.6;
           tab-size: 2;

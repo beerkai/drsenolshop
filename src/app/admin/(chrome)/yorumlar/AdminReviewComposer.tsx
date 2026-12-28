@@ -127,7 +127,7 @@ export function ReviewFormFields({
 }) {
   const fieldLabel: React.CSSProperties = {
     display: 'block',
-    fontFamily: 'var(--font-jetbrains)',
+    fontFamily: 'var(--font-mono)',
     fontSize: '10px',
     letterSpacing: '0.16em',
     textTransform: 'uppercase',

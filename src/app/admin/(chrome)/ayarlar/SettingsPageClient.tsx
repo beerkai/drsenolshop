@@ -33,7 +33,7 @@ function PageTitle({ children }: { children: React.ReactNode }) {
         minHeight: '34px',
         color: '#1A1916',
         margin: '8px 0 0',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontFamily: 'var(--font-display)',
       }}
     >
       {children}

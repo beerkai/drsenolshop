@@ -15,7 +15,7 @@ export function LowStockList({ items }: Props) {
         {items.length > 0 && (
           <Link href="/admin/stok"
             style={{
-              fontFamily: 'var(--font-jetbrains), monospace',
+              fontFamily: 'var(--font-mono)',
               fontSize: '10px',
               color: 'var(--ad-gold)',
               letterSpacing: '0.15em',
@@ -52,7 +52,7 @@ export function LowStockList({ items }: Props) {
                     {it.product_name}
                   </p>
                   {it.variant_label && (
-                    <p style={{ fontFamily: 'var(--font-jetbrains), monospace', fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '2px 0 0', letterSpacing: '0.1em' }}>
+                    <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '2px 0 0', letterSpacing: '0.1em' }}>
                       {it.variant_label}
                     </p>
                   )}

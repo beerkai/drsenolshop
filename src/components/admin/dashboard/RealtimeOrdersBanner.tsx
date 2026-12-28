@@ -66,7 +66,7 @@ export function RealtimeOrdersBanner() {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '8px',
-          fontFamily: 'var(--font-jetbrains), monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px',
           letterSpacing: '0.18em',
           color: 'var(--ad-fg-faint)',
@@ -105,7 +105,7 @@ export function RealtimeOrdersBanner() {
     >
       <span className="pn-live-dot" aria-hidden />
       <div style={{ flex: '1 1 160px', minWidth: 0 }}>
-        <p style={{ margin: 0, fontFamily: 'var(--font-jetbrains), monospace', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--ad-gold-deep)' }}>
+        <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--ad-gold-deep)' }}>
           Yeni Sipariş · {event.order_number}
         </p>
         <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--ad-fg)' }}>

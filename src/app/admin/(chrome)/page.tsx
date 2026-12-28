@@ -71,10 +71,14 @@ export default async function AdminDashboardPage() {
 
       <header className="pn-page-head pn-dash-head">
         <div>
-          <p className="pn-eyebrow">Bugün</p>
+          <p className="pn-eyebrow">Pano · Bugün</p>
           <h1 className="pn-display pn-page-title">{greeting()}, {name}.</h1>
           <p className="pn-page-lead">
-            {stats.today.orders} geçerli sipariş · {formatPrice(stats.today.revenue)} ciro · {stats.pending} ödeme bekliyor
+            <span className="pn-mono">{stats.today.orders}</span> geçerli sipariş
+            {' · '}
+            <span className="pn-mono">{formatPrice(stats.today.revenue)}</span> ciro
+            {' · '}
+            <span className="pn-mono">{stats.pending}</span> ödeme bekliyor
           </p>
         </div>
         <div className="pn-dash-actions">

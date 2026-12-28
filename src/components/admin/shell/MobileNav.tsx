@@ -30,9 +30,31 @@ export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onC
       <div className="pn-mobile-drawer-backdrop" onClick={onClose} aria-hidden />
       <aside className="pn-mobile-drawer" role="dialog" aria-label="Yönetim menüsü">
         <div className="pn-drawer-head">
-          <div>
-            <p className="pn-drawer-kicker">Yönetim</p>
-            <p className="pn-drawer-title">Dr. Şenol</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span
+              aria-hidden
+              style={{
+                width: '36px',
+                height: '36px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '10px',
+                background: 'var(--ad-forest)',
+                color: 'var(--ad-cream)',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '10px',
+                fontWeight: 600,
+                letterSpacing: '0.06em',
+              }}
+              lang="en"
+            >
+              DRŞ
+            </span>
+            <div>
+              <p className="pn-drawer-kicker">Yönetim</p>
+              <p className="pn-drawer-title">Dr. Şenol</p>
+            </div>
           </div>
           <button type="button" onClick={onClose} aria-label="Menüyü kapat" className="pn-icon-btn">✕</button>
         </div>

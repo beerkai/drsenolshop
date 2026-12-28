@@ -42,7 +42,7 @@ export function HourlyOrdersBar({ hours }: Props) {
         })}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontFamily: 'var(--font-jetbrains), monospace', fontSize: '9px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
         <span>00:00</span>
         <span>06:00</span>
         <span>12:00</span>

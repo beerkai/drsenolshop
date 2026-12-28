@@ -66,7 +66,7 @@ export function UserMenu({ email, fullName, role }: Props) {
             <p
               style={{
                 marginTop: '6px',
-                fontFamily: 'var(--font-jetbrains), monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: '9px',
                 letterSpacing: '0.18em',
                 textTransform: 'uppercase',
@@ -90,7 +90,7 @@ export function UserMenu({ email, fullName, role }: Props) {
               border: 'none',
               cursor: loading ? 'wait' : 'pointer',
               color: 'var(--ad-fg-muted)',
-              fontFamily: 'var(--font-inter), sans-serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: '13px',
               textAlign: 'left',
               transition: 'background-color 120ms',
