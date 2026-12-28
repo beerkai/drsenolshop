@@ -9,7 +9,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#1C392D',
+  themeColor: '#0D0F0F',
 }
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 /**
  * Tüm /admin/* için bağımsız root layout — /[locale] i18n sisteminin
  * tamamen dışında (her zaman TR), kendi <html>/<body>'sini taşır.
- * Chrome (TopBar + Sidebar) `(chrome)/layout.tsx`'te — login sayfası
+ * Chrome (Sidebar + mobil header) `(chrome)/layout.tsx`'te — login sayfası
  * o route group'a dahil olmadığı için chrome görmüyor.
  */
 /** Yalnızca /admin kapsamı: statik varlıklar önbellekte, sayfalar ağdan. */
@@ -57,9 +57,22 @@ const ADMIN_SW_REGISTER = `
 })();
 `
 
+/** FOUC yok: tema boyamadan önce html'e yazılır. Varsayılan koyu. */
+const ADMIN_THEME_BOOT = `
+(function () {
+  try {
+    var t = localStorage.getItem('drs-admin-theme');
+    if (t !== 'light' && t !== 'dark') t = 'dark';
+    document.documentElement.setAttribute('data-admin-theme', t);
+  } catch (e) {
+    document.documentElement.setAttribute('data-admin-theme', 'dark');
+  }
+})();
+`
+
 /**
  * iOS Safari: gövde overflow/position kilitleri + mobil boyama.
- * Desktop (≥1280): sticky sidebar için overflow visible / clip; topbar safe-area.
+ * Desktop (≥1280): sticky sidebar için overflow visible / clip.
  */
 const ADMIN_IOS_SHELL = `
 html, body {
@@ -94,7 +107,7 @@ html, body {
     min-height: 34px !important;
     height: auto !important;
     max-height: none !important;
-    color: var(--ad-fg, #1A1916) !important;
+    color: var(--ad-fg) !important;
     opacity: 1 !important;
     visibility: visible !important;
     position: static !important;
@@ -115,7 +128,7 @@ html, body {
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;
-    background-color: var(--ad-surface, #FFFFFF) !important;
+    background-color: var(--ad-surface) !important;
   }
   .pn-shell-main .pn-door {
     display: flex !important;
@@ -125,7 +138,7 @@ html, body {
     min-height: 48px !important;
     opacity: 1 !important;
     visibility: visible !important;
-    background-color: var(--ad-surface, #FFFFFF) !important;
+    background-color: var(--ad-surface) !important;
   }
   .pn-sidebar {
     display: none !important;
@@ -164,10 +177,10 @@ html, body {
   .pn-sidebar {
     display: flex !important;
     position: sticky !important;
-    top: calc(var(--ad-topbar-h, 56px) + env(safe-area-inset-top, 0px)) !important;
-    width: var(--ad-sidebar-w, 232px) !important;
-    height: calc(100vh - var(--ad-topbar-h, 56px) - env(safe-area-inset-top, 0px)) !important;
-    overflow: auto !important;
+    top: 0 !important;
+    width: var(--ad-sidebar-w, 224px) !important;
+    height: 100vh !important;
+    overflow: hidden !important;
     flex-shrink: 0 !important;
   }
 }
@@ -178,11 +191,16 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
     <html
       lang="tr"
       className={appFontClassName}
+      data-admin-theme="dark"
+      suppressHydrationWarning
     >
+      <head>
+        <script id="admin-theme-boot" dangerouslySetInnerHTML={{ __html: ADMIN_THEME_BOOT }} />
+      </head>
       <body>
         <script id="admin-sw-register" dangerouslySetInnerHTML={{ __html: ADMIN_SW_REGISTER }} />
         <style id="admin-ios-shell" dangerouslySetInnerHTML={{ __html: ADMIN_IOS_SHELL }} />
-        <div className="admin-shell">{children}</div>
+        <div className="admin-shell" data-admin-theme="dark">{children}</div>
       </body>
     </html>
   )

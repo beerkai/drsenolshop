@@ -1,130 +1,211 @@
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/admin-auth'
 import {
+  getDailySeries,
   getDashboardStatsV2,
   getLowStock,
-  getTopProducts,
   listOrders,
 } from '@/lib/admin-data'
 import { getCartSummaryWidgetData } from '@/lib/cart-summary-widget'
+import { formatTimeTR } from '@/lib/datetime'
 import { formatPrice } from '@/types'
-import { MetricCard } from '@/components/admin/dashboard/MetricCard'
-import { TopProductsList } from '@/components/admin/dashboard/TopProductsList'
 import { RealtimeOrdersBanner } from '@/components/admin/dashboard/RealtimeOrdersBanner'
-import { WorkQueue, type WorkQueueRow } from '@/components/admin/dashboard/WorkQueue'
-import { LiveVisitors } from '@/components/admin/shell/LiveVisitors'
 import { CartSummaryWidget } from '@/components/admin/dashboard/CartSummaryWidget'
 
-function greeting() {
-  const h = new Date().getHours()
-  if (h < 6) return 'İyi geceler'
-  if (h < 12) return 'Günaydın'
-  if (h < 18) return 'İyi günler'
-  return 'İyi akşamlar'
+const STATUS_TR: Record<string, string> = {
+  pending: 'Ödeme bekliyor',
+  paid: 'Kargoya hazır',
+  preparing: 'Hazırlanıyor',
+  shipped: 'Kargoda',
+  delivered: 'Teslim edildi',
+  cancelled: 'İptal',
+  refunded: 'İade',
+}
+
+function statusTone(status: string): string {
+  if (status === 'paid' || status === 'delivered') return 'is-ok'
+  if (status === 'pending') return 'is-wait'
+  return ''
+}
+
+function todayLabel(): string {
+  return new Date().toLocaleDateString('tr-TR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Istanbul',
+  })
+}
+
+function pctDelta(prev: number, cur: number): string | null {
+  if (prev <= 0) return null
+  const pct = ((cur - prev) / prev) * 100
+  const sign = pct > 0 ? '+' : ''
+  return `${sign}%${pct.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}`
 }
 
 export default async function AdminDashboardPage() {
-  const ctx = await requireAdmin()
+  await requireAdmin()
 
-  const [stats, cartSummary, pending, paid, preparing, lowStock, topProducts] = await Promise.all([
+  const [stats, cartSummary, pending, paid, preparing, lowStock, recent, series7] = await Promise.all([
     getDashboardStatsV2(),
     getCartSummaryWidgetData(),
-    listOrders({ status: 'pending', limit: 5 }),
-    listOrders({ status: 'paid', limit: 5 }),
-    listOrders({ status: 'preparing', limit: 5 }),
+    listOrders({ status: 'pending', limit: 50 }),
+    listOrders({ status: 'paid', limit: 50 }),
+    listOrders({ status: 'preparing', limit: 50 }),
     getLowStock(5, 6),
-    getTopProducts(30, 5),
+    listOrders({ limit: 6, testFilter: 'real' }),
+    getDailySeries(7),
   ])
 
-  const name = ctx.admin.full_name?.split(' ')[0] ?? 'Patron'
-  const toShip = [...paid.orders, ...preparing.orders]
-    .sort((a, b) => a.created_at.localeCompare(b.created_at))
-    .slice(0, 5)
-
-  const pendingRows: WorkQueueRow[] = pending.orders.map((order) => ({
-    key: order.id,
-    href: `/admin/siparisler/${order.order_number}`,
-    title: order.customer_name || order.order_number,
-    meta: order.order_number,
-    aside: formatPrice(order.total_amount),
-  }))
-
-  const shipRows: WorkQueueRow[] = toShip.map((order) => ({
-    key: order.id,
-    href: `/admin/siparisler/${order.order_number}`,
-    title: order.customer_name || order.order_number,
-    meta: order.status === 'preparing' ? `${order.order_number} · hazırlanıyor` : `${order.order_number} · ödendi`,
-    aside: formatPrice(order.total_amount),
-  }))
-
-  const stockRows: WorkQueueRow[] = lowStock.map((item) => ({
-    key: `${item.product_id}-${item.variant_label ?? 'base'}`,
-    href: `/admin/urunler/${item.product_id}`,
-    title: item.product_name,
-    meta: item.variant_label || 'Stok',
-    aside: item.stock === 0 ? 'Tükendi' : `${item.stock} adet`,
-  }))
+  const pendingSum = pending.orders.reduce((acc, o) => acc + o.total_amount, 0)
+  const shipOrders = [...paid.orders, ...preparing.orders]
+  const shipSum = shipOrders.reduce((acc, o) => acc + o.total_amount, 0)
+  const shipCount = paid.total + preparing.total
+  const activeCount = pending.total + shipCount
+  const critical = lowStock[0]
+  const delta = pctDelta(stats.yesterday.revenue, stats.today.revenue)
+  const avgBasket = stats.last7.orders > 0 ? stats.last7.revenue / stats.last7.orders : 0
+  const nowLabel = formatTimeTR(new Date()).slice(0, 5)
 
   return (
     <div className="pn-page">
       <RealtimeOrdersBanner />
 
-      <header className="pn-page-head pn-dash-head">
+      <header className="pn-pano-head">
         <div>
-          <p className="pn-eyebrow">Pano · Bugün</p>
-          <h1 className="pn-display pn-page-title">{greeting()}, {name}.</h1>
-          <p className="pn-page-lead">
-            <span className="pn-mono">{stats.today.orders}</span> geçerli sipariş
-            {' · '}
-            <span className="pn-mono">{formatPrice(stats.today.revenue)}</span> ciro
-            {' · '}
-            <span className="pn-mono">{stats.pending}</span> ödeme bekliyor
-          </p>
+          <div className="pn-pano-crumb">
+            <i className="pn-ldot" />
+            Canlı · Son güncelleme <span className="pn-mono">{nowLabel}</span>
+          </div>
+          <h1>Pano</h1>
+          <p className="pn-pano-sub">{todayLabel()} — operasyon kontrol merkezi</p>
         </div>
-        <div className="pn-dash-actions">
-          <Link href="/admin/siparisler?status=pending" className="pn-btn pn-btn-secondary pn-btn-sm">Bekleyenler</Link>
-          <Link href="/admin/siparisler?status=paid" className="pn-btn pn-btn-primary pn-btn-sm">Kargoya hazır</Link>
+        <div className="pn-pano-acts">
+          <div className="pn-seg">
+            <span className="is-on">Bugün</span>
+            <Link href="/admin/analitik">7 gün</Link>
+            <Link href="/admin/raporlar">30 gün</Link>
+          </div>
+          <Link href="/admin/siparisler" className="pn-btn pn-btn-ghost">Siparişler</Link>
+          <Link href="/admin/siparisler?status=paid" className="pn-btn pn-btn-primary">Kargoya hazır</Link>
         </div>
       </header>
 
-      <div className="pn-queue-grid">
-        <WorkQueue
-          title="Ödeme bekliyor"
-          hint="Havale veya yarım kalan ödeme"
-          href="/admin/siparisler?status=pending"
-          empty="Bekleyen ödeme yok."
-          rows={pendingRows}
+      <section className="pn-kpis">
+        <article className="pn-kpi is-money">
+          <div className="pn-kpi-label">Bugünkü Ciro</div>
+          <div className="pn-kpi-value">{formatPrice(stats.today.revenue).replace(' TL', '')} <small>TL</small></div>
+          <div className="pn-kpi-hint">
+            Düne göre {delta ? <b className={delta.startsWith('+') ? 'is-up' : undefined}>{delta}</b> : '—'}
+          </div>
+        </article>
+        <article className="pn-kpi">
+          <div className="pn-kpi-label">Aktif Sipariş</div>
+          <div className="pn-kpi-value">{activeCount}</div>
+          <div className="pn-kpi-hint">{pending.total} ödeme bekliyor · {shipCount} hazırlanıyor</div>
+        </article>
+        <article className="pn-kpi">
+          <div className="pn-kpi-label">Kargoya Hazır</div>
+          <div className="pn-kpi-value">{shipCount}</div>
+          <div className="pn-kpi-hint">Ödendi veya hazırlanıyor</div>
+        </article>
+        <article className={['pn-kpi', stats.lowStock > 0 && 'is-crit'].filter(Boolean).join(' ')}>
+          <div className="pn-kpi-label">Kritik Stok{stats.lowStock > 0 && <span className="pn-kpi-dot" />}</div>
+          <div className="pn-kpi-value">{stats.lowStock}</div>
+          <div className="pn-kpi-hint">
+            {critical
+              ? `${critical.product_name}${critical.stock === 0 ? ' · Tükendi' : ` · ${critical.stock} adet`}`
+              : 'Stoklar yerinde'}
+          </div>
+        </article>
+      </section>
+
+      <section className="pn-ops">
+        <article className="pn-op">
+          <div className="pn-op-head">
+            <span className="pn-op-icon" aria-hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            </span>
+            <h3>Ödeme Bekliyor</h3>
+            <span className="pn-op-count">{pending.total}</span>
+          </div>
+          <p>Havale veya kapıda ödeme onayı bekleyen siparişler</p>
+          <div className="pn-op-foot">
+            <span className="pn-mono">{formatPrice(pendingSum)}</span>
+            <Link href="/admin/siparisler?status=pending">İncele →</Link>
+          </div>
+        </article>
+        <article className="pn-op">
+          <div className="pn-op-head">
+            <span className="pn-op-icon" aria-hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.8" /><circle cx="17.5" cy="18" r="1.8" /></svg>
+            </span>
+            <h3>Kargoya Ver</h3>
+            <span className="pn-op-count">{shipCount}</span>
+          </div>
+          <p>Etiketi basılmış, kargoya teslim edilecek paketler</p>
+          <div className="pn-op-foot">
+            <span className="pn-mono">{formatPrice(shipSum)}</span>
+            <Link href="/admin/siparisler?status=paid">Etiketleri aç →</Link>
+          </div>
+        </article>
+        <article className={['pn-op', lowStock.length > 0 && 'is-warn'].filter(Boolean).join(' ')}>
+          <div className="pn-op-head">
+            <span className="pn-op-icon" aria-hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 3l10 18H2z" /><path d="M12 10v4M12 17.5v.01" /></svg>
+            </span>
+            <h3>Stok Azalıyor</h3>
+            <span className="pn-op-count">{stats.lowStock}</span>
+          </div>
+          <p>Önce tükenecek ürünler</p>
+          <div className="pn-op-foot">
+            <span className="pn-mono">{critical ? critical.product_name : 'Stoklar yerinde'}</span>
+            <Link href="/admin/stok">Stoğu güncelle →</Link>
+          </div>
+        </article>
+      </section>
+
+      <section className="pn-pano-lower">
+        <CartSummaryWidget
+          data={cartSummary}
+          orderSeries={series7}
+          weekOrders={stats.last7.orders}
+          avgBasket={avgBasket}
         />
-        <WorkQueue
-          title="Kargoya ver"
-          hint="Ödendi veya hazırlanıyor"
-          href="/admin/siparisler?status=paid"
-          empty="Kargoya verilecek sipariş yok."
-          rows={shipRows}
-        />
-        <WorkQueue
-          title="Stok azalıyor"
-          hint="Önce tükenenler"
-          href="/admin/stok"
-          empty="Stoklar yerinde."
-          rows={stockRows}
-        />
-      </div>
-
-      <LiveVisitors variant="card" />
-
-      <CartSummaryWidget data={cartSummary} />
-
-      <div className="pn-metric-grid">
-        <MetricCard label="Bugün · sipariş" value={stats.today.orders} hint={stats.today.orders === 0 ? 'Henüz sipariş yok' : 'Aktif gün'} />
-        <MetricCard label="Bugün · ciro" value={formatPrice(stats.today.revenue)} />
-        <MetricCard label="Son 7 gün" value={formatPrice(stats.last7.revenue)} delta={stats.last7.deltaPct} deltaLabel="önceki 7 güne göre" sparkline={stats.last7.sparkline} />
-        <MetricCard label="Son 30 gün" value={formatPrice(stats.last30.revenue)} delta={stats.last30.deltaPct} deltaLabel="önceki 30 güne göre" sparkline={stats.last30.sparkline} />
-      </div>
-
-      <div className="pn-card">
-        <TopProductsList items={topProducts} />
-      </div>
+        <article className="pn-feed-card">
+          <div className="pn-chart-head">
+            <div>
+              <h3>Son Siparişler</h3>
+              <p>Aktivite akışı</p>
+            </div>
+            <Link href="/admin/siparisler" className="pn-feed-more">Tümü →</Link>
+          </div>
+          {recent.orders.length === 0 ? (
+            <p className="pn-empty-hint" style={{ padding: '20px' }}>Henüz sipariş yok.</p>
+          ) : (
+            <ul className="pn-olist">
+              {recent.orders.map((order) => (
+                <li key={order.id}>
+                  <Link href={`/admin/siparisler/${order.order_number}`}>
+                    <div className="pn-oid">#{order.order_number}</div>
+                    <div className="pn-oc">
+                      <b>{order.customer_name || 'Müşteri'}</b>
+                      <small>{order.item_count} kalem</small>
+                    </div>
+                    <div className="pn-or">
+                      <span className="pn-mono">{formatPrice(order.total_amount)}</span>
+                      <em className={statusTone(order.status)}>{STATUS_TR[order.status] ?? order.status}</em>
+                    </div>
+                    <time>{formatTimeTR(order.created_at).slice(0, 5)}</time>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      </section>
     </div>
   )
 }

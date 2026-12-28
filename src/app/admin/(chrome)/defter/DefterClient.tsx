@@ -204,16 +204,15 @@ export function DefterClient({
 
   return (
     <div className="pn-page defter-view">
-      <header className="pn-page-head defter-header">
-        <p className="pn-eyebrow">Defter</p>
-        <h1 className="pn-display pn-page-title">
-          {isToday ? <span>Bugün</span> : <span style={{ color: 'var(--ad-fg-muted)' }}>Geçmiş gün</span>}
-          <span className="defter-header__date"> · {dateHuman(date)}</span>
-        </h1>
-      </header>
-
-      <section className="defter-toolbar">
-        <div className="defter-toolbar__main">
+      <header className="pn-pano-head defter-header">
+        <div>
+          <div className="pn-pano-crumb">Defter <span>/</span> Günlük kayıtlar</div>
+          <h1 className="pn-display pn-page-title">Defter</h1>
+          <p className="pn-pano-sub">
+            {summary.entryCount} kayıt · {crossDateSearch ? 'Tümü · bugüne kadar tüm günler' : dateHuman(date)}
+          </p>
+        </div>
+        <div className="pn-pano-acts">
           <div className="defter-date-strip">
             <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, -1) })} aria-label="Önceki gün" className="pn-icon-btn">‹</button>
             <DateField
@@ -233,37 +232,30 @@ export function DefterClient({
               </button>
             )}
           </div>
-          <div className="defter-actions">
-            <div className="defter-actions__secondary">
-              <Link href="/admin/defter/raporlar" className="pn-btn pn-btn-secondary pn-btn-sm">
-                Raporlar
-              </Link>
-              <Link href={`/admin/defter/hafta?from=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">
-                Haftalık
-              </Link>
-              <Link href="/admin/defter/arsiv" className="pn-btn pn-btn-secondary pn-btn-sm">
-                Arşiv
-              </Link>
-              <a
-                href={`/api/admin/defter/export?from=${date}&to=${date}`}
-                className="pn-btn pn-btn-secondary pn-btn-sm"
-                download
-                title="Bugünün defterini CSV olarak indir"
-              >
-                CSV
-              </a>
-            </div>
-            <button
-              type="button"
-              onClick={() => { setEditingEntry(null); setModalOpen(true) }}
-              className="defter-actions__primary pn-btn pn-btn-primary"
-            >
-              + Kayıt Ekle <span className="pn-kbd">N</span>
-            </button>
-          </div>
+          <a
+            href={`/api/admin/defter/export?from=${date}&to=${date}`}
+            className="pn-btn pn-btn-ghost"
+            download
+            title="CSV indir"
+          >
+            CSV
+          </a>
+          <button
+            type="button"
+            onClick={() => { setEditingEntry(null); setModalOpen(true) }}
+            className="pn-btn pn-btn-primary"
+          >
+            + Kayıt Ekle
+          </button>
         </div>
+      </header>
+
+      <section className="defter-toolbar">
         <div className="defter-toolbar__seri">
-          <Link href={`/admin/defter/seri?date=${date}`} className="pn-btn pn-btn-primary pn-btn-sm">
+          <Link href="/admin/defter/raporlar" className="pn-btn pn-btn-secondary pn-btn-sm">Raporlar</Link>
+          <Link href={`/admin/defter/hafta?from=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">Haftalık</Link>
+          <Link href="/admin/defter/arsiv" className="pn-btn pn-btn-secondary pn-btn-sm">Arşiv</Link>
+          <Link href={`/admin/defter/seri?date=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">
             Seri giriş · Klavye / Mobil
           </Link>
           <Link href="/admin/defter/seri?date=2026-01-01" className="pn-btn pn-btn-secondary pn-btn-sm">
@@ -292,56 +284,28 @@ export function DefterClient({
         {isPending && <span className="defter-loading-hint"> · güncelleniyor…</span>}
       </p>
 
-      <div className="defter-metrics defter-metrics--compact" style={{ marginBottom: '16px' }}>
-
-        <Metric label="Kayıt" value={String(summary.entryCount)} />
-        <Metric
-          label="Toplam Ciro"
-          gold
-          value={
-            summary.guideCommissionTotal > 0 ? (
-              <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
-                <span>{formatPrice(summary.totalSale)}</span>
-                <span style={{ fontSize: '14px', color: 'var(--ad-fg-faint)' }}>/</span>
-                <span style={{ color: 'var(--ad-fg)', fontSize: '20px' }}>
-                  {formatPrice(summary.totalSale - summary.guideCommissionTotal)}
-                </span>
-                <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', alignSelf: 'center' }}>
-                  net
-                </span>
-              </span>
-            ) : (
-              formatPrice(summary.totalSale)
-            )
-          }
-          hint={summary.guideCommissionTotal > 0 ? `−${formatPrice(summary.guideCommissionTotal)} rehber komisyonu` : undefined}
-        />
-        <Metric
-          label="Kart / Nakit"
-          value={
-            <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '8px' }}>
-              <span style={{ color: 'var(--ad-info)' }}>{formatPrice(summary.cardSale)}</span>
-              <span style={{ color: 'var(--ad-fg-faint)', fontSize: '14px' }}>/</span>
-              <span style={{ color: 'var(--ad-success)' }}>{formatPrice(summary.cashSale)}</span>
-            </span>
-          }
-          small
-        />
-        <Metric
-          label="Ödenmemiş"
-          value={
-            <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '12px', fontSize: '20px' }}>
-              <span style={{ color: summary.unpaidCustomers > 0 ? 'var(--ad-warning)' : 'var(--ad-fg)' }}>
-                {summary.unpaidCustomers} <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>müşteri</span>
-              </span>
-              <span style={{ color: summary.unpaidGuides > 0 ? 'var(--ad-warning)' : 'var(--ad-fg)' }}>
-                {summary.unpaidGuides} <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>rehber</span>
-              </span>
-            </span>
-          }
-          small
-        />
-      </div>
+      <section className="pn-kpis defter-metrics defter-metrics--compact">
+        <article className="pn-kpi">
+          <div className="pn-kpi-label">Toplam Kayıt</div>
+          <div className="pn-kpi-value">{summary.entryCount} <small>kayıt</small></div>
+          <div className="pn-kpi-hint">{crossDateSearch ? 'Arama · tüm günler' : dateHuman(date)}</div>
+        </article>
+        <article className="pn-kpi is-money">
+          <div className="pn-kpi-label">Toplam Ciro</div>
+          <div className="pn-kpi-value">{formatPrice(summary.totalSale).replace(' TL', '')} <small>TL</small></div>
+          <div className="pn-kpi-hint">Kart <b className="pn-mono">{formatPrice(summary.cardSale)}</b> · Nakit <b className="pn-mono">{formatPrice(summary.cashSale)}</b></div>
+        </article>
+        <article className="pn-kpi">
+          <div className="pn-kpi-label">Net</div>
+          <div className="pn-kpi-value">{formatPrice(summary.totalSale - summary.guideCommissionTotal).replace(' TL', '')} <small>TL</small></div>
+          <div className="pn-kpi-hint">Rehber komisyonu düşülmüş</div>
+        </article>
+        <article className={['pn-kpi', summary.unpaidGuides > 0 && 'is-crit'].filter(Boolean).join(' ')}>
+          <div className="pn-kpi-label">Ödenmemiş Rehber{summary.unpaidGuides > 0 && <span className="pn-kpi-dot" />}</div>
+          <div className="pn-kpi-value">{summary.unpaidGuides} <small>rehber</small></div>
+          <div className="pn-kpi-hint">Rehber borcu <b className="pn-mono">{formatPrice(summary.payable)}</b></div>
+        </article>
+      </section>
 
       <div className="defter-filters">
         <FilterChip label="Tümü" active={filter === 'all'} onClick={() => updateUrl({ filter: 'all' })} />
@@ -371,6 +335,7 @@ export function DefterClient({
           <button type="submit" className="pn-btn pn-btn-secondary pn-btn-sm" style={{ minHeight: '40px' }}>
             Ara
           </button>
+          <span className="defter-search-hint"><span className="pn-kbd">Enter</span> ile ara</span>
           {(searchInput || search) && (
             <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost pn-btn-sm" style={{ minHeight: '40px' }}>
               Temizle
@@ -478,7 +443,8 @@ export function DefterClient({
                       className="pn-mono defter-plate-chip"
                       title="Bu plakanın geçmişi"
                     >
-                      {formatPlateForDisplay(e.plate)}
+                      <i className="defter-plate-tr">TR</i>
+                      <b className="defter-plate-num">{formatPlateForDisplay(e.plate)}</b>
                     </button>
                   </td>
                   <td data-label="Çalışan" style={{ color: 'var(--ad-fg)', fontSize: '13px' }}>
@@ -730,43 +696,12 @@ function DefterMobileCard({
   )
 }
 
-function Metric({ label, value, gold, small, hint }: { label: string; value: React.ReactNode; gold?: boolean; small?: boolean; hint?: string }) {
-  return (
-    <div className="pn-metric">
-      <p className="pn-metric-label">{label}</p>
-      <p
-        className="pn-metric-value"
-        style={{
-          fontSize: small ? '22px' : undefined,
-          color: gold ? 'var(--ad-gold-deep)' : undefined,
-          lineHeight: 1.1,
-        }}
-      >
-        {value}
-      </p>
-      {hint && (
-        <p
-          className="pn-mono"
-          style={{
-            margin: '8px 0 0',
-            fontSize: '10px',
-            letterSpacing: '0.05em',
-            color: 'var(--ad-fg-faint)',
-          }}
-        >
-          {hint}
-        </p>
-      )}
-    </div>
-  )
-}
-
 function FilterChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={['pn-btn', 'pn-btn-sm', active ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
+      className={['defter-chip', active && 'is-on'].filter(Boolean).join(' ')}
     >
       {label}
     </button>

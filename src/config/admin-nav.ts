@@ -35,7 +35,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { href: '/admin/urunler', label: 'Ürünler' },
       { href: '/admin/kategoriler', label: 'Kategoriler' },
-      { href: '/admin/vitrin', label: 'Vitrin sırası' },
+      { href: '/admin/vitrin', label: 'Vitrin' },
     ],
   },
   {
@@ -43,6 +43,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: 'Site',
     items: [
       { href: '/admin/site', label: 'Site' },
+      { href: '/admin/analitik', label: 'Analitik' },
       { href: '/admin/yorumlar', label: 'Yorumlar' },
       { href: '/admin/kuponlar', label: 'Kuponlar' },
     ],
@@ -51,7 +52,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     id: 'sistem',
     label: 'Sistem',
     items: [
-      { href: '/admin/analitik', label: 'Analitik' },
       { href: '/admin/raporlar', label: 'Aylık rapor' },
       { href: '/admin/epostalar', label: 'E-postalar' },
       { href: '/admin/ayarlar', label: 'Ayarlar' },
