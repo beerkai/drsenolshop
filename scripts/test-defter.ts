@@ -69,8 +69,20 @@ async function test() {
   assert.equal(UNKNOWN_PLATE, 'BILINMEYEN')
   assert.equal(formatPlateForDisplay(UNKNOWN_PLATE), UNKNOWN_PLATE_DISPLAY)
   assert.equal(formatPlateForDisplay('BİLİNMEYEN'), UNKNOWN_PLATE_DISPLAY)
+  for (const variant of ['kendisi', 'KENDISI', ' kendİsİ ', 'KENDİSİ']) {
+    assert.equal(normalizePlate(variant), 'KENDISI')
+    assert(isValidPlate(variant))
+    assert.equal(formatPlateForDisplay(variant), 'KENDİSİ')
+  }
+  for (const variant of ['yerli', 'YERLI', 'YERLİ', ' yerlİ ']) {
+    assert.equal(normalizePlate(variant), 'YERLI')
+    assert(isValidPlate(variant))
+    assert.equal(formatPlateForDisplay(variant), 'YERLİ')
+  }
   const asciiPlateCheck = /^([0-9]{2}[A-Z]{1,3}[0-9]{1,4}|[A-Z][A-Z0-9]*(-[A-Z0-9]+)*)$/
   assert(asciiPlateCheck.test(UNKNOWN_PLATE))
+  assert(asciiPlateCheck.test('KENDISI'))
+  assert(asciiPlateCheck.test('YERLI'))
   assert(validDay('2026-01-01'))
   assert(!validDay('2026-02-29'))
   assert(validDay('2028-02-29'))
