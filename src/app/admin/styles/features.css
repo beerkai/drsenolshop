@@ -1243,6 +1243,19 @@ html:has(.admin-shell) body {
   align-items: center;
 }
 
+.defter-filters__search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .defter-filters__search {
+    flex-basis: 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 .defter-list-shell.is-pending {
   opacity: 0.58;
   pointer-events: none;

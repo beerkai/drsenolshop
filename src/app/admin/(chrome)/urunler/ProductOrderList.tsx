@@ -172,7 +172,7 @@ export default function ProductOrderList({
                     <td style={{ color: 'var(--ad-fg-muted)' }}>{p.category_name ?? '—'}</td>
                     <td className="is-right">
                       {p.base_price !== null && p.base_price > 0 ? (
-                        <span className="pn-display" style={{ fontSize: '16px', fontWeight: 500 }}>
+                        <span className="pn-mono" style={{ fontSize: '16px', fontWeight: 600 }}>
                           {formatPrice(p.base_price)}
                         </span>
                       ) : p.variants_count > 0 ? (
@@ -232,11 +232,15 @@ export default function ProductOrderList({
           const isLow = (p.stock_quantity ?? 0) <= 5 && (p.stock_quantity ?? 0) > 0
           const isOut = (p.stock_quantity ?? 0) <= 0 && p.variants_count === 0
           const priceCell =
-            p.base_price !== null && p.base_price > 0
-              ? formatPrice(p.base_price)
-              : p.variants_count > 0
-                ? 'Varyantta'
-                : '—'
+            p.base_price !== null && p.base_price > 0 ? (
+              <span className="pn-mono" style={{ fontWeight: 600 }}>
+                {formatPrice(p.base_price)}
+              </span>
+            ) : p.variants_count > 0 ? (
+              'Varyantta'
+            ) : (
+              '—'
+            )
           const stockCell =
             p.variants_count > 0 ? `${p.variants_count} varyant` : String(p.stock_quantity ?? 0)
           return (

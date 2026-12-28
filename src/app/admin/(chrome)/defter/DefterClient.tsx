@@ -64,6 +64,7 @@ export function DefterClient({
   const [editingEntry, setEditingEntry] = useState<LedgerEntry | null>(null)
   const [entryPatches, setEntryPatches] = useState<Record<string, Partial<LedgerEntry>>>({})
   const searchSyncedRef = useRef(search)
+  const searchFocusedRef = useRef(false)
 
   const isToday = date === todayKeyTR()
 
@@ -78,6 +79,7 @@ export function DefterClient({
 
   useEffect(() => {
     searchSyncedRef.current = search
+    if (searchFocusedRef.current) return
     setSearchInput(search)
   }, [search])
 
@@ -353,9 +355,15 @@ export function DefterClient({
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            onFocus={() => {
+              searchFocusedRef.current = true
+            }}
+            onBlur={() => {
+              searchFocusedRef.current = false
+            }}
             placeholder="Plaka, çalışan veya not ara…"
-            className="pn-input"
-            style={{ flex: 1, fontSize: '13px', padding: '8px 12px', minHeight: '40px' }}
+            className="pn-input defter-filters__search-input"
+            style={{ fontSize: '13px', padding: '8px 12px', minHeight: '40px' }}
             aria-label="Plaka, çalışan veya not ara"
             autoComplete="off"
             enterKeyHint="search"
