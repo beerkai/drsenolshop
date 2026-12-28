@@ -561,7 +561,11 @@ export function DefterClient({
                     {e.employee_name ?? <span style={{ color: 'var(--ad-fg-faint)' }}>—</span>}
                   </td>
                   <td data-label="Ödeme">
-                    <Badge tone={e.payment_method === 'card' ? 'info' : 'success'}>
+                    <Badge
+                      tone={e.payment_method === 'card' ? 'info' : 'success'}
+                      className="defter-ledger-pay-badge"
+                    >
+                      <LedgerPaymentMethodIcon method={e.payment_method} />
                       {e.payment_method === 'card' ? 'Kart' : 'Nakit'}
                     </Badge>
                   </td>
@@ -813,7 +817,6 @@ function DefterMobileCard({
 }) {
   const ok = isLedgerFullyPaid(entry)
   const showGuidePay = entry.has_guide && ledgerGuideDue(entry)
-  const timeLabel = entry.entry_time?.slice(0, 5) ?? ''
   const amountSplit = ledgerNetCommissionSubline(entry)
 
   return (
@@ -825,8 +828,7 @@ function DefterMobileCard({
               <i className="defter-plate-tr">TR</i>
               <b className="defter-plate-num">{formatPlateForDisplay(entry.plate)}</b>
             </button>
-            {timeLabel && <span className="defter-card-c__time pn-mono">{timeLabel}</span>}
-            <span className="defter-card-c__seq">#{String(index + 1).padStart(2, '0')}</span>
+            <span className="defter-card-c__seq">#{String(index + 1).padStart(3, '0')}</span>
           </div>
           {crossDateSearch && (
             <button type="button" className="defter-card-c__date" onClick={onGoToDate}>
@@ -851,6 +853,7 @@ function DefterMobileCard({
 
       <div className="defter-card-c__tags-row">
         <span className={['defter-card-c__pay-method', entry.payment_method === 'card' ? 'is-card' : 'is-cash'].join(' ')}>
+          <LedgerPaymentMethodIcon method={entry.payment_method} />
           {entry.payment_method === 'card' ? 'Kart' : 'Nakit'}
         </span>
         <button
@@ -875,6 +878,37 @@ function DefterMobileCard({
         </div>
       </div>
     </article>
+  )
+}
+
+function LedgerPaymentMethodIcon({ method }: { method: 'cash' | 'card' }) {
+  const size = 14
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+    style: { flexShrink: 0 },
+  }
+  if (method === 'card') {
+    return (
+      <svg {...common}>
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <path d="M2 10h20" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...common}>
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2.25" />
+      <path d="M6 10h.01M18 14h.01" />
+    </svg>
   )
 }
 
