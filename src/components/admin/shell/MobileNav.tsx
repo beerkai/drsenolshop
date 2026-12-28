@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { ADMIN_NAV_GROUPS, isAdminNavActive } from '@/config/admin-nav'
 import { NavIcon } from './nav-icons'
+import { ThemeSwitcher } from './ThemeSwitcher'
+import { ProfileCard } from './ProfileCard'
 
 export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onClose: () => void; pendingOrders?: number }) {
   const pathname = usePathname()
@@ -31,26 +33,7 @@ export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onC
       <aside className="pn-mobile-drawer" role="dialog" aria-label="Yönetim menüsü">
         <div className="pn-drawer-head">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span
-              aria-hidden
-              style={{
-                width: '36px',
-                height: '36px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '10px',
-                background: 'var(--ad-forest)',
-                color: 'var(--ad-cream)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '10px',
-                fontWeight: 600,
-                letterSpacing: '0.06em',
-              }}
-              lang="en"
-            >
-              DRŞ
-            </span>
+            <span className="pn-brand-mark">DŞ</span>
             <div>
               <p className="pn-drawer-kicker">Yönetim</p>
               <p className="pn-drawer-title">Dr. Şenol</p>
@@ -82,6 +65,11 @@ export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onC
               })}
             </div>
           ))}
+        </div>
+
+        <div className="pn-drawer-foot">
+          <ThemeSwitcher />
+          <ProfileCard />
         </div>
       </aside>
     </>

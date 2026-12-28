@@ -223,8 +223,8 @@ export default function HtmlBlocksEditor({ initialBlocks }: { initialBlocks: Hom
         }
         .html-preview {
           margin-top: 16px;
-          background: #F4F0E8;
-          color: #1a1814;
+          background: var(--ad-surface-2);
+          color: var(--ad-fg);
           border: 1px solid var(--ad-line-faint);
           border-radius: var(--ad-radius);
           min-height: 72px;

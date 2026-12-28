@@ -1,78 +1,158 @@
 /* ═══════════════════════════════════════════════════════════════
-   Admin Lab Console — tasarım token’ları (tek kaynak)
+   Admin Obsidian Lab — tasarım token’ları (tek kaynak)
+   Dark varsayılan · Light: html[data-admin-theme="light"]
    docs/admin-ui-rebuild.md
    ═══════════════════════════════════════════════════════════════ */
 
 html:has(.admin-shell),
+html[data-admin-theme],
 .admin-shell {
-  /* Marka */
-  --ad-forest: #1C392D;
-  --ad-forest-hover: #152C22;
-  --ad-cream: #FDFBF6;
-  --ad-cream-warm: #F6F3EC;
+  color-scheme: dark;
 
   /* Zemin */
-  --ad-bg: #F6F3EC;
-  --ad-surface: #FFFFFF;
-  --ad-surface-2: #F3F0E8;
-  --ad-surface-3: #EBE7DD;
-  --ad-surface-sunken: #F1EEE6;
+  --ad-bg: #0D0F0F;
+  --ad-sidebar: #0A0C0C;
+  --ad-sidebar-line: rgba(255, 255, 255, 0.08);
+  --ad-surface: #141716;
+  --ad-surface-2: #1A1E1D;
+  --ad-surface-3: #232826;
+  --ad-surface-sunken: #111414;
 
   /* Çizgi */
-  --ad-line-faint: rgba(28, 57, 45, 0.08);
-  --ad-line: #D6D2C8;
-  --ad-line-strong: #B4AFA4;
+  --ad-line-faint: rgba(255, 255, 255, 0.06);
+  --ad-line: rgba(255, 255, 255, 0.08);
+  --ad-line-strong: rgba(255, 255, 255, 0.14);
 
   /* Metin */
-  --ad-fg: #1A1916;
-  --ad-fg-muted: #5A564F;
-  --ad-fg-faint: #8A857C;
+  --ad-fg: #F2F3F1;
+  --ad-fg-muted: #8A938F;
+  --ad-fg-faint: #6F7874;
+  --ad-fg-secondary: #A3ABA7;
+  --ad-nav: #A3ABA7;
+  --ad-nav-icon: #6F7874;
+  --ad-group: #5F6864;
 
   /* Aksan */
-  --ad-gold: #D5B17A;
-  --ad-gold-deep: #AB7340;
-  --ad-gold-faint: rgba(28, 57, 45, 0.07);
-  --ad-gold-line: rgba(28, 57, 45, 0.14);
-  --ad-link: var(--ad-gold-deep);
-  /* Eski alias’lar — yeni kodda --ad-link / --ad-line / --ad-warning kullan */
+  --ad-gold: #E0A84B;
+  --ad-gold-deep: #E0A84B;
+  --ad-gold-soft: #F0C271;
+  --ad-gold-faint: rgba(224, 168, 75, 0.08);
+  --ad-gold-line: rgba(224, 168, 75, 0.35);
+  --ad-link: var(--ad-gold);
   --ad-accent: var(--ad-link);
   --ad-border: var(--ad-line);
   --ad-warning-fg: var(--ad-warning);
 
-  /* Primary = forest */
-  --ad-primary: var(--ad-forest);
-  --ad-primary-hover: var(--ad-forest-hover);
-  --ad-on-primary: var(--ad-cream);
+  /* Primary CTA — koyu temada honey-gold */
+  --ad-primary: #E0A84B;
+  --ad-primary-hover: #F0C271;
+  --ad-on-primary: #14100A;
+
+  /* Eski alias’lar → Obsidian Lab (kalan referanslar kırılmasın) */
+  --ad-forest: var(--ad-primary);
+  --ad-forest-hover: var(--ad-primary-hover);
+  --ad-cream: var(--ad-on-primary);
+  --ad-cream-warm: var(--ad-bg);
 
   /* Semantik */
-  --ad-success: #1F6B4A;
-  --ad-success-faint: rgb(31 107 74 / 0.10);
-  --ad-warning: #A16207;
-  --ad-warning-faint: rgb(161 98 7 / 0.10);
-  --ad-danger: #C2412D;
-  --ad-danger-faint: rgb(194 65 45 / 0.10);
-  --ad-info: #2C5F8A;
-  --ad-info-faint: rgb(44 95 138 / 0.10);
-  --ad-live: #DC2626;
-  --ad-live-glow: rgba(220, 38, 38, 0.4);
-  --ad-live-mint: #4ADE80;
-  --ad-live-mint-glow: rgba(74, 222, 128, 0.42);
+  --ad-success: #34D399;
+  --ad-success-faint: rgb(52 211 153 / 0.12);
+  --ad-warning: #E0A84B;
+  --ad-warning-faint: rgb(224 168 75 / 0.10);
+  --ad-danger: #F07167;
+  --ad-danger-faint: rgb(240 113 103 / 0.12);
+  --ad-info: #7BA3C9;
+  --ad-info-faint: rgb(123 163 201 / 0.12);
+  --ad-live: #34D399;
+  --ad-live-glow: rgba(52, 211, 153, 0.28);
+  --ad-live-mint: #34D399;
+  --ad-live-mint-glow: rgba(52, 211, 153, 0.28);
+  --ad-chart-cart: #E0A84B;
+  --ad-chart-order: #3C6E5A;
+  --ad-mark-from: #E0A84B;
+  --ad-mark-to: #B9822E;
+  --ad-mark-fg: #14100A;
 
-  /* Tipografi rolleri (app-fonts → globals alias) */
+  /* Tipografi rolleri */
   --ad-font-display: var(--font-display);
   --ad-font-ui: var(--font-sans);
   --ad-font-num: var(--font-mono);
 
   /* Geometri */
-  --ad-radius-sm: 8px;
-  --ad-radius: 10px;
-  --ad-radius-lg: 14px;
-  --ad-sidebar-w: 232px;
-  --ad-topbar-h: 56px;
+  --ad-radius-sm: 7px;
+  --ad-radius: 8px;
+  --ad-radius-lg: 12px;
+  --ad-sidebar-w: 224px;
+  --ad-topbar-h: 0px;
+  --ad-mobile-header-h: 52px;
   --ad-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Gölge */
-  --ad-shadow-sm: 0 1px 2px rgba(28, 57, 45, 0.04);
-  --ad-shadow: 0 1px 2px rgba(28, 57, 45, 0.04), 0 4px 14px rgba(28, 57, 45, 0.04);
-  --ad-shadow-lg: 0 12px 40px rgba(26, 25, 22, 0.12), 0 2px 8px rgba(26, 25, 22, 0.05);
+  --ad-shadow-sm: none;
+  --ad-shadow: none;
+  --ad-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+html[data-admin-theme="light"]:has(.admin-shell),
+html[data-admin-theme="light"],
+html[data-admin-theme="light"] .admin-shell {
+  color-scheme: light;
+
+  --ad-bg: #F6F7F6;
+  --ad-sidebar: #EFEFED;
+  --ad-sidebar-line: #E2E4E1;
+  --ad-surface: #FFFFFF;
+  --ad-surface-2: #F3F4F2;
+  --ad-surface-3: #E6E7E4;
+  --ad-surface-sunken: #F4F5F3;
+
+  --ad-line-faint: rgba(15, 20, 18, 0.06);
+  --ad-line: rgba(15, 20, 18, 0.08);
+  --ad-line-strong: rgba(15, 20, 18, 0.14);
+
+  --ad-fg: #111413;
+  --ad-fg-muted: #5C6561;
+  --ad-fg-faint: #7A837F;
+  --ad-fg-secondary: #4B5450;
+  --ad-nav: #4B5450;
+  --ad-nav-icon: #7A837F;
+  --ad-group: #7A837F;
+
+  --ad-gold: #B87D1E;
+  --ad-gold-deep: #A8701A;
+  --ad-gold-soft: #C48622;
+  --ad-gold-faint: rgba(196, 134, 34, 0.10);
+  --ad-gold-line: rgba(184, 125, 30, 0.35);
+  --ad-link: var(--ad-gold-deep);
+
+  --ad-primary: #141817;
+  --ad-primary-hover: #2A312E;
+  --ad-on-primary: #FFFFFF;
+
+  --ad-forest: var(--ad-primary);
+  --ad-forest-hover: var(--ad-primary-hover);
+  --ad-cream: var(--ad-on-primary);
+  --ad-cream-warm: var(--ad-bg);
+
+  --ad-success: #0F8A5F;
+  --ad-success-faint: rgb(15 138 95 / 0.10);
+  --ad-warning: #A06D15;
+  --ad-warning-faint: rgb(196 134 34 / 0.10);
+  --ad-danger: #C2412D;
+  --ad-danger-faint: rgb(194 65 45 / 0.10);
+  --ad-info: #2C5F8A;
+  --ad-info-faint: rgb(44 95 138 / 0.10);
+  --ad-live: #0F8A5F;
+  --ad-live-glow: rgba(15, 138, 95, 0.22);
+  --ad-live-mint: #0F8A5F;
+  --ad-live-mint-glow: rgba(15, 138, 95, 0.22);
+  --ad-chart-cart: #C88B28;
+  --ad-chart-order: #168661;
+  --ad-mark-from: #D29A3A;
+  --ad-mark-to: #B87D1E;
+  --ad-mark-fg: #FFFDF8;
+
+  --ad-shadow-sm: 0 1px 2px rgba(15, 20, 18, 0.03);
+  --ad-shadow: 0 1px 2px rgba(15, 20, 18, 0.03);
+  --ad-shadow-lg: 0 12px 40px rgba(15, 20, 18, 0.12), 0 2px 8px rgba(15, 20, 18, 0.05);
 }

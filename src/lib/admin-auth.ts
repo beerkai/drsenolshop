@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation'
 import { findAdminByEmailFallback, isActiveAdmin } from './admin-whitelist'
 import { getSupabaseServer } from './supabase-server'
 import type { User } from '@supabase/supabase-js'
+import { ADMIN_PROFILE_META_KEY, defaultAdminProfile, parseAdminProfile, type AdminProfilePrefs } from './admin-profile'
 
 export interface AdminContext {
   user: User
@@ -17,6 +18,7 @@ export interface AdminContext {
     full_name: string | null
     role: 'owner' | 'staff'
   }
+  profile: AdminProfilePrefs
 }
 
 export async function getCurrentAdmin(): Promise<AdminContext | null> {
@@ -36,6 +38,10 @@ export async function getCurrentAdmin(): Promise<AdminContext | null> {
       full_name: admin.full_name,
       role: admin.role === 'owner' ? 'owner' : 'staff',
     },
+    profile: parseAdminProfile(
+      user.user_metadata?.[ADMIN_PROFILE_META_KEY],
+      defaultAdminProfile(admin.full_name, admin.email),
+    ),
   }
 }
 

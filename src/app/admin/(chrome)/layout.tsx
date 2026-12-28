@@ -27,6 +27,7 @@ export default async function AdminChromeLayout({ children }: { children: React.
       fullName={ctx?.admin.full_name ?? null}
       role={ctx?.admin.role ?? 'staff'}
       pendingOrders={pendingCount}
+      initialProfile={ctx?.profile ?? { displayName: 'Yönetici', avatarMode: 'initials', avatarEmoji: '🍯', avatarInitials: 'Y', avatarColor: 'carbon' }}
     >
       {children}
     </AdminChromeFrame>
