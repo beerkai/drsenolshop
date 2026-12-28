@@ -27,16 +27,19 @@ export default function VitrinSortList({
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
 
-  const reorder = useCallback((from: number, to: number) => {
-    if (from === to || from < 0 || to < 0 || from >= products.length || to >= products.length) return
-    setProducts((prev) => {
-      const next = [...prev]
-      const [item] = next.splice(from, 1)
-      next.splice(to, 0, item)
-      return next
-    })
-    setDirty(true)
-  }, [products.length])
+  const reorder = useCallback(
+    (from: number, to: number) => {
+      if (from === to || from < 0 || to < 0 || from >= products.length || to >= products.length) return
+      setProducts((prev) => {
+        const next = [...prev]
+        const [item] = next.splice(from, 1)
+        next.splice(to, 0, item)
+        return next
+      })
+      setDirty(true)
+    },
+    [products.length],
+  )
 
   async function saveOrder() {
     setSaving(true)
@@ -76,8 +79,8 @@ export default function VitrinSortList({
   }
 
   return (
-    <div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16, alignItems: 'center' }}>
+    <div className="pn-vitrin-stack">
+      <div className="pn-toolbar pn-vitrin-toolbar">
         <button
           type="button"
           className="pn-btn pn-btn-primary pn-btn-sm"
@@ -90,12 +93,10 @@ export default function VitrinSortList({
           Geri Al
         </button>
         {dirty ? <span className="pn-badge pn-badge-warning">Kaydedilmemiş</span> : null}
-        <span className="pn-mono" style={{ fontSize: 10, color: 'var(--ad-fg-faint)' }}>
-          Satırları sürükleyip bırakın veya ↑↓ kullanın.
-        </span>
+        <p className="pn-mono pn-vitrin-toolbar-hint">Satırları sürükleyip bırakın veya ↑↓ kullanın.</p>
       </div>
 
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      <ul className="pn-vitrin-list">
         {products.map((p, index) => (
           <li
             key={p.id}
@@ -113,21 +114,19 @@ export default function VitrinSortList({
               opacity: dragIndex === index ? 0.55 : 1,
             }}
           >
-            <span className="pn-mono" style={{ width: 28, fontSize: 11, color: 'var(--ad-fg-faint)' }}>
-              {index + 1}
-            </span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 500 }}>{p.name}</div>
-              <div className="pn-mono" style={{ fontSize: 10, color: 'var(--ad-fg-muted)' }}>
+            <span className="pn-mono pn-vitrin-row__rank">{index + 1}</span>
+            <div className="pn-vitrin-row__main">
+              <p className="pn-vitrin-row__title">{p.name}</p>
+              <p className="pn-mono pn-vitrin-row__sub">
                 {p.category_name ?? '—'} · {p.is_active ? 'aktif' : 'pasif'}
                 {p.is_featured ? ' · öne çıkan' : ''}
-              </div>
+              </p>
             </div>
-            <span style={{ fontSize: 13, color: 'var(--ad-fg-muted)' }}>
+            <span className="pn-mono pn-vitrin-row__price">
               {p.base_price != null ? formatPrice(p.base_price) : '—'}
             </span>
-            <div className="pn-image-tools" style={{ marginTop: 0 }}>
-              <button type="button" onClick={() => reorder(index, index - 1)} disabled={index === 0} title="Yukarı">
+            <div className="pn-vitrin-sort-tools">
+              <button type="button" onClick={() => reorder(index, index - 1)} disabled={index === 0} title="Yukarı" aria-label="Yukarı taşı">
                 ↑
               </button>
               <button
@@ -135,6 +134,7 @@ export default function VitrinSortList({
                 onClick={() => reorder(index, index + 1)}
                 disabled={index === products.length - 1}
                 title="Aşağı"
+                aria-label="Aşağı taşı"
               >
                 ↓
               </button>
