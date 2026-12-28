@@ -28,8 +28,6 @@ interface Props {
   employees: Employee[]
 }
 
-const SEARCH_DEBOUNCE_MS = 400
-
 function dateHuman(d: string): string {
   return new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {
     weekday: 'long',
@@ -65,8 +63,7 @@ export function DefterClient({
   const [plateDrawer, setPlateDrawer] = useState<string | null>(null)
   const [editingEntry, setEditingEntry] = useState<LedgerEntry | null>(null)
   const [entryPatches, setEntryPatches] = useState<Record<string, Partial<LedgerEntry>>>({})
-  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const searchSyncedRef = useRef(search)
+  const searchFocusedRef = useRef(false)
 
   const isToday = date === todayKeyTR()
 
@@ -79,8 +76,9 @@ export function DefterClient({
     setEntryPatches({})
   }, [entries])
 
+  // URL'deki q yalnızca input odakta değilken yerel taslağa yansır (yazarken ezilmesin).
   useEffect(() => {
-    searchSyncedRef.current = search
+    if (searchFocusedRef.current) return
     setSearchInput(search)
   }, [search])
 
@@ -115,7 +113,7 @@ export function DefterClient({
       const params = new URLSearchParams()
       const d = next.date ?? date
       const f = next.filter ?? filter
-      const qRaw = next.q !== undefined ? next.q : searchInput
+      const qRaw = next.q !== undefined ? next.q : search
       const q = qRaw.trim()
       const filtersChanged = next.date !== undefined || next.filter !== undefined || next.q !== undefined
       const p = filtersChanged ? 1 : (next.page ?? page)
@@ -126,38 +124,25 @@ export function DefterClient({
       if (q) params.set('q', q)
       pushDefter(params.toString())
     },
-    [date, filter, page, pushDefter, searchInput]
+    [date, filter, page, pushDefter, search]
   )
 
-  const flushSearchToUrl = useCallback(
-    (q: string) => {
-      if (searchDebounceRef.current) {
-        clearTimeout(searchDebounceRef.current)
-        searchDebounceRef.current = null
-      }
-      const trimmed = q.trim()
-      if (trimmed === (searchSyncedRef.current ?? '').trim()) return
-      updateUrl({ q: trimmed })
-    },
-    [updateUrl]
-  )
-
-  useEffect(() => {
-    if (searchInput.trim() === (search ?? '').trim()) return
-    searchDebounceRef.current = setTimeout(() => flushSearchToUrl(searchInput), SEARCH_DEBOUNCE_MS)
-    return () => {
-      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
-    }
-  }, [searchInput, search, flushSearchToUrl])
+  function applySearchFromDraft() {
+    const trimmed = searchInput.trim()
+    if (trimmed === (search ?? '').trim()) return
+    updateUrl({ q: trimmed })
+  }
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault()
-    flushSearchToUrl(searchInput)
+    applySearchFromDraft()
   }
 
   function clearSearch() {
     setSearchInput('')
-    flushSearchToUrl('')
+    if ((search ?? '').trim()) {
+      updateUrl({ q: '' })
+    }
   }
 
   async function handleTogglePayment(entry: LedgerEntry, field: 'customer_paid' | 'guide_paid') {
@@ -366,21 +351,27 @@ export function DefterClient({
 
         <form onSubmit={handleSearchSubmit} className="defter-filters__search">
           <input
-            type="search"
+            type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            onFocus={() => { searchFocusedRef.current = true }}
+            onBlur={() => { searchFocusedRef.current = false }}
             placeholder="Plaka, çalışan veya not ara…"
-            className="pn-input"
-            style={{ flex: 1, fontSize: '12px', padding: '8px 12px', minHeight: '40px' }}
+            className="pn-input defter-filters__search-input"
             aria-label="Plaka, çalışan veya not ara"
             autoComplete="off"
             enterKeyHint="search"
           />
-          {(searchInput || search) && (
-            <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost pn-btn-sm" style={{ minHeight: '40px' }}>
-              Temizle
+          <div className="defter-filters__search-actions">
+            <button type="submit" className="pn-btn pn-btn-secondary pn-btn-sm defter-search-submit">
+              Ara
             </button>
-          )}
+            {(searchInput || search) && (
+              <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost pn-btn-sm defter-search-clear">
+                Temizle
+              </button>
+            )}
+          </div>
         </form>
       </div>
 

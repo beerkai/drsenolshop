@@ -132,6 +132,10 @@ async function test() {
   assert.equal(isCrossDateLedgerSearch('all', '16BLE'), true)
   assert.equal(isCrossDateLedgerSearch('all', ''), false)
   assert.equal(isCrossDateLedgerSearch('cash', '16BLE'), false)
+  const defterClient = readFileSync('src/app/admin/(chrome)/defter/DefterClient.tsx', 'utf8')
+  assert.doesNotMatch(defterClient, /SEARCH_DEBOUNCE|setTimeout\([^)]*search/i)
+  assert.match(defterClient, /type="submit"[^>]*>[\s\n]*Ara/)
+  assert.match(defterClient, /onSubmit=\{handleSearchSubmit\}/)
   console.log('Defter · doğrulama, hesaplama, Excel, sayfalama ve Telegram kontrolleri geçti.')
 }
 

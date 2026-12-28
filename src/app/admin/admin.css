@@ -3076,6 +3076,27 @@ html:has(.admin-shell) body {
   align-items: center;
 }
 
+.defter-filters__search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  padding: 8px 12px;
+  min-height: 40px;
+}
+
+.defter-filters__search-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.defter-filters__search-actions .defter-search-submit,
+.defter-filters__search-actions .defter-search-clear {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
 .defter-list-shell.is-pending {
   opacity: 0.58;
   pointer-events: none;
