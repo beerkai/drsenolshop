@@ -1,10 +1,10 @@
 /* Yönetim PWA — /admin kapsamı. HTML ve API asla önbelleğe alınmaz. */
 
-const CACHE = 'admin-static-v3'
+const CACHE = 'admin-static-v4'
 const PRECACHE = [
-  '/admin/icon-192.png?v=2',
-  '/admin/icon-512.png?v=2',
-  '/admin/apple-touch-icon.png?v=2',
+  '/admin/icon-192.png?v=3',
+  '/admin/icon-512.png?v=3',
+  '/admin/apple-touch-icon.png?v=3',
   '/admin/manifest.webmanifest',
 ]
 
