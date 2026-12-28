@@ -1,37 +1,8 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Cormorant_Garamond, DM_Sans, JetBrains_Mono } from 'next/font/google'
+import { appFontClassName } from '@/lib/fonts/app-fonts'
 import '../globals.css'
 import './admin.css'
 import './(chrome)/defter/raporlar/defter-report-print-gate.css'
-
-const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-inter',
-  display: 'swap',
-  weight: ['300', '400', '500', '600'],
-})
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-cormorant',
-  display: 'swap',
-  weight: ['300', '400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-})
-
-const dmSans = DM_Sans({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-  weight: ['300', '400', '500'],
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains',
-  display: 'swap',
-  weight: ['400', '500'],
-})
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -203,7 +174,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
   return (
     <html
       lang="tr"
-      className={`${inter.variable} ${cormorant.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={appFontClassName}
     >
       <body>
         <script id="admin-sw-register" dangerouslySetInnerHTML={{ __html: ADMIN_SW_REGISTER }} />

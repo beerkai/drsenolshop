@@ -54,6 +54,6 @@ html:not([data-brand]),
   --brand-color-cart-badge-bg: #1c392d;
   --brand-color-cart-badge-text: #fdfbf6;
 
-  --brand-font-display: var(--font-source-serif-4), 'Source Serif 4', Georgia, serif;
-  --brand-font-ui: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --brand-font-display: var(--font-display);
+  --brand-font-ui: var(--font-sans);
 }
