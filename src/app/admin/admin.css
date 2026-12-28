@@ -3075,6 +3075,318 @@ html:has(.admin-shell) body {
   align-items: center;
 }
 
+.defter-list-shell.is-pending {
+  opacity: 0.58;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.defter-cross-date-hint {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ad-gold-deep);
+}
+
+.defter-loading-hint {
+  font-style: italic;
+  color: var(--ad-fg-faint);
+}
+
+.defter-mobile-list {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .defter-mobile-list {
+    display: block;
+  }
+
+  .defter-desktop-table {
+    display: none !important;
+  }
+}
+
+/* Seçenek C — durum odaklı mobil kart */
+.defter-card-c {
+  position: relative;
+  padding: 14px 14px 12px 16px;
+  margin-bottom: 10px;
+  background: var(--ad-surface);
+  border: 1px solid var(--ad-line-faint);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgb(10 9 8 / 0.05);
+  overflow: hidden;
+}
+
+.defter-card-c::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--ad-card-accent, var(--ad-success));
+}
+
+.defter-card-c.is-warn {
+  --ad-card-accent: var(--ad-warning);
+}
+
+.defter-card-c.is-ok {
+  --ad-card-accent: var(--ad-success);
+}
+
+.defter-card-c__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.defter-card-c__plate-block {
+  min-width: 0;
+  flex: 1;
+}
+
+.defter-card-c__plate-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.defter-card-c__plate {
+  font-family: var(--font-cormorant), var(--font-display), serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ad-gold-deep);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.defter-card-c__plate:hover {
+  color: var(--ad-gold);
+}
+
+.defter-card-c__seq {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 11px;
+  color: var(--ad-fg-faint);
+  letter-spacing: 0.08em;
+}
+
+.defter-card-c__date {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ad-gold-deep);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.defter-card-c__status-pill {
+  flex-shrink: 0;
+  max-width: 46%;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.25;
+  font-weight: 500;
+  text-align: center;
+}
+
+.defter-card-c.is-ok .defter-card-c__status-pill {
+  background: var(--ad-success-faint);
+  color: var(--ad-success);
+  border: 1px solid rgb(31 107 74 / 0.35);
+}
+
+.defter-card-c.is-warn .defter-card-c__status-pill {
+  background: var(--ad-warning-faint);
+  color: var(--ad-warning);
+  border: 1px solid rgb(161 98 7 / 0.35);
+}
+
+.defter-card-c__amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.defter-card-c__amount {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: clamp(20px, 5.5vw, 26px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ad-fg);
+  line-height: 1.1;
+}
+
+.defter-card-c__pay-method {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--ad-line);
+  color: var(--ad-fg-muted);
+  background: var(--ad-surface-2);
+}
+
+.defter-card-c__pay-method.is-card {
+  border-color: rgb(59 130 246 / 0.45);
+  color: var(--ad-info);
+  background: rgb(59 130 246 / 0.08);
+}
+
+.defter-card-c__pay-method.is-cash {
+  border-color: rgb(31 107 74 / 0.4);
+  color: var(--ad-success);
+  background: var(--ad-success-faint);
+}
+
+.defter-card-c__employee {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--ad-fg-muted);
+  line-height: 1.35;
+}
+
+.defter-card-c__guide {
+  margin-bottom: 6px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ad-gold-deep);
+}
+
+.defter-card-c__guide strong {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.defter-card-c__note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ad-fg-muted);
+  line-height: 1.45;
+}
+
+.defter-card-c__pay-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.defter-card-c__pay-row.is-single {
+  grid-template-columns: 1fr;
+}
+
+.defter-card-c__pay-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ad-line);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  background: var(--ad-surface-2);
+  color: var(--ad-fg-muted);
+}
+
+.defter-card-c__pay-btn.is-paid {
+  background: var(--ad-success-faint);
+  border-color: rgb(31 107 74 / 0.45);
+  color: var(--ad-success);
+}
+
+.defter-card-c__pay-btn.is-unpaid {
+  background: var(--ad-warning-faint);
+  border-color: rgb(161 98 7 / 0.4);
+  color: var(--ad-warning);
+}
+
+.defter-card-c__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ad-line-faint);
+}
+
+.defter-card-c__history {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ad-gold-deep);
+  text-align: left;
+  cursor: pointer;
+}
+
+.defter-card-c__actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.defter-card-c__edit,
+.defter-card-c__del {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.defter-card-c__edit {
+  border: 1px solid rgb(31 107 74 / 0.55);
+  background: var(--ad-surface);
+  color: var(--ad-success);
+  font-weight: 500;
+}
+
+.defter-card-c__del {
+  border: 1px solid rgb(194 65 45 / 0.45);
+  background: var(--ad-surface);
+  color: var(--ad-danger);
+  font-size: 16px;
+  padding: 0 12px;
+}
+
 .defter-desktop-table.pn-table-wrap {
   max-width: 100%;
 }

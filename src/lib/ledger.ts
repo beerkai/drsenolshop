@@ -169,6 +169,31 @@ export async function getLedgerSummary(date: string): Promise<LedgerSummary> {
   return summarize(await periodRows(date, date))
 }
 
+/** Tümü + arama: tek gün yerine bugüne kadar tüm kayıtlar */
+export function isCrossDateLedgerSearch(filter: string | undefined, search?: string): boolean {
+  return (filter ?? 'all') === 'all' && Boolean(search?.trim())
+}
+
+/** Filtre/arama ile eşleşen satırların özeti (sayfalama hariç) */
+export async function getLedgerSummaryForFilters(opts: ListLedgerOptions): Promise<LedgerSummary> {
+  if (!isSupabaseConfigured()) return emptySummary()
+  return summarize(await filteredPeriodRows(opts))
+}
+
+async function filteredPeriodRows(opts: ListLedgerOptions): Promise<PeriodRow[]> {
+  const rows: PeriodRow[] = []
+  for (;;) {
+    let q = getSupabaseAdmin().from('ledger_entries')
+      .select('payment_method, sale_amount, has_guide, guide_commission, customer_paid, guide_paid', { count: 'exact' })
+    q = applyFilters(q, opts) as typeof q
+    const { data, error, count } = await q.order('id').range(rows.length, rows.length + 999)
+    if (error || count === null) throw Error('Defter özeti okunamadı.')
+    rows.push(...((data ?? []) as PeriodRow[]))
+    if (rows.length === count) return rows
+    if (!data?.length || rows.length > count) throw Error('Defter değişti. Tekrar deneyin.')
+  }
+}
+
 type DatedRow = PeriodRow & { entry_date: string }
 
 // Supabase tek cevapta dönen satır sayısını sınırlayabilir.

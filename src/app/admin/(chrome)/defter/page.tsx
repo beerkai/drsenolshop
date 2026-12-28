@@ -1,5 +1,12 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { getLedgerSummary, listLedgerEntries, listEmployees } from '@/lib/ledger'
+import {
+  getLedgerSummary,
+  getLedgerSummaryForFilters,
+  isCrossDateLedgerSearch,
+  listLedgerEntries,
+  listEmployees,
+  type ListLedgerOptions,
+} from '@/lib/ledger'
 import { todayKeyTR } from '@/lib/datetime'
 import { DefterClient } from './DefterClient'
 
@@ -12,17 +19,24 @@ export default async function DefterPage({ searchParams }: { searchParams: SP })
   const date = sp.date ?? todayKeyTR()
   const filter = sp.filter ?? 'all'
   const search = sp.q?.trim() || undefined
+  const crossDateSearch = isCrossDateLedgerSearch(filter, search)
+
+  const listBase: ListLedgerOptions = {
+    search,
+    paymentMethod: filter === 'cash' || filter === 'card' ? filter : undefined,
+    unpaidCustomerOnly: filter === 'unpaid-customer' || undefined,
+    unpaidGuideOnly: filter === 'unpaid-guide' || undefined,
+  }
+
+  if (crossDateSearch) {
+    listBase.dateTo = todayKeyTR()
+  } else {
+    listBase.date = date
+  }
 
   const [summary, listing, employees] = await Promise.all([
-    getLedgerSummary(date),
-    listLedgerEntries({
-      date,
-      search,
-      offset: (page - 1) * 200,
-      paymentMethod: filter === 'cash' || filter === 'card' ? filter : undefined,
-      unpaidCustomerOnly: filter === 'unpaid-customer' || undefined,
-      unpaidGuideOnly: filter === 'unpaid-guide' || undefined,
-    }),
+    crossDateSearch ? getLedgerSummaryForFilters(listBase) : getLedgerSummary(date),
+    listLedgerEntries({ ...listBase, offset: (page - 1) * 200 }),
     listEmployees({ activeOnly: true }),
   ])
 
@@ -32,6 +46,7 @@ export default async function DefterPage({ searchParams }: { searchParams: SP })
       date={date}
       filter={filter}
       search={search ?? ''}
+      crossDateSearch={crossDateSearch}
       summary={summary}
       entries={listing.entries}
       total={listing.total}
