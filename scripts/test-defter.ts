@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import write from 'write-excel-file/node'
 import { blank, cents, formatPlateForDisplay, guideCommissionRate, isUnknownPlate, isValidPlate, normalizePlate, parseLine, parseSaleAmount, UNKNOWN_PLATE, UNKNOWN_PLATE_DISPLAY, validDay } from '../src/lib/ledger-input'
-import { resolveSaleAmountTl } from '../src/lib/ledger'
+import { isCrossDateLedgerSearch, resolveSaleAmountTl } from '../src/lib/ledger'
 import { fetchEntries, workbook } from '../src/lib/ledger-excel'
 import { isSeriGuidePath, matchSeriShortcut, shortcutHint } from '../src/lib/ledger-keys'
 import type { LedgerEntry } from '../src/lib/ledger'
@@ -129,6 +129,9 @@ async function test() {
   assert.equal(shortcutHint('save', 'pc'), 'Ctrl+Enter')
   assert.equal(isSeriGuidePath('/admin/defter/seri'), true)
   assert.equal(isSeriGuidePath('/admin/defter'), false)
+  assert.equal(isCrossDateLedgerSearch('all', '16BLE'), true)
+  assert.equal(isCrossDateLedgerSearch('all', ''), false)
+  assert.equal(isCrossDateLedgerSearch('cash', '16BLE'), false)
   console.log('Defter · doğrulama, hesaplama, Excel, sayfalama ve Telegram kontrolleri geçti.')
 }
 

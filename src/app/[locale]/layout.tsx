@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans, Source_Serif_4 } from 'next/font/google';
+import { appFontClassName } from '@/lib/fonts/app-fonts';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -23,22 +23,6 @@ export const viewport: Viewport = {
   maximumScale: 5,
   themeColor: 'var(--color-surface)',
 };
-
-const dmSans = DM_Sans({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-  weight: ['300', '400', '500', '600'],
-});
-
-const sourceSerif4 = Source_Serif_4({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-source-serif-4',
-  display: 'swap',
-  weight: ['400', '600'],
-  style: ['normal', 'italic'],
-  preload: false,
-});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -99,7 +83,7 @@ export default async function LocaleLayout({
       data-brand="drsenol"
       data-scroll-behavior="smooth"
       data-campaign={isCampaignActive() ? '1' : undefined}
-      className={`${dmSans.variable} ${sourceSerif4.variable}`}
+      className={appFontClassName}
     >
       <body>
         <script

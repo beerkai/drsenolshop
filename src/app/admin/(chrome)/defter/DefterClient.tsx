@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useTransition } from 'react'
+import { useState, useEffect, useTransition, useRef, useMemo, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { formatPrice } from '@/types'
@@ -20,12 +20,15 @@ interface Props {
   date: string
   filter: Filter
   search: string
+  crossDateSearch?: boolean
   summary: LedgerSummary
   entries: LedgerEntry[]
   page: number
   total: number
   employees: Employee[]
 }
+
+const SEARCH_DEBOUNCE_MS = 400
 
 function dateHuman(d: string): string {
   return new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {
@@ -36,15 +39,59 @@ function dateHuman(d: string): string {
   })
 }
 
-export function DefterClient({ date, filter, search, summary, entries, total, page, employees }: Props) {
+function formatEntryDateShort(d: string): string {
+  return new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+export function DefterClient({
+  date,
+  filter,
+  search,
+  crossDateSearch = false,
+  summary,
+  entries,
+  total,
+  page,
+  employees,
+}: Props) {
   const router = useRouter()
-  const [, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
   const [modalOpen, setModalOpen] = useState(false)
   const [searchInput, setSearchInput] = useState(search)
   const [plateDrawer, setPlateDrawer] = useState<string | null>(null)
   const [editingEntry, setEditingEntry] = useState<LedgerEntry | null>(null)
+  const [entryPatches, setEntryPatches] = useState<Record<string, Partial<LedgerEntry>>>({})
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const searchSyncedRef = useRef(search)
 
   const isToday = date === todayKeyTR()
+
+  const displayEntries = useMemo(
+    () => entries.map((e) => ({ ...e, ...entryPatches[e.id] })),
+    [entries, entryPatches]
+  )
+
+  useEffect(() => {
+    setEntryPatches({})
+  }, [entries])
+
+  useEffect(() => {
+    searchSyncedRef.current = search
+    setSearchInput(search)
+  }, [search])
+
+  const pushDefter = useCallback(
+    (qs: string) => {
+      startTransition(() => {
+        router.push(`/admin/defter${qs ? `?${qs}` : ''}`)
+      })
+    },
+    [router, startTransition]
+  )
 
   // ─── Klavye: N → yeni kayıt
   useEffect(() => {
@@ -63,28 +110,60 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  function updateUrl(next: { date?: string; filter?: Filter; q?: string; page?: number }) {
-    const params = new URLSearchParams()
-    const d = next.date ?? date
-    const f = next.filter ?? filter
-    const q = next.q ?? searchInput
-    if (d !== todayKeyTR()) params.set('date', d)
-    if (f !== 'all') params.set('filter', f)
-    if (next.page) params.set("page", String(next.page))
-    if (q) params.set('q', q)
-    const qs = params.toString()
-    startTransition(() => {
-      router.push(`/admin/defter${qs ? '?' + qs : ''}`)
-    })
-  }
+  const updateUrl = useCallback(
+    (next: { date?: string; filter?: Filter; q?: string; page?: number }) => {
+      const params = new URLSearchParams()
+      const d = next.date ?? date
+      const f = next.filter ?? filter
+      const qRaw = next.q !== undefined ? next.q : searchInput
+      const q = qRaw.trim()
+      const filtersChanged = next.date !== undefined || next.filter !== undefined || next.q !== undefined
+      const p = filtersChanged ? 1 : (next.page ?? page)
+
+      if (d !== todayKeyTR()) params.set('date', d)
+      if (f !== 'all') params.set('filter', f)
+      if (p > 1) params.set('page', String(p))
+      if (q) params.set('q', q)
+      pushDefter(params.toString())
+    },
+    [date, filter, page, pushDefter, searchInput]
+  )
+
+  const flushSearchToUrl = useCallback(
+    (q: string) => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current)
+        searchDebounceRef.current = null
+      }
+      const trimmed = q.trim()
+      if (trimmed === (searchSyncedRef.current ?? '').trim()) return
+      updateUrl({ q: trimmed })
+    },
+    [updateUrl]
+  )
+
+  useEffect(() => {
+    if (searchInput.trim() === (search ?? '').trim()) return
+    searchDebounceRef.current = setTimeout(() => flushSearchToUrl(searchInput), SEARCH_DEBOUNCE_MS)
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
+    }
+  }, [searchInput, search, flushSearchToUrl])
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault()
-    updateUrl({ q: searchInput })
+    flushSearchToUrl(searchInput)
+  }
+
+  function clearSearch() {
+    setSearchInput('')
+    flushSearchToUrl('')
   }
 
   async function handleTogglePayment(entry: LedgerEntry, field: 'customer_paid' | 'guide_paid') {
-    const next = !entry[field]
+    const prev = entry[field]
+    const next = !prev
+    setEntryPatches((p) => ({ ...p, [entry.id]: { ...p[entry.id], [field]: next } }))
     try {
       const res = await fetch(`/api/admin/defter/${entry.id}`, {
         method: 'PATCH',
@@ -93,12 +172,28 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
       })
       const data = await res.json()
       if (!res.ok || !data.ok) {
+        setEntryPatches((p) => {
+          const patch = { ...p[entry.id] }
+          delete (patch as Partial<LedgerEntry>)[field]
+          const nextPatches = { ...p }
+          if (Object.keys(patch).length) nextPatches[entry.id] = patch
+          else delete nextPatches[entry.id]
+          return nextPatches
+        })
         toast.error(data.message ?? 'Güncelleme başarısız.')
         return
       }
       toast.success(field === 'customer_paid' ? (next ? 'Müşteri ödedi işaretlendi.' : 'Müşteri ödeme geri alındı.') : next ? 'Rehbere ödendi işaretlendi.' : 'Rehber ödeme geri alındı.')
       router.refresh()
     } catch {
+      setEntryPatches((p) => {
+        const patch = { ...p[entry.id] }
+        delete (patch as Partial<LedgerEntry>)[field]
+        const nextPatches = { ...p }
+        if (Object.keys(patch).length) nextPatches[entry.id] = patch
+        else delete nextPatches[entry.id]
+        return nextPatches
+      })
       toast.error('Ağ hatası.')
     }
   }
@@ -197,11 +292,18 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
       </details>
 
       <p className="defter-summary-line">
+        {crossDateSearch && (
+          <>
+            <span className="defter-cross-date-hint">Arama · bugüne kadar tüm günler</span>
+            {' · '}
+          </>
+        )}
         {summary.entryCount} kayıt · tahsil {formatPrice(summary.totalSale - summary.receivable)}
         {' · '}
         alacak {formatPrice(summary.receivable)}
         {' · '}
         rehber borcu {formatPrice(summary.payable)}
+        {isPending && <span className="defter-loading-hint"> · güncelleniyor…</span>}
       </p>
 
       <div className="defter-metrics defter-metrics--compact" style={{ marginBottom: '16px' }}>
@@ -269,10 +371,13 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Plaka, çalışan veya not ara…"
             className="pn-input"
-            style={{ flex: 1, fontSize: '12px', padding: '8px 12px' }}
+            style={{ flex: 1, fontSize: '12px', padding: '8px 12px', minHeight: '40px' }}
+            aria-label="Plaka, çalışan veya not ara"
+            autoComplete="off"
+            enterKeyHint="search"
           />
-          {searchInput && (
-            <button type="button" onClick={() => { setSearchInput(''); updateUrl({ q: '' }) }} className="pn-btn pn-btn-ghost pn-btn-sm">
+          {(searchInput || search) && (
+            <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost pn-btn-sm" style={{ minHeight: '40px' }}>
               Temizle
             </button>
           )}
@@ -280,246 +385,49 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
       </div>
 
       {/* Liste */}
-      {entries.length === 0 ? (
+      <div className={['defter-list-shell', isPending ? 'is-pending' : ''].filter(Boolean).join(' ')} aria-busy={isPending}>
+      {displayEntries.length === 0 ? (
         <div className="pn-empty">
-          <p className="pn-empty-title">{isToday ? 'Bugün için kayıt yok.' : 'Bu gün için kayıt yok.'}</p>
+          <p className="pn-empty-title">
+            {search
+              ? `"${search}" için eşleşen kayıt yok.`
+              : isToday
+                ? 'Bugün için kayıt yok.'
+                : 'Bu gün için kayıt yok.'}
+          </p>
           <p className="pn-empty-hint">
-            + Kayıt Ekle ile yeni satış girebilirsin
-            <span className="pn-shortcut-hint"> (kısayol: <span className="pn-kbd">N</span>)</span>.
+            {search
+              ? 'Farklı bir plaka veya not deneyin; Tümü seçiliyken arama bugüne kadar tüm günlerde çalışır.'
+              : (
+                <>
+                  + Kayıt Ekle ile yeni satış girebilirsin
+                  <span className="pn-shortcut-hint"> (kısayol: <span className="pn-kbd">N</span>)</span>.
+                </>
+              )}
           </p>
         </div>
       ) : (
       <>
-        {/* MOBILE — kompakt kart liste (640px altı görünür) */}
+        {/* MOBILE — Seçenek C kartlar (767px altı) */}
         <div className="defter-mobile-list">
-          <style>{`
-            .defter-mobile-list { display: none; }
-            @media (max-width: 767px) {
-              .defter-mobile-list { display: block; }
-              .defter-desktop-table { display: none !important; }
-            }
-            .defter-card {
-              padding: 12px 12px 10px;
-              border: 1px solid var(--ad-line-faint);
-              border-left: 3px solid var(--ad-gold);
-              background: var(--ad-surface);
-              margin-bottom: 8px;
-            }
-            .defter-card-row {
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              min-width: 0;
-            }
-            .defter-card-row + .defter-card-row { margin-top: 6px; }
-
-            /* HERO satır — Plaka highlight */
-            .defter-card .plate-hero {
-              flex: 1;
-              min-width: 0;
-              display: flex;
-              align-items: center;
-              gap: 8px;
-            }
-            .defter-card .plate-btn {
-              font-family: var(--font-jetbrains), monospace;
-              font-size: 16px;
-              letter-spacing: 0.08em;
-              border: none;
-              padding: 0;
-              background: transparent;
-              color: var(--ad-gold-deep);
-              font-weight: 600;
-              cursor: pointer;
-              text-align: left;
-              overflow: hidden;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-            }
-            .defter-card .plate-btn:hover { color: var(--ad-gold); }
-            .defter-card .seq {
-              font-family: var(--font-jetbrains), monospace;
-              font-size: 10px;
-              color: var(--ad-fg-faint);
-              letter-spacing: 0.08em;
-              flex-shrink: 0;
-            }
-
-            /* Tutar satırı */
-            .defter-card .info-row {
-              display: flex;
-              align-items: baseline;
-              gap: 10px;
-              flex-wrap: wrap;
-            }
-            .defter-card .amount {
-              font-family: var(--font-jetbrains), monospace;
-              font-size: 18px;
-              font-weight: 500;
-              color: var(--ad-fg);
-              line-height: 1.2;
-            }
-            .defter-card .employee {
-              font-size: 12px;
-              color: var(--ad-fg-muted);
-              overflow: hidden;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-              min-width: 0;
-              flex: 1;
-            }
-
-            /* Aksiyon + ödeme durumu */
-            .defter-card .actions-row {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 6px;
-              padding-top: 6px;
-              border-top: 1px dashed var(--ad-line-faint);
-              margin-top: 6px;
-            }
-            .defter-card .pay-toggles {
-              display: flex;
-              gap: 6px;
-              flex-wrap: wrap;
-            }
-            .defter-card .pay-toggle {
-              display: inline-flex;
-              align-items: center;
-              gap: 3px;
-              font-family: var(--font-jetbrains), monospace;
-              font-size: 10px;
-              letter-spacing: 0.05em;
-              background: transparent;
-              border: 1px solid var(--ad-line-faint);
-              padding: 3px 7px;
-              cursor: pointer;
-            }
-            .defter-card .act-btns {
-              display: flex;
-              gap: 4px;
-            }
-            .defter-card .act-btn {
-              background: var(--ad-surface);
-              border: 1px solid var(--ad-line);
-              padding: 8px 12px;
-              min-height: 40px;
-              font-size: 13px;
-              cursor: pointer;
-              color: var(--ad-fg);
-              line-height: 1;
-            }
-            .defter-card .act-btn.del { color: var(--ad-danger); }
-
-            /* Rehber + not */
-            .defter-card .extra {
-              font-size: 11.5px;
-              color: var(--ad-fg-muted);
-              margin-top: 4px;
-            }
-            .defter-card .extra-label {
-              font-family: var(--font-jetbrains), monospace;
-              font-size: 9px;
-              letter-spacing: 0.18em;
-              color: var(--ad-fg-faint);
-              text-transform: uppercase;
-              margin-right: 6px;
-            }
-            .defter-card .note {
-              font-size: 12px;
-              color: var(--ad-fg-muted);
-              font-style: italic;
-              margin-top: 4px;
-              line-height: 1.5;
-            }
-          `}</style>
-          {entries.map((e, idx) => (
-            <div key={e.id} className="defter-card">
-              {/* HERO: Plaka (big gold) + sıra # + ödeme badge */}
-              <div className="defter-card-row">
-                <div className="plate-hero">
-                  <button type="button" onClick={() => setPlateDrawer(e.plate)} className="plate-btn" title="Plaka geçmişi">
-                    {formatPlateForDisplay(e.plate)}
-                  </button>
-                </div>
-                <Badge tone={e.payment_method === 'card' ? 'info' : 'success'} bracketed>
-                  {e.payment_method === 'card' ? 'Kart' : 'Nakit'}
-                </Badge>
-                <span className="seq">#{String(idx + 1).padStart(2, '0')}</span>
-              </div>
-
-              {/* Tutar + Çalışan */}
-              <div className="defter-card-row info-row">
-                <span className="amount">{formatPrice(Number(e.sale_amount))}</span>
-                <span className="employee">
-                  {e.employee_name ?? <span style={{ color: 'var(--ad-fg-faint)' }}>çalışan yok</span>}
-                </span>
-              </div>
-
-              {/* Rehber komisyonu (varsa) */}
-              {e.has_guide && e.guide_commission != null && (
-                <div className="extra">
-                  <span className="extra-label">Rehber</span>
-                  <span className="pn-mono" style={{ color: 'var(--ad-gold-deep)', fontSize: '13px', fontWeight: 500 }}>
-                    {formatPrice(Number(e.guide_commission))}
-                  </span>
-                </div>
-              )}
-
-              {/* Not (varsa) */}
-              {e.notes && (
-                <div className="note" title={e.notes}>
-                  &ldquo;{e.notes}&rdquo;
-                </div>
-              )}
-
-              {/* Aksiyon + Ödeme durumu */}
-              <div className="actions-row">
-                <div className="pay-toggles">
-                  <button
-                    type="button"
-                    onClick={() => handleTogglePayment(e, 'customer_paid')}
-                    className="pay-toggle"
-                    style={{ color: e.customer_paid ? 'var(--ad-success)' : 'var(--ad-warning)' }}
-                    title="Müşteri ödedi mi?"
-                  >
-                    {e.customer_paid ? '✓' : '○'} Müşt.
-                  </button>
-                  {e.has_guide && (
-                    <button
-                      type="button"
-                      onClick={() => handleTogglePayment(e, 'guide_paid')}
-                      className="pay-toggle"
-                      style={{ color: e.guide_paid ? 'var(--ad-success)' : 'var(--ad-warning)' }}
-                      title="Rehbere ödendi mi?"
-                    >
-                      {e.guide_paid ? '✓' : '○'} Rehber
-                    </button>
-                  )}
-                </div>
-                <div className="act-btns">
-                  <button
-                    type="button"
-                    onClick={() => { setEditingEntry(e); setModalOpen(true) }}
-                    className="act-btn"
-                    title="Düzenle"
-                    aria-label="Düzenle"
-                  >
-                    Düzenle
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(e)}
-                    className="act-btn del"
-                    title="Sil"
-                    aria-label="Sil"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            </div>
+          {displayEntries.map((e, idx) => (
+            <DefterMobileCard
+              key={e.id}
+              entry={e}
+              index={idx}
+              crossDateSearch={crossDateSearch}
+              onPlateHistory={() => setPlateDrawer(e.plate)}
+              onGoToDate={() => {
+                setSearchInput('')
+                updateUrl({ date: e.entry_date, q: '' })
+              }}
+              onTogglePayment={handleTogglePayment}
+              onEdit={() => {
+                setEditingEntry(e)
+                setModalOpen(true)
+              }}
+              onDelete={() => handleDelete(e)}
+            />
           ))}
         </div>
 
@@ -529,6 +437,7 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
             <thead>
               <tr>
                 <th style={{ width: '36px' }}>#</th>
+                {crossDateSearch && <th>Tarih</th>}
                 <th>Plaka</th>
                 <th>Çalışan</th>
                 <th>Ödeme</th>
@@ -540,12 +449,33 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
               </tr>
             </thead>
             <tbody>
-              {entries.map((e, idx) => (
+              {displayEntries.map((e, idx) => (
                 <tr key={e.id}>
                   <td className="pn-mono is-row-head" data-label="#"
                       style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', textAlign: 'right', letterSpacing: '0.05em' }}>
                     {String(idx + 1).padStart(2, '0')}
                   </td>
+                  {crossDateSearch && (
+                    <td data-label="Tarih">
+                      <button
+                        type="button"
+                        onClick={() => { setSearchInput(''); updateUrl({ date: e.entry_date, q: '' }) }}
+                        className="pn-mono"
+                        style={{
+                          fontSize: '11px',
+                          color: 'var(--ad-gold-deep)',
+                          letterSpacing: '0.06em',
+                          background: 'transparent',
+                          border: 'none',
+                          padding: 0,
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        {formatEntryDateShort(e.entry_date)}
+                      </button>
+                    </td>
+                  )}
                   <td data-label="Plaka">
                     <button
                       type="button"
@@ -674,11 +604,14 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
       </>
       )}
 
-      {(total > 200 || page > 1) && <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button className="pn-btn pn-btn-secondary" disabled={page <= 1} onClick={() => updateUrl({ page: page-1 })}>Önceki</button>
+      {(total > 200 || page > 1) && (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
+        <button className="pn-btn pn-btn-secondary" disabled={isPending || page <= 1} onClick={() => updateUrl({ page: page - 1 })}>Önceki</button>
         {page} / {Math.ceil(total / 200)}
-        <button className="pn-btn pn-btn-secondary" disabled={page * 200 >= total} onClick={() => updateUrl({ page: page+1 })}>Sonraki</button>
-      </div>}
+        <button className="pn-btn pn-btn-secondary" disabled={isPending || page * 200 >= total} onClick={() => updateUrl({ page: page + 1 })}>Sonraki</button>
+      </div>
+      )}
+      </div>
       {/* Alt bilgi */}
       <p className="pn-mono" style={{ marginTop: '16px', fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
         {total} kayıt
@@ -712,6 +645,127 @@ export function DefterClient({ date, filter, search, summary, entries, total, pa
         />
       )}
     </div>
+  )
+}
+
+function ledgerGuideDue(entry: LedgerEntry): boolean {
+  return entry.has_guide && Number(entry.guide_commission ?? 0) > 0
+}
+
+function isLedgerFullyPaid(entry: LedgerEntry): boolean {
+  if (!entry.customer_paid) return false
+  if (ledgerGuideDue(entry) && !entry.guide_paid) return false
+  return true
+}
+
+function ledgerStatusLabel(entry: LedgerEntry): string {
+  if (isLedgerFullyPaid(entry)) return 'Tamamı ödendi'
+  if (!entry.customer_paid) return 'Müşteri ödemesi eksik'
+  return 'Rehber ödemesi eksik'
+}
+
+function DefterMobileCard({
+  entry,
+  index,
+  crossDateSearch,
+  onPlateHistory,
+  onGoToDate,
+  onTogglePayment,
+  onEdit,
+  onDelete,
+}: {
+  entry: LedgerEntry
+  index: number
+  crossDateSearch: boolean
+  onPlateHistory: () => void
+  onGoToDate: () => void
+  onTogglePayment: (entry: LedgerEntry, field: 'customer_paid' | 'guide_paid') => void
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  const ok = isLedgerFullyPaid(entry)
+  const showGuidePay = entry.has_guide && ledgerGuideDue(entry)
+
+  return (
+    <article className={['defter-card-c', ok ? 'is-ok' : 'is-warn'].join(' ')}>
+      <div className="defter-card-c__head">
+        <div className="defter-card-c__plate-block">
+          <div className="defter-card-c__plate-line">
+            <button type="button" className="defter-card-c__plate" onClick={onPlateHistory} title="Plaka geçmişi">
+              {formatPlateForDisplay(entry.plate)}
+            </button>
+            <span className="defter-card-c__seq">#{String(index + 1).padStart(2, '0')}</span>
+          </div>
+          {crossDateSearch && (
+            <button type="button" className="defter-card-c__date" onClick={onGoToDate}>
+              {formatEntryDateShort(entry.entry_date)}
+            </button>
+          )}
+        </div>
+        <span className="defter-card-c__status-pill">{ledgerStatusLabel(entry)}</span>
+      </div>
+
+      <div className="defter-card-c__amount-row">
+        <span className="defter-card-c__amount">{formatPrice(Number(entry.sale_amount))}</span>
+        <span
+          className={[
+            'defter-card-c__pay-method',
+            entry.payment_method === 'card' ? 'is-card' : 'is-cash',
+          ].join(' ')}
+        >
+          {entry.payment_method === 'card' ? 'Kart' : 'Nakit'}
+        </span>
+      </div>
+
+      <p className="defter-card-c__employee">
+        {entry.employee_name ? `Çalışan: ${entry.employee_name}` : 'çalışan yok'}
+      </p>
+
+      {entry.has_guide && entry.guide_commission != null && (
+        <p className="defter-card-c__guide">
+          REHBER <strong>{formatPrice(Number(entry.guide_commission))}</strong>
+        </p>
+      )}
+
+      {entry.notes && (
+        <p className="defter-card-c__note" title={entry.notes}>
+          &ldquo;{entry.notes}&rdquo;
+        </p>
+      )}
+
+      <div className={['defter-card-c__pay-row', showGuidePay ? '' : 'is-single'].filter(Boolean).join(' ')}>
+        <button
+          type="button"
+          className={['defter-card-c__pay-btn', entry.customer_paid ? 'is-paid' : 'is-unpaid'].join(' ')}
+          onClick={() => onTogglePayment(entry, 'customer_paid')}
+        >
+          {entry.customer_paid ? '✓ Müşteri ödedi' : '○ Müşteri ödenmedi'}
+        </button>
+        {showGuidePay && (
+          <button
+            type="button"
+            className={['defter-card-c__pay-btn', entry.guide_paid ? 'is-paid' : 'is-unpaid'].join(' ')}
+            onClick={() => onTogglePayment(entry, 'guide_paid')}
+          >
+            {entry.guide_paid ? '✓ Rehber ödedi' : '○ Rehber ödenmedi'}
+          </button>
+        )}
+      </div>
+
+      <div className="defter-card-c__foot">
+        <button type="button" className="defter-card-c__history" onClick={onPlateHistory}>
+          Plaka geçmişi ›
+        </button>
+        <div className="defter-card-c__actions">
+          <button type="button" className="defter-card-c__edit" onClick={onEdit}>
+            Düzenle
+          </button>
+          <button type="button" className="defter-card-c__del" onClick={onDelete} aria-label="Sil" title="Sil">
+            ×
+          </button>
+        </div>
+      </div>
+    </article>
   )
 }
 

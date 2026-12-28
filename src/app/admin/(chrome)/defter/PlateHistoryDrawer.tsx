@@ -22,13 +22,20 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
   }, [onClose])
 
   useEffect(() => {
-    fetch(`/api/admin/defter/plate/${encodeURIComponent(plate)}`)
+    const ac = new AbortController()
+    setEntries(null)
+    setError(null)
+    fetch(`/api/admin/defter/plate/${encodeURIComponent(plate)}`, { signal: ac.signal })
       .then((r) => r.json())
       .then((data) => {
         if (data.ok) setEntries(data.entries as LedgerEntry[])
         else setError(data.message ?? 'Hata')
       })
-      .catch(() => setError('Ağ hatası'))
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return
+        setError('Ağ hatası')
+      })
+    return () => ac.abort()
   }, [plate])
 
   const totals = entries

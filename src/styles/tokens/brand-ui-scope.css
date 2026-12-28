@@ -36,8 +36,8 @@
   --font-nav-caps: var(--brand-font-ui);
   --font-body-lg: var(--brand-font-ui);
   --font-editorial-caption: var(--brand-font-ui);
-  --font-label-spec: var(--brand-font-ui);
-  --font-price-tag: var(--brand-font-ui);
+  --font-label-spec: var(--font-mono);
+  --font-price-tag: var(--font-mono);
 
   --text-body-md: var(--brand-text-base);
   --text-body-sm: var(--brand-text-sm);
