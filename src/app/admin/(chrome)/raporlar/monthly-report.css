@@ -1,31 +1,60 @@
 /* Aylık Rapor — Obsidian Lab sayfa cilası */
 
 .monthly-report-page {
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 20px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
+
+/* ── Filtre kartı ── */
 
 .monthly-report-filters {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 16px;
 }
 
 .monthly-report-filters__fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  flex: 1 1 300px;
+  gap: 12px 14px;
   min-width: 0;
+  width: 100%;
+}
+
+.monthly-report-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.monthly-report-filters__field .pn-label {
+  margin-bottom: 8px;
+}
+
+.monthly-report-filters .pn-native-select__trigger {
+  min-height: 42px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+.monthly-report-filters .pn-btn.pn-btn-sm {
+  min-height: 42px !important;
+  height: 42px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .monthly-report-filters__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
+  gap: 12px;
+  width: 100%;
 }
 
 .monthly-report-section-head {
@@ -94,7 +123,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
   font-family: var(--ad-font-num), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-size: 11px;
@@ -106,8 +135,12 @@
   overflow: hidden;
 }
 
+.monthly-report-panel > .pn-eyebrow-muted {
+  margin-bottom: 14px !important;
+}
+
 .monthly-report-panel .pn-table-wrap {
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .monthly-report-page .monthly-report-panel .pn-table {
@@ -128,34 +161,61 @@
 
 .monthly-report-kpis {
   margin: 0;
+  gap: 14px;
 }
 
 .monthly-report-split {
-  gap: 16px;
+  gap: 18px;
 }
 
-@media (max-width: 640px) {
-  .monthly-report-filters__fields {
-    grid-template-columns: 1fr 1fr;
+/* Masaüstü: alanlar + aksiyonlar tek satır, taban hizalı */
+@media (min-width: 768px) {
+  .monthly-report-filters {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
   }
 
-  .monthly-report-filters__fields > :last-child {
-    grid-column: 1 / -1;
+  .monthly-report-filters__fields {
+    flex: 1 1 auto;
+    gap: 12px;
   }
 
   .monthly-report-filters__actions {
-    width: 100%;
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .monthly-report-filters__fields {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 14px;
+    column-gap: 12px;
+  }
+
+  .monthly-report-filters__field--brand {
+    grid-column: 1 / -1;
   }
 
   .monthly-report-filters__actions .pn-btn {
-    flex: 1 1 calc(50% - 4px);
+    flex: 1 1 calc(50% - 6px);
     justify-content: center;
+    min-width: 0;
   }
 }
 
 @media (max-width: 540px) {
   .monthly-report-chart__bars {
     min-width: calc(var(--mr-days, 28) * 7px);
+  }
+
+  .monthly-report-kpis {
+    gap: 12px;
   }
 }
 

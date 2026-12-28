@@ -44,7 +44,7 @@ export function MonthlyReportFilterBar({
   return (
     <div className="pn-card monthly-report-filters">
       <div className="monthly-report-filters__fields">
-        <div>
+        <div className="monthly-report-filters__field">
           <label className="pn-label" htmlFor="report-month">
             Ay
           </label>
@@ -57,7 +57,7 @@ export function MonthlyReportFilterBar({
             options={MONTHS_TR.map((label, idx) => ({ value: String(idx + 1), label }))}
           />
         </div>
-        <div>
+        <div className="monthly-report-filters__field">
           <label className="pn-label" htmlFor="report-year">
             Yıl
           </label>
@@ -70,7 +70,7 @@ export function MonthlyReportFilterBar({
             options={yearOptions.map((yr) => ({ value: String(yr), label: String(yr) }))}
           />
         </div>
-        <div>
+        <div className="monthly-report-filters__field monthly-report-filters__field--brand">
           <label className="pn-label" htmlFor="report-brand">
             Marka
           </label>
