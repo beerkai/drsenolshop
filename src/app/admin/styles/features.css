@@ -246,6 +246,18 @@
   flex-shrink: 0;
 }
 
+/* Defter kayıt modalı — body portal (mobil alt nav’un üstünde) */
+.defter-ledger-modal-host .defter-ledger-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background-color: rgba(26, 25, 22, 0.4);
+  backdrop-filter: blur(3px);
+}
+.defter-ledger-modal-host .pn-modal-anchor {
+  z-index: 95;
+}
+
 /* Ortalanmış modal — animasyon transform ile çakışmaz */
 .pn-modal-anchor {
   position: fixed;
@@ -2268,11 +2280,6 @@ html[data-admin-theme="light"] .ad-sheet__close {
   .defter-ledger-modal-host .pn-modal-anchor {
     padding: 0;
     align-items: flex-end;
-    z-index: 86;
-  }
-  .defter-ledger-modal-host .ad-sheet-backdrop,
-  .defter-ledger-modal-host > div:first-child {
-    z-index: 85;
   }
   .defter-ledger-modal-host .pn-ledger-modal {
     max-width: 100%;

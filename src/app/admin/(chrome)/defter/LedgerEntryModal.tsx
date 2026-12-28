@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { toast } from '@/components/admin/toast/toast'
 import type { Employee, LedgerEntry } from '@/lib/ledger'
 import {
@@ -406,13 +407,9 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
 
   const plateValid = !form.plate || isValidPlate(form.plate)
 
-  return (
+  const modal = (
     <>
-      <div
-        onClick={onClose}
-        aria-hidden
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(26,25,22,0.4)', backdropFilter: 'blur(3px)', zIndex: 80 }}
-      />
+      <div onClick={onClose} aria-hidden className="defter-ledger-modal-backdrop" />
       <style>{`
         .pn-ledger-form-grid {
           display: grid;
@@ -776,6 +773,9 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       </div>
     </>
   )
+
+  if (typeof document === 'undefined') return null
+  return createPortal(<div className="defter-ledger-modal-host">{modal}</div>, document.body)
 }
 
 function PaymentToggle({
