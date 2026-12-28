@@ -42,44 +42,58 @@ export function MonthlyReportFilterBar({
   }
 
   return (
-    <div className="pn-card pn-filter-bar" style={{ marginBottom: '20px' }}>
-      <div>
-        <label className="pn-label" htmlFor="report-month">Ay</label>
-        <SelectField
-          id="report-month"
-          value={m}
-          onChange={setM}
-          allowEmpty={false}
-          aria-label="Ay"
-          options={MONTHS_TR.map((label, idx) => ({ value: String(idx + 1), label }))}
-        />
+    <div className="pn-card monthly-report-filters-card">
+      <div className="monthly-report-filters-inner">
+      <div className="monthly-report-filters__fields">
+        <div className="monthly-report-filters__field">
+          <label className="pn-label" htmlFor="report-month">
+            Ay
+          </label>
+          <SelectField
+            id="report-month"
+            value={m}
+            onChange={setM}
+            allowEmpty={false}
+            aria-label="Ay"
+            options={MONTHS_TR.map((label, idx) => ({ value: String(idx + 1), label }))}
+          />
+        </div>
+        <div className="monthly-report-filters__field">
+          <label className="pn-label" htmlFor="report-year">
+            Yıl
+          </label>
+          <SelectField
+            id="report-year"
+            value={y}
+            onChange={setY}
+            allowEmpty={false}
+            aria-label="Yıl"
+            options={yearOptions.map((yr) => ({ value: String(yr), label: String(yr) }))}
+          />
+        </div>
+        <div className="monthly-report-filters__field monthly-report-filters__field--brand">
+          <label className="pn-label" htmlFor="report-brand">
+            Marka
+          </label>
+          <SelectField
+            id="report-brand"
+            value={b}
+            onChange={setB}
+            aria-label="Marka"
+            placeholder="Tümü"
+            options={BRAND_FILTERS.map((f) => ({ value: f.value, label: f.label }))}
+          />
+        </div>
       </div>
-      <div>
-        <label className="pn-label" htmlFor="report-year">Yıl</label>
-        <SelectField
-          id="report-year"
-          value={y}
-          onChange={setY}
-          allowEmpty={false}
-          aria-label="Yıl"
-          options={yearOptions.map((yr) => ({ value: String(yr), label: String(yr) }))}
-        />
+      <div className="monthly-report-filters__actions">
+        <button type="button" className="pn-btn pn-btn-primary pn-btn-sm" onClick={apply}>
+          Göster
+        </button>
+        <a href={csvHref} className="pn-btn pn-btn-secondary pn-btn-sm">
+          CSV indir
+        </a>
       </div>
-      <div>
-        <label className="pn-label" htmlFor="report-brand">Marka</label>
-        <SelectField
-          id="report-brand"
-          value={b}
-          onChange={setB}
-          aria-label="Marka"
-          placeholder="Tümü"
-          options={BRAND_FILTERS.map((f) => ({ value: f.value, label: f.label }))}
-        />
       </div>
-      <button type="button" className="pn-btn pn-btn-primary pn-btn-sm" onClick={apply}>
-        Göster
-      </button>
-      <a href={csvHref} className="pn-btn pn-btn-secondary pn-btn-sm">CSV indir</a>
     </div>
   )
 }
