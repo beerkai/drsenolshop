@@ -2,9 +2,9 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { listOrders, parseAdminBrandFilter, parseTestOrderListFilter } from '@/lib/admin-data'
 import { RecentOrdersTable } from '@/components/admin/dashboard/RecentOrdersTable'
 import Link from 'next/link'
-import OrdersSearchForm from './OrdersSearchForm'
 import { OrdersMobileChrome } from './OrdersMobileChrome'
-import { BRAND_FILTERS, STATUS_FILTERS, TEST_FILTERS, buildOrdersListHref } from './orders-filters'
+import { OrdersDesktopFilters } from './OrdersDesktopFilters'
+import { buildOrdersListHref } from './orders-filters'
 
 type SP = Promise<{ status?: string; page?: string; q?: string; brand?: string; test?: string }>
 
@@ -38,68 +38,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
       <OrdersMobileChrome total={total} status={status} search={search} brand={sp.brand} test={sp.test} />
 
-      <div className="orders-desktop-filters">
-        <OrdersSearchForm initial={search} status={status} brand={sp.brand} test={sp.test} />
-
-        <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
-          {BRAND_FILTERS.map((f) => {
-            const isActive = (sp.brand ?? '') === f.value
-            const href = buildOrdersListHref({
-              ...filterBase,
-              status,
-              brand: f.value || undefined,
-            })
-            return (
-              <Link
-                key={f.value || 'all'}
-                href={href}
-                className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
-        </div>
-
-        <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
-          {TEST_FILTERS.map((f) => {
-            const isActive = (sp.test ?? '') === f.value
-            const href = buildOrdersListHref({
-              ...filterBase,
-              status,
-              test: f.value || undefined,
-            })
-            return (
-              <Link
-                key={f.value || 'all'}
-                href={href}
-                className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
-        </div>
-
-        <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
-          {STATUS_FILTERS.map((f) => {
-            const isActive = (status ?? '') === f.value
-            const href = buildOrdersListHref({
-              ...filterBase,
-              status: f.value || undefined,
-            })
-            return (
-              <Link
-                key={f.value || 'all'}
-                href={href}
-                className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
-        </div>
-      </div>
+      <OrdersDesktopFilters status={status} search={search} brand={sp.brand} test={sp.test} />
 
       <div className="orders-list-shell orders-list-shell--thumb-pad">
         <RecentOrdersTable orders={orders} />
