@@ -78,6 +78,8 @@ html[data-admin-theme],
   --ad-font-ui: var(--font-sans);
   --ad-font-num: var(--font-mono);
 
+  --ad-mobile-nav-height: 66px;
+
   /* Geometri */
   --ad-radius-sm: 7px;
   --ad-radius: 8px;

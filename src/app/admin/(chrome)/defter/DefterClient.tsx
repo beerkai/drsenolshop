@@ -1,20 +1,30 @@
 'use client'
 
 import { useState, useEffect, useTransition, useRef, useMemo, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { formatPrice } from '@/types'
 import { toast } from '@/components/admin/toast/toast'
 import { Badge } from '@/components/admin/ui/Badge'
+import { AdminBottomSheet } from '@/components/admin/ui/AdminBottomSheet'
 import { todayKeyTR, shiftDateKey } from '@/lib/datetime'
 import type { Employee, LedgerEntry, LedgerSummary } from '@/lib/ledger'
 import { formatPlateForDisplay } from '@/lib/ledger-input'
 import { ExcelPanel } from './ExcelPanel'
+import { fetchEntries, workbook } from '@/lib/ledger-excel'
 import LedgerEntryModal from './LedgerEntryModal'
 import PlateHistoryDrawer from './PlateHistoryDrawer'
 import { DateField } from '@/components/admin/ui/DateField'
 
 type Filter = 'all' | 'unpaid-customer' | 'unpaid-guide' | 'cash' | 'card'
+
+const DEFTER_TABS = [
+  { href: (d: string) => `/admin/defter?date=${d}`, label: 'Günlük', match: (p: string) => p === '/admin/defter' },
+  { href: (d: string) => `/admin/defter/hafta?from=${d}`, label: 'Haftalık', match: (p: string) => p.startsWith('/admin/defter/hafta') },
+  { href: () => '/admin/defter/raporlar', label: 'Raporlar', match: (p: string) => p.startsWith('/admin/defter/raporlar') },
+  { href: () => '/admin/defter/arsiv', label: 'Arşiv', match: (p: string) => p.startsWith('/admin/defter/arsiv') },
+  { href: (d: string) => `/admin/defter/seri?date=${d}`, label: 'Seri Giriş', match: (p: string) => p.startsWith('/admin/defter/seri') },
+] as const
 
 interface Props {
   date: string
@@ -37,12 +47,28 @@ function dateHuman(d: string): string {
   })
 }
 
+function dateCompact(d: string): string {
+  return new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
 function formatEntryDateShort(d: string): string {
   return new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   })
+}
+
+const FILTER_LABELS: Record<Filter, string> = {
+  all: 'Tümü',
+  'unpaid-customer': 'Ödenmemiş Müşteri',
+  'unpaid-guide': 'Ödenmemiş Rehber',
+  cash: 'Nakit',
+  card: 'Kart',
 }
 
 export function DefterClient({
@@ -57,16 +83,26 @@ export function DefterClient({
   employees,
 }: Props) {
   const router = useRouter()
+  const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
   const [modalOpen, setModalOpen] = useState(false)
   const [searchInput, setSearchInput] = useState(search)
   const [plateDrawer, setPlateDrawer] = useState<string | null>(null)
   const [editingEntry, setEditingEntry] = useState<LedgerEntry | null>(null)
   const [entryPatches, setEntryPatches] = useState<Record<string, Partial<LedgerEntry>>>({})
+  const [sheetSearch, setSheetSearch] = useState(false)
+  const [sheetTools, setSheetTools] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [draftFilter, setDraftFilter] = useState<Filter>(filter)
+  const [draftSearch, setDraftSearch] = useState(search)
+  const exportRef = useRef<HTMLDivElement>(null)
   const searchSyncedRef = useRef(search)
   const searchFocusedRef = useRef(false)
 
   const isToday = date === todayKeyTR()
+  const tahsil = summary.totalSale - summary.receivable
+
+  const activeFilterCount = (filter !== 'all' ? 1 : 0) + (search.trim() ? 1 : 0)
 
   const displayEntries = useMemo(
     () => entries.map((e) => ({ ...e, ...entryPatches[e.id] })),
@@ -83,6 +119,15 @@ export function DefterClient({
     setSearchInput(search)
   }, [search])
 
+  useEffect(() => {
+    if (!exportOpen) return
+    const close = (e: MouseEvent) => {
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) setExportOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [exportOpen])
+
   const pushDefter = useCallback(
     (qs: string) => {
       startTransition(() => {
@@ -92,7 +137,6 @@ export function DefterClient({
     [router, startTransition]
   )
 
-  // ─── Klavye: N → yeni kayıt
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -102,6 +146,7 @@ export function DefterClient({
       }
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault()
+        setEditingEntry(null)
         setModalOpen(true)
       }
     }
@@ -128,7 +173,6 @@ export function DefterClient({
     [date, filter, page, pushDefter, searchInput]
   )
 
-  // Arama yalnızca Enter / Ara — yazarken otomatik veya debounce DB sorgusu yok
   const flushSearchToUrl = useCallback(
     (q: string) => {
       const trimmed = q.trim()
@@ -146,6 +190,31 @@ export function DefterClient({
   function clearSearch() {
     setSearchInput('')
     flushSearchToUrl('')
+  }
+
+  function openSearchSheet() {
+    setDraftFilter(filter)
+    setDraftSearch(searchInput)
+    setSheetSearch(true)
+  }
+
+  function applySearchSheet() {
+    setSearchInput(draftSearch)
+    setSheetSearch(false)
+    const params = new URLSearchParams()
+    if (date !== todayKeyTR()) params.set('date', date)
+    if (draftFilter !== 'all') params.set('filter', draftFilter)
+    const q = draftSearch.trim()
+    if (q) params.set('q', q)
+    pushDefter(params.toString())
+  }
+
+  function clearSearchSheet() {
+    setDraftFilter('all')
+    setDraftSearch('')
+    setSearchInput('')
+    setSheetSearch(false)
+    updateUrl({ filter: 'all', q: '' })
   }
 
   async function handleTogglePayment(entry: LedgerEntry, field: 'customer_paid' | 'guide_paid') {
@@ -202,44 +271,124 @@ export function DefterClient({
     }
   }
 
+  async function downloadDayExcel() {
+    setExportOpen(false)
+    try {
+      const rows = await fetchEntries(`&from=${date}&to=${date}`, () => {})
+      const { default: write } = await import('write-excel-file/browser')
+      const blob = await write(workbook(rows)).toBlob()
+      const a = document.createElement('a')
+      a.download = `defter-${date}.xlsx`
+      a.href = URL.createObjectURL(blob)
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+    } catch {
+      toast.error('Excel indirilemedi.')
+    }
+  }
+
   return (
     <div className="pn-page defter-view">
-      <header className="pn-pano-head defter-header">
-        <div>
-          <div className="pn-pano-crumb">Defter <span>/</span> Günlük kayıtlar</div>
-          <h1 className="pn-display pn-page-title">Defter</h1>
-          <p className="pn-pano-sub">
-            {summary.entryCount} kayıt · {crossDateSearch ? 'Tümü · bugüne kadar tüm günler' : dateHuman(date)}
-          </p>
+      {/* ── Mobil: ultra-kompakt üst şerit ── */}
+      <div className="defter-mobile-strip">
+        <div className="defter-mobile-strip__date">
+          <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, -1) })} aria-label="Önceki gün" className="pn-icon-btn defter-mobile-strip__nav">‹</button>
+          <button
+            type="button"
+            className="defter-mobile-strip__label"
+            onClick={() => {
+              const el = document.querySelector<HTMLInputElement>('.defter-mobile-date-input input')
+              el?.showPicker?.()
+              el?.focus()
+            }}
+          >
+            {dateCompact(date)}
+          </button>
+          <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, +1) })} aria-label="Sonraki gün" className="pn-icon-btn defter-mobile-strip__nav">›</button>
+          <span className="defter-mobile-date-input" aria-hidden>
+            <DateField size="sm" value={date} onChange={(next) => updateUrl({ date: next })} aria-label="Görüntülenen gün" />
+          </span>
         </div>
-        <div className="pn-pano-acts">
+        <p className="defter-mobile-strip__summary pn-mono">
+          <span className="defter-mobile-strip__tahsil">{formatPrice(tahsil)}</span>
+          {' · '}
+          <span>{summary.entryCount} kayıt</span>
+          {summary.receivable > 0 && (
+            <>
+              {' · '}
+              <span className="defter-mobile-strip__warn">alacak {formatPrice(summary.receivable)}</span>
+            </>
+          )}
+          {summary.payable > 0 && (
+            <>
+              {' · '}
+              <span className="defter-mobile-strip__warn">rehber {formatPrice(summary.payable)}</span>
+            </>
+          )}
+          {isPending && <span className="defter-loading-hint"> · …</span>}
+        </p>
+        {activeFilterCount > 0 && (
+          <div className="defter-active-filters">
+            {filter !== 'all' && (
+              <span className="defter-filter-pill">
+                {FILTER_LABELS[filter]}
+                <button type="button" onClick={() => updateUrl({ filter: 'all' })} aria-label="Filtreyi kaldır">×</button>
+              </span>
+            )}
+            {search.trim() && (
+              <span className="defter-filter-pill">
+                &ldquo;{search.trim()}&rdquo;
+                <button type="button" onClick={clearSearch} aria-label="Aramayı temizle">×</button>
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ── Masaüstü: entegre sekmeli başlık ── */}
+      <header className="defter-desktop-head">
+        <div className="defter-desktop-head__left">
+          <h1 className="pn-display pn-page-title defter-desktop-head__title">Defter</h1>
+          <nav className="defter-tabs" aria-label="Defter görünümleri">
+            {DEFTER_TABS.map((tab) => {
+              const active = tab.match(pathname)
+              const href = tab.href(date)
+              return (
+                <Link key={tab.label} href={href} className={['defter-tabs__item', active && 'is-active'].filter(Boolean).join(' ')}>
+                  {tab.label}
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
+        <div className="defter-desktop-head__acts pn-pano-acts">
           <div className="defter-date-strip">
             <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, -1) })} aria-label="Önceki gün" className="pn-icon-btn">‹</button>
-            <DateField
-              size="sm"
-              value={date}
-              onChange={(next) => updateUrl({ date: next })}
-              aria-label="Görüntülenen gün"
-            />
+            <span className="pn-mono defter-desktop-head__date-label">{dateCompact(date)}</span>
             <button type="button" onClick={() => updateUrl({ date: shiftDateKey(date, +1) })} aria-label="Sonraki gün" className="pn-icon-btn">›</button>
             {!isToday && (
-              <button
-                type="button"
-                onClick={() => updateUrl({ date: todayKeyTR() })}
-                className="defter-back-today pn-btn pn-btn-secondary pn-btn-sm"
-              >
+              <button type="button" onClick={() => updateUrl({ date: todayKeyTR() })} className="pn-btn pn-btn-secondary pn-btn-sm defter-back-today">
                 Bugüne dön
               </button>
             )}
           </div>
-          <a
-            href={`/api/admin/defter/export?from=${date}&to=${date}`}
-            className="pn-btn pn-btn-ghost"
-            download
-            title="CSV indir"
-          >
-            CSV
-          </a>
+          <div className="defter-export-wrap" ref={exportRef}>
+            <button type="button" className="pn-btn pn-btn-secondary" onClick={() => setExportOpen((v) => !v)} aria-expanded={exportOpen}>
+              Dışa aktar ▾
+            </button>
+            {exportOpen && (
+              <ButtonMenu className="defter-export-menu">
+                <button type="button" className="defter-export-menu__item" onClick={() => void downloadDayExcel()}>
+                  Excel indir
+                </button>
+                <a href={`/api/admin/defter/export?from=${date}&to=${date}`} className="defter-export-menu__item" download onClick={() => setExportOpen(false)}>
+                  CSV
+                </a>
+              </ButtonMenu>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => { setEditingEntry(null); setModalOpen(true) }}
@@ -250,102 +399,65 @@ export function DefterClient({
         </div>
       </header>
 
-      <section className="defter-toolbar">
-        <div className="defter-toolbar__seri">
-          <Link href="/admin/defter/raporlar" className="pn-btn pn-btn-secondary pn-btn-sm">Raporlar</Link>
-          <Link href={`/admin/defter/hafta?from=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">Haftalık</Link>
-          <Link href="/admin/defter/arsiv" className="pn-btn pn-btn-secondary pn-btn-sm">Arşiv</Link>
-          <Link href={`/admin/defter/seri?date=${date}`} className="pn-btn pn-btn-secondary pn-btn-sm">
-            Seri giriş · Klavye / Mobil
-          </Link>
-          <Link href="/admin/defter/seri?date=2026-01-01" className="pn-btn pn-btn-secondary pn-btn-sm">
-            1 Ocak 2026’dan başla
-          </Link>
-        </div>
-      </section>
-
-      <details className="defter-excel-fold">
-        <summary>Excel indir</summary>
-        <ExcelPanel key={date} date={date} />
-      </details>
-
-      <p className="defter-summary-line">
-        {crossDateSearch && (
-          <>
-            <span className="defter-cross-date-hint">Arama · bugüne kadar tüm günler</span>
-            {' · '}
-          </>
-        )}
-        {summary.entryCount} kayıt · tahsil {formatPrice(summary.totalSale - summary.receivable)}
-        {' · '}
-        alacak {formatPrice(summary.receivable)}
-        {' · '}
-        rehber borcu {formatPrice(summary.payable)}
-        {isPending && <span className="defter-loading-hint"> · güncelleniyor…</span>}
-      </p>
-
-      <section className="pn-kpis defter-metrics defter-metrics--compact">
-        <article className="pn-kpi">
-          <div className="pn-kpi-label">Toplam Kayıt</div>
-          <div className="pn-kpi-value">{summary.entryCount} <small>kayıt</small></div>
-          <div className="pn-kpi-hint">{crossDateSearch ? 'Arama · tüm günler' : dateHuman(date)}</div>
+      <section className="defter-kpi-row pn-mono" aria-label="Özet">
+        <article className="defter-kpi-row__cell">
+          <span className="defter-kpi-row__label">Tahsil</span>
+          <strong className="defter-kpi-row__val is-em">{formatPrice(tahsil)}</strong>
         </article>
-        <article className="pn-kpi is-money">
-          <div className="pn-kpi-label">Toplam Ciro</div>
-          <div className="pn-kpi-value">{formatPrice(summary.totalSale).replace(' TL', '')} <small>TL</small></div>
-          <div className="pn-kpi-hint">Kart <b className="pn-mono">{formatPrice(summary.cardSale)}</b> · Nakit <b className="pn-mono">{formatPrice(summary.cashSale)}</b></div>
+        <article className="defter-kpi-row__cell">
+          <span className="defter-kpi-row__label">Kayıt</span>
+          <strong className="defter-kpi-row__val">{summary.entryCount}</strong>
         </article>
-        <article className="pn-kpi">
-          <div className="pn-kpi-label">Net</div>
-          <div className="pn-kpi-value">{formatPrice(summary.totalSale - summary.guideCommissionTotal).replace(' TL', '')} <small>TL</small></div>
-          <div className="pn-kpi-hint">Rehber komisyonu düşülmüş</div>
+        <article className="defter-kpi-row__cell">
+          <span className="defter-kpi-row__label">Alacak</span>
+          <strong className="defter-kpi-row__val">{formatPrice(summary.receivable)}</strong>
         </article>
-        <article className={['pn-kpi', summary.unpaidGuides > 0 && 'is-crit'].filter(Boolean).join(' ')}>
-          <div className="pn-kpi-label">Ödenmemiş Rehber{summary.unpaidGuides > 0 && <span className="pn-kpi-dot" />}</div>
-          <div className="pn-kpi-value">{summary.unpaidGuides} <small>rehber</small></div>
-          <div className="pn-kpi-hint">Rehber borcu <b className="pn-mono">{formatPrice(summary.payable)}</b></div>
+        <article className="defter-kpi-row__cell">
+          <span className="defter-kpi-row__label">Rehber borcu</span>
+          <strong className="defter-kpi-row__val">{formatPrice(summary.payable)}</strong>
         </article>
       </section>
 
-      <div className="defter-filters">
-        <FilterChip label="Tümü" active={filter === 'all'} onClick={() => updateUrl({ filter: 'all' })} />
-        <FilterChip label="Ödenmemiş Müşteri" active={filter === 'unpaid-customer'} onClick={() => updateUrl({ filter: 'unpaid-customer' })} />
-        <FilterChip label="Ödenmemiş Rehber" active={filter === 'unpaid-guide'} onClick={() => updateUrl({ filter: 'unpaid-guide' })} />
-        <FilterChip label="Kart" active={filter === 'card'} onClick={() => updateUrl({ filter: 'card' })} />
-        <FilterChip label="Nakit" active={filter === 'cash'} onClick={() => updateUrl({ filter: 'cash' })} />
+      {crossDateSearch && (
+        <p className="defter-cross-banner">
+          <span className="defter-cross-date-hint">Arama · bugüne kadar tüm günler</span>
+        </p>
+      )}
 
+      <div className="defter-desktop-bar">
         <form onSubmit={handleSearchSubmit} className="defter-filters__search" role="search">
           <input
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            onFocus={() => {
-              searchFocusedRef.current = true
-            }}
-            onBlur={() => {
-              searchFocusedRef.current = false
-            }}
-            placeholder="Plaka, çalışan veya not ara…"
+            onFocus={() => { searchFocusedRef.current = true }}
+            onBlur={() => { searchFocusedRef.current = false }}
+            placeholder="Plaka, çalışan veya not ara… (Enter)"
             className="pn-input defter-filters__search-input"
-            style={{ fontSize: '13px', padding: '8px 12px', minHeight: '40px' }}
             aria-label="Plaka, çalışan veya not ara"
             autoComplete="off"
             enterKeyHint="search"
           />
-          <button type="submit" className="pn-btn pn-btn-secondary pn-btn-sm" style={{ minHeight: '40px' }}>
-            Ara
-          </button>
-          <span className="defter-search-hint"><span className="pn-kbd">Enter</span> ile ara</span>
+          <button type="submit" className="pn-btn pn-btn-secondary">Ara</button>
           {(searchInput || search) && (
-            <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost pn-btn-sm" style={{ minHeight: '40px' }}>
-              Temizle
-            </button>
+            <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost pn-btn-sm">Temizle</button>
           )}
         </form>
+        <div className="defter-filters__chips">
+          <FilterChip label="Tümü" active={filter === 'all'} onClick={() => updateUrl({ filter: 'all' })} />
+          <FilterChip label="Ödenmemiş Müşteri" active={filter === 'unpaid-customer'} onClick={() => updateUrl({ filter: 'unpaid-customer' })} />
+          <FilterChip label="Ödenmemiş Rehber" active={filter === 'unpaid-guide'} onClick={() => updateUrl({ filter: 'unpaid-guide' })} />
+          <FilterChip label="Nakit" active={filter === 'cash'} onClick={() => updateUrl({ filter: 'cash' })} />
+          <FilterChip label="Kart" active={filter === 'card'} onClick={() => updateUrl({ filter: 'card' })} />
+        </div>
       </div>
 
-      {/* Liste */}
-      <div className={['defter-list-shell', isPending ? 'is-pending' : ''].filter(Boolean).join(' ')} aria-busy={isPending}>
+      <p className="defter-desktop-sub pn-pano-sub">
+        {crossDateSearch ? 'Tümü · bugüne kadar tüm günler' : dateHuman(date)}
+        {isPending && <span className="defter-loading-hint"> · güncelleniyor…</span>}
+      </p>
+
+      <div className={['defter-list-shell', 'defter-list-shell--thumb-pad', isPending ? 'is-pending' : ''].filter(Boolean).join(' ')} aria-busy={isPending}>
       {displayEntries.length === 0 ? (
         <div className="pn-empty">
           <p className="pn-empty-title">
@@ -360,7 +472,7 @@ export function DefterClient({
               ? 'Farklı bir plaka veya not deneyin; Tümü seçiliyken arama bugüne kadar tüm günlerde çalışır.'
               : (
                 <>
-                  + Kayıt Ekle ile yeni satış girebilirsin
+                  + Ekle ile yeni satış girebilirsin
                   <span className="pn-shortcut-hint"> (kısayol: <span className="pn-kbd">N</span>)</span>.
                 </>
               )}
@@ -368,7 +480,6 @@ export function DefterClient({
         </div>
       ) : (
       <>
-        {/* MOBILE — Seçenek C kartlar (767px altı) */}
         <div className="defter-mobile-list">
           {displayEntries.map((e, idx) => (
             <DefterMobileCard
@@ -391,7 +502,6 @@ export function DefterClient({
           ))}
         </div>
 
-        {/* DESKTOP — orijinal tablo (640px üstü görünür) */}
         <div className="pn-table-wrap defter-desktop-table">
           <table className="pn-table defter-table">
             <thead>
@@ -539,30 +649,116 @@ export function DefterClient({
       </div>
       )}
       </div>
-      {/* Alt bilgi */}
-      <p className="pn-mono" style={{ marginTop: '16px', fontSize: '12px', color: 'var(--ad-fg-faint)' }}>
+
+      <p className="defter-desktop-foot pn-mono">
         {total} kayıt
         <span className="pn-shortcut-hint"> · <span className="pn-kbd">N</span> yeni kayıt</span>
         {' '}· plakaya tıklayınca geçmiş açılır
       </p>
 
-      {/* Modal'lar */}
+      {/* Mobil thumb bar */}
+      <div className="defter-thumb-bar" aria-label="Defter işlemleri">
+        <button type="button" className="defter-thumb-bar__main pn-btn pn-btn-secondary" onClick={openSearchSheet}>
+          <SearchIcon />
+          Ara &amp; Filtrele
+          {activeFilterCount > 0 && <span className="defter-thumb-bar__badge">{activeFilterCount}</span>}
+        </button>
+        <button type="button" className="defter-thumb-bar__icon pn-icon-btn" aria-label="Araçlar" onClick={() => setSheetTools(true)}>
+          ⋯
+        </button>
+        <button
+          type="button"
+          className="defter-thumb-bar__add pn-btn pn-btn-primary"
+          onClick={() => { setEditingEntry(null); setModalOpen(true) }}
+        >
+          + Ekle
+        </button>
+      </div>
+
+      {sheetSearch && (
+        <AdminBottomSheet title="Ara & Filtrele" onClose={() => setSheetSearch(false)} maxHeight="min(88vh, 640px)">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              applySearchSheet()
+            }}
+            className="defter-sheet-form"
+          >
+            <label className="pn-label" htmlFor="defter-sheet-q">Arama</label>
+            <div className="defter-sheet-search-row">
+              <input
+                id="defter-sheet-q"
+                type="search"
+                value={draftSearch}
+                onChange={(e) => setDraftSearch(e.target.value)}
+                placeholder="Plaka, çalışan veya not…"
+                className="pn-input"
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              <button type="submit" className="pn-btn pn-btn-secondary">Ara</button>
+            </div>
+            <p className="defter-sheet-hint">Enter veya Ara ile sorgula. Yazarken liste değişmez.</p>
+            <p className="pn-label" style={{ marginTop: 14 }}>Hızlı filtre</p>
+            <div className="defter-sheet-chips">
+              {(Object.keys(FILTER_LABELS) as Filter[]).map((f) => (
+                <button key={f} type="button" className={['defter-chip', draftFilter === f && 'is-on'].filter(Boolean).join(' ')} onClick={() => setDraftFilter(f)}>
+                  {FILTER_LABELS[f]}
+                </button>
+              ))}
+            </div>
+            <div className="defter-sheet-actions">
+              <button type="button" className="pn-btn pn-btn-ghost" onClick={clearSearchSheet}>Temizle</button>
+              <button type="submit" className="pn-btn pn-btn-primary">Uygula</button>
+            </div>
+          </form>
+        </AdminBottomSheet>
+      )}
+
+      {sheetTools && (
+        <AdminBottomSheet title="Araçlar" onClose={() => setSheetTools(false)} maxHeight="min(92vh, 720px)">
+          <div className="defter-tools-list">
+            <Link href="/admin/defter/raporlar" className="defter-tools-list__link" onClick={() => setSheetTools(false)}>Raporlar</Link>
+            <Link href={`/admin/defter/hafta?from=${date}`} className="defter-tools-list__link" onClick={() => setSheetTools(false)}>Haftalık</Link>
+            <Link href="/admin/defter/arsiv" className="defter-tools-list__link" onClick={() => setSheetTools(false)}>Arşiv</Link>
+            <Link href={`/admin/defter/seri?date=${date}`} className="defter-tools-list__link" onClick={() => setSheetTools(false)}>
+              Seri giriş · Klavye / Mobil
+            </Link>
+            <Link href="/admin/defter/seri?date=2026-01-01" className="defter-tools-list__link" onClick={() => setSheetTools(false)}>
+              1 Ocak 2026&apos;dan başla
+            </Link>
+            {!isToday && (
+              <button type="button" className="defter-tools-list__link" onClick={() => { updateUrl({ date: todayKeyTR() }); setSheetTools(false) }}>
+                Bugüne dön
+              </button>
+            )}
+          </div>
+          <p className="pn-label" style={{ marginTop: 18 }}>Dışa aktar</p>
+          <ExcelPanel key={date} date={date} />
+          <a href={`/api/admin/defter/export?from=${date}&to=${date}`} className="pn-btn pn-btn-secondary defter-tools-csv" download>
+            CSV indir
+          </a>
+        </AdminBottomSheet>
+      )}
+
       {modalOpen && (
-        <LedgerEntryModal
-          date={date}
-          employees={employees}
-          initial={editingEntry}
-          onClose={() => { setModalOpen(false); setEditingEntry(null) }}
-          onSaved={(opts) => {
-            router.refresh()
-            if (opts?.again) {
+        <div className="defter-ledger-modal-host">
+          <LedgerEntryModal
+            date={date}
+            employees={employees}
+            initial={editingEntry}
+            onClose={() => { setModalOpen(false); setEditingEntry(null) }}
+            onSaved={(opts) => {
+              router.refresh()
+              if (opts?.again) {
+                setEditingEntry(null)
+                return
+              }
+              setModalOpen(false)
               setEditingEntry(null)
-              return
-            }
-            setModalOpen(false)
-            setEditingEntry(null)
-          }}
-        />
+            }}
+          />
+        </div>
       )}
 
       {plateDrawer && (
@@ -575,6 +771,19 @@ export function DefterClient({
   )
 }
 
+function ButtonMenu({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <div className={className}>{children}</div>
+}
+
+function SearchIcon() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+  )
+}
+
 function ledgerGuideDue(entry: LedgerEntry): boolean {
   return entry.has_guide && Number(entry.guide_commission ?? 0) > 0
 }
@@ -583,12 +792,6 @@ function isLedgerFullyPaid(entry: LedgerEntry): boolean {
   if (!entry.customer_paid) return false
   if (ledgerGuideDue(entry) && !entry.guide_paid) return false
   return true
-}
-
-function ledgerStatusLabel(entry: LedgerEntry): string {
-  if (isLedgerFullyPaid(entry)) return 'Tamamı ödendi'
-  if (!entry.customer_paid) return 'Müşteri ödemesi eksik'
-  return 'Rehber ödemesi eksik'
 }
 
 function DefterMobileCard({
@@ -612,15 +815,18 @@ function DefterMobileCard({
 }) {
   const ok = isLedgerFullyPaid(entry)
   const showGuidePay = entry.has_guide && ledgerGuideDue(entry)
+  const timeLabel = entry.entry_time?.slice(0, 5) ?? ''
 
   return (
     <article className={['defter-card-c', ok ? 'is-ok' : 'is-warn'].join(' ')}>
       <div className="defter-card-c__head">
         <div className="defter-card-c__plate-block">
           <div className="defter-card-c__plate-line">
-            <button type="button" className="defter-card-c__plate" onClick={onPlateHistory} title="Plaka geçmişi">
-              {formatPlateForDisplay(entry.plate)}
+            <button type="button" className="defter-plate-chip defter-card-c__plate-chip" onClick={onPlateHistory} title="Plaka geçmişi">
+              <i className="defter-plate-tr">TR</i>
+              <b className="defter-plate-num">{formatPlateForDisplay(entry.plate)}</b>
             </button>
+            {timeLabel && <span className="defter-card-c__time pn-mono">{timeLabel}</span>}
             <span className="defter-card-c__seq">#{String(index + 1).padStart(2, '0')}</span>
           </div>
           {crossDateSearch && (
@@ -629,68 +835,36 @@ function DefterMobileCard({
             </button>
           )}
         </div>
-        <span className="defter-card-c__status-pill">{ledgerStatusLabel(entry)}</span>
-      </div>
-
-      <div className="defter-card-c__amount-row">
-        <span className="defter-card-c__amount">{formatPrice(Number(entry.sale_amount))}</span>
-        <span
-          className={[
-            'defter-card-c__pay-method',
-            entry.payment_method === 'card' ? 'is-card' : 'is-cash',
-          ].join(' ')}
-        >
-          {entry.payment_method === 'card' ? 'Kart' : 'Nakit'}
-        </span>
+        <span className="defter-card-c__amount pn-mono">{formatPrice(Number(entry.sale_amount))}</span>
       </div>
 
       <p className="defter-card-c__employee">
-        {entry.employee_name ? `Çalışan: ${entry.employee_name}` : 'çalışan yok'}
+        {entry.employee_name ? entry.employee_name : 'çalışan yok'}
+        {entry.notes ? <span className="defter-card-c__note-inline"> · {entry.notes}</span> : null}
       </p>
 
-      {entry.has_guide && entry.guide_commission != null && (
-        <p className="defter-card-c__guide">
-          Rehber <strong>{formatPrice(Number(entry.guide_commission))}</strong>
-        </p>
-      )}
-
-      {entry.notes && (
-        <p className="defter-card-c__note" title={entry.notes}>
-          &ldquo;{entry.notes}&rdquo;
-        </p>
-      )}
-
-      <div className={['defter-card-c__pay-row', showGuidePay ? '' : 'is-single'].filter(Boolean).join(' ')}>
+      <div className="defter-card-c__tags-row">
+        <span className={['defter-card-c__pay-method', entry.payment_method === 'card' ? 'is-card' : 'is-cash'].join(' ')}>
+          {entry.payment_method === 'card' ? 'Kart' : 'Nakit'}
+        </span>
         <button
           type="button"
-          className={['defter-card-c__pay-btn', entry.customer_paid ? 'is-paid' : 'is-unpaid'].join(' ')}
+          className={['defter-card-c__pay-pill', entry.customer_paid ? 'is-paid' : 'is-unpaid'].join(' ')}
           onClick={() => onTogglePayment(entry, 'customer_paid')}
         >
-          {entry.customer_paid ? '✓ Müşteri ödedi' : '○ Müşteri ödenmedi'}
+          {entry.customer_paid ? '✓ Müşteri' : '○ Müşteri'}
         </button>
         {showGuidePay && (
           <button
             type="button"
-            className={['defter-card-c__pay-btn', entry.guide_paid ? 'is-paid' : 'is-unpaid'].join(' ')}
+            className={['defter-card-c__pay-pill', entry.guide_paid ? 'is-paid' : 'is-unpaid'].join(' ')}
             onClick={() => onTogglePayment(entry, 'guide_paid')}
           >
-            {entry.guide_paid ? '✓ Rehber ödedi' : '○ Rehber ödenmedi'}
+            {entry.guide_paid ? '✓ Rehber' : '○ Rehber'}
           </button>
         )}
-      </div>
-
-      <div className="defter-card-c__foot">
-        <button type="button" className="defter-card-c__history" onClick={onPlateHistory}>
-          Plaka geçmişi ›
-        </button>
-        <div className="defter-card-c__actions">
-          <button type="button" className="defter-card-c__edit" onClick={onEdit}>
-            Düzenle
-          </button>
-          <button type="button" className="defter-card-c__del" onClick={onDelete} aria-label="Sil" title="Sil">
-            ×
-          </button>
-        </div>
+        <button type="button" className="defter-card-c__edit" onClick={onEdit}>Düzenle</button>
+        <button type="button" className="defter-card-c__del" onClick={onDelete} aria-label="Sil">×</button>
       </div>
     </article>
   )

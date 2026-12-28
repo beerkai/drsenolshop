@@ -25,7 +25,6 @@ interface NewOrderEvent {
 export function RealtimeOrdersBanner() {
   const router = useRouter()
   const [event, setEvent] = useState<NewOrderEvent | null>(null)
-  const [connected, setConnected] = useState(false)
 
   useEffect(() => {
     const supabase = getSupabaseBrowser()
@@ -49,39 +48,14 @@ export function RealtimeOrdersBanner() {
           setTimeout(() => setEvent(null), 30_000)
         }
       )
-      .subscribe((status) => {
-        setConnected(status === 'SUBSCRIBED')
-      })
+      .subscribe()
 
     return () => {
       supabase.removeChannel(channel)
     }
   }, [])
 
-  if (!event) {
-    // Sadece bağlantı göstergesi minik
-    return (
-      <div
-        className="pn-eyebrow-muted"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
-        <span
-          aria-hidden
-          style={{
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            backgroundColor: connected ? 'var(--ad-success)' : 'var(--ad-fg-faint)',
-          }}
-        />
-        Realtime · {connected ? 'Bağlı' : 'Bağlanıyor…'}
-      </div>
-    )
-  }
+  if (!event) return null
 
   return (
     <div

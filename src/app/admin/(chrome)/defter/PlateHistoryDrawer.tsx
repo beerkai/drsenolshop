@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { formatPrice } from '@/types'
 import { Badge } from '@/components/admin/ui/Badge'
+import { formatPlateForDisplay } from '@/lib/ledger-input'
 import type { LedgerEntry } from '@/lib/ledger'
 
 interface Props {
@@ -16,9 +18,14 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
   }, [onClose])
 
   useEffect(() => {
@@ -49,104 +56,84 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
       )
     : null
 
-  return (
+  const displayPlate = formatPlateForDisplay(plate)
+
+  const sheet = (
     <>
+      <div className="ad-sheet-backdrop plate-history-backdrop" onClick={onClose} aria-hidden />
       <div
-        onClick={onClose}
-        aria-hidden
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(26,25,22,0.35)', backdropFilter: 'blur(2px)', zIndex: 70 }}
-      />
-      <aside
         role="dialog"
-        aria-label={`${plate} plakanın geçmişi`}
-        style={{
-          position: 'fixed',
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: '100%',
-          maxWidth: '480px',
-          backgroundColor: 'var(--ad-surface)',
-          borderLeft: '1px solid var(--ad-line)',
-          boxShadow: 'var(--ad-shadow-lg)',
-          zIndex: 75,
-          overflowY: 'auto',
-          animation: 'pn-fadeup 0.22s cubic-bezier(0.16,1,0.3,1) both',
-        }}
+        aria-label={`${displayPlate} plakanın geçmişi`}
+        className="plate-history-sheet"
       >
-        <div style={{ position: 'sticky', top: 0, backgroundColor: 'var(--ad-surface)', padding: '20px 24px', borderBottom: '1px solid var(--ad-line-faint)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div>
-            <p className="pn-eyebrow" style={{ marginBottom: '6px' }}>Plaka Geçmişi</p>
-            <h2 className="pn-mono" style={{ fontSize: '22px', fontWeight: 500, color: 'var(--ad-fg)', margin: 0 }}>
-              {plate}
-            </h2>
+        <div className="ad-sheet__grab plate-history-sheet__grab--mobile" aria-hidden />
+        <div className="plate-history-sheet__head">
+          <div className="plate-history-sheet__plate">
+            <span className="defter-plate-chip plate-history-sheet__chip">
+              <i className="defter-plate-tr">TR</i>
+              <b className="defter-plate-num pn-mono">{displayPlate}</b>
+            </span>
+            <p className="plate-history-sheet__eyebrow">Plaka geçmişi</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Kapat" className="pn-icon-btn">✕</button>
+          <button type="button" onClick={onClose} aria-label="Kapat" className="ad-sheet__close pn-icon-btn">✕</button>
         </div>
 
-        <div style={{ padding: '20px 24px' }}>
+        <div className="plate-history-sheet__body">
           {totals && totals.count > 0 && (
-            <div className="pn-grid-3">
-              <SummaryBox label="Ziyaret" value={String(totals.count)} />
-              <SummaryBox label="Toplam" value={formatPrice(totals.total)} gold />
-              <SummaryBox label="Rehber" value={formatPrice(totals.guideTotal)} small />
+            <div className="plate-history-kpis pn-mono">
+              <div className="plate-history-kpi">
+                <span className="plate-history-kpi__label">Ziyaret</span>
+                <strong>{totals.count}</strong>
+              </div>
+              <div className="plate-history-kpi">
+                <span className="plate-history-kpi__label">Toplam</span>
+                <strong className="is-em">{formatPrice(totals.total)}</strong>
+              </div>
+              <div className="plate-history-kpi">
+                <span className="plate-history-kpi__label">Rehber</span>
+                <strong>{formatPrice(totals.guideTotal)}</strong>
+              </div>
             </div>
           )}
 
           {error ? (
             <p style={{ color: 'var(--ad-danger)', fontSize: '13px' }}>{error}</p>
           ) : entries === null ? (
-            <p style={{ color: 'var(--ad-fg-faint)', fontSize: '13px' }}>
-              Yükleniyor…
-            </p>
+            <p style={{ color: 'var(--ad-fg-faint)', fontSize: '13px' }}>Yükleniyor…</p>
           ) : entries.length === 0 ? (
             <div className="pn-empty">
               <p className="pn-empty-title">Geçmiş kayıt yok.</p>
               <p className="pn-empty-hint">Bu plaka için ilk ziyaret.</p>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div className="plate-history-list">
               {entries.map((e) => (
-                <div
-                  key={e.id}
-                  style={{
-                    padding: '12px',
-                    backgroundColor: 'var(--ad-surface-2)',
-                    borderRadius: 'var(--ad-radius)',
-                    borderLeft: '3px solid var(--ad-forest)',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px' }}>
+                <div key={e.id} className="plate-history-list__item">
+                  <div className="plate-history-list__row">
                     <Link
                       href={`/admin/defter?date=${e.entry_date}`}
                       onClick={onClose}
-                      className="pn-mono"
-                      style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', textDecoration: 'none' }}
+                      className="pn-mono plate-history-list__date"
                     >
                       {new Date(e.entry_date + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })}
                       {' · '}
-                      <span style={{ color: 'var(--ad-fg-faint)' }}>{e.entry_time?.slice(0, 5)}</span>
+                      <span>{e.entry_time?.slice(0, 5)}</span>
                     </Link>
                     <Badge tone={e.payment_method === 'card' ? 'info' : 'success'}>
                       {e.payment_method === 'card' ? 'Kart' : 'Nakit'}
                     </Badge>
                   </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' }}>
+                  <div className="plate-history-list__row">
                     <span style={{ color: 'var(--ad-fg-muted)', fontSize: '12px' }}>
-                      {e.employee_name ?? <span style={{ color: 'var(--ad-fg-faint)' }}>— çalışan yok —</span>}
+                      {e.employee_name ?? '—'}
                     </span>
-                    <span className="pn-mono" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-fg)' }}>
-                      {formatPrice(Number(e.sale_amount))}
-                    </span>
+                    <span className="pn-mono plate-history-list__amount">{formatPrice(Number(e.sale_amount))}</span>
                   </div>
-
                   {e.has_guide && e.guide_commission != null && (
-                    <p className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', margin: '2px 0 4px' }}>
+                    <p className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', margin: '4px 0 0' }}>
                       rehber: {formatPrice(Number(e.guide_commission))} · {e.guide_paid ? 'ödendi' : 'ödenmedi'}
                     </p>
                   )}
-
                   {e.notes && (
                     <p style={{ fontSize: '12px', color: 'var(--ad-fg-muted)', fontStyle: 'italic', margin: '6px 0 0' }}>
                       {e.notes}
@@ -157,20 +144,10 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
             </div>
           )}
         </div>
-      </aside>
+      </div>
     </>
   )
-}
 
-function SummaryBox({ label, value, gold, small }: { label: string; value: string; gold?: boolean; small?: boolean }) {
-  return (
-    <div style={{ padding: '10px 12px', border: '1px solid var(--ad-line-faint)', borderRadius: 'var(--ad-radius)' }}>
-      <p style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ad-fg-faint)', margin: '0 0 4px' }}>
-        {label}
-      </p>
-      <p className="pn-mono" style={{ fontSize: small ? '15px' : '18px', fontWeight: 500, color: gold ? 'var(--ad-gold-deep)' : 'var(--ad-fg)', margin: 0, lineHeight: 1 }}>
-        {value}
-      </p>
-    </div>
-  )
+  if (typeof document === 'undefined') return null
+  return createPortal(sheet, document.body)
 }

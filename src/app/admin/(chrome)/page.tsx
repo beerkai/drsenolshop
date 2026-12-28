@@ -10,6 +10,7 @@ import { getCartSummaryWidgetData } from '@/lib/cart-summary-widget'
 import { formatTimeTR } from '@/lib/datetime'
 import { formatPrice } from '@/types'
 import { RealtimeOrdersBanner } from '@/components/admin/dashboard/RealtimeOrdersBanner'
+import { PanoLiveStatus } from '@/components/admin/dashboard/PanoLiveStatus'
 import { CartSummaryWidget } from '@/components/admin/dashboard/CartSummaryWidget'
 
 const STATUS_TR: Record<string, string> = {
@@ -75,10 +76,7 @@ export default async function AdminDashboardPage() {
 
       <header className="pn-pano-head">
         <div>
-          <div className="pn-pano-crumb">
-            <i className="pn-ldot" />
-            Canlı · Son güncelleme <span className="pn-mono">{nowLabel}</span>
-          </div>
+          <PanoLiveStatus initialTimeLabel={nowLabel} />
           <h1>Pano</h1>
           <p className="pn-pano-sub">{todayLabel()} — operasyon kontrol merkezi</p>
         </div>
