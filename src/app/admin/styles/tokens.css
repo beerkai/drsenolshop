@@ -71,7 +71,7 @@ html[data-admin-theme],
   --ad-chart-order: #3C6E5A;
   --ad-mark-from: #E0A84B;
   --ad-mark-to: #B9822E;
-  --ad-mark-fg: #14100A;
+  --ad-mark-fg: #0D0F0F;
 
   /* Tipografi rolleri */
   --ad-font-display: var(--font-display);
@@ -152,7 +152,7 @@ html[data-admin-theme="light"] .admin-shell {
   --ad-chart-order: #168661;
   --ad-mark-from: #D29A3A;
   --ad-mark-to: #B87D1E;
-  --ad-mark-fg: #FFFDF8;
+  --ad-mark-fg: #FFFFFF;
 
   --ad-shadow-sm: 0 1px 2px rgba(15, 20, 18, 0.03);
   --ad-shadow: 0 1px 2px rgba(15, 20, 18, 0.03);
