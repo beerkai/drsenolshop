@@ -1515,13 +1515,28 @@ html[data-admin-theme="light"] .defter-plate-chip {
   min-width: 0;
 }
 
-.defter-card-c__head .defter-card-c__amount {
+.defter-card-c__head .defter-card-c__amount-col {
   flex: 0 0 auto;
-  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
   max-width: min(46%, 9.5rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.defter-card-c__amount-split {
+  font-family: var(--ad-font-num), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: #E0A84B;
   white-space: nowrap;
+}
+
+html[data-admin-theme="light"] .defter-card-c__amount-split {
+  color: #9A6312;
 }
 
 .defter-card-c__plate-block {

@@ -9,7 +9,7 @@ import { Badge } from '@/components/admin/ui/Badge'
 import { AdminBottomSheet } from '@/components/admin/ui/AdminBottomSheet'
 import { todayKeyTR, shiftDateKey } from '@/lib/datetime'
 import type { Employee, LedgerEntry, LedgerSummary } from '@/lib/ledger'
-import { formatPlateForDisplay } from '@/lib/ledger-input'
+import { formatPlateForDisplay, ledgerNetCommissionSubline } from '@/lib/ledger-input'
 import { ExcelPanel } from './ExcelPanel'
 import { fetchEntries, workbook } from '@/lib/ledger-excel'
 import LedgerEntryModal from './LedgerEntryModal'
@@ -814,6 +814,7 @@ function DefterMobileCard({
   const ok = isLedgerFullyPaid(entry)
   const showGuidePay = entry.has_guide && ledgerGuideDue(entry)
   const timeLabel = entry.entry_time?.slice(0, 5) ?? ''
+  const amountSplit = ledgerNetCommissionSubline(entry)
 
   return (
     <article className={['defter-card-c', ok ? 'is-ok' : 'is-warn'].join(' ')}>
@@ -833,7 +834,14 @@ function DefterMobileCard({
             </button>
           )}
         </div>
-        <span className="defter-card-c__amount pn-mono">{formatPrice(Number(entry.sale_amount))}</span>
+        <div className="defter-card-c__amount-col">
+          <span className="defter-card-c__amount pn-mono">{formatPrice(Number(entry.sale_amount))}</span>
+          {amountSplit ? (
+            <span className="defter-card-c__amount-split pn-mono" title="Bize kalan / komisyon">
+              {amountSplit}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <p className="defter-card-c__employee">

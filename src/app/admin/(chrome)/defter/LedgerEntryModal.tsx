@@ -601,73 +601,19 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             </p>
           </div>
 
-          <div className="pn-ledger-form-grid pn-ledger-form-grid--split">
-            <div>
-              <label className="pn-label">Ödeme</label>
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <PaymentToggle
-                  active={form.payment_method === 'cash'}
-                  onClick={() => update('payment_method', 'cash')}
-                  label="Nakit"
-                />
-                <PaymentToggle
-                  active={form.payment_method === 'card'}
-                  onClick={() => update('payment_method', 'card')}
-                  label="Kart"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="pn-label">İlgilenen çalışan</label>
-              {!employeeQuickAdd ? (
-                <>
-                  <div className="pn-ledger-emp-chips" role="listbox" aria-label="Çalışan seç">
-                    {employees.map((emp) => (
-                      <button
-                        key={emp.id}
-                        type="button"
-                        className={form.employee_id === emp.id ? 'pn-ledger-emp-chip is-active' : 'pn-ledger-emp-chip'}
-                        onClick={() => selectEmployee(emp.id)}
-                      >
-                        {emp.name}
-                      </button>
-                    ))}
-                  </div>
-                  {employees.length > 8 ? (
-                    <SelectField
-                      id="employee"
-                      value={form.employee_id}
-                      placeholder="Listeden seç"
-                      aria-label="İlgilenen çalışan"
-                      options={employees.map((emp) => ({ value: emp.id, label: emp.name }))}
-                      onChange={selectEmployee}
-                    />
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => setEmployeeQuickAdd(true)}
-                    className="pn-btn pn-btn-ghost pn-btn-sm"
-                  >
-                    + Yeni çalışan
-                  </button>
-                </>
-              ) : (
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <input
-                    type="text"
-                    value={newEmpName}
-                    onChange={(e) => setNewEmpName(e.target.value)}
-                    placeholder="Çalışan adı"
-                    className="pn-input"
-                    style={{ flex: 1 }}
-                    autoFocus
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleQuickAddEmployee() } }}
-                  />
-                  <button type="button" onClick={() => void handleQuickAddEmployee()} className="pn-btn pn-btn-primary pn-btn-sm">Ekle</button>
-                  <button type="button" onClick={() => { setEmployeeQuickAdd(false); setNewEmpName('') }} className="pn-btn pn-btn-ghost pn-btn-sm">İptal</button>
-                </div>
-              )}
+          <div style={{ marginBottom: '12px' }}>
+            <label className="pn-label">Ödeme</label>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <PaymentToggle
+                active={form.payment_method === 'cash'}
+                onClick={() => update('payment_method', 'cash')}
+                label="Nakit"
+              />
+              <PaymentToggle
+                active={form.payment_method === 'card'}
+                onClick={() => update('payment_method', 'card')}
+                label="Kart"
+              />
             </div>
           </div>
 
@@ -681,7 +627,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
             {form.has_guide && (
               <div style={{ marginTop: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <label className="pn-label" htmlFor="comm" style={{ marginBottom: 0 }}>Rehber komisyonu (TL)</label>
+                  <label className="pn-label" htmlFor="comm" style={{ marginBottom: 0 }}>Komisyon tutarı (TL)</label>
                   {commissionAuto ? (
                     <span className="pn-mono" style={{ fontSize: '9px', letterSpacing: '0.12em', color: 'var(--ad-success)', textTransform: 'uppercase' }}>
                       otomatik
@@ -708,6 +654,58 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
                   className="pn-input pn-mono"
                   style={{ minHeight: 44 }}
                 />
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginBottom: '12px' }}>
+            <label className="pn-label">İlgilenen çalışan</label>
+            {!employeeQuickAdd ? (
+              <>
+                <div className="pn-ledger-emp-chips" role="listbox" aria-label="Çalışan seç">
+                  {employees.map((emp) => (
+                    <button
+                      key={emp.id}
+                      type="button"
+                      className={form.employee_id === emp.id ? 'pn-ledger-emp-chip is-active' : 'pn-ledger-emp-chip'}
+                      onClick={() => selectEmployee(emp.id)}
+                    >
+                      {emp.name}
+                    </button>
+                  ))}
+                </div>
+                {employees.length > 8 ? (
+                  <SelectField
+                    id="employee"
+                    value={form.employee_id}
+                    placeholder="Listeden seç"
+                    aria-label="İlgilenen çalışan"
+                    options={employees.map((emp) => ({ value: emp.id, label: emp.name }))}
+                    onChange={selectEmployee}
+                  />
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setEmployeeQuickAdd(true)}
+                  className="pn-btn pn-btn-ghost pn-btn-sm"
+                >
+                  + Yeni çalışan
+                </button>
+              </>
+            ) : (
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <input
+                  type="text"
+                  value={newEmpName}
+                  onChange={(e) => setNewEmpName(e.target.value)}
+                  placeholder="Çalışan adı"
+                  className="pn-input"
+                  style={{ flex: 1 }}
+                  autoFocus
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleQuickAddEmployee() } }}
+                />
+                <button type="button" onClick={() => void handleQuickAddEmployee()} className="pn-btn pn-btn-primary pn-btn-sm">Ekle</button>
+                <button type="button" onClick={() => { setEmployeeQuickAdd(false); setNewEmpName('') }} className="pn-btn pn-btn-ghost pn-btn-sm">İptal</button>
               </div>
             )}
           </div>
