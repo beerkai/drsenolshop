@@ -31,16 +31,6 @@ function statusTone(status: string): string {
   return ''
 }
 
-function todayLabel(): string {
-  return new Date().toLocaleDateString('tr-TR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Europe/Istanbul',
-  })
-}
-
 function pctDelta(prev: number, cur: number): string | null {
   if (prev <= 0) return null
   const pct = ((cur - prev) / prev) * 100
@@ -81,7 +71,6 @@ export default async function AdminDashboardPage() {
         <div>
           <PanoLiveStatus initialTimeLabel={nowLabel} />
           <h1>Pano</h1>
-          <p className="pn-pano-sub">{todayLabel()} — operasyon kontrol merkezi</p>
         </div>
         <div className="pn-pano-acts">
           <div className="pn-seg">
@@ -181,7 +170,6 @@ export default async function AdminDashboardPage() {
           <div className="pn-chart-head">
             <div>
               <h3>Son Siparişler</h3>
-              <p>Aktivite akışı</p>
             </div>
             <Link href="/admin/siparisler" className="pn-feed-more">Tümü →</Link>
           </div>
