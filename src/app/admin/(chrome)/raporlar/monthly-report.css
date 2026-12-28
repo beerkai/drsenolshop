@@ -1,0 +1,168 @@
+/* Aylık Rapor — Obsidian Lab sayfa cilası */
+
+.monthly-report-page {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.monthly-report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.monthly-report-filters__fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.monthly-report-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.monthly-report-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.monthly-report-section-head .pn-eyebrow-muted {
+  margin: 0;
+}
+
+.monthly-report-section-total {
+  font-family: var(--ad-font-num), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(16px, 2.5vw, 20px);
+  font-weight: 500;
+  color: var(--ad-fg);
+  line-height: 1.2;
+}
+
+.monthly-report-section-sub {
+  font-family: var(--ad-font-num), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ad-fg-muted);
+}
+
+.monthly-report-chart__scroll {
+  margin: 0 -4px;
+  padding: 0 4px 2px;
+}
+
+.monthly-report-chart__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: clamp(120px, 22vw, 168px);
+  width: 100%;
+  min-width: min(100%, calc(var(--mr-days, 28) * 8px));
+}
+
+.monthly-report-chart__bars > * {
+  flex: 1 1 0;
+  min-width: 4px;
+  max-width: 14px;
+}
+
+.monthly-report-chart__bar {
+  display: block;
+  width: 100%;
+  border-radius: 3px 3px 1px 1px;
+  background-color: var(--ad-forest);
+  transition: opacity 120ms;
+}
+
+.monthly-report-chart__bar.is-zero {
+  background-color: var(--ad-line-faint);
+  opacity: 0.45;
+}
+
+.monthly-report-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-family: var(--ad-font-num), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ad-fg-faint);
+}
+
+.monthly-report-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.monthly-report-panel .pn-table-wrap {
+  margin-top: 4px;
+}
+
+.monthly-report-page .monthly-report-panel .pn-table {
+  min-width: 0;
+}
+
+.monthly-report-page .monthly-report-panel .pn-table th,
+.monthly-report-page .monthly-report-panel .pn-table td {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.monthly-report-page .monthly-report-panel .pn-table td.is-right,
+.monthly-report-page .monthly-report-panel .pn-table th.is-right {
+  font-family: var(--ad-font-num), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.monthly-report-kpis {
+  margin: 0;
+}
+
+.monthly-report-split {
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .monthly-report-filters__fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .monthly-report-filters__fields > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .monthly-report-filters__actions {
+    width: 100%;
+  }
+
+  .monthly-report-filters__actions .pn-btn {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+  }
+}
+
+@media (max-width: 540px) {
+  .monthly-report-chart__bars {
+    min-width: calc(var(--mr-days, 28) * 7px);
+  }
+}
+
+@media (max-width: 768px) {
+  .monthly-report-panel .pn-adm-table-view > .pn-table-wrap {
+    margin-left: -16px;
+    margin-right: -16px;
+    margin-bottom: -16px;
+  }
+}
