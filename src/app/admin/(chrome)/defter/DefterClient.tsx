@@ -658,20 +658,20 @@ export function DefterClient({
 
       {/* Mobil thumb bar */}
       <div className="defter-thumb-bar" aria-label="Defter işlemleri">
-        <button type="button" className="defter-thumb-bar__main pn-btn pn-btn-secondary" onClick={openSearchSheet}>
-          <SearchIcon />
-          Ara &amp; Filtrele
-          {activeFilterCount > 0 && <span className="defter-thumb-bar__badge">{activeFilterCount}</span>}
-        </button>
-        <button type="button" className="defter-thumb-bar__icon pn-icon-btn" aria-label="Araçlar" onClick={() => setSheetTools(true)}>
-          ⋯
-        </button>
         <button
           type="button"
           className="defter-thumb-bar__add pn-btn pn-btn-primary"
           onClick={() => { setEditingEntry(null); setModalOpen(true) }}
         >
           + Ekle
+        </button>
+        <button type="button" className="defter-thumb-bar__icon pn-icon-btn" aria-label="Araçlar" onClick={() => setSheetTools(true)}>
+          ⋯
+        </button>
+        <button type="button" className="defter-thumb-bar__main pn-btn pn-btn-secondary" onClick={openSearchSheet}>
+          <SearchIcon />
+          <span className="defter-thumb-bar__main-label">Ara &amp; Filtrele</span>
+          {activeFilterCount > 0 && <span className="defter-thumb-bar__badge">{activeFilterCount}</span>}
         </button>
       </div>
 
@@ -861,8 +861,10 @@ function DefterMobileCard({
             {entry.guide_paid ? '✓ Rehber' : '○ Rehber'}
           </button>
         )}
-        <button type="button" className="defter-card-c__edit" onClick={onEdit}>Düzenle</button>
-        <button type="button" className="defter-card-c__del" onClick={onDelete} aria-label="Sil">×</button>
+        <div className="defter-card-c__actions">
+          <button type="button" className="defter-card-c__edit" onClick={onEdit}>Düzenle</button>
+          <button type="button" className="defter-card-c__del" onClick={onDelete} aria-label="Sil">×</button>
+        </div>
       </div>
     </article>
   )

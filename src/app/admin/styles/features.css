@@ -1300,6 +1300,12 @@ html[data-admin-theme="light"] .defter-chip.is-on {
   }
 }
 
+.defter-list-shell {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 .defter-list-shell.is-pending {
   opacity: 0.58;
   pointer-events: none;
@@ -1400,6 +1406,8 @@ html[data-admin-theme="light"] .defter-plate-chip {
   border-radius: var(--ad-radius-lg);
   box-shadow: var(--ad-shadow-sm);
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .defter-card-c::before {
@@ -1426,6 +1434,16 @@ html[data-admin-theme="light"] .defter-plate-chip {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 10px;
+  min-width: 0;
+}
+
+.defter-card-c__head .defter-card-c__amount {
+  flex: 0 0 auto;
+  text-align: right;
+  max-width: min(46%, 9.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .defter-card-c__plate-block {
@@ -1877,7 +1895,7 @@ html[data-admin-theme="light"] .defter-plate-chip {
 .ad-sheet-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 94;
   background: rgba(0, 0, 0, 0.52);
   backdrop-filter: blur(2px);
 }
@@ -1886,7 +1904,7 @@ html[data-admin-theme="light"] .defter-plate-chip {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 85;
+  z-index: 95;
   max-height: min(88vh, 720px);
   display: flex;
   flex-direction: column;
@@ -2189,44 +2207,64 @@ html[data-admin-theme="light"] .ad-sheet__close {
   .defter-metrics--compact {
     display: none !important;
   }
-  .defter-thumb-bar {
+  .admin-shell .defter-thumb-bar {
     display: flex;
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(var(--ad-mobile-nav-height, 66px) + 10px);
+    bottom: calc(var(--ad-mobile-nav-height, 66px) + env(safe-area-inset-bottom, 0px) + 10px);
     z-index: 55;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px;
     min-height: 56px;
+    box-sizing: border-box;
+    width: auto;
+    max-width: calc(100% - 24px);
     border-radius: 16px;
     background: color-mix(in srgb, #141817 95%, transparent);
     backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
   }
-  html[data-admin-theme="light"] .defter-thumb-bar {
+  html[data-admin-theme="light"] .admin-shell .defter-thumb-bar {
     background: color-mix(in srgb, #FFFFFF 95%, transparent);
     border-color: rgba(15, 20, 18, 0.12);
     box-shadow: 0 10px 30px rgba(15, 20, 18, 0.12);
   }
-  .defter-thumb-bar__main {
-    flex: 1;
+  .admin-shell .defter-thumb-bar .defter-thumb-bar__main {
+    flex: 1 1 0%;
+    min-width: 0;
     justify-content: center;
+    gap: 6px;
     min-height: 42px !important;
     height: 42px !important;
     position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .defter-thumb-bar__icon {
+  .defter-thumb-bar__main-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .admin-shell .defter-thumb-bar .defter-thumb-bar__icon {
+    flex: 0 0 auto;
+    white-space: nowrap;
     min-height: 42px !important;
     height: 42px !important;
     width: 42px !important;
+    flex-shrink: 0;
   }
-  .defter-thumb-bar__add {
+  .admin-shell .defter-thumb-bar .defter-thumb-bar__add {
+    flex: 0 0 auto;
+    white-space: nowrap;
     min-height: 42px !important;
     height: 42px !important;
-    padding: 0 16px !important;
+    padding: 0 14px !important;
+    flex-shrink: 0;
   }
   .defter-thumb-bar__badge {
     position: absolute;
@@ -2244,7 +2282,20 @@ html[data-admin-theme="light"] .ad-sheet__close {
     text-align: center;
   }
   .defter-list-shell--thumb-pad {
-    padding-bottom: calc(var(--ad-mobile-nav-height, 66px) + 80px);
+    padding-bottom: calc(var(--ad-mobile-nav-height, 66px) + env(safe-area-inset-bottom, 0px) + 80px);
+  }
+
+  .defter-mobile-strip {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .defter-mobile-strip__summary {
+    padding-left: 4px;
+    padding-right: 4px;
+    line-height: 1.45;
+    word-break: break-word;
   }
   .defter-card-c__head {
     align-items: flex-start;
@@ -2264,6 +2315,16 @@ html[data-admin-theme="light"] .ad-sheet__close {
     align-items: center;
     gap: 6px;
     margin-top: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .defter-card-c__tags-row .defter-card-c__actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    flex: 0 0 auto;
+    flex-shrink: 0;
   }
   .defter-card-c__pay-pill {
     font-size: 12px;
@@ -2303,12 +2364,42 @@ html[data-admin-theme="light"] .ad-sheet__close {
   }
   .defter-desktop-head {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
   }
   .defter-desktop-bar {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
   }
   .defter-mobile-list {
     display: none;
+  }
+  .defter-list-shell--thumb-pad {
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .defter-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .defter-desktop-head__left {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .defter-desktop-head__acts {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .defter-desktop-bar .defter-filters__search {
+    flex: 1 1 100%;
+    max-width: 100%;
   }
 }
 
