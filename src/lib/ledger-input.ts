@@ -226,6 +226,29 @@ export function blank(): Line {
     commission: '', paid: true, guidePaid: true, time: '', note: '' }
 }
 
+/** Defter kart alt satırı — kompakt `net/komisyon`, TL ve binlik ayırıcı yok. */
+function formatLedgerSplitPart(amount: number): string {
+  if (!Number.isFinite(amount)) return '0'
+  const n = Math.round(amount * 100) / 100
+  if (Number.isInteger(n)) return String(n)
+  return String(n)
+}
+
+/** Rehber komisyonu varsa `2500/2500` biçiminde alt satır; yoksa null. */
+export function ledgerNetCommissionSubline(entry: {
+  has_guide: boolean
+  sale_amount: number | string
+  guide_commission?: number | string | null
+}): string | null {
+  if (!entry.has_guide) return null
+  const commission = Number(entry.guide_commission ?? 0)
+  if (!Number.isFinite(commission) || commission <= 0) return null
+  const sale = Number(entry.sale_amount)
+  if (!Number.isFinite(sale)) return null
+  const net = Math.round((sale - commission) * 100) / 100
+  return `${formatLedgerSplitPart(net)}/${formatLedgerSplitPart(commission)}`
+}
+
 export function parseLine(line: Line) {
   if (!line || Object.entries(blank()).some(([key, value]) => typeof line[key as keyof Line] !== typeof value))
     throw Error('Eksik veya hatalı satır.')
