@@ -18,13 +18,32 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   margin: 0;
 }
+
+/* Başlık bloğu (eyebrow / h1 / lead) her zaman dikey yığılır — satır düzeninde yan yana dağılmaz */
+.pn-page-head > .pn-eyebrow,
+.pn-page-head > .pn-page-title,
+.pn-page-head > .pn-page-lead {
+  flex: 1 1 100%;
+  max-width: 100%;
+}
 .pn-page-head__main {
-  flex: 1 1 240px;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+/* flex-basis 240px yalnızca satır düzeninde — mobilde sütunda dikey 240px boşluk yaratıyordu */
+@media (min-width: 769px) {
+  .pn-page-head {
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .pn-page-head__main {
+    flex: 1 1 240px;
+  }
 }
 
 .pn-dash-head {
@@ -558,7 +577,7 @@
   .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pn-metric-value { font-size: 24px; }
   .pn-card { padding: 16px; }
-  .pn-page-head { flex-direction: column; align-items: stretch; }
+  .pn-page-head { flex-direction: column; align-items: stretch; justify-content: flex-start; }
   .pn-theme-tabs { flex-wrap: wrap; overflow: visible; }
   .pn-split-2,
   .pn-grid-admin,
