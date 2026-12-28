@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       // Kavanoz QR'ları hâlâ /pages/link-tree basıyor — kanonik /links
+      { source: '/admin/gunluk', destination: '/admin/notlarim', permanent: false },
       { source: '/pages/link-tree', destination: '/links', permanent: true },
       { source: '/tr/pages/link-tree', destination: '/links', permanent: true },
       { source: '/en/pages/link-tree', destination: '/en/links', permanent: true },
