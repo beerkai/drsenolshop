@@ -99,7 +99,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                         {c.total_orders}
                       </td>
                       <td className="is-right">
-                        <span className="pn-display" style={{ fontSize: '16px', fontWeight: 500 }}>
+                        <span className="pn-mono" style={{ fontSize: '16px', fontWeight: 600 }}>
                           {formatPrice(c.total_revenue)}
                         </span>
                       </td>
@@ -132,7 +132,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                     </Link>
                   }
                   aside={
-                    <span className="pn-display" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-fg)' }}>
+                    <span className="pn-mono" style={{ fontSize: '17px', fontWeight: 600, color: 'var(--ad-fg)' }}>
                       {formatPrice(c.total_revenue)}
                     </span>
                   }

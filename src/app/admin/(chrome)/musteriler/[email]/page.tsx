@@ -114,7 +114,7 @@ export default async function CustomerDetailPage({ params }: Props) {
                         {o.item_count}
                       </td>
                       <td className="is-right">
-                        <span className="pn-display" style={{ fontSize: '15px', fontWeight: 500 }}>
+                        <span className="pn-mono" style={{ fontSize: '15px', fontWeight: 600 }}>
                           {formatPrice(o.total_amount)}
                         </span>
                       </td>
@@ -141,7 +141,15 @@ export default async function CustomerDetailPage({ params }: Props) {
                 />
                 <AdminMobileMetaGrid
                   items={[
-                    { label: 'Tutar', value: formatPrice(o.total_amount), align: 'right' },
+                    {
+                      label: 'Tutar',
+                      value: (
+                        <span className="pn-mono" style={{ fontWeight: 600 }}>
+                          {formatPrice(o.total_amount)}
+                        </span>
+                      ),
+                      align: 'right',
+                    },
                     { label: 'Adet', value: o.item_count, align: 'right' },
                     {
                       label: 'Tarih',
