@@ -1,26 +1,48 @@
 import { requireAdmin } from '@/lib/admin-auth'
-import { listProducts } from '@/lib/admin-data'
-import ProductOrderList from './ProductOrderList'
+import {
+  listCategoriesAdmin,
+  listProducts,
+  parseProductListSort,
+  parseProductListStatus,
+} from '@/lib/admin-data'
+import ProductsPageClient from './ProductsPageClient'
 
-type SP = Promise<{ q?: string; page?: string }>
+type SP = Promise<{ q?: string; page?: string; status?: string; category?: string; sort?: string }>
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: SP }) {
   await requireAdmin()
   const sp = await searchParams
   const search = sp.q?.trim() || undefined
+  const status = parseProductListStatus(sp.status)
+  const sort = parseProductListSort(sp.sort)
+  const categoryId = sp.category?.trim() || undefined
   const page = Math.max(1, Number(sp.page) || 1)
   const limit = 50
   const offset = (page - 1) * limit
 
-  const { products, total, ordered } = await listProducts({
-    search,
-    limit,
-    offset,
-    orderBy: 'display_order',
-  })
+  const [categoriesRaw, { products, total, ordered }] = await Promise.all([
+    listCategoriesAdmin(),
+    listProducts({
+      search,
+      limit,
+      offset,
+      orderBy: sort === 'catalog' ? 'display_order' : 'name',
+      status,
+      categoryId,
+    }),
+  ])
+
+  const categories = categoriesRaw.map((c) => ({ id: c.id, name: c.name }))
+
+  const emptyHint =
+    search || status !== 'all' || categoryId
+      ? search
+        ? `"${search}" araması veya filtreler için sonuç yok.`
+        : 'Arama veya filtreleri değiştirmeyi deneyin.'
+      : undefined
 
   return (
-    <div className="pn-page">
+    <div className="pn-page urunler-view">
       <header className="pn-page-head">
         <p className="pn-eyebrow">Katalog</p>
         <h1 className="pn-display pn-page-title">
@@ -31,29 +53,17 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         </h1>
       </header>
 
-      <form method="get" className="pn-toolbar" style={{ maxWidth: '480px', gap: '8px' }}>
-        <input
-          type="search"
-          name="q"
-          defaultValue={search ?? ''}
-          placeholder="Ürün ara (isim)…"
-          className="pn-input"
-          style={{ flex: 1, minWidth: 0 }}
-          aria-label="Ürün ara"
-        />
-        <button type="submit" className="pn-btn pn-btn-secondary pn-btn-sm">
-          Ara
-        </button>
-      </form>
-
-      {products.length === 0 ? (
-        <div className="pn-empty">
-          <p className="pn-empty-title">Ürün bulunamadı.</p>
-          {search && <p className="pn-empty-hint">&quot;{search}&quot; araması için sonuç yok.</p>}
-        </div>
-      ) : (
-        <ProductOrderList products={products} canReorder={ordered} />
-      )}
+      <ProductsPageClient
+        search={search ?? ''}
+        status={status}
+        categoryId={categoryId ?? null}
+        sort={sort}
+        categories={categories}
+        products={products}
+        total={total}
+        ordered={ordered}
+        emptyHint={emptyHint}
+      />
     </div>
   )
 }
