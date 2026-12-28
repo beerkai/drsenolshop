@@ -12,11 +12,16 @@ export interface ToastInput {
   title?: string
   message: string
   duration?: number // ms, default 4000
+  /** Örn. "Geri al" — yalnızca istemci tarafı */
+  actionLabel?: string
+  onAction?: () => void
 }
 
 export interface Toast extends Required<Pick<ToastInput, 'tone' | 'message' | 'duration'>> {
   id: string
   title?: string
+  actionLabel?: string
+  onAction?: () => void
 }
 
 type Listener = (toast: Toast) => void
@@ -36,6 +41,8 @@ function emit(input: ToastInput) {
     title: input.title,
     message: input.message,
     duration: input.duration ?? 4000,
+    actionLabel: input.actionLabel,
+    onAction: input.onAction,
   }
   listeners.forEach((fn) => fn(t))
 }
