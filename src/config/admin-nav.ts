@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
 // Admin navigasyon — masaüstü, mobil çekmece ve alt sekme tek kaynak
-// Günlük iş üstte. Site araçları /admin/site kapısından açılır.
+// Günlük iş + Notlarım üstte. Site araçları /admin/site kapısından açılır.
 // ═══════════════════════════════════════════════════════════════
 
 export interface AdminNavItem {
@@ -26,7 +26,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { href: '/admin/stok', label: 'Stok' },
       { href: '/admin/defter', label: 'Defter' },
       { href: '/admin/musteriler', label: 'Müşteriler' },
-      { href: '/admin/gunluk', label: 'Günlük' },
+      { href: '/admin/notlarim', label: 'Notlarım' },
     ],
   },
   {

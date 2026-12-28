@@ -2,29 +2,9 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { listOrders, parseAdminBrandFilter, parseTestOrderListFilter } from '@/lib/admin-data'
 import { RecentOrdersTable } from '@/components/admin/dashboard/RecentOrdersTable'
 import Link from 'next/link'
-import OrdersSearchForm from './OrdersSearchForm'
-
-const STATUS_FILTERS = [
-  { value: '',           label: 'Tümü' },
-  { value: 'pending',    label: 'Bekliyor' },
-  { value: 'paid',       label: 'Ödendi' },
-  { value: 'preparing',  label: 'Hazırlanıyor' },
-  { value: 'shipped',    label: 'Kargoda' },
-  { value: 'delivered',  label: 'Teslim' },
-  { value: 'cancelled',  label: 'İptal' },
-]
-
-const BRAND_FILTERS = [
-  { value: '', label: 'Tüm markalar' },
-  { value: 'drsenol', label: 'Dr. Şenol' },
-  { value: 'goldylium', label: 'Goldylium' },
-] as const
-
-const TEST_FILTERS = [
-  { value: '', label: 'Tüm siparişler' },
-  { value: 'real', label: 'Gerçek' },
-  { value: 'test', label: 'Test' },
-] as const
+import { OrdersMobileChrome } from './OrdersMobileChrome'
+import { OrdersDesktopFilters } from './OrdersDesktopFilters'
+import { buildOrdersListHref } from './orders-filters'
 
 type SP = Promise<{ status?: string; page?: string; q?: string; brand?: string; test?: string }>
 
@@ -42,9 +22,11 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const { orders, total } = await listOrders({ status, search, brand, testFilter, limit, offset })
   const totalPages = Math.max(1, Math.ceil(total / limit))
 
+  const filterBase = { q: search || undefined, brand: sp.brand, test: sp.test }
+
   return (
-    <div className="pn-page">
-      <header className="pn-page-head">
+    <div className="pn-page orders-view">
+      <header className="pn-page-head orders-page-head">
         <p className="pn-eyebrow">Operasyon</p>
         <h1 className="pn-display pn-page-title">
           Siparişler{' '}
@@ -54,84 +36,29 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         </h1>
       </header>
 
-      <OrdersSearchForm initial={search} status={status} brand={sp.brand} test={sp.test} />
+      <OrdersMobileChrome total={total} status={status} search={search} brand={sp.brand} test={sp.test} />
 
-      <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
-        {BRAND_FILTERS.map((f) => {
-          const isActive = (sp.brand ?? '') === f.value
-          const params = new URLSearchParams()
-          if (status) params.set('status', status)
-          if (search) params.set('q', search)
-          if (f.value) params.set('brand', f.value)
-          if (sp.test) params.set('test', sp.test)
-          const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
-          return (
-            <Link
-              key={f.value || 'all'}
-              href={href}
-              className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
-            >
-              {f.label}
-            </Link>
-          )
-        })}
+      <OrdersDesktopFilters status={status} search={search} brand={sp.brand} test={sp.test} />
+
+      <div className="orders-list-shell orders-list-shell--thumb-pad">
+        <RecentOrdersTable orders={orders} />
       </div>
-
-      <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
-        {TEST_FILTERS.map((f) => {
-          const isActive = (sp.test ?? '') === f.value
-          const params = new URLSearchParams()
-          if (status) params.set('status', status)
-          if (search) params.set('q', search)
-          if (sp.brand) params.set('brand', sp.brand)
-          if (f.value) params.set('test', f.value)
-          const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
-          return (
-            <Link
-              key={f.value || 'all'}
-              href={href}
-              className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
-            >
-              {f.label}
-            </Link>
-          )
-        })}
-      </div>
-
-      <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
-        {STATUS_FILTERS.map((f) => {
-          const isActive = (status ?? '') === f.value
-          const params = new URLSearchParams()
-          if (f.value) params.set('status', f.value)
-          if (search) params.set('q', search)
-          if (sp.brand) params.set('brand', sp.brand)
-          if (sp.test) params.set('test', sp.test)
-          const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
-          return (
-            <Link key={f.value || 'all'} href={href}
-              className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}>
-              {f.label}
-            </Link>
-          )
-        })}
-      </div>
-
-      <RecentOrdersTable orders={orders} />
 
       {totalPages > 1 && (
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '20px' }}>
+        <div className="orders-pagination" style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '20px' }}>
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
             const isActive = p === page
-            const params = new URLSearchParams()
-            if (status) params.set('status', status)
-            if (search) params.set('q', search)
-            if (sp.brand) params.set('brand', sp.brand)
-            if (sp.test) params.set('test', sp.test)
-            if (p > 1) params.set('page', String(p))
-            const href = `/admin/siparisler${params.toString() ? '?' + params.toString() : ''}`
+            const href = buildOrdersListHref({
+              ...filterBase,
+              status,
+              page: p,
+            })
             return (
-              <Link key={p} href={href}
-                className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}>
+              <Link
+                key={p}
+                href={href}
+                className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
+              >
                 {p}
               </Link>
             )

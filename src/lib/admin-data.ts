@@ -5,7 +5,8 @@
 
 import { getSupabaseAdmin } from './supabase'
 import { applyBrandFilter, adminOrdersListSelect, type BrandId, isBrandId } from '@/lib/brand'
-import type { Order, OrderItem, ProductWithRelations } from '@/types'
+import type { Order, OrderItem, Product, ProductWithRelations } from '@/types'
+import { getProductImage } from '@/types'
 import { dateKeyTR, daysBetween, formatTimeTR, istanbulDayStartIso, shiftDateKey, todayKeyTR } from '@/lib/datetime'
 import {
   isCancelledOrRefunded,
@@ -678,6 +679,8 @@ export interface ListedProduct {
   slug: string
   name: string
   category_name: string | null
+  category_id: string | null
+  image_url: string | null
   base_price: number | null
   stock_quantity: number | null
   variants_count: number
@@ -685,6 +688,23 @@ export interface ListedProduct {
   is_featured: boolean
   tax_rate: number | null
   display_order: number | null
+}
+
+export type ProductListStatus = 'all' | 'active' | 'inactive'
+export type ProductListSort = 'catalog' | 'name'
+
+export function parseProductListStatus(raw: string | undefined): ProductListStatus {
+  const v = raw?.trim().toLowerCase()
+  if (v === 'active' || v === 'inactive') return v
+  return 'all'
+}
+
+export function parseProductListSort(raw: string | undefined): ProductListSort {
+  return raw?.trim().toLowerCase() === 'name' ? 'name' : 'catalog'
+}
+
+function listedProductImage(row: Pick<Product, 'image_url' | 'images'>): string | null {
+  return getProductImage(row as Product)
 }
 
 export type VitrinSortMode = 'harvest' | 'featured' | 'catalog'
@@ -712,8 +732,8 @@ export async function listProductsForVitrin(
     mode === 'harvest' ? 'harvest_sort_order' : mode === 'featured' ? 'featured_sort_order' : 'display_order'
 
   const SELECT = `
-      id, slug, name, base_price, stock_quantity, is_active, is_featured, tax_rate, display_order,
-      category:categories(name),
+      id, slug, name, image_url, images, base_price, stock_quantity, is_active, is_featured, tax_rate, display_order,
+      category_id, category:categories(name),
       variants:product_variants(id)
     `
 
@@ -753,12 +773,15 @@ function mapListedProducts(
       id: string
       slug: string
       name: string
+      image_url: string | null
+      images: string[] | null
       base_price: number | string | null
       stock_quantity: number | null
       is_active: boolean | null
       is_featured: boolean | null
       tax_rate: number | string | null
       display_order?: number | null
+      category_id: string | null
       category: { name: string } | { name: string }[] | null
       variants: unknown[] | null
     }
@@ -768,6 +791,8 @@ function mapListedProducts(
       slug: r.slug,
       name: r.name,
       category_name: cat?.name ?? null,
+      category_id: r.category_id ?? null,
+      image_url: listedProductImage(r),
       base_price: r.base_price !== null ? Number(r.base_price) : null,
       stock_quantity: r.stock_quantity,
       variants_count: Array.isArray(r.variants) ? r.variants.length : 0,
@@ -781,29 +806,47 @@ function mapListedProducts(
 }
 
 export async function listProducts(
-  opts: { search?: string; limit?: number; offset?: number; orderBy?: 'name' | 'display_order' } = {}
+  opts: {
+    search?: string
+    limit?: number
+    offset?: number
+    orderBy?: 'name' | 'display_order'
+    status?: ProductListStatus
+    categoryId?: string
+  } = {}
 ): Promise<{ products: ListedProduct[]; total: number; ordered: boolean }> {
-  const { search, limit = 50, offset = 0, orderBy = 'name' } = opts
+  const { search, limit = 50, offset = 0, orderBy = 'name', status = 'all', categoryId } = opts
   const supabase = getSupabaseAdmin()
 
+  function applyListFilters<Q extends { ilike: (col: string, pat: string) => Q; eq: (col: string, val: unknown) => Q }>(
+    q: Q
+  ): Q {
+    let next = q
+    if (search) next = next.ilike('name', `%${search}%`)
+    if (status === 'active') next = next.eq('is_active', true)
+    if (status === 'inactive') next = next.eq('is_active', false)
+    if (categoryId) next = next.eq('category_id', categoryId)
+    return next
+  }
+
   let countQuery = supabase.from('products').select('id', { count: 'exact', head: true })
-  if (search) countQuery = countQuery.ilike('name', `%${search}%`)
+  countQuery = applyListFilters(countQuery)
   const { count } = await countQuery
 
   const SELECT_WITH_ORDER = `
-      id, slug, name, base_price, stock_quantity, is_active, is_featured, tax_rate, display_order,
-      category:categories(name),
+      id, slug, name, image_url, images, base_price, stock_quantity, is_active, is_featured, tax_rate, display_order,
+      category_id, category:categories(name),
       variants:product_variants(id)
     `
   const SELECT_FALLBACK = `
-      id, slug, name, base_price, stock_quantity, is_active, is_featured, tax_rate,
-      category:categories(name),
+      id, slug, name, image_url, images, base_price, stock_quantity, is_active, is_featured, tax_rate,
+      category_id, category:categories(name),
       variants:product_variants(id)
     `
 
   async function run(withOrderColumn: boolean) {
     let q = supabase.from('products').select(withOrderColumn ? SELECT_WITH_ORDER : SELECT_FALLBACK)
-    if (search) q = q.ilike('name', `%${search}%`)
+    q = applyListFilters(q)
     if (withOrderColumn && orderBy === 'display_order') {
       q = q.order('display_order', { ascending: true, nullsFirst: false }).order('name')
     } else {
@@ -834,12 +877,15 @@ export async function listProducts(
       id: string
       slug: string
       name: string
+      image_url: string | null
+      images: string[] | null
       base_price: number | string | null
       stock_quantity: number | null
       is_active: boolean | null
       is_featured: boolean | null
       tax_rate: number | string | null
       display_order?: number | null
+      category_id: string | null
       category: { name: string } | { name: string }[] | null
       variants: unknown[] | null
     }
@@ -849,6 +895,8 @@ export async function listProducts(
       slug: r.slug,
       name: r.name,
       category_name: cat?.name ?? null,
+      category_id: r.category_id ?? null,
+      image_url: listedProductImage(r),
       base_price: r.base_price !== null ? Number(r.base_price) : null,
       stock_quantity: r.stock_quantity,
       variants_count: Array.isArray(r.variants) ? r.variants.length : 0,

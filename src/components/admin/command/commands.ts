@@ -28,7 +28,7 @@ export const ADMIN_COMMANDS: AdminCommand[] = [
   { id: 'go:analitik',   label: 'Analitik',     section: 'Sayfalar', keywords: ['analytics'],                shortcut: '⌘5', action: { type: 'navigate', href: '/admin/analitik' } },
   { id: 'go:raporlar',   label: 'Aylık rapor',  section: 'Sayfalar', keywords: ['rapor', 'monthly', 'ciro'], action: { type: 'navigate', href: '/admin/raporlar' } },
   { id: 'go:stok',       label: 'Stok',         section: 'Sayfalar', keywords: ['stock', 'inventory'],         shortcut: '⌘6', action: { type: 'navigate', href: '/admin/stok' } },
-  { id: 'go:gunluk',     label: 'Günlük',       section: 'Sayfalar', keywords: ['journal', 'not', 'diary'],    shortcut: '⌘7', action: { type: 'navigate', href: '/admin/gunluk' } },
+  { id: 'go:notlarim',   label: 'Notlarım',     section: 'Sayfalar', keywords: ['notes', 'not', 'hatırlatıcı', 'checklist'], shortcut: '⌘7', action: { type: 'navigate', href: '/admin/notlarim' } },
   { id: 'go:defter',     label: 'Defter',       section: 'Sayfalar', keywords: ['ledger', 'kayıt', 'plaka', 'satış'], shortcut: '⌘8', action: { type: 'navigate', href: '/admin/defter' } },
   { id: 'go:defter-rapor', label: 'Defter raporları', section: 'Sayfalar', keywords: ['defter', 'rapor', 'grafik', 'pdf', 'komisyon'], action: { type: 'navigate', href: '/admin/defter/raporlar' } },
   { id: 'go:seri', label: 'Defter · Seri giriş', section: 'Sayfalar', keywords: ['klavye', 'plaka', 'satış'], action: { type: 'navigate', href: '/admin/defter/seri' } },

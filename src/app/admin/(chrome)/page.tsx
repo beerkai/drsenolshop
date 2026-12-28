@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import { AdminNotesRemindersBanner } from '@/components/admin/dashboard/AdminNotesRemindersBanner'
 import { requireAdmin } from '@/lib/admin-auth'
+import { listDueAdminNoteReminders } from '@/lib/admin-notes'
 import {
   getDailySeries,
   getDashboardStatsV2,
@@ -47,9 +49,9 @@ function pctDelta(prev: number, cur: number): string | null {
 }
 
 export default async function AdminDashboardPage() {
-  await requireAdmin()
+  const ctx = await requireAdmin()
 
-  const [stats, cartSummary, pending, paid, preparing, lowStock, recent, series7] = await Promise.all([
+  const [stats, cartSummary, pending, paid, preparing, lowStock, recent, series7, dueNotes] = await Promise.all([
     getDashboardStatsV2(),
     getCartSummaryWidgetData(),
     listOrders({ status: 'pending', limit: 50 }),
@@ -58,6 +60,7 @@ export default async function AdminDashboardPage() {
     getLowStock(5, 6),
     listOrders({ limit: 6, testFilter: 'real' }),
     getDailySeries(7),
+    listDueAdminNoteReminders(ctx.admin.email),
   ])
 
   const pendingSum = pending.orders.reduce((acc, o) => acc + o.total_amount, 0)
@@ -90,6 +93,8 @@ export default async function AdminDashboardPage() {
           <Link href="/admin/siparisler?status=paid" className="pn-btn pn-btn-primary">Kargoya hazır</Link>
         </div>
       </header>
+
+      <AdminNotesRemindersBanner reminders={dueNotes} />
 
       <section className="pn-kpis">
         <article className="pn-kpi is-money">
