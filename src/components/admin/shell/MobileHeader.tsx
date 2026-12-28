@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { IconSearch } from '../ui/Icon'
 import { useCommandPalette } from '../command/CommandProvider'
 import { MobileNav } from './MobileNav'
+import { AdminBrandMark } from './AdminBrandMark'
 
 const PATH_LABELS: Record<string, string> = {
   admin: 'Pano',
@@ -68,7 +69,7 @@ export function MobileHeader({ pendingOrders }: { pendingOrders?: number }) {
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <span className="pn-brand-mark" style={{ width: 28, height: 28, fontSize: 11 }}>DŞ</span>
+          <AdminBrandMark size="compact" />
           <span className="pn-mobile-header-title">{titleFor(pathname)}</span>
           <button
             type="button"

@@ -7,6 +7,7 @@ import { ADMIN_NAV_GROUPS, isAdminNavActive } from '@/config/admin-nav'
 import { NavIcon } from './nav-icons'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { ProfileCard } from './ProfileCard'
+import { AdminBrandMark } from './AdminBrandMark'
 
 export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onClose: () => void; pendingOrders?: number }) {
   const pathname = usePathname()
@@ -33,7 +34,7 @@ export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onC
       <aside className="pn-mobile-drawer" role="dialog" aria-label="Yönetim menüsü">
         <div className="pn-drawer-head">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span className="pn-brand-mark">DŞ</span>
+            <AdminBrandMark />
             <div>
               <p className="pn-drawer-kicker">Yönetim</p>
               <p className="pn-drawer-title">Dr. Şenol</p>
