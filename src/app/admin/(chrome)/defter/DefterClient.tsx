@@ -374,6 +374,7 @@ export function DefterClient({
           <button type="submit" className="pn-btn pn-btn-secondary defter-toolbar-btn">
             Ara
           </button>
+          <span className="defter-search-hint"><span className="pn-kbd">Enter</span> ile ara</span>
           {(searchInput || search) && (
             <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost defter-toolbar-btn">
               Temizle
@@ -481,7 +482,8 @@ export function DefterClient({
                       className="pn-mono defter-plate-chip"
                       title="Bu plakanın geçmişi"
                     >
-                      {formatPlateForDisplay(e.plate)}
+                      <i className="defter-plate-tr">TR</i>
+                      <b className="defter-plate-num">{formatPlateForDisplay(e.plate)}</b>
                     </button>
                   </td>
                   <td data-label="Çalışan" style={{ color: 'var(--ad-fg)', fontSize: '13px' }}>
@@ -825,7 +827,7 @@ function FilterChip({ label, active, onClick }: { label: string; active: boolean
     <button
       type="button"
       onClick={onClick}
-      className={['pn-btn', 'defter-toolbar-btn', active ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
+      className={['defter-chip', 'defter-toolbar-btn', active && 'is-on'].filter(Boolean).join(' ')}
     >
       {label}
     </button>

@@ -10,6 +10,8 @@ import TelegramTestPanel from './TelegramTestPanel'
 import BroadcastPanel from './BroadcastPanel'
 import AdminsPanel from './AdminsPanel'
 import ComparePriceBackfillButton from './ComparePriceBackfillButton'
+import { ThemeSwitcher } from '@/components/admin/shell/ThemeSwitcher'
+import { ProfileCustomizer } from '@/components/admin/shell/ProfileCustomizer'
 
 function KV({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -100,6 +102,16 @@ export default function SettingsPageClient() {
         <KV label="Ad" value={admin.full_name ?? '—'} />
         <KV label="Rol" value={<Badge tone="gold">{admin.role}</Badge>} />
       </div>
+
+      <div className="pn-card">
+        <p className="pn-eyebrow-muted" style={{ marginBottom: '6px' }}>Görünüm / Tema</p>
+        <p style={{ color: 'var(--ad-fg-muted)', fontSize: '12px', margin: '0 0 16px' }}>
+          Obsidian Lab — koyu varsayılan, açık isteğe bağlı. Tercih bu tarayıcıda saklanır.
+        </p>
+        <ThemeSwitcher />
+      </div>
+
+      <ProfileCustomizer embedded />
 
       <div className="pn-card">
         <p className="pn-eyebrow-muted" style={{ marginBottom: '6px' }}>Banka Bilgileri</p>

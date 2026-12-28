@@ -103,7 +103,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
         .email-gallery-item:hover { border-color: var(--ad-line); background: var(--ad-surface-2); }
         .email-gallery-item.is-active { border-color: var(--ad-forest); background: var(--ad-surface-2); }
         .email-gallery-preview-frame {
-          border: 1px solid var(--ad-line-faint); background: #F4F0E8;
+          border: 1px solid var(--ad-line-faint); background: var(--ad-surface-2);
           border-radius: var(--ad-radius-lg); overflow: hidden;
           transition: max-width 0.2s ease;
         }

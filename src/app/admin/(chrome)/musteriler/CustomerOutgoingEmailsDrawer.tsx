@@ -339,7 +339,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
                         height: '100%',
                         minHeight: '280px',
                         border: '1px solid var(--ad-line-faint)',
-                        backgroundColor: '#fff',
+                        backgroundColor: 'var(--ad-surface)',
                         borderRadius: 'var(--ad-radius)',
                       }}
                     />

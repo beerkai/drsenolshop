@@ -82,7 +82,7 @@ function summary(snap: Snapshot | null): string {
   return `${snap.count} kişi`
 }
 
-export function LiveVisitors({ variant = 'compact' }: { variant?: 'compact' | 'card' }) {
+export function LiveVisitors({ variant = 'compact' }: { variant?: 'compact' | 'card' | 'stat' | 'box' }) {
   const snap = useSitePulse()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -95,6 +95,36 @@ export function LiveVisitors({ variant = 'compact' }: { variant?: 'compact' | 'c
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
   }, [open])
+
+  if (variant === 'stat') {
+    const ready = snap?.ready === true
+    return (
+      <span className="pn-mono">
+        {ready ? `${snap.count} canlı ziyaretçi` : 'canlı ziyaretçi'}
+      </span>
+    )
+  }
+
+  if (variant === 'box') {
+    const ready = snap?.ready === true
+    return (
+      <div className="pn-livebox" aria-live="polite">
+        <div className="pn-livebox-label"><i className="pn-ldot" /> Canlı Ziyaretçi</div>
+        <div className="pn-livebox-num">{ready ? snap.count : snap ? '—' : '…'}</div>
+        <div className="pn-livebox-sub">Şu an sitede</div>
+        {ready && snap.pages.length > 0 && (
+          <ul className="pn-livebox-pages">
+            {snap.pages.slice(0, 3).map((page) => (
+              <li key={page.label}>
+                <span>{page.label}</span>
+                <b className="pn-mono">{page.count}</b>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )
+  }
 
   if (variant === 'card') {
     const ready = snap?.ready === true

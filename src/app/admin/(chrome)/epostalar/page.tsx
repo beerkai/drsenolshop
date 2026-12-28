@@ -44,7 +44,7 @@ export default async function AdminEmailGalleryPage() {
       <div className="pn-card">
         <p className="pn-eyebrow-muted" style={{ marginBottom: '10px' }}>Tasarım sistemi</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
-          <Swatch label="Bone arka plan" hex="#F4F0E8" />
+          <Swatch label="Bone arka plan" hex="rgb(244, 240, 232)" />
           <Swatch label="Ink metin" hex="#1A1714" />
           <Swatch label="Gold vurgu" hex="#C9A961" />
           <Swatch label="Muted gövde" hex="#6B6258" />
