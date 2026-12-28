@@ -34,48 +34,36 @@ export default async function CustomerDetailPage({ params }: Props) {
   const notes = (noteRows ?? []) as CustomerNote[]
 
   return (
-    <div>
-      <Link
-        href="/admin/musteriler"
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '10px',
-          letterSpacing: '0.22em',
-          color: 'var(--ad-fg-muted)',
-          textTransform: 'uppercase',
-          textDecoration: 'none',
-          display: 'inline-block',
-          marginBottom: '20px',
-        }}
-      >
+    <div className="pn-page">
+      <Link href="/admin/musteriler" className="pn-back-link">
         ← Müşteriler
       </Link>
 
-      {/* Üst — Müşteri kimlik kartı */}
-      <div className="pn-card" style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '10px' }}>Müşteri</p>
-        <h1 className="pn-display" style={{ fontSize: '26px', fontWeight: 500, color: 'var(--ad-fg)', lineHeight: 1.1, margin: '0 0 8px' }}>
-          {detail.name}
-        </h1>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'baseline' }}>
-          <a href={`mailto:${detail.email}`} className="pn-mono" style={{ fontSize: '13px', color: 'var(--ad-fg-muted)', textDecoration: 'none' }}>
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Müşteri</p>
+        <h1 className="pn-display pn-page-title">{detail.name}</h1>
+        <p className="pn-page-lead">
+          <a href={`mailto:${detail.email}`} className="pn-mono" style={{ color: 'inherit', textDecoration: 'none' }}>
             {detail.email}
           </a>
-          {detail.phone && (
-            <a href={`tel:${detail.phone}`} className="pn-mono" style={{ fontSize: '13px', color: 'var(--ad-fg-muted)', textDecoration: 'none' }}>
-              {detail.phone}
-            </a>
-          )}
-          <Badge tone="gold" bracketed>
-            {detail.total_orders} sipariş
-          </Badge>
+          {detail.phone ? (
+            <>
+              {' · '}
+              <a href={`tel:${detail.phone}`} className="pn-mono" style={{ color: 'inherit', textDecoration: 'none' }}>
+                {detail.phone}
+              </a>
+            </>
+          ) : null}
+        </p>
+        <div style={{ marginTop: '10px' }}>
+          <Badge tone="gold">{detail.total_orders} sipariş</Badge>
         </div>
-      </div>
+      </header>
 
       {/* Metrikler */}
-      <div className="customer-metrics" style={{ marginBottom: '24px' }}>
+      <div className="customer-metrics">
         <MetricCard label="Toplam Sipariş" value={detail.total_orders} />
-        <MetricCard label="Toplam Ciro" value={formatPrice(detail.total_revenue)} valueGold hint="İptal/iade hariç" />
+        <MetricCard label="Toplam Ciro" value={formatPrice(detail.total_revenue)} hint="İptal/iade hariç" />
         <MetricCard label="Ortalama Sepet" value={formatPrice(detail.avg_order_value)} />
         <MetricCard
           label="İlk Sipariş"
@@ -85,9 +73,9 @@ export default async function CustomerDetailPage({ params }: Props) {
       </div>
 
       {/* Admin notları */}
-      <div className="pn-card" style={{ marginBottom: '20px' }}>
+      <div className="pn-card">
         <p className="pn-eyebrow-muted" style={{ marginBottom: '6px' }}>Müşteri Notları</p>
-        <p className="pn-page-sub" style={{ color: 'var(--ad-fg-muted)', fontSize: '12px', margin: '0 0 14px' }}>
+        <p className="pn-page-lead" style={{ margin: '0 0 14px' }}>
           Yalnız admin görür. Müşteri arşivi için kısa kayıtlar (özel istek, iletişim notu, sorunlar).
         </p>
         <CustomerNotes customerEmail={email.toLowerCase()} initial={notes} />
@@ -117,11 +105,7 @@ export default async function CustomerDetailPage({ params }: Props) {
                   {detail.orders.map((o) => (
                     <tr key={o.id}>
                       <td>
-                        <Link
-                          href={`/admin/siparisler/${o.order_number}`}
-                          className="pn-mono"
-                          style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', letterSpacing: '0.06em', textDecoration: 'none', fontWeight: 500 }}
-                        >
+                        <Link href={`/admin/siparisler/${o.order_number}`} className="pn-order-link pn-mono">
                           {o.order_number}
                         </Link>
                       </td>
@@ -191,10 +175,10 @@ export default async function CustomerDetailPage({ params }: Props) {
                     <br />
                     {a.district}, {a.city}{a.postal_code ? ` ${a.postal_code}` : ''}
                   </p>
-                  <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginTop: '6px', letterSpacing: '0.05em' }}>
+                  <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginTop: '6px' }}>
                     {a.phone}
                   </p>
-                  <p className="pn-mono" style={{ fontSize: '9.5px', color: 'var(--ad-fg-faint)', marginTop: '6px', letterSpacing: '0.18em', textTransform: 'uppercase' }}>
+                  <p className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', marginTop: '6px' }}>
                     Son: {new Date(a.last_used_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' })}
                   </p>
                 </div>

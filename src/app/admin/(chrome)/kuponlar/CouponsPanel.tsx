@@ -8,6 +8,7 @@ import { formatCouponDateTimeTR, isoToIstanbulLocalInput } from '@/lib/coupon-da
 import { normalizeCouponCode } from '@/lib/coupon-code'
 import { SelectField } from '@/components/admin/ui/SelectField'
 import { DateTimeField } from '@/components/admin/ui/DateTimeField'
+import { Badge } from '@/components/admin/ui/Badge'
 
 export interface CouponRow {
   id: string
@@ -297,8 +298,8 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
       </div>
 
       {initial.length === 0 ? (
-        <div className="pn-card" style={{ textAlign: 'center', padding: '40px' }}>
-          <p style={{ color: 'var(--ad-fg-muted)', fontSize: '14px' }}>Henüz indirim kodu yok.</p>
+        <div className="pn-empty">
+          <p className="pn-empty-title">Henüz indirim kodu yok.</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -326,17 +327,9 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
                       >
                         {c.code}
                       </span>
-                      <span
-                        className="pn-mono"
-                        style={{
-                          fontSize: '10px',
-                          letterSpacing: '0.2em',
-                          textTransform: 'uppercase',
-                          color: c.is_active ? 'var(--ad-success)' : 'var(--ad-danger)',
-                        }}
-                      >
+                      <Badge tone={c.is_active ? 'success' : 'danger'}>
                         {c.is_active ? 'Aktif' : 'Pasif'}
-                      </span>
+                      </Badge>
                     </div>
                     {c.description && !isEditing && (
                       <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '4px 0' }}>{c.description}</p>
@@ -362,7 +355,7 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
                             <p className="pn-eyebrow-muted" style={{ marginBottom: 2, fontSize: '10px' }}>
                               Getirdiği ciro
                             </p>
-                            <p className="pn-mono" style={{ margin: 0, fontSize: '15px', color: 'var(--ad-gold)' }}>
+                            <p className="pn-mono" style={{ margin: 0, fontSize: '15px', color: 'var(--ad-fg)' }}>
                               {formatPrice(revenue)}
                             </p>
                           </div>
@@ -371,15 +364,14 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
                     )}
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    <button type="button" onClick={() => (isEditing ? setEditingId(null) : startEdit(c))} className="pn-btn" style={{ fontSize: '11px' }}>
+                    <button type="button" onClick={() => (isEditing ? setEditingId(null) : startEdit(c))} className="pn-btn pn-btn-secondary pn-btn-sm">
                       {isEditing ? 'Vazgeç' : 'Düzenle'}
                     </button>
                     <button
                       type="button"
                       onClick={() => toggle(c)}
                       disabled={pending.has(c.id)}
-                      className="pn-btn"
-                      style={{ fontSize: '11px' }}
+                      className="pn-btn pn-btn-secondary pn-btn-sm"
                     >
                       {c.is_active ? 'Pasifleştir' : 'Aktifleştir'}
                     </button>
@@ -387,8 +379,7 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
                       type="button"
                       onClick={() => remove(c)}
                       disabled={pending.has(c.id)}
-                      className="pn-btn"
-                      style={{ fontSize: '11px', borderColor: 'var(--ad-danger)', color: 'var(--ad-danger)' }}
+                      className="pn-btn pn-btn-danger pn-btn-sm"
                     >
                       Sil
                     </button>
@@ -480,7 +471,7 @@ export default function CouponsPanel({ initial }: { initial: CouponRow[] }) {
                     </div>
                     <button
                       type="button"
-                      className="pn-btn pn-btn-primary"
+                      className="pn-btn pn-btn-primary pn-btn-sm"
                       disabled={pending.has(c.id)}
                       onClick={() => saveEdit(c)}
                     >

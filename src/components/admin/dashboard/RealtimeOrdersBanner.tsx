@@ -62,15 +62,11 @@ export function RealtimeOrdersBanner() {
     // Sadece bağlantı göstergesi minik
     return (
       <div
+        className="pn-eyebrow-muted"
         style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: '8px',
-          fontFamily: 'var(--font-mono)',
-          fontSize: '10px',
-          letterSpacing: '0.18em',
-          color: 'var(--ad-fg-faint)',
-          textTransform: 'uppercase',
         }}
       >
         <span
@@ -95,8 +91,9 @@ export function RealtimeOrdersBanner() {
         marginBottom: '20px',
         padding: '14px 20px',
         backgroundColor: 'var(--ad-surface)',
-        border: '1px solid var(--ad-gold)',
-        boxShadow: '0 4px 16px rgba(201,169,97,0.16)',
+        border: '1px solid var(--ad-line)',
+        borderRadius: 'var(--ad-radius-lg)',
+        boxShadow: 'var(--ad-shadow)',
         display: 'flex',
         alignItems: 'center',
         gap: '16px',
@@ -105,12 +102,12 @@ export function RealtimeOrdersBanner() {
     >
       <span className="pn-live-dot" aria-hidden />
       <div style={{ flex: '1 1 160px', minWidth: 0 }}>
-        <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--ad-gold-deep)' }}>
-          Yeni Sipariş · {event.order_number}
+        <p className="pn-eyebrow-muted" style={{ margin: 0 }}>
+          Yeni sipariş · <span className="pn-mono">{event.order_number}</span>
         </p>
         <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--ad-fg)' }}>
           <strong>{event.customer_name}</strong> ·{' '}
-          <span className="pn-display" style={{ fontSize: '17px', color: 'var(--ad-gold-deep)', fontWeight: 500 }}>
+          <span className="pn-mono" style={{ fontSize: '17px', fontWeight: 500 }}>
             {formatPrice(event.total_amount)}
           </span>
         </p>

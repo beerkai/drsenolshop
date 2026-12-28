@@ -269,7 +269,7 @@ export default function AnalysisSlotsEditor({ initial }: { initial: AnalysisSlot
 
               {url ? (
                 <p style={{ margin: '12px 0 0', fontSize: 12 }}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" lang="en" style={{ color: 'var(--ad-accent)' }}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" lang="en" style={{ color: 'var(--ad-link)' }}>
                     {url}
                   </a>
                 </p>

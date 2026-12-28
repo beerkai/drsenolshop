@@ -33,20 +33,14 @@ export default async function GunlukPage() {
   const todayKey = new Date().toISOString().slice(0, 10)
 
   return (
-    <div>
-      <div style={{ marginBottom: '28px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Günlük</p>
-        <h1
-          className="pn-display"
-          style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: '0 0 8px' }}
-        >
-          <span style={{ color: 'var(--ad-fg)' }}>Bugün —</span>{' '}
-          <span style={{ color: 'var(--ad-gold-deep)', fontStyle: 'italic', fontWeight: 400 }}>{todayHuman()}</span>
-        </h1>
-        <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: 0 }}>
-          Patronun serbest notları + özelleştirilebilir mini metrikler. Her admin için günde bir kayıt.
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Günlük</p>
+        <h1 className="pn-display pn-page-title">Bugün</h1>
+        <p className="pn-page-lead">
+          {todayHuman()}. Patronun serbest notları + özelleştirilebilir mini metrikler. Her admin için günde bir kayıt.
         </p>
-      </div>
+      </header>
 
       <div className="gunluk-layout">
 
@@ -63,7 +57,7 @@ export default async function GunlukPage() {
             <p className="pn-eyebrow-muted" style={{ marginBottom: '18px' }}>Bugün · Sistemden</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <StatBlock label="Sipariş" value={String(stats.today.orders)} />
-              <StatBlock label="Ciro" value={formatPrice(stats.today.revenue)} gold />
+              <StatBlock label="Ciro" value={formatPrice(stats.today.revenue)} />
               <StatBlock
                 label="Bekleyen"
                 value={String(stats.pending)}
@@ -103,9 +97,8 @@ export default async function GunlukPage() {
                         <span
                           className="pn-mono"
                           style={{
-                            fontSize: '10.5px',
+                            fontSize: '11px',
                             color: 'var(--ad-fg-muted)',
-                            letterSpacing: '0.05em',
                             minWidth: '92px',
                           }}
                         >
@@ -120,11 +113,11 @@ export default async function GunlukPage() {
                           <span
                             className="pn-mono"
                             style={{
-                              fontSize: '10px',
-                              color: 'var(--ad-gold-deep)',
-                              backgroundColor: 'var(--ad-gold-faint)',
+                              fontSize: '11px',
+                              color: 'var(--ad-fg-muted)',
+                              backgroundColor: 'var(--ad-surface-2)',
                               padding: '2px 6px',
-                              letterSpacing: '0.08em',
+                              borderRadius: 'var(--ad-radius-sm)',
                             }}
                           >
                             {metricCount}
@@ -145,29 +138,25 @@ export default async function GunlukPage() {
 function StatBlock({
   label,
   value,
-  gold,
   accent,
   small,
 }: {
   label: string
   value: string
-  gold?: boolean
   accent?: 'warning' | 'danger'
   small?: boolean
 }) {
-  const color = gold
-    ? 'var(--ad-gold-deep)'
-    : accent === 'warning'
-      ? 'var(--ad-warning)'
-      : accent === 'danger'
-        ? 'var(--ad-danger)'
-        : 'var(--ad-fg)'
+  const color = accent === 'warning'
+    ? 'var(--ad-warning)'
+    : accent === 'danger'
+      ? 'var(--ad-danger)'
+      : 'var(--ad-fg)'
   return (
     <div>
-      <p className="pn-mono" style={{ fontSize: '9.5px', letterSpacing: '0.25em', color: 'var(--ad-fg-faint)', textTransform: 'uppercase', margin: '0 0 6px' }}>
+      <p className="pn-eyebrow-muted" style={{ margin: '0 0 6px' }}>
         {label}
       </p>
-      <p className="pn-display" style={{ fontSize: small ? '20px' : '28px', fontWeight: 500, lineHeight: 1, margin: 0, color }}>
+      <p className="pn-mono" style={{ fontSize: small ? '20px' : '28px', fontWeight: 500, lineHeight: 1, margin: 0, color }}>
         {value}
       </p>
     </div>

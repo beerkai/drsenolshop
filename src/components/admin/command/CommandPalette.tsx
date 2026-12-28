@@ -175,18 +175,7 @@ export function CommandPalette({ open, onClose, onHelpRequest }: Props) {
               if (!list || list.length === 0) return null
               return (
                 <div key={sec}>
-                  <p
-                    style={{
-                      padding: '8px 18px 4px',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '9.5px',
-                      letterSpacing: '0.22em',
-                      color: 'var(--ad-fg-faint)',
-                      textTransform: 'uppercase',
-                      fontWeight: 500,
-                      margin: 0,
-                    }}
-                  >
+                  <p className="pn-eyebrow-muted" style={{ padding: '8px 18px 4px', margin: 0 }}>
                     {sec}
                   </p>
                   {list.map((cmd) => {

@@ -15,18 +15,14 @@ export default async function AdminGorsellerPage() {
   const slots = listEditorialSlots(content)
 
   return (
-    <div>
-      <div style={{ marginBottom: 8 }}>
-        <p className="pn-eyebrow" style={{ marginBottom: 12 }}>
-          İçerik
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">İçerik</p>
+        <h1 className="pn-display pn-page-title">Görseller</h1>
+        <p className="pn-page-lead">
+          Hero ve editoryal fotoğraflar. Yer tutucular anasayfadaki Stitch fotoğraflarıdır; yeni dosya kaydedilince vitrin hemen güncellenir.
         </p>
-        <h1
-          className="pn-display"
-          style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, margin: 0 }}
-        >
-          Görseller
-        </h1>
-      </div>
+      </header>
       <EditorialImagesClient initial={slots} />
     </div>
   )

@@ -165,20 +165,13 @@ export default function ThemeEditorClient({
   )
 
   return (
-    <div>
+    <div className="pn-page">
       {/* Başlık + aksiyonlar */}
-      <div className="pn-page-head" style={{ marginBottom: 24 }}>
+      <header className="pn-page-head">
         <div>
-          <p className="pn-eyebrow" style={{ marginBottom: 12 }}>
-            Görünüm
-          </p>
-          <h1
-            className="pn-display"
-            style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, margin: 0 }}
-          >
-            Tema Editörü
-          </h1>
-          <p style={{ marginTop: 8, fontSize: 13, color: 'var(--ad-fg-muted)' }}>
+          <p className="pn-eyebrow">Görünüm</p>
+          <h1 className="pn-display pn-page-title">Tema Editörü</h1>
+          <p className="pn-page-lead">
             Anasayfa metinleri, öne çıkan ürünler ve katalog etiketleri.
           </p>
         </div>
@@ -194,7 +187,7 @@ export default function ThemeEditorClient({
             {saving ? 'Kaydediliyor…' : 'Kaydet'}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Bölüm sekmeleri */}
       <div className="pn-theme-tabs">
@@ -203,7 +196,7 @@ export default function ThemeEditorClient({
             key={s.id}
             type="button"
             onClick={() => setSection(s.id)}
-            className={section === s.id ? 'pn-btn pn-btn-primary pn-btn-sm' : 'pn-btn pn-btn-secondary pn-btn-sm'}
+            className={section === s.id ? 'pn-theme-tab is-active' : 'pn-theme-tab'}
             title={s.hint}
           >
             {s.label}
@@ -569,8 +562,8 @@ export default function ThemeEditorClient({
                 return (
                   <div
                     key={item.id}
-                    className="pn-card-sm"
-                    style={{ marginBottom: 12, padding: 12 }}
+                    className="pn-card pn-card-sm"
+                    style={{ marginBottom: 12 }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                       <span className="pn-badge pn-badge-neutral">{item.type === 'product-dark' ? 'Koyu kart' : 'Kart'}</span>

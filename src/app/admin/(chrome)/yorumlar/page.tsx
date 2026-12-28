@@ -61,16 +61,14 @@ export default async function AdminReviewsPage() {
   const approvedCount = reviews.length - pendingCount
 
   return (
-    <div>
-      <div style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Moderasyon</p>
-        <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
-          Yorumlar
-        </h1>
-        <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Moderasyon</p>
+        <h1 className="pn-display pn-page-title">Yorumlar</h1>
+        <p className="pn-page-lead">
           {pendingCount} bekleyen · {approvedCount} onaylı (son 200)
         </p>
-      </div>
+      </header>
 
       <ReviewModerationList initial={reviews} products={products} />
     </div>

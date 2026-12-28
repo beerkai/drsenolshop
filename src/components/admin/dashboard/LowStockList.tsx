@@ -13,15 +13,7 @@ export function LowStockList({ items }: Props) {
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px' }}>
         <p className="pn-eyebrow-muted">Düşük Stok Uyarısı</p>
         {items.length > 0 && (
-          <Link href="/admin/stok"
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '10px',
-              color: 'var(--ad-gold)',
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
-              textDecoration: 'none',
-            }}>
+          <Link href="/admin/stok" className="pn-btn pn-btn-ghost pn-btn-sm" style={{ textDecoration: 'none' }}>
             Tümü →
           </Link>
         )}
@@ -52,13 +44,13 @@ export function LowStockList({ items }: Props) {
                     {it.product_name}
                   </p>
                   {it.variant_label && (
-                    <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '2px 0 0', letterSpacing: '0.1em' }}>
+                    <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '2px 0 0' }}>
                       {it.variant_label}
                     </p>
                   )}
                 </span>
-                <Badge tone={tone} bracketed>
-                  {it.stock} ADET
+                <Badge tone={tone}>
+                  {it.stock} adet
                 </Badge>
               </Link>
             )

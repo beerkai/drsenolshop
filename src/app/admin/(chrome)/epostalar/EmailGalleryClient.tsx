@@ -97,32 +97,28 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
           display: block; width: 100%; text-align: left; cursor: pointer;
           padding: 12px 14px; margin-bottom: 8px;
           border: 1px solid var(--ad-line-faint); background: var(--ad-surface);
+          border-radius: var(--ad-radius);
           transition: border-color 0.15s, background 0.15s;
         }
         .email-gallery-item:hover { border-color: var(--ad-line); background: var(--ad-surface-2); }
-        .email-gallery-item.is-active { border-color: var(--ad-gold-deep); background: var(--ad-gold-faint); }
+        .email-gallery-item.is-active { border-color: var(--ad-forest); background: var(--ad-surface-2); }
         .email-gallery-preview-frame {
           border: 1px solid var(--ad-line-faint); background: #F4F0E8;
+          border-radius: var(--ad-radius-lg); overflow: hidden;
           transition: max-width 0.2s ease;
         }
         .email-gallery-preview-frame.w-desktop iframe { width: 100%; min-height: 720px; border: 0; display: block; }
         .email-gallery-preview-frame.w-mobile { max-width: 390px; margin: 0 auto; }
         .email-gallery-preview-frame.w-mobile iframe { width: 100%; min-height: 640px; border: 0; display: block; }
-        .email-gallery-filter-btn {
-          font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em;
-          text-transform: uppercase; padding: 6px 10px; cursor: pointer;
-          border: 1px solid var(--ad-line-faint); background: transparent; color: var(--ad-fg-muted);
-        }
-        .email-gallery-filter-btn.is-on { border-color: var(--ad-gold-deep); color: var(--ad-fg); background: var(--ad-gold-faint); }
       `}</style>
 
       <div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
+        <div className="pn-toolbar" style={{ flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
           {(['all', 'siparis', 'odeme', 'durum', 'fatura', 'auth'] as const).map((key) => (
             <button
               key={key}
               type="button"
-              className={`email-gallery-filter-btn${filter === key ? ' is-on' : ''}`}
+              className={['pn-btn', 'pn-btn-sm', filter === key ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
               onClick={() => setFilter(key)}
             >
               {key === 'all' ? 'Tümü' : CATEGORY_LABELS[key]}
@@ -130,7 +126,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
           ))}
         </div>
 
-        <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '0 0 10px', letterSpacing: '0.15em' }}>
+        <p className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg-faint)', margin: '0 0 10px' }}>
           {filtered.length} şablon
         </p>
 
@@ -147,17 +143,17 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <Badge tone={t.channel === 'resend' ? 'gold' : 'neutral'} bracketed>
+                <Badge tone={t.channel === 'resend' ? 'gold' : 'neutral'}>
                   {t.channel === 'resend' ? 'Resend' : 'Supabase'}
                 </Badge>
-                <span className="pn-mono" style={{ fontSize: '9px', color: 'var(--ad-fg-faint)', letterSpacing: '0.1em' }}>
+                <span style={{ fontSize: '12px', color: 'var(--ad-fg-faint)' }}>
                   {CATEGORY_LABELS[t.category]}
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '13px', fontWeight: 500, color: 'var(--ad-fg)', lineHeight: 1.35 }}>
                 {t.title}
               </p>
-              <p className="pn-mono" style={{ margin: '6px 0 0', fontSize: '10px', color: 'var(--ad-fg-muted)', lineHeight: 1.4 }}>
+              <p className="pn-mono" style={{ margin: '6px 0 0', fontSize: '11px', color: 'var(--ad-fg-muted)', lineHeight: 1.4 }}>
                 {t.subject}
               </p>
             </button>
@@ -171,7 +167,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
               <div style={{ flex: '1 1 280px' }}>
                 <p className="pn-eyebrow-muted" style={{ marginBottom: '8px' }}>Seçili şablon</p>
-                <h2 className="pn-display" style={{ fontSize: '22px', fontWeight: 500, margin: '0 0 8px', color: 'var(--ad-fg)' }}>
+                <h2 className="pn-display" style={{ fontSize: '22px', fontWeight: 600, margin: '0 0 8px', color: 'var(--ad-fg)' }}>
                   {selected.title}
                 </h2>
                 <p style={{ margin: '0 0 12px', fontSize: '13px', lineHeight: 1.6, color: 'var(--ad-fg-muted)' }}>
@@ -220,6 +216,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
                   marginTop: '20px',
                   padding: '16px',
                   border: '1px solid var(--ad-line-faint)',
+                  borderRadius: 'var(--ad-radius)',
                   background: 'var(--ad-surface-2)',
                 }}
               >
@@ -239,6 +236,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
                   marginTop: '20px',
                   padding: '16px',
                   border: '1px solid var(--ad-line-faint)',
+                  borderRadius: 'var(--ad-radius)',
                   background: 'var(--ad-surface-2)',
                 }}
               >
@@ -256,6 +254,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
                 marginTop: '20px',
                 padding: '16px',
                 border: '1px solid var(--ad-line-faint)',
+                borderRadius: 'var(--ad-radius)',
                 background: 'var(--ad-surface-2)',
               }}
             >
@@ -298,9 +297,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
                 }}
               >
                 <label style={{ flex: '1 1 220px' }}>
-                  <span className="pn-mono" style={{ display: 'block', fontSize: '9px', letterSpacing: '0.12em', marginBottom: '6px', color: 'var(--ad-fg-faint)' }}>
-                    ALICI
-                  </span>
+                  <span className="pn-label">Alıcı</span>
                   <input
                     type="email"
                     required
@@ -308,31 +305,13 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
                     onChange={(ev) => setTestEmail(ev.target.value)}
                     placeholder="ornek@drsenol.shop"
                     disabled={!resendConfigured || testState === 'sending'}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      fontSize: '13px',
-                      border: '1px solid var(--ad-line-faint)',
-                      background: 'var(--ad-surface)',
-                      color: 'var(--ad-fg)',
-                    }}
+                    className="pn-input"
                   />
                 </label>
                 <button
                   type="submit"
                   disabled={!resendConfigured || testState === 'sending'}
-                  className="pn-mono"
-                  style={{
-                    fontSize: '10px',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    padding: '11px 16px',
-                    cursor: resendConfigured && testState !== 'sending' ? 'pointer' : 'not-allowed',
-                    border: '1px solid var(--ad-gold-deep)',
-                    background: resendConfigured ? 'var(--ad-gold-faint)' : 'var(--ad-surface)',
-                    color: 'var(--ad-fg)',
-                    opacity: resendConfigured ? 1 : 0.55,
-                  }}
+                  className="pn-btn pn-btn-primary"
                 >
                   {testState === 'sending' ? 'Gönderiliyor…' : 'Test maili gönder'}
                 </button>
@@ -347,7 +326,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
                   style={{
                     margin: '10px 0 0',
                     fontSize: '12px',
-                    color: testState === 'err' ? '#9B3B3B' : 'var(--ad-fg-muted)',
+                    color: testState === 'err' ? 'var(--ad-danger)' : 'var(--ad-fg-muted)',
                   }}
                 >
                   {testMessage}
@@ -362,6 +341,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
               {rawLoading && <p style={{ fontSize: '13px', color: 'var(--ad-fg-muted)' }}>Yükleniyor…</p>}
               {!rawLoading && rawHtml && (
                 <pre
+                  className="pn-mono"
                   style={{
                     margin: 0,
                     maxHeight: '720px',
@@ -371,6 +351,7 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
                     padding: '14px',
                     background: 'var(--ad-surface-2)',
                     border: '1px solid var(--ad-line-faint)',
+                    borderRadius: 'var(--ad-radius)',
                     whiteSpace: 'pre-wrap',
                     wordBreak: 'break-word',
                   }}
@@ -393,12 +374,12 @@ export default function EmailGalleryClient({ templates, defaultTestEmail = '', r
 function KV({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div style={{ display: 'flex', gap: '12px', padding: '6px 0', borderBottom: '1px solid var(--ad-line-faint)' }}>
-      <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.12em', textTransform: 'uppercase', minWidth: '100px' }}>
+      <span className="pn-eyebrow-muted" style={{ minWidth: '100px' }}>
         {label}
       </span>
       <span
         className={mono ? 'pn-mono' : undefined}
-        style={{ fontSize: mono ? '11px' : '13px', color: 'var(--ad-fg)', lineHeight: 1.5, flex: 1 }}
+        style={{ fontSize: mono ? '12px' : '13px', color: 'var(--ad-fg)', lineHeight: 1.5, flex: 1 }}
       >
         {value}
       </span>
@@ -419,17 +400,7 @@ function ToolbarButton({
     <button
       type="button"
       onClick={onClick}
-      className="pn-mono"
-      style={{
-        fontSize: '10px',
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-        padding: '8px 12px',
-        cursor: 'pointer',
-        border: `1px solid ${active ? 'var(--ad-gold-deep)' : 'var(--ad-line-faint)'}`,
-        background: active ? 'var(--ad-gold-faint)' : 'var(--ad-surface)',
-        color: 'var(--ad-fg)',
-      }}
+      className={['pn-btn', 'pn-btn-sm', active ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
     >
       {children}
     </button>

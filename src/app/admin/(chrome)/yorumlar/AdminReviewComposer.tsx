@@ -79,7 +79,7 @@ export default function AdminReviewComposer({ products }: { products: AdminProdu
   }
 
   return (
-    <div className="pn-card" style={{ marginBottom: '20px' }}>
+    <div className="pn-card">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <div>
           <p className="pn-eyebrow-muted" style={{ marginBottom: '4px' }}>Vitrin</p>
@@ -90,7 +90,6 @@ export default function AdminReviewComposer({ products }: { products: AdminProdu
         <button
           type="button"
           className="pn-btn pn-btn-primary"
-          style={{ fontSize: '11px' }}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? 'Formu kapat' : 'Yeni değerlendirme'}
@@ -101,10 +100,10 @@ export default function AdminReviewComposer({ products }: { products: AdminProdu
         <form onSubmit={submit} style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--ad-line-faint)' }}>
           <ReviewFormFields products={products} form={form} setForm={setForm} />
           <div style={{ display: 'flex', gap: '8px', marginTop: '14px', flexWrap: 'wrap' }}>
-            <button type="submit" className="pn-btn pn-btn-primary" disabled={saving} style={{ fontSize: '11px' }}>
+            <button type="submit" className="pn-btn pn-btn-primary" disabled={saving}>
               {saving ? 'Kaydediliyor…' : 'Kaydet'}
             </button>
-            <button type="button" className="pn-btn" style={{ fontSize: '11px' }} onClick={reset} disabled={saving}>
+            <button type="button" className="pn-btn pn-btn-secondary" onClick={reset} disabled={saving}>
               Temizle
             </button>
           </div>
@@ -125,28 +124,10 @@ export function ReviewFormFields({
   form: ReviewFormState
   setForm: React.Dispatch<React.SetStateAction<ReviewFormState>>
 }) {
-  const fieldLabel: React.CSSProperties = {
-    display: 'block',
-    fontFamily: 'var(--font-mono)',
-    fontSize: '10px',
-    letterSpacing: '0.16em',
-    textTransform: 'uppercase',
-    color: 'var(--ad-fg-faint)',
-    marginBottom: '6px',
-  }
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '10px 12px',
-    fontSize: '13px',
-    border: '1px solid var(--ad-line-strong)',
-    background: 'var(--ad-bg)',
-    color: 'var(--ad-fg)',
-  }
-
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
       <div style={{ gridColumn: '1 / -1' }}>
-        <label style={fieldLabel}>Ürün</label>
+        <label className="pn-label">Ürün</label>
         <SelectField
           value={form.product_id}
           onChange={(v) => setForm((f) => ({ ...f, product_id: v }))}
@@ -156,29 +137,29 @@ export function ReviewFormFields({
         />
       </div>
       <div>
-        <label style={fieldLabel}>Görünen isim</label>
+        <label className="pn-label">Görünen isim</label>
         <input
           required
           maxLength={80}
           value={form.customer_name}
           onChange={(e) => setForm((f) => ({ ...f, customer_name: e.target.value }))}
-          style={inputStyle}
+          className="pn-input"
           placeholder="Ayşe K."
         />
       </div>
       <div>
-        <label style={fieldLabel}>E-posta (opsiyonel)</label>
+        <label className="pn-label">E-posta (opsiyonel)</label>
         <input
           type="email"
           maxLength={120}
           value={form.customer_email}
           onChange={(e) => setForm((f) => ({ ...f, customer_email: e.target.value }))}
-          style={inputStyle}
+          className="pn-input"
           placeholder="Boş bırakılırsa dahili adres"
         />
       </div>
       <div>
-        <label style={fieldLabel}>Puan</label>
+        <label className="pn-label">Puan</label>
         <SelectField
           value={form.rating}
           onChange={(v) => setForm((f) => ({ ...f, rating: v }))}
@@ -188,7 +169,7 @@ export function ReviewFormFields({
         />
       </div>
       <div>
-        <label style={fieldLabel}>Görünen tarih</label>
+        <label className="pn-label">Görünen tarih</label>
         <DateTimeField
           value={form.created_at}
           onChange={(v) => setForm((f) => ({ ...f, created_at: v }))}
@@ -196,22 +177,22 @@ export function ReviewFormFields({
         />
       </div>
       <div style={{ gridColumn: '1 / -1' }}>
-        <label style={fieldLabel}>Başlık (opsiyonel)</label>
+        <label className="pn-label">Başlık (opsiyonel)</label>
         <input
           maxLength={120}
           value={form.title}
           onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-          style={inputStyle}
+          className="pn-input"
         />
       </div>
       <div style={{ gridColumn: '1 / -1' }}>
-        <label style={fieldLabel}>Yorum metni</label>
+        <label className="pn-label">Yorum metni</label>
         <textarea
           maxLength={2000}
           rows={4}
           value={form.body}
           onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
-          style={{ ...inputStyle, resize: 'vertical', minHeight: '96px' }}
+          className="pn-textarea"
         />
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--ad-fg-muted)', cursor: 'pointer' }}>

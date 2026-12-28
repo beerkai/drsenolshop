@@ -115,7 +115,7 @@ export default async function AdminDashboardPage() {
 
       <CartSummaryWidget data={cartSummary} />
 
-      <div className="metric-grid pn-metric-grid">
+      <div className="pn-metric-grid">
         <MetricCard label="Bugün · sipariş" value={stats.today.orders} hint={stats.today.orders === 0 ? 'Henüz sipariş yok' : 'Aktif gün'} />
         <MetricCard label="Bugün · ciro" value={formatPrice(stats.today.revenue)} />
         <MetricCard label="Son 7 gün" value={formatPrice(stats.last7.revenue)} delta={stats.last7.deltaPct} deltaLabel="önceki 7 güne göre" sparkline={stats.last7.sparkline} />
