@@ -742,23 +742,21 @@ export function DefterClient({
       )}
 
       {modalOpen && (
-        <div className="defter-ledger-modal-host">
-          <LedgerEntryModal
-            date={date}
-            employees={employees}
-            initial={editingEntry}
-            onClose={() => { setModalOpen(false); setEditingEntry(null) }}
-            onSaved={(opts) => {
-              router.refresh()
-              if (opts?.again) {
-                setEditingEntry(null)
-                return
-              }
-              setModalOpen(false)
+        <LedgerEntryModal
+          date={date}
+          employees={employees}
+          initial={editingEntry}
+          onClose={() => { setModalOpen(false); setEditingEntry(null) }}
+          onSaved={(opts) => {
+            router.refresh()
+            if (opts?.again) {
               setEditingEntry(null)
-            }}
-          />
-        </div>
+              return
+            }
+            setModalOpen(false)
+            setEditingEntry(null)
+          }}
+        />
       )}
 
       {plateDrawer && (

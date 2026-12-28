@@ -107,7 +107,14 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
             </div>
           ) : (
             <div className="plate-history-list">
-              {entries.map((e) => (
+              {entries.map((e) => {
+                const dateLabel = new Date(e.entry_date + 'T12:00:00').toLocaleDateString('tr-TR', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })
+                const timeLabel = e.entry_time?.slice(0, 5) ?? ''
+                return (
                 <div key={e.id} className="plate-history-list__item">
                   <div className="plate-history-list__row">
                     <Link
@@ -115,9 +122,13 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
                       onClick={onClose}
                       className="pn-mono plate-history-list__date"
                     >
-                      {new Date(e.entry_date + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })}
-                      {' · '}
-                      <span>{e.entry_time?.slice(0, 5)}</span>
+                      {dateLabel}
+                      {timeLabel ? (
+                        <>
+                          {' · '}
+                          <span>{timeLabel}</span>
+                        </>
+                      ) : null}
                     </Link>
                     <Badge tone={e.payment_method === 'card' ? 'info' : 'success'}>
                       {e.payment_method === 'card' ? 'Kart' : 'Nakit'}
@@ -140,7 +151,7 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
                     </p>
                   )}
                 </div>
-              ))}
+              )})}
             </div>
           )}
         </div>
