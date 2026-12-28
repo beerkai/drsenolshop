@@ -8,23 +8,16 @@ export default async function AdminAnalizlerPage() {
   const withPdf = slots.filter((slot) => slot.pdfPath).length
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
-        <p className="pn-eyebrow" style={{ marginBottom: 12 }}>
-          İçerik
-        </p>
-        <h1
-          className="pn-display"
-          style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, margin: 0 }}
-        >
-          Analizler
-        </h1>
-        <p style={{ marginTop: 8, fontSize: 13, color: 'var(--ad-fg-muted)', maxWidth: 640 }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">İçerik</p>
+        <h1 className="pn-display pn-page-title">Analizler</h1>
+        <p className="pn-page-lead">
           {slots.length} slot · {withPdf} PDF. Yüklenen dosyalar{' '}
           <span lang="en">cdn.drsenol.shop/analizler/…</span> adresinden açılır ve{' '}
           <span lang="en">/analizler</span> sayfasındaki kartlara bağlanır.
         </p>
-      </div>
+      </header>
       <AnalysisSlotsEditor initial={slots} />
     </div>
   )

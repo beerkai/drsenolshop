@@ -3,27 +3,6 @@
 import { useEffect, useState } from 'react'
 import CouponsPanel, { type CouponRow } from './CouponsPanel'
 
-function PageTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      data-pn-page-title
-      className="pn-page-title"
-      style={{
-        display: 'block',
-        fontSize: '28px',
-        fontWeight: 500,
-        lineHeight: '34px',
-        minHeight: '34px',
-        color: '#1A1916',
-        margin: 0,
-        fontFamily: 'var(--font-display)',
-      }}
-    >
-      {children}
-    </p>
-  )
-}
-
 export default function CouponsPageClient() {
   const [coupons, setCoupons] = useState<CouponRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -52,11 +31,17 @@ export default function CouponsPageClient() {
 
   if (error) {
     return (
-      <div className="pn-card" style={{ padding: 20 }}>
-        <p style={{ margin: '0 0 12px', color: 'var(--ad-danger)' }}>{error}</p>
-        <button type="button" className="pn-btn pn-btn-primary" onClick={() => window.location.reload()}>
-          Yeniden dene
-        </button>
+      <div className="pn-page">
+        <header className="pn-page-head">
+          <p className="pn-eyebrow">Pazarlama</p>
+          <h1 className="pn-display pn-page-title">Kuponlar</h1>
+        </header>
+        <div className="pn-card" style={{ padding: 20 }}>
+          <p style={{ margin: '0 0 12px', color: 'var(--ad-danger)' }}>{error}</p>
+          <button type="button" className="pn-btn pn-btn-primary" onClick={() => window.location.reload()}>
+            Yeniden dene
+          </button>
+        </div>
       </div>
     )
   }
@@ -65,14 +50,14 @@ export default function CouponsPageClient() {
   const total = coupons?.length ?? 0
 
   return (
-    <div>
-      <div style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Pazarlama</p>
-        <PageTitle>Kuponlar</PageTitle>
-        <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Pazarlama</p>
+        <h1 className="pn-display pn-page-title">Kuponlar</h1>
+        <p className="pn-page-lead">
           {coupons ? `${active} aktif · ${total} toplam` : 'Yükleniyor…'}
         </p>
-      </div>
+      </header>
 
       {coupons ? (
         <CouponsPanel initial={coupons} />

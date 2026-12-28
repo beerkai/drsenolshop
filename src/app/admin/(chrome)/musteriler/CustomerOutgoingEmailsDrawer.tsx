@@ -73,7 +73,6 @@ function ButtonBack({ onBack }: { onBack: () => void }) {
       style={{
         margin: '10px 12px 0',
         alignSelf: 'flex-start',
-        letterSpacing: '0.12em',
       }}
     >
       ← Listeye dön
@@ -227,7 +226,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
                   margin: 0,
                   padding: '12px 16px',
                   fontSize: '12px',
-                  color: 'var(--ad-warning-fg, var(--ad-fg-muted))',
+                  color: 'var(--ad-warning)',
                   backgroundColor: 'var(--ad-surface-2)',
                   borderBottom: '1px solid var(--ad-line-faint)',
                 }}
@@ -276,7 +275,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
                           <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)' }}>
                             {formatSentAt(e.sent_at)}
                           </span>
-                          <Badge tone={e.status === 'sent' ? 'success' : 'danger'} bracketed>
+                          <Badge tone={e.status === 'sent' ? 'success' : 'danger'}>
                             {e.status === 'sent' ? 'Gönderildi' : 'Hata'}
                           </Badge>
                         </div>
@@ -341,7 +340,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
                         minHeight: '280px',
                         border: '1px solid var(--ad-line-faint)',
                         backgroundColor: '#fff',
-                        borderRadius: '4px',
+                        borderRadius: 'var(--ad-radius)',
                       }}
                     />
                   ) : (

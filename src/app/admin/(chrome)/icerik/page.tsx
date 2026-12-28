@@ -7,21 +7,14 @@ export default async function AdminSiteCopyPage() {
   const copy = await getSiteCopy()
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
-        <p className="pn-eyebrow" style={{ marginBottom: 12 }}>
-          İçerik
-        </p>
-        <h1
-          className="pn-display"
-          style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, margin: 0 }}
-        >
-          Site metinleri
-        </h1>
-        <p style={{ marginTop: 8, fontSize: 13, color: 'var(--ad-fg-muted)' }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">İçerik</p>
+        <h1 className="pn-display pn-page-title">Site metinleri</h1>
+        <p className="pn-page-lead">
           Yardım sayfaları ve SSS. Anasayfa için tema editörünü kullanın.
         </p>
-      </div>
+      </header>
       <SiteCopyEditor initialCopy={copy} />
     </div>
   )

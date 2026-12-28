@@ -57,74 +57,76 @@ const ADMIN_SW_REGISTER = `
 })();
 `
 
-/** Medya sorgusuna bağlı değil: iOS gövde style'ında @media'yı yok sayabiliyor. */
+/**
+ * iOS Safari: gövde overflow/position kilitleri + mobil boyama.
+ * Desktop (≥1280): sticky sidebar için overflow visible / clip; topbar safe-area.
+ */
 const ADMIN_IOS_SHELL = `
 html, body {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   overflow-y: visible !important;
   position: static !important;
   height: auto !important;
   max-width: 100% !important;
 }
 .admin-shell {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100% !important;
-}
-.pn-shell-col,
-.pn-shell-row,
-.pn-shell-main {
-  display: block !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow-x: hidden !important;
-  overflow-y: visible !important;
-  width: 100% !important;
-  max-width: 100% !important;
-}
-.pn-shell-main h1,
-.pn-shell-main .pn-page-title {
-  display: block !important;
-  font-size: 28px !important;
-  line-height: 34px !important;
-  min-height: 34px !important;
-  height: auto !important;
-  max-height: none !important;
-  color: var(--ad-fg, #1A1916) !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  position: static !important;
-  transform: none !important;
-  overflow: visible !important;
-}
-.pn-shell-main .pn-card,
-.pn-shell-main .pn-card-sm,
-.pn-shell-main .pn-card-elevated,
-.pn-shell-main .pn-metric,
-.pn-shell-main .pn-empty {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  min-height: 48px !important;
-  position: relative !important;
-  overflow: visible !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-  background-color: var(--ad-surface, #FFFFFF) !important;
-}
-.pn-shell-main .pn-door {
-  display: flex !important;
-  flex-direction: column !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-height: 48px !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  background-color: var(--ad-surface, #FFFFFF) !important;
 }
 @media (max-width: 1279px) {
+  .pn-shell-col,
+  .pn-shell-row,
+  .pn-shell-main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .pn-shell-main h1,
+  .pn-shell-main .pn-page-title {
+    display: block !important;
+    font-size: 28px !important;
+    line-height: 34px !important;
+    min-height: 34px !important;
+    height: auto !important;
+    max-height: none !important;
+    color: var(--ad-fg, #1A1916) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: static !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+  .pn-shell-main .pn-card,
+  .pn-shell-main .pn-card-sm,
+  .pn-shell-main .pn-metric,
+  .pn-shell-main .pn-empty {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 48px !important;
+    position: relative !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    background-color: var(--ad-surface, #FFFFFF) !important;
+  }
+  .pn-shell-main .pn-door {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 48px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    background-color: var(--ad-surface, #FFFFFF) !important;
+  }
   .pn-sidebar {
     display: none !important;
     height: 0 !important;
@@ -143,27 +145,28 @@ html, body {
     display: flex !important;
     flex-direction: column !important;
     min-width: 0 !important;
-    overflow-x: hidden !important;
+    overflow: visible !important;
   }
   .pn-shell-row {
     display: flex !important;
     align-items: flex-start !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    overflow-x: hidden !important;
+    overflow: visible !important;
   }
   .pn-shell-main {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     width: auto !important;
     max-width: 100% !important;
-    overflow-x: hidden !important;
+    overflow: visible !important;
   }
   .pn-sidebar {
     display: flex !important;
     position: sticky !important;
-    width: 232px !important;
-    height: calc(100vh - 56px) !important;
+    top: calc(var(--ad-topbar-h, 56px) + env(safe-area-inset-top, 0px)) !important;
+    width: var(--ad-sidebar-w, 232px) !important;
+    height: calc(100vh - var(--ad-topbar-h, 56px) - env(safe-area-inset-top, 0px)) !important;
     overflow: auto !important;
     flex-shrink: 0 !important;
   }

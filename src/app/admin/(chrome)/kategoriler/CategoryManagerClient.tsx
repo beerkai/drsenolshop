@@ -264,33 +264,20 @@ export default function CategoryManagerClient({ categories }: { categories: Admi
   }
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
-        <p className="pn-eyebrow" style={{ marginBottom: 12 }}>
-          Katalog
-        </p>
-        <p style={{ fontSize: 13, color: 'var(--ad-fg-muted)', marginBottom: 8 }}>
-          Alt kategori eklemek için düzenleme panelinden üst kategori seçin. Aynı seviyedeki satırları sürükleyerek
-          sıralayın.
-        </p>
-        <h1
-          className="pn-display"
-          style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, margin: 0 }}
-        >
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Katalog</p>
+        <h1 className="pn-display pn-page-title">
           Kategoriler{' '}
-          <span
-            style={{
-              color: 'var(--ad-fg-faint)',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.55em',
-              letterSpacing: '0.1em',
-              marginLeft: 6,
-            }}
-          >
+          <span className="pn-mono" style={{ color: 'var(--ad-fg-faint)', fontSize: '0.55em', marginLeft: 6 }}>
             {categories.length}
           </span>
         </h1>
-      </div>
+        <p className="pn-page-lead">
+          Alt kategori eklemek için düzenleme panelinden üst kategori seçin. Aynı seviyedeki satırları sürükleyerek
+          sıralayın.
+        </p>
+      </header>
 
       <div className="theme-editor-grid">
         {/* Ağaç */}

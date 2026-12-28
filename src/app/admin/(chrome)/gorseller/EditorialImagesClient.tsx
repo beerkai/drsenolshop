@@ -130,7 +130,8 @@ export default function EditorialImagesClient({ initial }: { initial: EditorialS
           aspect-ratio: 4 / 3;
           overflow: hidden;
           background: var(--ad-surface-2);
-          border: 1px solid var(--ad-line);
+          border: 1px solid var(--ad-line-faint);
+          border-radius: var(--ad-radius);
         }
         .editorial-image-frame img {
           width: 100%;
@@ -156,23 +157,13 @@ export default function EditorialImagesClient({ initial }: { initial: EditorialS
         }
       `}</style>
 
-      <p style={{ margin: '0 0 28px', fontSize: 13, color: 'var(--ad-fg-muted)' }}>
-        {slots.length} görsel · {customCount} tanesi yüklenmiş. Yer tutucular anasayfadaki Stitch fotoğraflarıdır.
-        Yeni dosya kaydedilince vitrin hemen güncellenir.
+      <p style={{ margin: 0, fontSize: 13, color: 'var(--ad-fg-muted)' }}>
+        {slots.length} görsel · {customCount} tanesi yüklenmiş.
       </p>
 
       {groups.map((group) => (
         <section key={group.group} style={{ marginBottom: 36 }}>
-          <h2
-            className="pn-mono"
-            style={{
-              margin: '0 0 14px',
-              fontSize: 11,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              color: 'var(--ad-fg-muted)',
-            }}
-          >
+          <h2 className="pn-eyebrow" style={{ margin: '0 0 14px' }}>
             {group.label}
           </h2>
           <div className="editorial-images-grid">
@@ -190,7 +181,7 @@ export default function EditorialImagesClient({ initial }: { initial: EditorialS
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
                       <strong style={{ fontSize: 14, fontWeight: 500 }}>{slot.label}</strong>
-                      <span className={slot.custom ? 'pn-badge pn-badge-success' : 'pn-badge'}>
+                      <span className={slot.custom ? 'pn-badge pn-badge-success' : 'pn-badge pn-badge-neutral'}>
                         {slot.custom ? 'Yüklendi' : 'Yer tutucu'}
                       </span>
                     </div>
@@ -212,7 +203,7 @@ export default function EditorialImagesClient({ initial }: { initial: EditorialS
                     />
                     <button
                       type="button"
-                      className="pn-btn pn-btn-primary"
+                      className="pn-btn pn-btn-primary pn-btn-sm"
                       disabled={busy}
                       onClick={() => inputs.current[slot.id]?.click()}
                     >
@@ -221,7 +212,7 @@ export default function EditorialImagesClient({ initial }: { initial: EditorialS
                     {slot.custom ? (
                       <button
                         type="button"
-                        className="pn-btn pn-btn-secondary"
+                        className="pn-btn pn-btn-secondary pn-btn-sm"
                         disabled={busy}
                         onClick={() => void reset(slot)}
                       >

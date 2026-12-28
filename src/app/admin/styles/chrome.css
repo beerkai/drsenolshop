@@ -178,11 +178,11 @@
   gap: 8px;
 }
 .pn-live-status {
-  font-family: var(--ad-font-num), system-ui, sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  font-weight: 500;
-  text-transform: uppercase;
+  font-family: var(--ad-font-ui), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  text-transform: none;
   color: var(--ad-success);
 }
 .pn-topbar .pn-live-status { color: rgba(253, 251, 246, 0.9); }
@@ -239,9 +239,10 @@
 
 .pn-sidebar {
   position: sticky;
-  top: var(--ad-topbar-h);
+  /* Topbar height + safe-area — notched masaüstü/iPad’de kayma olmasın */
+  top: calc(var(--ad-topbar-h) + env(safe-area-inset-top, 0px));
   align-self: flex-start;
-  height: calc(100vh - var(--ad-topbar-h));
+  height: calc(100vh - var(--ad-topbar-h) - env(safe-area-inset-top, 0px));
   width: var(--ad-sidebar-w);
   flex-shrink: 0;
   display: none;
@@ -305,11 +306,6 @@
   flex-shrink: 0;
 }
 .pn-nav-label { flex: 1; }
-.pn-nav-shortcut {
-  font-family: var(--ad-font-num), system-ui, sans-serif;
-  font-size: 10px;
-  color: var(--ad-fg-faint);
-}
 .pn-nav-badge {
   font-family: var(--ad-font-num), system-ui, sans-serif;
   font-size: 10px;

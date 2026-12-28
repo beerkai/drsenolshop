@@ -39,25 +39,18 @@ export default async function AdminVitrinPage({ searchParams }: { searchParams: 
   const active = MODES.find((m) => m.id === mode)!
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
-        <p className="pn-eyebrow" style={{ marginBottom: 12 }}>
-          Mağaza vitrini
-        </p>
-        <h1
-          className="pn-display"
-          style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, margin: 0 }}
-        >
-          Sıralama & vitrin
-        </h1>
-        <p style={{ marginTop: 8, fontSize: 13, color: 'var(--ad-fg-muted)', maxWidth: 560 }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Mağaza vitrini</p>
+        <h1 className="pn-display pn-page-title">Sıralama & vitrin</h1>
+        <p className="pn-page-lead">
           Koleksiyon sıralarını buradan yönetin. Anasayfa “En Çok Tercih Edilenler” metinleri ve ürün seçimi için{' '}
-          <Link href="/admin/tema" style={{ color: 'var(--ad-accent)' }}>
+          <Link href="/admin/tema" style={{ color: 'var(--ad-link)' }}>
             Tema editörü → Keşfet Vitrini
           </Link>
           .
         </p>
-      </div>
+      </header>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
         {MODES.map((m) => (

@@ -6,13 +6,22 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  max-width: 1180px;
+  /* Geniş ekranda içerik alanı dengeli: cap + ortala (sağda boşluk yığılmasın) */
+  max-width: min(100%, 1440px);
   width: 100%;
   min-width: 0;
-  animation: pn-fadeup 280ms var(--ad-ease) both;
+  margin-inline: auto;
+  animation: pn-fadeup 220ms var(--ad-ease) both;
 }
 
-.pn-page-head { margin: 0; }
+.pn-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
 
 .pn-dash-head {
   display: flex;
@@ -254,35 +263,37 @@
 
 /* Grids */
 
-.pn-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.pn-grid-2-split {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
 .pn-split-2 {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
   min-width: 0;
 }
 
-.pn-grid-admin,
-.pn-metric-edit,
+/* AdminsPanel: e-posta | rol | aksiyon */
+.pn-grid-admin {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(88px, 100px);
+  gap: 8px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.pn-metric-edit {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  min-width: 0;
+}
+
 .pn-grid-3 {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
   min-width: 0;
 }
-
-.pn-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .defter-metrics,
 .week-metrics,
@@ -346,8 +357,6 @@
   flex: 0 0 auto;
   width: auto;
 }
-.pn-filter-bar .pn-select { width: 100%; }
-
 .pn-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -452,11 +461,6 @@
   color: var(--ad-fg-muted);
 }
 
-.pn-shell-page {
-  padding-left: clamp(14px, 2vw, 24px);
-  padding-right: clamp(14px, 2vw, 24px);
-}
-
 .pn-schema-banner {
   margin-bottom: 16px;
   padding: 12px 14px;
@@ -470,16 +474,16 @@
 
 .pn-kv {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
+  gap: 12px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--ad-line-faint);
 }
 .pn-kv-label {
   font-size: 12px;
   font-weight: 600;
-  color: var(--ad-fg-faint);
+  color: var(--ad-fg-muted);
   letter-spacing: 0.02em;
   text-transform: none;
   min-width: 0;
@@ -504,7 +508,6 @@
 
 @media (max-width: 1400px) {
   .an-grid,
-  .pn-grid-4,
   .defter-metrics,
   .week-metrics,
   .archive-totals,
@@ -524,8 +527,7 @@
   .report-split-grid,
   .order-detail-grid,
   .gunluk-layout,
-  .customer-grid,
-  .pn-grid-2-split { grid-template-columns: 1fr; }
+  .customer-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 768px) {
@@ -545,7 +547,6 @@
 
 @media (max-width: 540px) {
   .an-grid,
-  .pn-grid-4,
   .pn-metric-grid,
   .defter-metrics,
   .week-metrics,
@@ -558,8 +559,4 @@
 
 @media (max-width: 480px) {
   .week-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 720px) {
-  .pn-page-head { flex-direction: column; align-items: stretch; }
 }

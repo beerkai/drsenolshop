@@ -199,20 +199,21 @@ export default function HtmlBlocksEditor({ initialBlocks }: { initialBlocks: Hom
           .html-blocks-editor { grid-template-columns: 1fr; }
         }
         .html-block-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--ad-line-faint); background: transparent; color: var(--ad-fg); cursor: pointer; }
-        .html-block-row.is-active { background: var(--ad-surface-2, rgba(201, 169, 97, 0.08)); }
+        .html-block-row.is-active { background: var(--ad-surface-2); }
         .html-editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
         .html-visual {
           min-height: 220px;
           padding: 16px;
-          background: #fff;
-          color: #1a1814;
-          border: 1px solid var(--ad-line);
+          background: var(--ad-surface);
+          color: var(--ad-fg);
+          border: 1px solid var(--ad-line-faint);
+          border-radius: var(--ad-radius);
           outline: none;
           font-size: 15px;
           line-height: 1.55;
         }
-        .html-visual:empty:before { content: 'Metni buraya yazın veya HTML sekmesine geçin.'; color: #8a8175; }
-        .html-visual a { color: #8a6a2f; }
+        .html-visual:empty:before { content: 'Metni buraya yazın veya HTML sekmesine geçin.'; color: var(--ad-fg-faint); }
+        .html-visual a { color: var(--ad-link); }
         .html-code {
           min-height: 280px;
           font-family: var(--font-mono), ui-monospace, monospace;
@@ -224,8 +225,10 @@ export default function HtmlBlocksEditor({ initialBlocks }: { initialBlocks: Hom
           margin-top: 16px;
           background: #F4F0E8;
           color: #1a1814;
-          border: 1px solid var(--ad-line);
+          border: 1px solid var(--ad-line-faint);
+          border-radius: var(--ad-radius);
           min-height: 72px;
+          overflow: hidden;
         }
         .html-preview img, .html-preview video { max-width: 100%; height: auto; }
       `}</style>

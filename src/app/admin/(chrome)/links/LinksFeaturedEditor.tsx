@@ -150,9 +150,8 @@ export default function LinksFeaturedEditor({
         return (
           <div
             key={`${item.slug}-${item.productId ?? i}`}
+            className="pn-card pn-card-sm"
             style={{
-              border: '1px solid var(--ad-line)',
-              padding: 12,
               marginBottom: 10,
               display: 'grid',
               gap: 10,

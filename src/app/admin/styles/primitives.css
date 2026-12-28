@@ -197,14 +197,6 @@
 
 .pn-card-sm { padding: 16px; }
 
-.pn-card-elevated {
-  background-color: var(--ad-surface);
-  border: 1px solid var(--ad-line);
-  border-radius: var(--ad-radius-lg);
-  padding: 24px;
-  box-shadow: var(--ad-shadow);
-}
-
 .pn-card > .pn-table-wrap {
   margin: 0 -24px -24px;
   border-radius: 0 0 var(--ad-radius-lg) var(--ad-radius-lg);

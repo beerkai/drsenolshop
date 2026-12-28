@@ -67,15 +67,15 @@ export default function CustomerNotes({ customerEmail, initial }: { customerEmai
           onChange={(e) => setDraft(e.target.value)}
           rows={3}
           placeholder="Müşteri hakkında not (sadece admin görür)…"
-          className="pn-input"
+          className="pn-textarea"
           maxLength={4000}
-          style={{ fontFamily: 'var(--font-sans)', resize: 'vertical', minHeight: '70px' }}
+          style={{ minHeight: '70px' }}
         />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
           <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)' }}>
             {draft.length}/4000
           </span>
-          <button type="submit" disabled={saving || !draft.trim()} className="pn-btn pn-btn-primary" style={{ fontSize: '11px' }}>
+          <button type="submit" disabled={saving || !draft.trim()} className="pn-btn pn-btn-primary">
             {saving ? 'Kaydediliyor…' : 'Not Ekle'}
           </button>
         </div>
@@ -91,10 +91,10 @@ export default function CustomerNotes({ customerEmail, initial }: { customerEmai
                 {n.body}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', margin: 0, letterSpacing: '0.05em' }}>
+                <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', margin: 0 }}>
                   {n.admin_email ?? '—'} · {formatDate(n.created_at)}
                 </p>
-                <button type="button" onClick={() => deleteNote(n.id)} disabled={pending.has(n.id)} className="pn-btn" style={{ fontSize: '10px', padding: '4px 10px', borderColor: 'var(--ad-danger)', color: 'var(--ad-danger)' }}>
+                <button type="button" onClick={() => deleteNote(n.id)} disabled={pending.has(n.id)} className="pn-btn pn-btn-danger pn-btn-sm">
                   Sil
                 </button>
               </div>

@@ -92,11 +92,11 @@ export default function SiteCopyEditor({ initialCopy }: { initialCopy: SiteCopy 
         <p className="pn-label">Diğer metinler</p>
         <p style={{ fontSize: 13, color: 'var(--ad-fg-muted)', margin: '0 0 12px' }}>
           Anasayfa hero, footer, katalog butonları:{' '}
-          <Link href="/admin/tema" style={{ color: 'var(--ad-accent)' }}>
+          <Link href="/admin/tema" style={{ color: 'var(--ad-link)' }}>
             Tema editörü
           </Link>
           . Kargo metinleri:{' '}
-          <Link href="/admin/ayarlar" style={{ color: 'var(--ad-accent)' }}>
+          <Link href="/admin/ayarlar" style={{ color: 'var(--ad-link)' }}>
             Ayarlar → Kargo
           </Link>
           .
@@ -132,7 +132,7 @@ export default function SiteCopyEditor({ initialCopy }: { initialCopy: SiteCopy 
             onChange={(v) => touch((d) => { d.faq.sections[si].eyebrow = v })}
           />
           {sec.items.map((item, ii) => (
-            <div key={item.id} style={{ borderTop: '1px solid var(--ad-border)', paddingTop: 16, marginTop: 16 }}>
+            <div key={item.id} style={{ borderTop: '1px solid var(--ad-line-faint)', paddingTop: 16, marginTop: 16 }}>
               <Field
                 label="Soru"
                 value={item.question}

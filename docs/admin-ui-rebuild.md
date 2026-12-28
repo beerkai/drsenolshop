@@ -190,7 +190,24 @@ iOS overflow hack’i `layout.tsx` içindeki `ADMIN_IOS_SHELL` stilinde — sın
 - [x] `/admin/ayarlar`
 
 ### Faz C — Kalanlar
-- musteriler, gunluk, site hub, tema, gorseller, seritler, icerik, links, analizler, yorumlar, kuponlar, analitik, raporlar, epostalar
+- [x] `/admin/musteriler` + `[email]`
+- [x] `/admin/gunluk`
+- [x] `/admin/site` hub
+- [x] `/admin/tema`
+- [x] `/admin/gorseller`
+- [x] `/admin/seritler`
+- [x] `/admin/icerik`
+- [x] `/admin/links`
+- [x] `/admin/analizler`
+- [x] `/admin/vitrin` (sıra)
+- [x] `/admin/kategoriler`
+- [x] `/admin/yorumlar`
+- [x] `/admin/kuponlar`
+- [x] `/admin/analitik`
+- [x] `/admin/raporlar`
+- [x] `/admin/epostalar`
+- [x] Legacy CSS / uppercase mono badge / dead grid sınıfları temizliği
+- [x] Sticky sidebar + geniş ekran (`pn-page` 1440 + ortala); fadeup yalnızca opacity
 
 Her fazda:
 1. Inline `fontFamily: 'var(--font-jetbrains|inter|dm-sans|cormorant)'` → semantik token veya class.
@@ -227,10 +244,10 @@ Her fazda:
 
 ## 10. PR / commit
 
-- Branch: `cursor/<slug>-6f1d`
+- Branch: `cursor/<slug>-e1e2` (Cloud Agent suffix)
 - Commit: `feat(admin-ui): …` / `refactor(admin-ui): …` / `style(admin-ui): …`
 - Base: `main` — merge etme; PR aç.
-- Kanıt: tsc + next build yeşil; mümkünse login + pano + bir liste ekranı screenshot.
+- Kanıt: `npx tsc --noEmit` + `npx tsx scripts/test-defter.ts` + `npx next build` yeşil; mümkünse login + pano + bir liste ekranı screenshot.
 
 ---
 

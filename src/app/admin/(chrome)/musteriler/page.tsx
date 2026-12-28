@@ -26,28 +26,33 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
   const { customers, total } = await listCustomers({ search, limit, offset })
 
   return (
-    <div>
-      <div className="pn-page-head" style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>İlişkiler</p>
-        <h1 className="pn-display pn-page-title" style={{ margin: 0 }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">İlişkiler</p>
+        <h1 className="pn-display pn-page-title">
           Müşteriler{' '}
-          <span style={{ color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)', fontSize: '0.55em', letterSpacing: '0.1em', marginLeft: '8px' }}>
+          <span className="pn-mono" style={{ color: 'var(--ad-fg-faint)', fontSize: '0.55em', marginLeft: '6px' }}>
             {total}
           </span>
         </h1>
-        <p className="pn-page-sub" style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
+        <p className="pn-page-lead">
           Sipariş veren e-posta adreslerinden türetilir. Müşteri tekilleştirme email bazında.
         </p>
-      </div>
+      </header>
 
-      <form method="get" style={{ marginBottom: '20px', maxWidth: '420px' }}>
+      <form method="get" className="pn-toolbar" style={{ maxWidth: '480px', gap: '8px' }}>
         <input
           type="search"
           name="q"
           defaultValue={search ?? ''}
           placeholder="İsim veya e-posta ara…"
           className="pn-input"
+          style={{ flex: 1, minWidth: 0 }}
+          aria-label="Müşteri ara"
         />
+        <button type="submit" className="pn-btn pn-btn-secondary pn-btn-sm">
+          Ara
+        </button>
       </form>
 
       {customers.length === 0 ? (
@@ -127,7 +132,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                     </Link>
                   }
                   aside={
-                    <span className="pn-display" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-gold-deep)' }}>
+                    <span className="pn-display" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-fg)' }}>
                       {formatPrice(c.total_revenue)}
                     </span>
                   }

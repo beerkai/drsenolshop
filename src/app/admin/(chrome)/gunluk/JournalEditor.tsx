@@ -116,7 +116,7 @@ export default function JournalEditor({ initialNotes, initialMetrics, lastSavedA
     <div className="pn-card" style={{ display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '18px', gap: '12px', flexWrap: 'wrap' }}>
         <p className="pn-eyebrow-muted">Notlar</p>
-        <p className="pn-mono" style={{ fontSize: '10px', color: dirty ? 'var(--ad-warning)' : 'var(--ad-fg-faint)', letterSpacing: '0.1em' }}>
+        <p className="pn-mono" style={{ fontSize: '11px', color: dirty ? 'var(--ad-warning)' : 'var(--ad-fg-faint)' }}>
           {dirty
             ? '● kaydedilmedi'
             : savedAt
@@ -138,7 +138,7 @@ export default function JournalEditor({ initialNotes, initialMetrics, lastSavedA
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px' }}>
         <p className="pn-eyebrow-muted">Mini Metrikler</p>
-        <p className="pn-mono" style={{ fontSize: '9.5px', color: 'var(--ad-fg-faint)', letterSpacing: '0.1em' }}>
+        <p className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
           özelleştirilebilir · {rows.length}/8
         </p>
       </div>
@@ -185,7 +185,7 @@ export default function JournalEditor({ initialNotes, initialMetrics, lastSavedA
       </button>
 
       <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-        <p className="pn-mono pn-shortcut-hint" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em', margin: 0 }}>
+        <p className="pn-mono pn-shortcut-hint" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', margin: 0 }}>
           <span className="pn-kbd">⌘</span> <span className="pn-kbd">S</span> ile kaydedebilirsin
         </p>
         <button

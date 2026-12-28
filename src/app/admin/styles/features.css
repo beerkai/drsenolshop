@@ -682,22 +682,6 @@
 
 .tp-aside { font-size: 11px; color: #747878; margin: 0 0 14px; }
 
-.tp-strip {
-  margin: 20px -20px -24px;
-  padding: 12px 20px;
-  background: #f4f0e8;
-  color: #1a1c1b;
-  font-size: 12px;
-}
-
-.tp-strip-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.tp-strip-tags span {
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #444748;
-}
-
 .tp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 .tp-card {
@@ -851,7 +835,7 @@
   font-size: 13px;
 }
 
-.pn-cat-name:hover { color: var(--ad-gold-deep); }
+.pn-cat-name:hover { color: var(--ad-forest); }
 
 .pn-cat-meta {
   font-family: var(--ad-font-num), system-ui, sans-serif;
@@ -891,14 +875,6 @@ html:has(.admin-shell) body {
   max-width: 100%;
 }
 
-.pn-page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .pn-search-row {
   display: flex;
   flex-wrap: wrap;
@@ -913,65 +889,6 @@ html:has(.admin-shell) body {
   min-width: 0;
 }
 
-.pn-split-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.pn-grid-admin {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(88px, 100px);
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.pn-metric-edit {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 6px;
-}
-
-.pn-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.pn-kv {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--ad-line-faint);
-}
-
-.pn-kv-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ad-fg-muted);
-  min-width: 0;
-}
-
-.pn-kv-value {
-  color: var(--ad-fg);
-  font-size: 13px;
-  text-align: right;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.pn-vitrin-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  margin-bottom: 8px;
-}
-
 @media (max-width: 1279px) {
   /* Üstteki display:none ile aynı özgüllük; mobil kural en sonda kalsın. */
   .pn-mobile-tabbar { display: flex; }
@@ -984,20 +901,6 @@ html:has(.admin-shell) body {
     pointer-events: auto;
     max-width: none;
   }
-}
-
-@media (max-width: 720px) {
-  .pn-page-head { flex-direction: column; align-items: stretch; }
-  .pn-theme-tabs { flex-wrap: wrap; overflow: visible; }
-  .pn-split-2,
-  .pn-grid-admin,
-  .pn-metric-edit,
-  .pn-grid-3 {
-    grid-template-columns: 1fr !important;
-  }
-  .pn-kv { flex-direction: column; gap: 4px; }
-  .pn-kv-value { text-align: left; }
-  .pn-vitrin-row { flex-wrap: wrap; align-items: flex-start; }
 }
 
 /* iOS: iç içe flex + kök overflow-x:hidden başlık ve kartı boyamaz.
@@ -1038,7 +941,6 @@ html:has(.admin-shell) body {
   }
   .pn-shell-main .pn-card,
   .pn-shell-main .pn-card-sm,
-  .pn-shell-main .pn-card-elevated,
   .pn-shell-main .pn-metric,
   .pn-shell-main .pn-empty {
     display: block !important;
@@ -1086,14 +988,15 @@ html:has(.admin-shell) body {
   background: none;
   cursor: pointer;
   color: var(--ad-fg);
-  font-family: var(--ad-font-num), system-ui, sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--ad-font-ui), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  text-transform: none;
   white-space: nowrap;
 }
 
-.pn-live-count:hover { color: var(--ad-gold); }
+.pn-live-count:hover { color: var(--ad-forest); }
 
 .pn-live-pop {
   position: absolute;
@@ -1107,14 +1010,16 @@ html:has(.admin-shell) body {
   padding: 14px 16px;
   background: var(--ad-surface);
   border: 1px solid var(--ad-line);
-  box-shadow: 0 12px 32px rgb(21 17 13 / 0.12);
+  border-radius: var(--ad-radius-lg);
+  box-shadow: var(--ad-shadow);
 }
 
 .pn-live-pop-kicker {
-  font-family: var(--ad-font-num), system-ui, sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-family: var(--ad-font-ui), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  text-transform: none;
   color: var(--ad-fg-muted);
 }
 
@@ -1822,16 +1727,6 @@ html:has(.admin-shell) body {
   transform: rotate(90deg);
 }
 
-
-/* Genel sarılabilir araç satırı */
-.pn-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-}
 
 /* Excel panel tarih alanları */
 .excel-panel-fields {

@@ -26,9 +26,10 @@
   }
 }
 
+/* Yalnızca opacity — translate sticky sidebar/topbar ile sıçrama yapıyor */
 @keyframes pn-fadeup {
-  from { opacity: 0; translate: 0 8px; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes pn-shimmer {
@@ -105,9 +106,6 @@
   border-top: 1px solid var(--ad-line-faint);
   margin: 20px 0;
 }
-.pn-divider-strong {
-  border-top: 1px solid var(--ad-line);
-}
 
 .pn-skeleton {
   background: linear-gradient(
@@ -122,6 +120,11 @@
   border-radius: var(--ad-radius-sm);
 }
 
+/* Admin kökünde smooth scroll sayfa geçişlerinde sticky chrome sıçratır */
+html:has(.admin-shell) {
+  scroll-behavior: auto;
+}
+
 /* Kabuk layout */
 
 .pn-shell-col {
@@ -130,7 +133,7 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .pn-shell-row {
@@ -138,7 +141,7 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .pn-shell-main {
@@ -146,27 +149,31 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 22px clamp(14px, 2vw, 28px) 96px;
   box-sizing: border-box;
 }
 
 @media (min-width: 1280px) {
+  /* overflow-x:hidden sticky için scroll container yaratır → clip kullan */
   .pn-shell-col {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    overflow: visible;
   }
   .pn-shell-row {
     display: flex;
     align-items: flex-start;
     flex: 1 1 auto;
     min-width: 0;
+    overflow: visible;
   }
   .pn-shell-main {
     flex: 1 1 auto;
     min-width: 0;
     width: auto;
+    overflow: visible;
     padding-bottom: 48px;
   }
 }

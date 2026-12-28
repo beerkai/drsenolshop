@@ -63,16 +63,7 @@ export function UserMenu({ email, fullName, role }: Props) {
               {fullName ?? 'Yönetici'}
             </p>
             <p style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', margin: '2px 0 0' }}>{email}</p>
-            <p
-              style={{
-                marginTop: '6px',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '9px',
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
-                color: 'var(--ad-gold-deep)',
-              }}
-            >
+            <p className="pn-eyebrow-muted" style={{ marginTop: '6px' }}>
               {role}
             </p>
           </div>

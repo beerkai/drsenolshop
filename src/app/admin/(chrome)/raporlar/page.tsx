@@ -28,20 +28,18 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
 
   return (
     <div className="pn-page" style={{ maxWidth: 'none' }}>
-      <div style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Raporlama</p>
-        <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
-          Aylık Rapor
-        </h1>
-        <p style={{ color: 'var(--ad-fg-muted)', fontSize: '13px', margin: '8px 0 0' }}>
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Raporlama</p>
+        <h1 className="pn-display pn-page-title">Aylık Rapor</h1>
+        <p className="pn-page-lead">
           {report.monthLabel} · takvim ayı (TSİ) · test siparişleri ciro ve geçerli sipariş sayısına dahil değil
         </p>
         {report.excludedTestOrderCount > 0 ? (
-          <p className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', margin: '8px 0 0' }}>
+          <p className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg-faint)', margin: '8px 0 0' }}>
             Bu ay hariç tutulan test siparişi: {report.excludedTestOrderCount}
           </p>
         ) : null}
-      </div>
+      </header>
 
       <MonthlyReportFilterBar
         month={month}
@@ -51,9 +49,9 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
         csvHref={csvHref}
       />
 
-      <div className="an-grid" style={{ marginBottom: '24px' }}>
+      <div className="an-grid">
         <MetricCard label="Geçerli sipariş" value={report.validOrderCount} hint="Test / iptal / iade hariç" />
-        <MetricCard label="Geçerli ciro" value={formatPrice(report.validRevenue)} valueGold hint="İptal ve iade hariç" />
+        <MetricCard label="Geçerli ciro" value={formatPrice(report.validRevenue)} hint="İptal ve iade hariç" />
         <MetricCard label="Ortalama sepet" value={formatPrice(report.avgOrderValue)} hint="Geçerli siparişler" />
         <MetricCard
           label="İptal / iade"
@@ -62,7 +60,7 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
         />
       </div>
 
-      <div className="pn-card" style={{ marginBottom: '20px' }}>
+      <div className="pn-card">
         <p className="pn-eyebrow-muted" style={{ marginBottom: '16px' }}>Günlük dağılım</p>
         <div className="pn-chart-scroll">
         <div className="pn-chart-bars">
@@ -79,7 +77,7 @@ export default async function AdminMonthlyReportsPage({ searchParams }: { search
                     width: '100%',
                     minHeight: d.revenue > 0 ? '2px' : 0,
                     height: `${h}%`,
-                    backgroundColor: d.revenue > 0 ? 'var(--ad-gold)' : 'var(--ad-line-faint)',
+                    backgroundColor: d.revenue > 0 ? 'var(--ad-forest)' : 'var(--ad-line-faint)',
                   }}
                 />
               </div>
