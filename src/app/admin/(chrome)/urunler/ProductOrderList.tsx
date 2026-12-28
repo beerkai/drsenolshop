@@ -178,7 +178,7 @@ export default function ProductOrderList({
                       ) : p.variants_count > 0 ? (
                         <span
                           className="pn-mono"
-                          style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.12em', textTransform: 'uppercase' }}
+                          style={{ fontSize: '12px', color: 'var(--ad-fg-faint)' }}
                         >
                           varyantta
                         </span>

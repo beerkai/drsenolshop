@@ -182,11 +182,12 @@ iOS overflow hack’i `layout.tsx` içindeki `ADMIN_IOS_SHELL` stilinde — sın
 - [x] `docs/admin-ui-rebuild.md` (bu dosya)
 
 ### Faz B — Yüksek trafik sayfalar
-1. `/admin/siparisler` + detay
-2. `/admin/stok`
-3. `/admin/defter` (+ hafta, arşiv, seri, raporlar) — en büyük yüzey
-4. `/admin/urunler` + `[id]`
-5. `/admin/ayarlar`
+- [x] `/admin/siparisler` + detay
+- [x] `/admin/stok`
+- [x] `/admin/defter` (+ hafta, arşiv, seri, raporlar) — en büyük yüzey
+  - Defter arama: yazarken debounce/otomatik DB yok; yalnızca **Enter** veya **Ara**; `Tümü` + sorgu → cross-date
+- [x] `/admin/urunler` + `[id]`
+- [x] `/admin/ayarlar`
 
 ### Faz C — Kalanlar
 - musteriler, gunluk, site hub, tema, gorseller, seritler, icerik, links, analizler, yorumlar, kuponlar, analitik, raporlar, epostalar

@@ -31,72 +31,38 @@ export default async function AdminOrderDetailPage({ params }: Props) {
   const shippingCopyFields = buildOrderShippingCopyFields(order)
 
   return (
-    <div>
-      <Link
-        href="/admin/siparisler"
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '10px',
-          letterSpacing: '0.22em',
-          color: 'var(--ad-fg-muted)',
-          textTransform: 'uppercase',
-          textDecoration: 'none',
-          display: 'inline-block',
-          marginBottom: '20px',
-        }}
-      >
+    <div className="pn-page">
+      <Link href="/admin/siparisler" className="pn-back-link">
         ← Siparişler
       </Link>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-          marginBottom: '28px',
-        }}
-      >
-        <div>
-          <p
-            className="pn-mono"
-            style={{
-              fontSize: '11px',
-              letterSpacing: '0.18em',
-              color: 'var(--ad-gold-deep)',
-              textTransform: 'uppercase',
-              margin: '0 0 8px',
-              fontWeight: 500,
-            }}
-          >
-            {order.order_number}
-          </p>
-          <h1 className="pn-display" style={{ fontSize: '26px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
-            Sipariş Detayı
-          </h1>
-          <p style={{ color: 'var(--ad-fg-faint)', fontSize: '12px', marginTop: '6px', fontFamily: 'var(--font-mono)' }}>
-            {new Date(order.created_at).toLocaleString('tr-TR')}
-          </p>
+      <header className="pn-page-head" style={{ marginBottom: '28px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+          <div>
+            <p className="pn-eyebrow" style={{ marginBottom: '8px' }}>
+              <span className="pn-mono">{order.order_number}</span>
+            </p>
+            <h1 className="pn-display pn-page-title">Sipariş Detayı</h1>
+            <p className="pn-mono" style={{ color: 'var(--ad-fg-faint)', fontSize: '12px', marginTop: '6px' }}>
+              {new Date(order.created_at).toLocaleString('tr-TR')}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {order.is_test === true ? <TestOrderBadge /> : null}
+            {order.is_test === true ? (
+              <DeleteTestOrderButton
+                orderId={order.id}
+                orderNumber={order.order_number}
+                redirectTo="/admin/siparisler"
+              />
+            ) : null}
+            <StatusBadge value={order.status} />
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-          {order.is_test === true ? <TestOrderBadge /> : null}
-          {order.is_test === true ? (
-            <DeleteTestOrderButton
-              orderId={order.id}
-              orderNumber={order.order_number}
-              redirectTo="/admin/siparisler"
-            />
-          ) : null}
-          <StatusBadge value={order.status} />
-        </div>
-      </div>
+      </header>
 
       <div className="order-detail-grid">
-
-        {/* SOL */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Items */}
           <div className="pn-card">
             <p className="pn-eyebrow-muted" style={{ marginBottom: '16px' }}>
               Ürünler · {items?.length ?? 0}
@@ -120,6 +86,8 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                     backgroundColor: 'var(--ad-surface-2)',
                     position: 'relative',
                     border: '1px solid var(--ad-line-faint)',
+                    borderRadius: 'var(--ad-radius-sm)',
+                    overflow: 'hidden',
                   }}
                 >
                   {it.product_image ? (
@@ -135,20 +103,11 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                     {it.product_name}
                   </p>
                   {it.variant_label && (
-                    <p
-                      className="pn-mono"
-                      style={{
-                        fontSize: '9.5px',
-                        letterSpacing: '0.18em',
-                        color: 'var(--ad-fg-faint)',
-                        textTransform: 'uppercase',
-                        margin: '0 0 6px',
-                      }}
-                    >
+                    <p style={{ fontSize: '12px', color: 'var(--ad-fg-faint)', margin: '0 0 6px' }}>
                       {it.variant_label}
                     </p>
                   )}
-                  <p className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-muted)', margin: 0 }}>
+                  <p className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg-muted)', margin: 0 }}>
                     {it.quantity} × {formatPrice(Number(it.unit_price))} · KDV %{Number(it.tax_rate ?? 0)}
                   </p>
                   {it.product_slug && (
@@ -156,16 +115,14 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                       href={`/urun/${it.product_slug}`}
                       target="_blank"
                       style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '9.5px',
-                        letterSpacing: '0.18em',
+                        fontSize: '12px',
                         color: 'var(--ad-gold-deep)',
-                        textTransform: 'uppercase',
                         textDecoration: 'none',
                         marginTop: '6px',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px',
+                        fontWeight: 500,
                       }}
                     >
                       Siteye git <IconExternal size={9} />
@@ -173,14 +130,13 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                   )}
                 </div>
                 <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                  <p className="pn-display" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-fg)', margin: 0 }}>
+                  <p className="pn-mono" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-fg)', margin: 0 }}>
                     {formatPrice(Number(it.subtotal))}
                   </p>
                 </div>
               </div>
             ))}
 
-            {/* Toplamlar */}
             <div style={{ paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <SumRow label="Ara Toplam" value={formatPrice(Number(order.subtotal))} />
               <SumRow label="· içerisinde KDV" value={formatPrice(Number(order.tax_amount ?? 0))} muted />
@@ -198,13 +154,10 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                   alignItems: 'baseline',
                 }}
               >
-                <span
-                  className="pn-mono"
-                  style={{ fontSize: '11px', letterSpacing: '0.22em', color: 'var(--ad-fg)', textTransform: 'uppercase' }}
-                >
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ad-fg)' }}>
                   Toplam
                 </span>
-                <span className="pn-display" style={{ fontSize: '24px', fontWeight: 500, color: 'var(--ad-gold-deep)' }}>
+                <span className="pn-mono" style={{ fontSize: '24px', fontWeight: 500, color: 'var(--ad-gold-deep)' }}>
                   {formatPrice(Number(order.total_amount))}
                 </span>
               </div>
@@ -223,7 +176,6 @@ export default async function AdminOrderDetailPage({ params }: Props) {
           )}
         </div>
 
-        {/* SAĞ — Aksiyon + e-fatura (sticky yok; kartlar üst üste binmesin) */}
         <div className="order-detail-aside">
           <OrderActions
             orderId={order.id}

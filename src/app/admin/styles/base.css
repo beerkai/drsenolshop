@@ -61,7 +61,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: none;
-  color: #5A635C;
+  color: var(--ad-fg-muted);
   margin: 0;
 }
 

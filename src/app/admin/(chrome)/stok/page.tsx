@@ -46,8 +46,7 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
         </p>
       </header>
 
-      {/* Filtre çubuğu */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '20px' }}>
+      <div className="pn-toolbar" style={{ flexWrap: 'wrap', gap: '6px' }}>
         <FilterChip href="/admin/stok?filter=out"      active={filter === 'out'}      label="Tükendi"  count={counts.out} />
         <FilterChip href="/admin/stok?filter=critical" active={filter === 'critical'} label="Kritik (≤2)" count={counts.critical} />
         <FilterChip href="/admin/stok?filter=low"      active={filter === 'low'}      label="Düşük (≤5)" count={counts.low} />
@@ -95,7 +94,7 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
                         </td>
                         <td className="is-right">
                           <span
-                            className="pn-display"
+                            className="pn-mono"
                             style={{
                               fontSize: '20px',
                               fontWeight: 500,
@@ -106,7 +105,7 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
                           </span>
                         </td>
                         <td className="is-right">
-                          <Badge tone={tone} bracketed>{label}</Badge>
+                          <Badge tone={tone}>{label}</Badge>
                         </td>
                         <td className="is-right">
                           <Link href={`/admin/urunler/${r.product_id}`} className="pn-btn pn-btn-secondary pn-btn-sm">
@@ -129,7 +128,7 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
                 <AdminMobileCard key={r.variant_id}>
                   <AdminMobileCardHead
                     title={r.product_name}
-                    aside={<Badge tone={tone} bracketed>{label}</Badge>}
+                    aside={<Badge tone={tone}>{label}</Badge>}
                   />
                   <AdminMobileMetaGrid
                     items={[
@@ -138,7 +137,7 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
                         label: 'Stok',
                         value: (
                           <span
-                            className="pn-display"
+                            className="pn-mono"
                             style={{
                               fontSize: '18px',
                               fontWeight: 500,

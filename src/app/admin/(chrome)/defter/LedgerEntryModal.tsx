@@ -411,7 +411,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
       <div
         onClick={onClose}
         aria-hidden
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(10,9,8,0.45)', backdropFilter: 'blur(3px)', zIndex: 80 }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(26,25,22,0.4)', backdropFilter: 'blur(3px)', zIndex: 80 }}
       />
       <style>{`
         .pn-ledger-form-grid {
@@ -434,15 +434,15 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           min-height: 44px;
         }
         .pn-ledger-pay-toggle.is-on {
-          background: #1C392D !important;
-          border-color: #1C392D !important;
-          color: #FDFBF6 !important;
-          font-weight: 700;
+          background: var(--ad-forest) !important;
+          border-color: var(--ad-forest) !important;
+          color: var(--ad-cream) !important;
+          font-weight: 600;
         }
         .pn-ledger-pay-toggle.is-off {
-          background: #fff !important;
-          border-color: #D4D1C8 !important;
-          color: #5C5852 !important;
+          background: var(--ad-surface) !important;
+          border-color: var(--ad-line) !important;
+          color: var(--ad-fg-muted) !important;
           font-weight: 500;
         }
         .pn-ledger-emp-chips {
@@ -455,15 +455,16 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           min-height: 40px;
           padding: 8px 12px;
           border: 1px solid var(--ad-line);
+          border-radius: var(--ad-radius-sm);
           background: var(--ad-surface);
           color: var(--ad-fg);
           font-size: 13px;
           cursor: pointer;
         }
         .pn-ledger-emp-chip.is-active {
-          border-color: var(--ad-gold);
-          background: var(--ad-gold-faint);
-          color: var(--ad-gold-deep);
+          border-color: var(--ad-forest);
+          background: color-mix(in srgb, var(--ad-forest) 8%, transparent);
+          color: var(--ad-forest);
           font-weight: 600;
         }
         .pn-ledger-unknown {
@@ -798,13 +799,12 @@ function PaymentToggle({
         flex: 1,
         minHeight: 44,
         padding: compact ? '12px 10px' : '11px',
-        fontFamily: 'var(--font-mono)',
-        fontSize: '12px',
-        letterSpacing: '0.12em',
-        textTransform: 'uppercase',
-        border: `1px solid ${active ? '#1C392D' : 'var(--ad-line)'}`,
-        backgroundColor: active ? '#1C392D' : '#fff',
-        color: active ? '#FDFBF6' : 'var(--ad-fg-muted)',
+        fontSize: '13px',
+        fontWeight: 500,
+        borderRadius: 'var(--ad-radius-sm)',
+        border: `1px solid ${active ? 'var(--ad-forest)' : 'var(--ad-line)'}`,
+        backgroundColor: active ? 'var(--ad-forest)' : 'var(--ad-surface)',
+        color: active ? 'var(--ad-cream)' : 'var(--ad-fg-muted)',
         cursor: 'pointer',
       }}
     >
@@ -820,7 +820,8 @@ function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: s
         style={{
           width: '42px',
           height: '24px',
-          backgroundColor: checked ? 'var(--ad-gold)' : 'var(--ad-line)',
+          borderRadius: '999px',
+          backgroundColor: checked ? 'var(--ad-forest)' : 'var(--ad-line)',
           position: 'relative',
           flexShrink: 0,
         }}
@@ -832,14 +833,16 @@ function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: s
             left: checked ? '21px' : '3px',
             width: '18px',
             height: '18px',
-            backgroundColor: checked ? 'var(--ad-primary)' : 'var(--ad-surface)',
+            borderRadius: '999px',
+            backgroundColor: 'var(--ad-cream)',
+            boxShadow: 'var(--ad-shadow-sm)',
           }}
         />
       </span>
       <span style={{ flex: 1 }}>
         <span style={{ color: 'var(--ad-fg)', fontSize: '14px', display: 'block', fontWeight: 500 }}>{label}</span>
         {hint && (
-          <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.04em' }}>
+          <span style={{ fontSize: '12px', color: 'var(--ad-fg-faint)' }}>
             {hint}
           </span>
         )}

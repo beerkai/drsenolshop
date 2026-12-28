@@ -6,10 +6,10 @@
 .ql-bar {justify-content:space-between}
 .ql-head-actions {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .ql-bar span,.ql-tools span,.ql-line span,.ql-totals p {font-size:13px;color:var(--ad-fg-muted); overflow-wrap:anywhere}
-.ql-box {padding:4px 20px 12px; border:1px solid var(--ad-line); background:var(--ad-surface); border-radius:16px; min-width:0; max-width:100%; box-sizing:border-box; overflow:hidden}
+.ql-box {padding:4px 20px 12px; border:1px solid var(--ad-line); background:var(--ad-surface); border-radius:var(--ad-radius-lg); min-width:0; max-width:100%; box-sizing:border-box; overflow:hidden}
 .ql-main {display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px; min-width:0}
 .ql-main label {display:grid;gap:5px;min-width:0;font-size:13px}
-.ql button,.ql input:not([type=checkbox]),.ql select {border-radius:9px; min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--ad-line);background:var(--ad-surface);color:inherit; font-size:16px; box-sizing:border-box; max-width:100%}
+.ql button,.ql input:not([type=checkbox]),.ql select {border-radius:var(--ad-radius); min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--ad-line);background:var(--ad-surface);color:inherit; font-size:16px; box-sizing:border-box; max-width:100%}
 .ql-main input,.ql-main select {width:100%; -webkit-min-logical-width:0}
 .ql input[type=date],.ql input[type=time] {width:100%; max-width:100%; -webkit-appearance:none; appearance:none}
 .ql button {cursor:pointer; font-size:14px}
@@ -29,16 +29,16 @@
 
 .ql-guide {position:fixed; inset:0; z-index:95; display:flex; align-items:flex-start; justify-content:center; padding:clamp(12px, 4vh, 40px) 12px calc(24px + env(safe-area-inset-bottom, 0px) + 72px)}
 .ql-guide-backdrop {position:absolute; inset:0; border:0; background:rgba(28,57,45,.42); backdrop-filter:blur(3px); cursor:pointer}
-.ql-guide-panel {position:relative; z-index:1; width:min(920px, 100%); max-height:min(82vh, 900px); overflow:auto; background:var(--ad-cream-warm); color:var(--ad-fg); border:1px solid var(--ad-line); border-radius:18px; box-shadow:0 24px 64px rgba(28,57,45,.22); padding:18px 18px 16px}
+.ql-guide-panel {position:relative; z-index:1; width:min(920px, 100%); max-height:min(82vh, 900px); overflow:auto; background:var(--ad-cream-warm); color:var(--ad-fg); border:1px solid var(--ad-line); border-radius:var(--ad-radius-lg); box-shadow:0 24px 64px rgba(28,57,45,.22); padding:18px 18px 16px}
 .ql-guide-head {display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:14px}
 .ql-guide-head h2 {margin:4px 0 0; font-size:clamp(22px, 4vw, 28px); color:var(--ad-forest)}
-.ql-guide-close {min-height:40px; padding:8px 12px; border-radius:9px; border:1px solid var(--ad-line); background:var(--ad-surface); cursor:pointer}
-.ql-keyboard {display:grid; gap:6px; padding:12px; background:var(--ad-forest); border-radius:14px; margin-bottom:16px}
+.ql-guide-close {min-height:40px; padding:8px 12px; border-radius:var(--ad-radius); border:1px solid var(--ad-line); background:var(--ad-surface); cursor:pointer}
+.ql-keyboard {display:grid; gap:6px; padding:12px; background:var(--ad-forest); border-radius:var(--ad-radius-lg); margin-bottom:16px}
 .ql-keyboard-row {display:flex; gap:5px}
-.ql-key {flex:1 1 0; min-height:36px; display:flex; align-items:center; justify-content:center; border-radius:7px; background:#2A4A3C; color:#E8E2D4; font-size:12px; font-weight:600; letter-spacing:.02em}
-.ql-key.is-on {background:var(--ad-gold); color:var(--ad-forest); box-shadow:0 0 0 1px #F7F5EE inset}
+.ql-key {flex:1 1 0; min-height:36px; display:flex; align-items:center; justify-content:center; border-radius:var(--ad-radius-sm); background:color-mix(in srgb, var(--ad-forest) 82%, white); color:var(--ad-cream); font-size:12px; font-weight:600; letter-spacing:.02em}
+.ql-key.is-on {background:var(--ad-gold); color:var(--ad-forest); box-shadow:0 0 0 1px var(--ad-cream) inset}
 .ql-guide-legend {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
-.ql-guide-legend h3 {margin:0 0 8px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ad-gold-deep)}
+.ql-guide-legend h3 {margin:0 0 8px; font-size:12px; font-weight:600; color:var(--ad-gold-deep)}
 .ql-guide-legend ul {list-style:none; margin:0; padding:0; display:grid; gap:8px}
 .ql-guide-legend li {display:grid; grid-template-columns:minmax(92px,auto) 1fr; gap:8px; align-items:start; font-size:13px}
 .ql-caps {display:flex; flex-wrap:wrap; gap:4px}
@@ -46,9 +46,9 @@
 
 .ql-tools.ql-date-nav {min-width:0; max-width:100%}
 .ql-tools.ql-date-nav .pn-date-field {flex:1 1 140px; width:auto; min-width:0}
-.ql-main .pn-native-select__trigger {min-height:44px; border-radius:9px}
+.ql-main .pn-native-select__trigger {min-height:44px; border-radius:var(--ad-radius)}
 .ql-main .pn-date-field__face,
-.ql-main .pn-date-field__trigger {min-height:44px; border-radius:9px}
+.ql-main .pn-date-field__trigger {min-height:44px; border-radius:var(--ad-radius)}
 .ql-main .pn-time-field {width:100%}
 
 @media(max-width:600px){

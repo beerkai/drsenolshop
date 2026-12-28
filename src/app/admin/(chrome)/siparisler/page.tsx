@@ -56,7 +56,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
       <OrdersSearchForm initial={search} status={status} brand={sp.brand} test={sp.test} />
 
-      <div className="pn-theme-tabs" style={{ marginBottom: '12px' }}>
+      <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
         {BRAND_FILTERS.map((f) => {
           const isActive = (sp.brand ?? '') === f.value
           const params = new URLSearchParams()
@@ -69,7 +69,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             <Link
               key={f.value || 'all'}
               href={href}
-              className={isActive ? 'pn-theme-tab pn-theme-tab--active' : 'pn-theme-tab'}
+              className={['pn-btn', 'pn-btn-sm', isActive ? 'pn-btn-primary' : 'pn-btn-secondary'].join(' ')}
             >
               {f.label}
             </Link>
@@ -77,7 +77,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         })}
       </div>
 
-      <div className="pn-theme-tabs" style={{ marginBottom: '12px' }}>
+      <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
         {TEST_FILTERS.map((f) => {
           const isActive = (sp.test ?? '') === f.value
           const params = new URLSearchParams()
@@ -98,8 +98,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         })}
       </div>
 
-      {/* Filtre çubuğu */}
-      <div className="pn-theme-tabs" style={{ marginBottom: '20px' }}>
+      <div className="pn-toolbar" style={{ marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
         {STATUS_FILTERS.map((f) => {
           const isActive = (status ?? '') === f.value
           const params = new URLSearchParams()

@@ -54,7 +54,7 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
       <div
         onClick={onClose}
         aria-hidden
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(10,9,8,0.35)', backdropFilter: 'blur(2px)', zIndex: 70 }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(26,25,22,0.35)', backdropFilter: 'blur(2px)', zIndex: 70 }}
       />
       <aside
         role="dialog"
@@ -68,7 +68,7 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
           maxWidth: '480px',
           backgroundColor: 'var(--ad-surface)',
           borderLeft: '1px solid var(--ad-line)',
-          boxShadow: '-16px 0 48px rgba(0,0,0,0.12)',
+          boxShadow: 'var(--ad-shadow-lg)',
           zIndex: 75,
           overflowY: 'auto',
           animation: 'pn-fadeup 0.22s cubic-bezier(0.16,1,0.3,1) both',
@@ -77,7 +77,7 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
         <div style={{ position: 'sticky', top: 0, backgroundColor: 'var(--ad-surface)', padding: '20px 24px', borderBottom: '1px solid var(--ad-line-faint)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <p className="pn-eyebrow" style={{ marginBottom: '6px' }}>Plaka Geçmişi</p>
-            <h2 className="pn-mono" style={{ fontSize: '22px', fontWeight: 500, color: 'var(--ad-fg)', margin: 0, letterSpacing: '0.05em' }}>
+            <h2 className="pn-mono" style={{ fontSize: '22px', fontWeight: 500, color: 'var(--ad-fg)', margin: 0 }}>
               {plate}
             </h2>
           </div>
@@ -85,7 +85,6 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
         </div>
 
         <div style={{ padding: '20px 24px' }}>
-          {/* Özet */}
           {totals && totals.count > 0 && (
             <div className="pn-grid-3">
               <SummaryBox label="Ziyaret" value={String(totals.count)} />
@@ -94,11 +93,10 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
             </div>
           )}
 
-          {/* Liste */}
           {error ? (
             <p style={{ color: 'var(--ad-danger)', fontSize: '13px' }}>{error}</p>
           ) : entries === null ? (
-            <p className="pn-mono" style={{ color: 'var(--ad-fg-faint)', fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+            <p style={{ color: 'var(--ad-fg-faint)', fontSize: '13px' }}>
               Yükleniyor…
             </p>
           ) : entries.length === 0 ? (
@@ -109,19 +107,27 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {entries.map((e) => (
-                <div key={e.id} style={{ padding: '12px', backgroundColor: 'var(--ad-surface-2)', borderLeft: '2px solid var(--ad-gold)' }}>
+                <div
+                  key={e.id}
+                  style={{
+                    padding: '12px',
+                    backgroundColor: 'var(--ad-surface-2)',
+                    borderRadius: 'var(--ad-radius)',
+                    borderLeft: '3px solid var(--ad-forest)',
+                  }}
+                >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px' }}>
                     <Link
                       href={`/admin/defter?date=${e.entry_date}`}
                       onClick={onClose}
                       className="pn-mono"
-                      style={{ fontSize: '11px', color: 'var(--ad-gold-deep)', letterSpacing: '0.08em', textDecoration: 'none' }}
+                      style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', textDecoration: 'none' }}
                     >
                       {new Date(e.entry_date + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })}
                       {' · '}
                       <span style={{ color: 'var(--ad-fg-faint)' }}>{e.entry_time?.slice(0, 5)}</span>
                     </Link>
-                    <Badge tone={e.payment_method === 'card' ? 'info' : 'success'} bracketed>
+                    <Badge tone={e.payment_method === 'card' ? 'info' : 'success'}>
                       {e.payment_method === 'card' ? 'Kart' : 'Nakit'}
                     </Badge>
                   </div>
@@ -130,13 +136,13 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
                     <span style={{ color: 'var(--ad-fg-muted)', fontSize: '12px' }}>
                       {e.employee_name ?? <span style={{ color: 'var(--ad-fg-faint)' }}>— çalışan yok —</span>}
                     </span>
-                    <span className="pn-display" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-fg)' }}>
+                    <span className="pn-mono" style={{ fontSize: '17px', fontWeight: 500, color: 'var(--ad-fg)' }}>
                       {formatPrice(Number(e.sale_amount))}
                     </span>
                   </div>
 
                   {e.has_guide && e.guide_commission != null && (
-                    <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-gold-deep)', letterSpacing: '0.05em', margin: '2px 0 4px' }}>
+                    <p className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-gold-deep)', margin: '2px 0 4px' }}>
                       rehber: {formatPrice(Number(e.guide_commission))} · {e.guide_paid ? 'ödendi' : 'ödenmedi'}
                     </p>
                   )}
@@ -158,11 +164,11 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
 
 function SummaryBox({ label, value, gold, small }: { label: string; value: string; gold?: boolean; small?: boolean }) {
   return (
-    <div style={{ padding: '10px 12px', border: '1px solid var(--ad-line-faint)' }}>
-      <p className="pn-mono" style={{ fontSize: '9px', letterSpacing: '0.22em', color: 'var(--ad-fg-faint)', textTransform: 'uppercase', margin: '0 0 4px' }}>
+    <div style={{ padding: '10px 12px', border: '1px solid var(--ad-line-faint)', borderRadius: 'var(--ad-radius)' }}>
+      <p style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ad-fg-faint)', margin: '0 0 4px' }}>
         {label}
       </p>
-      <p className="pn-display" style={{ fontSize: small ? '15px' : '18px', fontWeight: 500, color: gold ? 'var(--ad-gold-deep)' : 'var(--ad-fg)', margin: 0, lineHeight: 1 }}>
+      <p className="pn-mono" style={{ fontSize: small ? '15px' : '18px', fontWeight: 500, color: gold ? 'var(--ad-gold-deep)' : 'var(--ad-fg)', margin: 0, lineHeight: 1 }}>
         {value}
       </p>
     </div>

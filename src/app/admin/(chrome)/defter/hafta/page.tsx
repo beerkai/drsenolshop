@@ -51,25 +51,19 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
   const today = todayKeyTR()
 
   return (
-    <div>
-      {/* Mini breadcrumb */}
-      <nav style={{ marginBottom: '14px', display: 'flex', gap: '6px', alignItems: 'center' }}>
-        <Link href="/admin/defter" className="pn-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'var(--ad-fg-muted)', textTransform: 'uppercase', textDecoration: 'none' }}>
-          Defter
-        </Link>
-        <span style={{ color: 'var(--ad-line)' }}>›</span>
-        <span className="pn-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'var(--ad-fg)', textTransform: 'uppercase', fontWeight: 500 }}>
-          Haftalık
-        </span>
+    <div className="pn-page">
+      <nav className="pn-crumb">
+        <Link href="/admin/defter">Defter</Link>
+        <span>›</span>
+        <span className="pn-crumb__current">Haftalık</span>
       </nav>
 
-      {/* Başlık + hafta nav */}
-      <div style={{ marginBottom: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px' }}>
+      <header className="pn-page-head" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px' }}>
         <div>
-          <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Defter · Haftalık Döküm</p>
-          <h1 className="pn-display" style={{ fontSize: '26px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
+          <p className="pn-eyebrow">Defter · Haftalık Döküm</p>
+          <h1 className="pn-display pn-page-title">
             {isThisWeek ? <span>Bu Hafta</span> : <span style={{ color: 'var(--ad-fg-muted)' }}>Hafta</span>}
-            <span style={{ color: 'var(--ad-gold-deep)', fontStyle: 'italic', fontWeight: 400, marginLeft: '8px' }}>
+            <span style={{ color: 'var(--ad-fg-muted)', fontWeight: 400, marginLeft: '8px' }}>
               · {humanRange(monday, sunday)}
             </span>
           </h1>
@@ -109,7 +103,7 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
             CSV
           </a>
         </div>
-      </div>
+      </header>
 
       {/* Hafta toplam metrikleri */}
       <div className="week-metrics" style={{ marginBottom: '20px' }}>
@@ -126,7 +120,7 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
                 <span style={{ color: 'var(--ad-fg)', fontSize: '20px' }}>
                   {formatPrice(totals.totalSale - totals.guideTotal)}
                 </span>
-                <span className="pn-mono" style={{ fontSize: '9.5px', color: 'var(--ad-fg-faint)', letterSpacing: '0.18em', textTransform: 'uppercase', alignSelf: 'center' }}>
+                <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', alignSelf: 'center' }}>
                   net
                 </span>
               </span>
@@ -172,7 +166,9 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
                 flexDirection: 'column',
                 padding: '14px',
                 backgroundColor: isToday ? 'var(--ad-gold-faint)' : 'var(--ad-surface)',
-                border: isToday ? '1px solid var(--ad-gold)' : '1px solid var(--ad-line-faint)',
+                border: isToday ? '1px solid color-mix(in srgb, var(--ad-forest) 35%, transparent)' : '1px solid var(--ad-line-faint)',
+                borderRadius: 'var(--ad-radius-lg)',
+                boxShadow: 'var(--ad-shadow-sm)',
                 textDecoration: 'none',
                 minHeight: '160px',
                 transition: 'all 120ms',
@@ -183,13 +179,10 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
               {/* Gün başlığı */}
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '10px' }}>
                 <span
-                  className="pn-mono"
                   style={{
-                    fontSize: '10px',
-                    letterSpacing: '0.15em',
+                    fontSize: '12px',
                     color: isSunday ? 'var(--ad-gold-deep)' : 'var(--ad-fg-muted)',
-                    textTransform: 'uppercase',
-                    fontWeight: 500,
+                    fontWeight: 600,
                   }}
                 >
                   {dayName}
@@ -202,14 +195,14 @@ export default async function DefterHaftalikPage({ searchParams }: { searchParam
               {/* Sayılar */}
               {d.entryCount === 0 ? (
                 <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--ad-fg-faint)' }}>
                     {isFuture ? '—' : 'boş'}
                   </span>
                 </div>
               ) : (
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div>
-                    <p className="pn-display" style={{ fontSize: '22px', fontWeight: 500, color: 'var(--ad-gold-deep)', margin: 0, lineHeight: 1 }}>
+                    <p className="pn-mono" style={{ fontSize: '22px', fontWeight: 500, color: 'var(--ad-gold-deep)', margin: 0, lineHeight: 1 }}>
                       {formatPrice(d.totalSale)}
                     </p>
                     <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-muted)', marginTop: '4px', letterSpacing: '0.05em' }}>

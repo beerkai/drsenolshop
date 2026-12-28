@@ -43,18 +43,10 @@ export default async function DefterRaporlarPage({ searchParams }: { searchParam
 
   return (
     <div className="pn-page defter-raporlar-page" style={{ maxWidth: 'none' }}>
-      <nav style={{ marginBottom: '14px', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <Link
-          href="/admin/defter"
-          className="pn-mono"
-          style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'var(--ad-fg-muted)', textTransform: 'uppercase', textDecoration: 'none' }}
-        >
-          Defter
-        </Link>
-        <span style={{ color: 'var(--ad-line)' }}>›</span>
-        <span className="pn-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'var(--ad-fg)', textTransform: 'uppercase', fontWeight: 500 }}>
-          Raporlar
-        </span>
+      <nav className="pn-crumb">
+        <Link href="/admin/defter">Defter</Link>
+        <span>›</span>
+        <span className="pn-crumb__current">Raporlar</span>
       </nav>
 
       {loadError && !initial ? (
