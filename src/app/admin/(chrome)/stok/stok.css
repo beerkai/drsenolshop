@@ -1,0 +1,349 @@
+/* Stok Takibi — sayfaya özel liste / kart (Obsidian Lab token'ları) */
+
+.stok-page {
+  gap: 16px;
+}
+
+/* Başlık: sol hizalı, dikey ritim (müşteriler / siparişler ile uyumlu) */
+.stok-page-head {
+  width: 100%;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+
+.stok-page-head .pn-page-head__main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 58ch;
+}
+
+.stok-page-head .pn-page-title {
+  margin-top: 4px;
+}
+
+.stok-page-head .pn-page-lead {
+  margin-top: 6px;
+}
+
+/* ── Filtre çipleri ── */
+.stok-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-padding-inline: 16px;
+  scroll-snap-type: x proximity;
+  padding: 2px 0 4px;
+}
+
+.stok-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.stok-filters .pn-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  min-height: 36px;
+  height: 36px;
+}
+
+/* Mobilde sağ kenarda aktif çip kırpılmasın */
+.stok-filters::after {
+  content: '';
+  flex: 0 0 10px;
+}
+
+@media (max-width: 767px) {
+  .stok-page {
+    gap: 12px;
+    padding-bottom: calc(var(--ad-mobile-nav-height, 66px) + env(safe-area-inset-bottom, 0px) + 20px);
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .stok-filters {
+    padding-inline: 2px 12px;
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .stok-filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding: 0;
+  }
+
+  .stok-filters::after {
+    display: none;
+  }
+
+  .stok-filters .pn-btn {
+    min-height: 38px;
+    height: 38px;
+  }
+}
+
+/* ── Masaüstü tablo ── */
+.stok-table-wrap.pn-table-wrap {
+  border-radius: var(--ad-radius-lg);
+}
+
+.stok-table {
+  min-width: 680px;
+}
+
+.stok-table th:nth-child(1) {
+  width: 34%;
+}
+.stok-table th:nth-child(2) {
+  width: 16%;
+}
+.stok-table th:nth-child(3),
+.stok-table th:nth-child(4) {
+  width: 12%;
+}
+.stok-table th:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.stok-table tbody td {
+  vertical-align: middle;
+}
+
+.stok-table .stok-row td:first-child {
+  position: relative;
+  padding-left: 18px;
+}
+
+.stok-table .stok-row td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: calc(100% - 16px);
+  min-height: 20px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--stok-marker, var(--ad-line));
+}
+
+.stok-row--out td:first-child::before {
+  background: var(--ad-danger);
+}
+.stok-row--critical td:first-child::before {
+  background: var(--ad-warning);
+}
+.stok-row--low td:first-child::before {
+  background: var(--ad-gold);
+}
+.stok-row--ok td:first-child::before {
+  background: color-mix(in srgb, var(--ad-success) 55%, var(--ad-line));
+}
+
+.stok-table td.is-right .stok-qty-wrap,
+.stok-table td.is-right {
+  text-align: right;
+}
+
+.stok-table .stok-qty-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+}
+
+.stok-table td.is-right .pn-badge {
+  justify-content: flex-end;
+}
+
+.stok-table td:last-child .pn-btn-sm {
+  white-space: nowrap;
+}
+
+.stok-qty {
+  font-family: var(--ad-font-num), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stok-qty-unit {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ad-fg-faint);
+  letter-spacing: 0.04em;
+}
+
+.stok-variant-pill {
+  display: inline-block;
+  max-width: min(100%, 160px);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ad-fg-muted);
+  background: var(--ad-surface-2);
+  border: 1px solid var(--ad-line-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* ── Mobil kompakt kartlar ── */
+.stok-mobile-list {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .stok-page .pn-adm-table-view {
+    display: none !important;
+  }
+  .stok-mobile-list {
+    display: flex;
+  }
+}
+
+.stok-card {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--ad-surface);
+  border: 1px solid var(--ad-line-faint);
+  border-radius: var(--ad-radius-lg);
+  box-shadow: var(--ad-shadow-sm);
+  overflow: hidden;
+}
+
+.stok-card__marker {
+  flex: 0 0 4px;
+  background: var(--stok-marker, var(--ad-line));
+}
+
+.stok-card--out .stok-card__marker {
+  background: var(--ad-danger);
+}
+.stok-card--critical .stok-card__marker {
+  background: var(--ad-warning);
+}
+.stok-card--low .stok-card__marker {
+  background: var(--ad-gold);
+}
+.stok-card--ok .stok-card__marker {
+  background: color-mix(in srgb, var(--ad-success) 70%, var(--ad-line));
+}
+
+.stok-card__main {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 9px 10px 9px 12px;
+  min-width: 0;
+}
+
+.stok-card__name {
+  margin: 0;
+  grid-column: 1;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ad-fg);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stok-card__meta {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 1px;
+}
+
+.stok-card__variant {
+  font-size: 11px;
+  color: var(--ad-fg-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stok-card__aside {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.stok-card__qty-wrap {
+  text-align: right;
+  min-width: 2.5ch;
+}
+
+.stok-card .stok-qty {
+  font-size: 22px;
+}
+
+.stok-card__edit {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ad-radius);
+  color: var(--ad-fg-muted);
+  border: 1px solid transparent;
+}
+
+.stok-card__edit:hover {
+  color: var(--ad-fg);
+  background: var(--ad-surface-2);
+  border-color: var(--ad-line-faint);
+}
+
+html[data-admin-theme='light'] .stok-card__edit:hover {
+  background: var(--ad-surface-2);
+}
+
+@media (min-width: 1024px) {
+  .stok-table tbody td {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
