@@ -1,16 +1,13 @@
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/admin-auth'
 import { listAllStockRows } from '@/lib/admin-data'
-import { Badge } from '@/components/admin/ui/Badge'
-import { IconArrowRight } from '@/components/admin/ui/Icon'
 import {
-  AdminDesktopTable,
-  AdminMobileCard,
-  AdminMobileCardActions,
-  AdminMobileCardHead,
-  AdminMobileCards,
-  AdminMobileMetaGrid,
-} from '@/components/admin/ui/AdminMobileCard'
+  ADMIN_STOCK_CRITICAL_MAX,
+  ADMIN_STOCK_LOW_FILTER_MAX,
+  matchesAdminStockFilter,
+} from '@/lib/admin-stock-level'
+import { StockList } from './StockList'
+import './stok.css'
 
 type SP = Promise<{ filter?: 'critical' | 'low' | 'out' | 'all' }>
 
@@ -22,35 +19,38 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
   const all = await listAllStockRows()
   const activeOnly = all.filter((r) => r.is_active)
 
-  const filtered = (() => {
-    if (filter === 'out')      return activeOnly.filter((r) => r.stock === 0)
-    if (filter === 'critical') return activeOnly.filter((r) => r.stock > 0 && r.stock <= 2)
-    if (filter === 'low')      return activeOnly.filter((r) => r.stock <= 5)
-    return activeOnly
-  })()
+  const filtered = activeOnly.filter((r) => matchesAdminStockFilter(r.stock, filter))
 
   const counts = {
-    out:      activeOnly.filter((r) => r.stock === 0).length,
-    critical: activeOnly.filter((r) => r.stock > 0 && r.stock <= 2).length,
-    low:      activeOnly.filter((r) => r.stock <= 5).length,
-    all:      activeOnly.length,
+    out: activeOnly.filter((r) => r.stock === 0).length,
+    critical: activeOnly.filter((r) => r.stock > 0 && r.stock <= ADMIN_STOCK_CRITICAL_MAX).length,
+    low: activeOnly.filter((r) => r.stock <= ADMIN_STOCK_LOW_FILTER_MAX).length,
+    all: activeOnly.length,
   }
 
   return (
-    <div className="pn-page">
+    <div className="pn-page stok-page">
       <header className="pn-page-head">
         <p className="pn-eyebrow">Operasyon</p>
         <h1 className="pn-display pn-page-title">Stok Takibi</h1>
-        <p className="pn-page-lead">
-          Sadece aktif varyantlar gösteriliyor. Toplu güncelleme bir sonraki iterasyonda.
-        </p>
+        <p className="pn-page-lead">Aktif varyant stokları — seviye rozetleri anlık miktarlara göre güncellenir.</p>
       </header>
 
-      <div className="pn-toolbar" style={{ flexWrap: 'wrap', gap: '6px' }}>
-        <FilterChip href="/admin/stok?filter=out"      active={filter === 'out'}      label="Tükendi"  count={counts.out} />
-        <FilterChip href="/admin/stok?filter=critical" active={filter === 'critical'} label="Kritik (≤2)" count={counts.critical} />
-        <FilterChip href="/admin/stok?filter=low"      active={filter === 'low'}      label="Düşük (≤5)" count={counts.low} />
-        <FilterChip href="/admin/stok?filter=all"      active={filter === 'all'}      label="Tümü"     count={counts.all} />
+      <div className="stok-filters pn-toolbar">
+        <FilterChip href="/admin/stok?filter=out" active={filter === 'out'} label="Tükendi" count={counts.out} />
+        <FilterChip
+          href="/admin/stok?filter=critical"
+          active={filter === 'critical'}
+          label="Kritik (≤2)"
+          count={counts.critical}
+        />
+        <FilterChip
+          href="/admin/stok?filter=low"
+          active={filter === 'low'}
+          label="Düşük (≤5)"
+          count={counts.low}
+        />
+        <FilterChip href="/admin/stok?filter=all" active={filter === 'all'} label="Tümü" count={counts.all} />
       </div>
 
       {filtered.length === 0 ? (
@@ -64,103 +64,7 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
           )}
         </div>
       ) : (
-        <>
-          <AdminDesktopTable>
-            <div className="pn-table-wrap">
-              <table className="pn-table">
-                <thead>
-                  <tr>
-                    <th>Ürün</th>
-                    <th>Varyant</th>
-                    <th className="is-right">Stok</th>
-                    <th className="is-right">Durum</th>
-                    <th aria-label="actions" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((r) => {
-                    const tone = r.stock === 0 ? 'danger' : r.stock <= 2 ? 'warning' : 'gold'
-                    const label = r.stock === 0 ? 'Tükendi' : r.stock <= 2 ? 'Kritik' : 'Düşük'
-                    return (
-                      <tr key={r.variant_id}>
-                        <td>
-                          <p style={{ color: 'var(--ad-fg)', fontSize: '13px', margin: 0, fontWeight: 500 }}>{r.product_name}</p>
-                          <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', margin: '2px 0 0', letterSpacing: '0.05em' }}>
-                            {r.product_slug}
-                          </p>
-                        </td>
-                        <td style={{ color: 'var(--ad-fg-muted)', fontSize: '13px' }}>
-                          {r.variant_label ?? '—'}
-                        </td>
-                        <td className="is-right">
-                          <span
-                            className="pn-mono"
-                            style={{
-                              fontSize: '20px',
-                              fontWeight: 500,
-                              color: r.stock === 0 ? 'var(--ad-danger)' : r.stock <= 2 ? 'var(--ad-warning)' : 'var(--ad-fg)',
-                            }}
-                          >
-                            {r.stock}
-                          </span>
-                        </td>
-                        <td className="is-right">
-                          <Badge tone={tone}>{label}</Badge>
-                        </td>
-                        <td className="is-right">
-                          <Link href={`/admin/urunler/${r.product_id}`} className="pn-btn pn-btn-secondary pn-btn-sm">
-                            Düzenle <IconArrowRight size={11} />
-                          </Link>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </AdminDesktopTable>
-
-          <AdminMobileCards>
-            {filtered.map((r) => {
-              const tone = r.stock === 0 ? 'danger' : r.stock <= 2 ? 'warning' : 'gold'
-              const label = r.stock === 0 ? 'Tükendi' : r.stock <= 2 ? 'Kritik' : 'Düşük'
-              return (
-                <AdminMobileCard key={r.variant_id}>
-                  <AdminMobileCardHead
-                    title={r.product_name}
-                    aside={<Badge tone={tone}>{label}</Badge>}
-                  />
-                  <AdminMobileMetaGrid
-                    items={[
-                      { label: 'Varyant', value: r.variant_label ?? '—' },
-                      {
-                        label: 'Stok',
-                        value: (
-                          <span
-                            className="pn-mono"
-                            style={{
-                              fontSize: '18px',
-                              fontWeight: 500,
-                              color: r.stock === 0 ? 'var(--ad-danger)' : r.stock <= 2 ? 'var(--ad-warning)' : 'var(--ad-fg)',
-                            }}
-                          >
-                            {r.stock}
-                          </span>
-                        ),
-                        align: 'right',
-                      },
-                    ]}
-                  />
-                  <AdminMobileCardActions>
-                    <Link href={`/admin/urunler/${r.product_id}`} className="pn-btn pn-btn-secondary pn-btn-sm">
-                      Düzenle <IconArrowRight size={11} />
-                    </Link>
-                  </AdminMobileCardActions>
-                </AdminMobileCard>
-              )
-            })}
-          </AdminMobileCards>
-        </>
+        <StockList rows={filtered} />
       )}
     </div>
   )

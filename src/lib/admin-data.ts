@@ -303,6 +303,7 @@ export interface StockRow {
   variant_label: string | null
   stock: number
   is_active: boolean
+  low_stock_threshold: number | null
 }
 
 export async function listAllStockRows(): Promise<StockRow[]> {
@@ -311,7 +312,7 @@ export async function listAllStockRows(): Promise<StockRow[]> {
     .from('product_variants')
     .select(`
       id, label, variant_value, stock_quantity, is_active,
-      product:products(id, name, slug, is_active)
+      product:products(id, name, slug, is_active, low_stock_threshold)
     `)
     .order('stock_quantity', { ascending: true })
 
@@ -323,7 +324,10 @@ export async function listAllStockRows(): Promise<StockRow[]> {
         variant_value: string | null
         stock_quantity: number | null
         is_active: boolean | null
-        product: { id: string; name: string; slug: string; is_active: boolean } | { id: string; name: string; slug: string; is_active: boolean }[] | null
+        product:
+          | { id: string; name: string; slug: string; is_active: boolean; low_stock_threshold: number | null }
+          | { id: string; name: string; slug: string; is_active: boolean; low_stock_threshold: number | null }[]
+          | null
       }
       const prod = Array.isArray(r.product) ? r.product[0] : r.product
       if (!prod) return null
@@ -335,6 +339,10 @@ export async function listAllStockRows(): Promise<StockRow[]> {
         variant_label: r.label ?? r.variant_value,
         stock: Number(r.stock_quantity ?? 0),
         is_active: r.is_active !== false,
+        low_stock_threshold:
+          prod.low_stock_threshold === null || prod.low_stock_threshold === undefined
+            ? null
+            : Number(prod.low_stock_threshold),
       } satisfies StockRow
     })
     .filter((r): r is StockRow => r !== null)
