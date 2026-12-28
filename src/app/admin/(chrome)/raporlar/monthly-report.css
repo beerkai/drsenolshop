@@ -5,13 +5,15 @@
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ── Filtre kartı ── */
+/* ── Filtre kartı (layout iç sarmalayıcıda — pn-card display:block !important shell’i flex’i kıramaz) ── */
 
-.monthly-report-filters {
+.monthly-report-filters-inner {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .monthly-report-filters__fields {
@@ -33,14 +35,14 @@
   margin-bottom: 8px;
 }
 
-.monthly-report-filters .pn-native-select__trigger {
+.monthly-report-filters-card .pn-native-select__trigger {
   min-height: 42px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
 }
 
-.monthly-report-filters .pn-btn.pn-btn-sm {
+.monthly-report-filters-card .pn-btn.pn-btn-sm {
   min-height: 42px !important;
   height: 42px;
   box-sizing: border-box;
@@ -170,7 +172,7 @@
 
 /* Masaüstü: alanlar + aksiyonlar tek satır, taban hizalı */
 @media (min-width: 768px) {
-  .monthly-report-filters {
+  .monthly-report-filters-inner {
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: flex-end;

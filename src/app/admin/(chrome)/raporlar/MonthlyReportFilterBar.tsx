@@ -42,7 +42,8 @@ export function MonthlyReportFilterBar({
   }
 
   return (
-    <div className="pn-card monthly-report-filters">
+    <div className="pn-card monthly-report-filters-card">
+      <div className="monthly-report-filters-inner">
       <div className="monthly-report-filters__fields">
         <div className="monthly-report-filters__field">
           <label className="pn-label" htmlFor="report-month">
@@ -91,6 +92,7 @@ export function MonthlyReportFilterBar({
         <a href={csvHref} className="pn-btn pn-btn-secondary pn-btn-sm">
           CSV indir
         </a>
+      </div>
       </div>
     </div>
   )
