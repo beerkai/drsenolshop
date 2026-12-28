@@ -39,6 +39,7 @@ export function NavIcon({ href }: { href: string }) {
       return <IconAnalytics />
     case '/admin/stok':
       return <IconStock />
+    case '/admin/notlarim':
     case '/admin/gunluk':
       return <IconJournal />
     case '/admin/defter':
