@@ -98,9 +98,8 @@ function CopyRow({
         .order-copy-row:last-child { border-bottom: none; padding-bottom: 0; }
         .order-copy-row:first-child { padding-top: 0; }
         .order-copy-row__label {
-          font-size: 9.5px;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
+          font-size: 12px;
+          font-weight: 600;
           color: var(--ad-fg-faint);
           padding-top: 3px;
         }
@@ -115,25 +114,25 @@ function CopyRow({
           align-items: center;
           gap: 5px;
           flex-shrink: 0;
-          padding: 6px 10px;
+          padding: 6px 12px;
           border: 1px solid var(--ad-line);
+          border-radius: var(--ad-radius-sm);
           background: var(--ad-surface-2);
           color: var(--ad-fg-muted);
-          font-family: var(--font-mono);
-          font-size: 9px;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
+          font-family: var(--ad-font-ui), system-ui, sans-serif;
+          font-size: 12px;
+          font-weight: 500;
           cursor: pointer;
           transition: border-color 0.15s, color 0.15s, background 0.15s;
         }
         .order-copy-row__btn:hover:not(.order-copy-row__btn--ok) {
-          border-color: var(--ad-gold-deep);
-          color: var(--ad-gold-deep);
+          background: var(--ad-surface-3);
+          color: var(--ad-fg);
         }
         .order-copy-row__btn--ok {
-          border-color: var(--ad-gold-deep);
-          color: var(--ad-gold-deep);
-          background: color-mix(in srgb, var(--ad-gold-deep) 8%, transparent);
+          border-color: color-mix(in srgb, var(--ad-success) 40%, transparent);
+          color: var(--ad-success);
+          background: var(--ad-success-faint);
         }
         .order-copy-row__btn-text { white-space: nowrap; }
         @media (max-width: 520px) {

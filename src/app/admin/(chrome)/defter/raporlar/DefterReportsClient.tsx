@@ -165,7 +165,7 @@ export function DefterReportsClient({ initialMode, initialSearch, initialReport 
               {report?.subtitle ?? 'Yerinde satış defteri · Europe/Istanbul'}
             </p>
             {lastRefresh ? (
-              <p className="pn-mono" style={{ margin: '6px 0 0', fontSize: 10, color: 'var(--ad-fg-faint)', letterSpacing: '0.12em' }}>
+              <p className="pn-mono" style={{ margin: '6px 0 0', fontSize: 10, color: 'var(--ad-fg-faint)', letterSpacing: '0' }}>
                 Son güncelleme {formatTimeTR(lastRefresh)}
                 {pollScope ? ' · canlı yenileme açık' : ''}
               </p>
@@ -502,18 +502,18 @@ const REPORT_STYLES = `
 }
 .defter-reports-root .dr-mode-tab {
   border: 1px solid var(--ad-line);
-  background: var(--ad-bg-elevated);
+  background: var(--ad-surface-2);
   color: var(--ad-fg-muted);
   font-size: 12px;
   padding: 8px 14px;
   border-radius: 999px;
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--ad-font-ui), system-ui, sans-serif;
   letter-spacing: 0.06em;
 }
 .defter-reports-root .dr-mode-tab.is-active {
   background: var(--ad-forest);
-  color: #fff;
+  color: var(--ad-on-primary);
   border-color: var(--ad-forest);
 }
 .dr-trend-bars {

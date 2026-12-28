@@ -40,6 +40,43 @@
   color: var(--ad-fg-muted);
 }
 
+.pn-back-link {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ad-fg-muted);
+  text-decoration: none;
+}
+
+.pn-back-link:hover {
+  color: var(--ad-fg);
+}
+
+.pn-crumb {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--ad-fg-muted);
+}
+
+.pn-crumb a {
+  color: var(--ad-fg-muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.pn-crumb a:hover {
+  color: var(--ad-fg);
+}
+
+.pn-crumb__current {
+  color: var(--ad-fg);
+  font-weight: 600;
+}
+
 .pn-dash-actions {
   display: flex;
   flex-wrap: wrap;

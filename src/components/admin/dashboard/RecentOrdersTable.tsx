@@ -73,20 +73,15 @@ export function RecentOrdersTable({ orders, withHeader = true }: Props) {
                     </div>
                     {o.invoice_sent_at ? (
                       <span style={{ display: 'block', marginTop: '4px' }}>
-                        <Badge tone="gold" bracketed>
-                          Fatura Gönderildi
-                        </Badge>
+                        <Badge tone="gold">Fatura Gönderildi</Badge>
                       </span>
                     ) : INVOICE_NEEDED_STATUSES.has(o.status) ? (
                       <span
-                        className="pn-mono"
                         style={{
                           display: 'block',
                           marginTop: '4px',
-                          fontSize: '9px',
-                          letterSpacing: '0.16em',
+                          fontSize: '12px',
                           color: 'var(--ad-fg-faint)',
-                          textTransform: 'uppercase',
                         }}
                       >
                         E-fatura bekleniyor
@@ -103,7 +98,7 @@ export function RecentOrdersTable({ orders, withHeader = true }: Props) {
                     <p className="pn-pay-status">{PAYMENT_STATUS_TR[o.payment_status] ?? o.payment_status}</p>
                   </td>
                   <td className="is-right">
-                    <span className="pn-display" style={{ fontSize: '17px', fontWeight: 500 }}>{formatPrice(o.total_amount)}</span>
+                    <span className="pn-mono" style={{ fontSize: '17px', fontWeight: 500 }}>{formatPrice(o.total_amount)}</span>
                   </td>
                   <td className="is-right pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
                     {new Date(o.created_at).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
@@ -150,10 +145,10 @@ export function RecentOrdersTable({ orders, withHeader = true }: Props) {
             />
             {o.invoice_sent_at ? (
               <div style={{ marginTop: 10 }}>
-                <Badge tone="gold" bracketed>Fatura Gönderildi</Badge>
+                <Badge tone="gold">Fatura Gönderildi</Badge>
               </div>
             ) : INVOICE_NEEDED_STATUSES.has(o.status) ? (
-              <p className="pn-mono" style={{ margin: '10px 0 0', fontSize: '9px', letterSpacing: '0.14em', color: 'var(--ad-fg-faint)', textTransform: 'uppercase' }}>
+              <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'var(--ad-fg-faint)' }}>
                 E-fatura bekleniyor
               </p>
             ) : null}

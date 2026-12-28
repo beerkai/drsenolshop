@@ -145,13 +145,13 @@ export default function AdminsPanel({ initialAdmins, currentAdminId }: { initial
                   <td style={{ color: 'var(--ad-fg)', fontSize: '12px' }}>
                     {a.email}
                     {a.id === currentAdminId && (
-                      <span className="pn-mono" style={{ marginLeft: '6px', fontSize: '9px', color: 'var(--ad-gold-deep)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+                      <span style={{ marginLeft: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--ad-gold-deep)' }}>
                         sen
                       </span>
                     )}
                   </td>
                   <td style={{ color: 'var(--ad-fg-muted)', fontSize: '12px' }}>{a.full_name ?? '—'}</td>
-                  <td><Badge tone={a.role === 'owner' ? 'gold' : 'neutral'} bracketed>{a.role}</Badge></td>
+                  <td><Badge tone={a.role === 'owner' ? 'gold' : 'neutral'}>{a.role}</Badge></td>
                   <td className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>
                     {a.last_login_at ? new Date(a.last_login_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) : '—'}
                   </td>
@@ -185,7 +185,7 @@ export default function AdminsPanel({ initialAdmins, currentAdminId }: { initial
             <AdminMobileMetaGrid
               items={[
                 { label: 'Ad', value: a.full_name ?? '—' },
-                { label: 'Rol', value: <Badge tone={a.role === 'owner' ? 'gold' : 'neutral'} bracketed>{a.role}</Badge> },
+                { label: 'Rol', value: <Badge tone={a.role === 'owner' ? 'gold' : 'neutral'}>{a.role}</Badge> },
                 {
                   label: 'Son giriş',
                   value: a.last_login_at ? new Date(a.last_login_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) : '—',
@@ -204,7 +204,7 @@ export default function AdminsPanel({ initialAdmins, currentAdminId }: { initial
           + Yeni Admin Ekle
         </button>
       ) : (
-        <form onSubmit={handleAdd} style={{ padding: '14px', backgroundColor: 'var(--ad-surface-2)', border: '1px solid var(--ad-line)' }}>
+        <form onSubmit={handleAdd} style={{ padding: '14px', backgroundColor: 'var(--ad-surface-2)', border: '1px solid var(--ad-line)', borderRadius: 'var(--ad-radius-lg)' }}>
           <p className="pn-eyebrow-muted" style={{ marginBottom: '12px' }}>Yeni Admin</p>
           <div className="pn-grid-admin">
             <input

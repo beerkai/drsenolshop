@@ -45,7 +45,7 @@ function DropZone({
       onDrop={onDrop}
       style={{
         border: `2px dashed ${dragOver ? 'var(--ad-gold-deep)' : 'var(--ad-line)'}`,
-        borderRadius: '4px',
+        borderRadius: 'var(--ad-radius)',
         padding: '24px 16px',
         textAlign: 'center',
         backgroundColor: dragOver ? 'var(--ad-gold-faint)' : 'transparent',
@@ -157,21 +157,14 @@ export default function OrderInvoiceCard({
             padding: '14px 16px',
             backgroundColor: 'var(--ad-surface-2)',
             border: '1px solid var(--ad-line-faint)',
+            borderRadius: 'var(--ad-radius)',
             fontSize: '13px',
             lineHeight: 1.6,
           }}
         >
           {invoiceSentAt ? (
             <p style={{ margin: '0 0 8px', color: 'var(--ad-fg)' }}>
-              <span
-                className="pn-mono"
-                style={{
-                  fontSize: '10px',
-                  letterSpacing: '0.2em',
-                  color: 'var(--ad-gold-deep)',
-                  textTransform: 'uppercase',
-                }}
-              >
+              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ad-success)' }}>
                 Gönderildi
               </span>
             </p>

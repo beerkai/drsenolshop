@@ -54,43 +54,38 @@ export default async function DefterArsivPage({ searchParams }: { searchParams: 
   )
 
   return (
-    <div>
-      {/* Mini breadcrumb */}
-      <nav style={{ marginBottom: '14px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+    <div className="pn-page">
+      <nav className="pn-crumb" style={{ flexWrap: 'wrap' }}>
         {crumb.map((c, i) => {
           const isLast = i === crumb.length - 1
           return (
             <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               {c.href && !isLast ? (
-                <Link href={c.href} className="pn-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'var(--ad-fg-muted)', textTransform: 'uppercase', textDecoration: 'none' }}>
-                  {c.label}
-                </Link>
+                <Link href={c.href}>{c.label}</Link>
               ) : (
-                <span className="pn-mono" style={{ fontSize: '10px', letterSpacing: '0.15em', color: 'var(--ad-fg)', textTransform: 'uppercase', fontWeight: 500 }}>
-                  {c.label}
-                </span>
+                <span className="pn-crumb__current">{c.label}</span>
               )}
-              {!isLast && <span style={{ color: 'var(--ad-line)' }}>›</span>}
+              {!isLast && <span>›</span>}
             </span>
           )
         })}
       </nav>
 
-      <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+      <header className="pn-page-head" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Defter · Arşiv</p>
-          <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
+          <p className="pn-eyebrow">Defter · Arşiv</p>
+          <h1 className="pn-display pn-page-title">
             {mode === 'years' && 'Tüm Yıllar'}
             {mode === 'months' && (
               <>
                 <span>{year} </span>
-                <span style={{ color: 'var(--ad-gold-deep)', fontStyle: 'italic', fontWeight: 400 }}>· Aylık</span>
+                <span style={{ color: 'var(--ad-fg-muted)', fontWeight: 400 }}>· Aylık</span>
               </>
             )}
             {mode === 'days' && (
               <>
                 <span>{monthName(month!)} {year} </span>
-                <span style={{ color: 'var(--ad-gold-deep)', fontStyle: 'italic', fontWeight: 400 }}>· Günlük</span>
+                <span style={{ color: 'var(--ad-fg-muted)', fontWeight: 400 }}>· Günlük</span>
               </>
             )}
           </h1>
@@ -117,7 +112,7 @@ export default async function DefterArsivPage({ searchParams }: { searchParams: 
             CSV İndir
           </a>
         )}
-      </div>
+      </header>
 
       {/* Toplam metrik */}
       {summaries.length > 0 && (
@@ -194,14 +189,14 @@ export default async function DefterArsivPage({ searchParams }: { searchParams: 
                     <td>
                       <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                         {s.unpaidCustomers > 0 && (
-                          <Badge tone="warning" bracketed>{s.unpaidCustomers} müşt.</Badge>
+                          <Badge tone="warning">{s.unpaidCustomers} müşt.</Badge>
                         )}
                         {s.unpaidGuides > 0 && (
-                          <Badge tone="warning" bracketed>{s.unpaidGuides} reh.</Badge>
+                          <Badge tone="warning">{s.unpaidGuides} reh.</Badge>
                         )}
                         {s.unpaidCustomers === 0 && s.unpaidGuides === 0 && (
                           <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-success)', letterSpacing: '0.1em' }}>
-                            ✓ TAMAM
+                            ✓ Tamam
                           </span>
                         )}
                       </div>

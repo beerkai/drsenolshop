@@ -27,21 +27,21 @@ export default function TelegramTestPanel({ configured }: { configured: boolean 
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '10px 0', borderBottom: '1px solid var(--ad-line-faint)' }}>
-        <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Durum</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ad-fg-muted)' }}>Durum</span>
         {configured ? (
-          <Badge tone="success" bracketed>Yapılandırılmış</Badge>
+          <Badge tone="success">Yapılandırılmış</Badge>
         ) : (
-          <Badge tone="neutral" bracketed>Eksik env</Badge>
+          <Badge tone="neutral">Eksik env</Badge>
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '10px 0', borderBottom: '1px solid var(--ad-line-faint)' }}>
-        <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Bot Token</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ad-fg-muted)' }}>Bot Token</span>
         <span className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg)' }}>
           {configured ? '••••• env\'de' : 'eksik'}
         </span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '10px 0', borderBottom: '1px solid var(--ad-line-faint)' }}>
-        <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Chat ID</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ad-fg-muted)' }}>Chat ID</span>
         <span className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg)' }}>
           {configured ? '••••• env\'de' : 'eksik'}
         </span>

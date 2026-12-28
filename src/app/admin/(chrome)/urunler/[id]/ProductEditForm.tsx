@@ -298,13 +298,11 @@ export default function ProductEditForm({
                       <span style={{ color: 'var(--ad-fg)' }}>{getVariantLabel(v)}</span>
                       {v.is_active === false && (
                         <span
-                          className="pn-mono"
                           style={{
                             marginLeft: '8px',
-                            fontSize: '9px',
+                            fontSize: '12px',
+                            fontWeight: 600,
                             color: 'var(--ad-danger)',
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.15em',
                           }}
                         >
                           pasif
@@ -312,7 +310,7 @@ export default function ProductEditForm({
                       )}
                     </td>
                     <td className="is-right">
-                      <span className="pn-display" style={{ fontSize: '15px', color: 'var(--ad-fg)' }}>
+                      <span className="pn-mono" style={{ fontSize: '15px', color: 'var(--ad-fg)' }}>
                         {formatPrice(v.price ?? 0)}
                       </span>
                     </td>
@@ -342,7 +340,9 @@ export default function ProductEditForm({
                 style={{
                   padding: '16px',
                   border: '1px solid var(--ad-line-faint)',
+                  borderRadius: 'var(--ad-radius-lg)',
                   backgroundColor: 'var(--ad-surface)',
+                  boxShadow: 'var(--ad-shadow-sm)',
                 }}
               >
                 <ProductImageManager
@@ -411,7 +411,8 @@ function ToggleRow({
           display: 'inline-block',
           width: '36px',
           height: '20px',
-          backgroundColor: checked ? 'var(--ad-gold)' : 'var(--ad-line)',
+          borderRadius: '999px',
+          backgroundColor: checked ? 'var(--ad-forest)' : 'var(--ad-line)',
           position: 'relative',
           transition: 'background-color 160ms',
           flexShrink: 0,
@@ -424,9 +425,10 @@ function ToggleRow({
             left: checked ? '18px' : '2px',
             width: '16px',
             height: '16px',
-            backgroundColor: checked ? 'var(--ad-primary)' : 'var(--ad-surface)',
-            transition: 'left 160ms, background-color 160ms',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+            borderRadius: '999px',
+            backgroundColor: 'var(--ad-cream)',
+            transition: 'left 160ms',
+            boxShadow: 'var(--ad-shadow-sm)',
           }}
         />
       </span>
@@ -434,11 +436,9 @@ function ToggleRow({
         <span style={{ color: 'var(--ad-fg)', fontSize: '13px', display: 'block' }}>{label}</span>
         {hint && (
           <span
-            className="pn-mono"
             style={{
-              fontSize: '10px',
+              fontSize: '12px',
               color: 'var(--ad-fg-faint)',
-              letterSpacing: '0.05em',
               display: 'block',
               marginTop: '2px',
             }}

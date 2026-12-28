@@ -20,26 +20,30 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   })
 
   return (
-    <div>
-      {/* Başlık */}
-      <div style={{ marginBottom: '24px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Katalog</p>
-        <h1 className="pn-display" style={{ fontSize: '28px', fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
+    <div className="pn-page">
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">Katalog</p>
+        <h1 className="pn-display pn-page-title">
           Ürünler{' '}
-          <span style={{ color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)', fontSize: '0.55em', letterSpacing: '0.1em', marginLeft: '6px' }}>
+          <span className="pn-mono" style={{ color: 'var(--ad-fg-faint)', fontSize: '0.55em', marginLeft: '6px' }}>
             {total}
           </span>
         </h1>
-      </div>
+      </header>
 
-      <form method="get" style={{ marginBottom: '20px', maxWidth: '420px' }}>
+      <form method="get" className="pn-toolbar" style={{ maxWidth: '480px', gap: '8px' }}>
         <input
           type="search"
           name="q"
           defaultValue={search ?? ''}
           placeholder="Ürün ara (isim)…"
           className="pn-input"
+          style={{ flex: 1, minWidth: 0 }}
+          aria-label="Ürün ara"
         />
+        <button type="submit" className="pn-btn pn-btn-secondary pn-btn-sm">
+          Ara
+        </button>
       </form>
 
       {products.length === 0 ? (

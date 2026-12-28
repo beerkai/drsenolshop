@@ -16,51 +16,31 @@ export default async function AdminProductEditPage({ params }: Props) {
   const categories = await getAllCategories()
 
   return (
-    <div>
-      <Link
-        href="/admin/urunler"
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '10px',
-          letterSpacing: '0.22em',
-          color: 'var(--ad-fg-muted)',
-          textTransform: 'uppercase',
-          textDecoration: 'none',
-          display: 'inline-block',
-          marginBottom: '20px',
-        }}
-      >
+    <div className="pn-page">
+      <Link href="/admin/urunler" className="pn-back-link">
         ← Ürünler
       </Link>
 
-      <div style={{ marginBottom: '28px' }}>
-        <p className="pn-eyebrow" style={{ marginBottom: '10px' }}>
-          {product.category?.name ?? 'Ürün'}
-        </p>
-        <h1
-          className="pn-display"
-          style={{ fontSize: '26px', fontWeight: 500, color: 'var(--ad-fg)', lineHeight: 1.1, margin: '0 0 8px' }}
-        >
-          {product.name}
-        </h1>
+      <header className="pn-page-head">
+        <p className="pn-eyebrow">{product.category?.name ?? 'Ürün'}</p>
+        <h1 className="pn-display pn-page-title">{product.name}</h1>
         <Link
           href={`/urun/${product.slug}`}
           target="_blank"
           style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10px',
+            marginTop: '8px',
+            fontSize: '13px',
             color: 'var(--ad-gold-deep)',
-            letterSpacing: '0.15em',
-            textTransform: 'uppercase',
             textDecoration: 'none',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
+            fontWeight: 500,
           }}
         >
           Siteyi görüntüle <IconExternal size={10} />
         </Link>
-      </div>
+      </header>
 
       <ProductEditForm product={product} categories={categories} />
     </div>

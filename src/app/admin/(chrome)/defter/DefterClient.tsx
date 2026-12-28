@@ -28,8 +28,6 @@ interface Props {
   employees: Employee[]
 }
 
-const SEARCH_DEBOUNCE_MS = 400
-
 function dateHuman(d: string): string {
   return new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {
     weekday: 'long',
@@ -65,7 +63,6 @@ export function DefterClient({
   const [plateDrawer, setPlateDrawer] = useState<string | null>(null)
   const [editingEntry, setEditingEntry] = useState<LedgerEntry | null>(null)
   const [entryPatches, setEntryPatches] = useState<Record<string, Partial<LedgerEntry>>>({})
-  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const searchSyncedRef = useRef(search)
 
   const isToday = date === todayKeyTR()
@@ -129,26 +126,15 @@ export function DefterClient({
     [date, filter, page, pushDefter, searchInput]
   )
 
+  // Arama yalnızca Enter / Ara — yazarken otomatik veya debounce DB sorgusu yok
   const flushSearchToUrl = useCallback(
     (q: string) => {
-      if (searchDebounceRef.current) {
-        clearTimeout(searchDebounceRef.current)
-        searchDebounceRef.current = null
-      }
       const trimmed = q.trim()
       if (trimmed === (searchSyncedRef.current ?? '').trim()) return
       updateUrl({ q: trimmed })
     },
     [updateUrl]
   )
-
-  useEffect(() => {
-    if (searchInput.trim() === (search ?? '').trim()) return
-    searchDebounceRef.current = setTimeout(() => flushSearchToUrl(searchInput), SEARCH_DEBOUNCE_MS)
-    return () => {
-      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
-    }
-  }, [searchInput, search, flushSearchToUrl])
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -215,14 +201,12 @@ export function DefterClient({
   }
 
   return (
-    <div className="defter-view">
-      <header className="defter-header">
-        <p className="pn-eyebrow" style={{ marginBottom: '12px' }}>Defter</p>
-        <h1 className="pn-display" style={{ fontWeight: 500, lineHeight: 1.1, color: 'var(--ad-fg)', margin: 0 }}>
+    <div className="pn-page defter-view">
+      <header className="pn-page-head defter-header">
+        <p className="pn-eyebrow">Defter</p>
+        <h1 className="pn-display pn-page-title">
           {isToday ? <span>Bugün</span> : <span style={{ color: 'var(--ad-fg-muted)' }}>Geçmiş gün</span>}
-          <span style={{ color: 'var(--ad-gold-deep)', fontStyle: 'italic', fontWeight: 400, marginLeft: '8px' }}>
-            · {dateHuman(date)}
-          </span>
+          <span className="defter-header__date"> · {dateHuman(date)}</span>
         </h1>
       </header>
 
@@ -320,7 +304,7 @@ export function DefterClient({
                 <span style={{ color: 'var(--ad-fg)', fontSize: '20px' }}>
                   {formatPrice(summary.totalSale - summary.guideCommissionTotal)}
                 </span>
-                <span className="pn-mono" style={{ fontSize: '9.5px', color: 'var(--ad-fg-faint)', letterSpacing: '0.18em', textTransform: 'uppercase', alignSelf: 'center' }}>
+                <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', alignSelf: 'center' }}>
                   net
                 </span>
               </span>
@@ -346,10 +330,10 @@ export function DefterClient({
           value={
             <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '12px', fontSize: '20px' }}>
               <span style={{ color: summary.unpaidCustomers > 0 ? 'var(--ad-warning)' : 'var(--ad-fg)' }}>
-                {summary.unpaidCustomers} <span style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)', letterSpacing: '0.1em' }}>müşteri</span>
+                {summary.unpaidCustomers} <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>müşteri</span>
               </span>
               <span style={{ color: summary.unpaidGuides > 0 ? 'var(--ad-warning)' : 'var(--ad-fg)' }}>
-                {summary.unpaidGuides} <span style={{ fontSize: '11px', color: 'var(--ad-fg-faint)', fontFamily: 'var(--font-mono)', letterSpacing: '0.1em' }}>rehber</span>
+                {summary.unpaidGuides} <span className="pn-mono" style={{ fontSize: '11px', color: 'var(--ad-fg-faint)' }}>rehber</span>
               </span>
             </span>
           }
@@ -364,18 +348,21 @@ export function DefterClient({
         <FilterChip label="Kart" active={filter === 'card'} onClick={() => updateUrl({ filter: 'card' })} />
         <FilterChip label="Nakit" active={filter === 'cash'} onClick={() => updateUrl({ filter: 'cash' })} />
 
-        <form onSubmit={handleSearchSubmit} className="defter-filters__search">
+        <form onSubmit={handleSearchSubmit} className="defter-filters__search" role="search">
           <input
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Plaka, çalışan veya not ara…"
             className="pn-input"
-            style={{ flex: 1, fontSize: '12px', padding: '8px 12px', minHeight: '40px' }}
+            style={{ flex: 1, fontSize: '13px', padding: '8px 12px', minHeight: '40px' }}
             aria-label="Plaka, çalışan veya not ara"
             autoComplete="off"
             enterKeyHint="search"
           />
+          <button type="submit" className="pn-btn pn-btn-secondary pn-btn-sm" style={{ minHeight: '40px' }}>
+            Ara
+          </button>
           {(searchInput || search) && (
             <button type="button" onClick={clearSearch} className="pn-btn pn-btn-ghost pn-btn-sm" style={{ minHeight: '40px' }}>
               Temizle
@@ -480,17 +467,7 @@ export function DefterClient({
                     <button
                       type="button"
                       onClick={() => setPlateDrawer(e.plate)}
-                      className="pn-mono"
-                      style={{
-                        background: 'transparent',
-                        border: '1px solid var(--ad-line)',
-                        padding: '3px 8px',
-                        color: 'var(--ad-fg)',
-                        fontSize: '12px',
-                        letterSpacing: '0.05em',
-                        cursor: 'pointer',
-                        fontWeight: 500,
-                      }}
+                      className="pn-mono defter-plate-chip"
                       title="Bu plakanın geçmişi"
                     >
                       {formatPlateForDisplay(e.plate)}
@@ -500,12 +477,12 @@ export function DefterClient({
                     {e.employee_name ?? <span style={{ color: 'var(--ad-fg-faint)' }}>—</span>}
                   </td>
                   <td data-label="Ödeme">
-                    <Badge tone={e.payment_method === 'card' ? 'info' : 'success'} bracketed>
+                    <Badge tone={e.payment_method === 'card' ? 'info' : 'success'}>
                       {e.payment_method === 'card' ? 'Kart' : 'Nakit'}
                     </Badge>
                   </td>
                   <td className="is-right" data-label="Satış">
-                    <span className="pn-display" style={{ fontSize: '16px', fontWeight: 500, color: 'var(--ad-fg)' }}>
+                    <span className="pn-mono" style={{ fontSize: '16px', fontWeight: 500, color: 'var(--ad-fg)' }}>
                       {formatPrice(Number(e.sale_amount))}
                     </span>
                   </td>
@@ -524,20 +501,8 @@ export function DefterClient({
                         type="button"
                         onClick={() => handleTogglePayment(e, 'customer_paid')}
                         title="Müşteri ödedi mi?"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '10px',
-                          letterSpacing: '0.05em',
-                          color: e.customer_paid ? 'var(--ad-success)' : 'var(--ad-warning)',
-                          background: 'transparent',
-                          border: 'none',
-                          padding: 0,
-                          cursor: 'pointer',
-                          textAlign: 'left',
-                        }}
+                        className="defter-pay-toggle"
+                        style={{ color: e.customer_paid ? 'var(--ad-success)' : 'var(--ad-warning)' }}
                       >
                         {e.customer_paid ? '✓' : '○'} Müşteri
                       </button>
@@ -546,20 +511,8 @@ export function DefterClient({
                           type="button"
                           onClick={() => handleTogglePayment(e, 'guide_paid')}
                           title="Rehbere ödendi mi?"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '10px',
-                            letterSpacing: '0.05em',
-                            color: e.guide_paid ? 'var(--ad-success)' : 'var(--ad-warning)',
-                            background: 'transparent',
-                            border: 'none',
-                            padding: 0,
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                          }}
+                          className="defter-pay-toggle"
+                          style={{ color: e.guide_paid ? 'var(--ad-success)' : 'var(--ad-warning)' }}
                         >
                           {e.guide_paid ? '✓' : '○'} Rehber
                         </button>
@@ -613,7 +566,7 @@ export function DefterClient({
       )}
       </div>
       {/* Alt bilgi */}
-      <p className="pn-mono" style={{ marginTop: '16px', fontSize: '10px', color: 'var(--ad-fg-faint)', letterSpacing: '0.08em' }}>
+      <p className="pn-mono" style={{ marginTop: '16px', fontSize: '12px', color: 'var(--ad-fg-faint)' }}>
         {total} kayıt
         <span className="pn-shortcut-hint"> · <span className="pn-kbd">N</span> yeni kayıt</span>
         {' '}· plakaya tıklayınca geçmiş açılır
@@ -723,7 +676,7 @@ function DefterMobileCard({
 
       {entry.has_guide && entry.guide_commission != null && (
         <p className="defter-card-c__guide">
-          REHBER <strong>{formatPrice(Number(entry.guide_commission))}</strong>
+          Rehber <strong>{formatPrice(Number(entry.guide_commission))}</strong>
         </p>
       )}
 
