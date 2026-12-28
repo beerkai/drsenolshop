@@ -28,6 +28,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
   return (
     <div className="pn-page">
       <header className="pn-page-head">
+        <div className="pn-page-head__main">
         <p className="pn-eyebrow">İlişkiler</p>
         <h1 className="pn-display pn-page-title">
           Müşteriler{' '}
@@ -38,6 +39,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
         <p className="pn-page-lead">
           Sipariş veren e-posta adreslerinden türetilir. Müşteri tekilleştirme email bazında.
         </p>
+        </div>
       </header>
 
       <form method="get" className="pn-toolbar" style={{ maxWidth: '480px', gap: '8px' }}>

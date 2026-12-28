@@ -63,9 +63,11 @@ export default function SettingsPageClient() {
     return (
       <div className="pn-page">
         <header className="pn-page-head">
-          <p className="pn-eyebrow">Sistem</p>
-          <h1 className="pn-display pn-page-title">Ayarlar</h1>
-          <p className="pn-page-lead">Banka bilgileri, telegram bağlantısı, admin yönetimi.</p>
+          <div className="pn-page-head__main">
+            <p className="pn-eyebrow">Sistem</p>
+            <h1 className="pn-display pn-page-title">Ayarlar</h1>
+            <p className="pn-page-lead">Banka bilgileri, telegram bağlantısı, admin yönetimi.</p>
+          </div>
         </header>
         <div className="pn-card" style={{ padding: 24, color: 'var(--ad-fg-muted)' }}>
           Yükleniyor…
@@ -91,9 +93,11 @@ export default function SettingsPageClient() {
   return (
     <div className="pn-page">
       <header className="pn-page-head">
-        <p className="pn-eyebrow">Sistem</p>
-        <h1 className="pn-display pn-page-title">Ayarlar</h1>
-        <p className="pn-page-lead">Banka bilgileri, telegram bağlantısı, admin yönetimi.</p>
+        <div className="pn-page-head__main">
+          <p className="pn-eyebrow">Sistem</p>
+          <h1 className="pn-display pn-page-title">Ayarlar</h1>
+          <p className="pn-page-lead">Banka bilgileri, telegram bağlantısı, admin yönetimi.</p>
+        </div>
       </header>
 
       <div className="pn-card">

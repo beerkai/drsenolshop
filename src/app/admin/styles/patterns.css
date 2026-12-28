@@ -22,6 +22,10 @@
   gap: 12px;
   margin: 0;
 }
+.pn-page-head__main {
+  flex: 1 1 240px;
+  min-width: 0;
+}
 
 .pn-dash-head {
   display: flex;
@@ -598,19 +602,64 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+.pn-pano-acts .pn-btn,
+.pn-pano-acts .pn-icon-btn,
+.pn-pano-acts .pn-seg {
+  align-self: center;
+}
+.pn-toolbar .pn-btn,
+.pn-toolbar .pn-icon-btn,
+.pn-toolbar .pn-input,
+.pn-toolbar .pn-select {
+  min-height: 38px;
+  height: 38px;
+  box-sizing: border-box;
+}
+.pn-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface);
+  color: var(--ad-fg-muted);
+  margin: 0 0 8px;
+}
+.pn-live-pill.is-live {
+  color: var(--ad-success);
+  border-color: color-mix(in srgb, var(--ad-success) 35%, transparent);
+  background: var(--ad-success-faint);
+}
+.pn-live-pill.is-wait {
+  color: var(--ad-warning);
+  border-color: var(--ad-gold-line);
+}
+.pn-live-pill.is-off {
+  color: var(--ad-danger);
+  border-color: color-mix(in srgb, var(--ad-danger) 40%, transparent);
+}
 .pn-seg {
   display: flex;
-  padding: 3px;
-  border: 1px solid var(--ad-line);
+  align-items: center;
+  padding: 2px;
+  min-height: 38px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
-  background: var(--ad-surface);
+  background: #1C2120;
 }
 .pn-seg a,
 .pn-seg span {
   font-size: 12.5px;
   color: var(--ad-fg-muted);
   padding: 0 11px;
-  line-height: 28px;
+  line-height: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
   border-radius: 6px;
   text-decoration: none;
 }
@@ -619,11 +668,12 @@
   color: var(--ad-fg);
 }
 html[data-admin-theme="light"] .pn-seg {
-  background: #EDEEEC;
+  background: #FFFFFF;
+  border-color: rgba(15, 20, 18, 0.14);
 }
 html[data-admin-theme="light"] .pn-seg .is-on {
-  background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(15, 20, 18, 0.06), inset 0 0 0 1px rgba(15, 20, 18, 0.05);
+  background: #F1F3F2;
+  box-shadow: inset 0 0 0 1px rgba(15, 20, 18, 0.06);
 }
 
 .pn-kpis {

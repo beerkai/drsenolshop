@@ -110,14 +110,26 @@
 .pn-sidebar-scroll {
   flex: 1;
   overflow: auto;
-  margin-top: 20px;
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-height: 0;
 }
 
 .pn-nav-group { margin: 0; }
+
+@media (max-height: 900px) and (min-width: 768px) {
+  .pn-nav-section {
+    padding-top: 10px;
+  }
+  .pn-nav-item {
+    height: 30px;
+  }
+  .pn-sidebar-scroll {
+    gap: 10px;
+  }
+}
 
 .pn-nav-section {
   margin: 0;
