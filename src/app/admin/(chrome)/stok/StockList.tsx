@@ -49,10 +49,12 @@ export function StockList({ rows }: { rows: StockRow[] }) {
                       )}
                     </td>
                     <td className="is-right">
-                      <span className="stok-qty" style={{ color: info.qtyColor }}>
-                        {r.stock}
+                      <span className="stok-qty-cell">
+                        <span className="stok-qty" style={{ color: info.qtyColor }}>
+                          {r.stock}
+                        </span>
+                        <span className="stok-qty-unit">adet</span>
                       </span>
-                      <span className="stok-qty-unit">adet</span>
                     </td>
                     <td className="is-right">
                       <Badge tone={info.tone}>{info.label}</Badge>

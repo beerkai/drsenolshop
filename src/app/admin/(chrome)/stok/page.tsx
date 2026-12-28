@@ -30,13 +30,15 @@ export default async function AdminStockPage({ searchParams }: { searchParams: S
 
   return (
     <div className="pn-page stok-page">
-      <header className="pn-page-head">
-        <p className="pn-eyebrow">Operasyon</p>
-        <h1 className="pn-display pn-page-title">Stok Takibi</h1>
-        <p className="pn-page-lead">Aktif varyant stokları — seviye rozetleri anlık miktarlara göre güncellenir.</p>
+      <header className="pn-page-head stok-page-head">
+        <div className="pn-page-head__main">
+          <p className="pn-eyebrow">Operasyon</p>
+          <h1 className="pn-display pn-page-title">Stok Takibi</h1>
+          <p className="pn-page-lead">Aktif varyant stokları — seviye rozetleri anlık miktarlara göre güncellenir.</p>
+        </div>
       </header>
 
-      <div className="stok-filters pn-toolbar">
+      <div className="stok-filters pn-toolbar" role="toolbar" aria-label="Stok filtreleri">
         <FilterChip href="/admin/stok?filter=out" active={filter === 'out'} label="Tükendi" count={counts.out} />
         <FilterChip
           href="/admin/stok?filter=critical"
