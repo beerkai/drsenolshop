@@ -67,10 +67,9 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="pn-page">
-      <RealtimeOrdersBanner />
-
       <header className="pn-page-head pn-dash-head">
         <div>
+          <RealtimeOrdersBanner variant="pill" />
           <p className="pn-eyebrow">Pano · Bugün</p>
           <h1 className="pn-display pn-page-title">{greeting()}, {name}.</h1>
           <p className="pn-page-lead">
@@ -82,8 +81,8 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
         <div className="pn-dash-actions">
-          <Link href="/admin/siparisler?status=pending" className="pn-btn pn-btn-secondary pn-btn-sm">Bekleyenler</Link>
-          <Link href="/admin/siparisler?status=paid" className="pn-btn pn-btn-primary pn-btn-sm">Kargoya hazır</Link>
+          <Link href="/admin/siparisler?status=pending" className="pn-btn pn-btn-secondary defter-toolbar-btn">Bekleyenler</Link>
+          <Link href="/admin/siparisler?status=paid" className="pn-btn pn-btn-primary defter-toolbar-btn">Kargoya hazır</Link>
         </div>
       </header>
 

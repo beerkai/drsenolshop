@@ -75,4 +75,42 @@ html:has(.admin-shell),
   --ad-shadow-sm: 0 1px 2px rgba(28, 57, 45, 0.04);
   --ad-shadow: 0 1px 2px rgba(28, 57, 45, 0.04), 0 4px 14px rgba(28, 57, 45, 0.04);
   --ad-shadow-lg: 0 12px 40px rgba(26, 25, 22, 0.12), 0 2px 8px rgba(26, 25, 22, 0.05);
+
+  /* İkincil araç çubuğu düğmeleri */
+  --ad-btn-secondary-bg: #ffffff;
+  --ad-btn-secondary-fg: #111413;
+  --ad-btn-secondary-border: rgba(15, 20, 18, 0.14);
+  --ad-btn-secondary-hover-bg: #f1f3f2;
+  --ad-btn-secondary-hover-border: rgba(15, 20, 18, 0.22);
+  --ad-sheet-surface: #ffffff;
+  --ad-sheet-backdrop: rgba(13, 15, 15, 0.45);
+  --ad-action-bar-bg: rgba(255, 255, 255, 0.95);
+}
+
+html[data-admin-theme='dark']:has(.admin-shell),
+html[data-admin-theme='dark'] .admin-shell {
+  --ad-bg: #0d0f0f;
+  --ad-surface: #141716;
+  --ad-surface-2: #1a1e1d;
+  --ad-surface-3: #232826;
+  --ad-surface-sunken: #111414;
+  --ad-line-faint: rgba(255, 255, 255, 0.08);
+  --ad-line: rgba(255, 255, 255, 0.14);
+  --ad-line-strong: rgba(255, 255, 255, 0.22);
+  --ad-fg: #f2f3f1;
+  --ad-fg-muted: #a3aba7;
+  --ad-fg-faint: #6f7874;
+  --ad-primary: #e0a84b;
+  --ad-primary-hover: #f0bc62;
+  --ad-on-primary: #14100a;
+  --ad-forest: #1c392d;
+  --ad-success: #34d399;
+  --ad-btn-secondary-bg: #1c2120;
+  --ad-btn-secondary-fg: #eef0ed;
+  --ad-btn-secondary-border: rgba(255, 255, 255, 0.14);
+  --ad-btn-secondary-hover-bg: #242a28;
+  --ad-btn-secondary-hover-border: rgba(255, 255, 255, 0.22);
+  --ad-sheet-surface: #1a1e1d;
+  --ad-sheet-backdrop: rgba(0, 0, 0, 0.55);
+  --ad-action-bar-bg: rgba(20, 24, 23, 0.95);
 }

@@ -17,6 +17,8 @@ interface Props {
   date: string
   employees: Employee[]
   initial: LedgerEntry | null
+  /** Mobilde V3 alt sayfa; masaüstünde ortalanmış modal */
+  presentation?: 'modal' | 'sheet'
   onClose: () => void
   onSaved: (opts?: { again?: boolean }) => void
 }
@@ -126,7 +128,8 @@ function formFromPrefs(employees: Employee[]): FormState {
   }
 }
 
-export default function LedgerEntryModal({ date, employees, initial, onClose, onSaved }: Props) {
+export default function LedgerEntryModal({ date, employees, initial, presentation = 'modal', onClose, onSaved }: Props) {
+  const useSheet = presentation === 'sheet'
   const plateRef = useRef<HTMLInputElement>(null)
   const saleRef = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState<FormState>(() => (initial ? formFromInitial(initial) : DEFAULT_FORM))
@@ -477,11 +480,11 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
           .pn-ledger-form { padding: 14px 16px 12px !important; }
         }
       `}</style>
-      <div className="pn-modal-anchor">
+      <div className={['pn-modal-anchor', useSheet ? 'pn-modal-anchor--sheet' : ''].filter(Boolean).join(' ')}>
       <div
         role="dialog"
         aria-label={isEdit ? 'Defter kaydını düzenle' : 'Yeni defter kaydı'}
-        className="pn-ledger-modal"
+        className={['pn-ledger-modal', useSheet ? 'pn-ledger-modal--sheet' : ''].filter(Boolean).join(' ')}
       >
         <div style={{ padding: '12px 16px', paddingTop: 'max(12px, env(safe-area-inset-top, 0px))', borderBottom: '1px solid var(--ad-line-faint)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', backgroundColor: 'var(--ad-surface)', flexShrink: 0 }}>
           <button

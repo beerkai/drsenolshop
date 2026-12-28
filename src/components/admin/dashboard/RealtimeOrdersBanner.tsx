@@ -14,22 +14,27 @@ interface NewOrderEvent {
   created_at: string
 }
 
+type ConnState = 'connected' | 'connecting' | 'disconnected'
+
+function formatClock(d: Date): string {
+  return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+}
+
 /**
- * Pano'nun üstüne yerleştirilen küçük canlı banner.
- * Yeni sipariş geldiğinde:
- *  1. Banner kayar (slide-in)
- *  2. Audio bip (kullanıcı sayfa tıklamadıkça çalmaz)
- *  3. 30 saniye sonra otomatik söner
- *  4. "Pano'yu yenile" CTA sayfayı router.refresh ile günceller
+ * Pano canlı sipariş bildirimi + tek satırlık bağlantı özeti.
  */
-export function RealtimeOrdersBanner() {
+export function RealtimeOrdersBanner({ variant = 'banner' }: { variant?: 'banner' | 'pill' }) {
   const router = useRouter()
   const [event, setEvent] = useState<NewOrderEvent | null>(null)
-  const [connected, setConnected] = useState(false)
+  const [conn, setConn] = useState<ConnState>('connecting')
+  const [lastTick, setLastTick] = useState(() => formatClock(new Date()))
 
   useEffect(() => {
     const supabase = getSupabaseBrowser()
-    if (!supabase) return
+    if (!supabase) {
+      setConn('disconnected')
+      return
+    }
 
     const channel = supabase
       .channel('admin-orders-realtime')
@@ -45,12 +50,19 @@ export function RealtimeOrdersBanner() {
             total_amount: Number(row.total_amount ?? 0),
             created_at: String(row.created_at ?? new Date().toISOString()),
           })
-          // 30 saniye sonra otomatik sön
+          setLastTick(formatClock(new Date()))
           setTimeout(() => setEvent(null), 30_000)
-        }
+        },
       )
       .subscribe((status) => {
-        setConnected(status === 'SUBSCRIBED')
+        if (status === 'SUBSCRIBED') {
+          setConn('connected')
+          setLastTick(formatClock(new Date()))
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          setConn('disconnected')
+        } else {
+          setConn('connecting')
+        }
       })
 
     return () => {
@@ -58,29 +70,32 @@ export function RealtimeOrdersBanner() {
     }
   }, [])
 
+  const pill = (
+    <span
+      className={[
+        'pn-pano-live-pill',
+        conn === 'connected' && 'is-live',
+        conn === 'connecting' && 'is-pending',
+        conn === 'disconnected' && 'is-off',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      role="status"
+    >
+      <span className="pn-pano-live-pill__dot" aria-hidden />
+      {conn === 'connected' && (
+        <>
+          Canlı · <span className="pn-mono">{lastTick}</span>
+        </>
+      )}
+      {conn === 'connecting' && <>Bağlanıyor…</>}
+      {conn === 'disconnected' && <>Bağlantı koptu</>}
+    </span>
+  )
+
   if (!event) {
-    // Sadece bağlantı göstergesi minik
-    return (
-      <div
-        className="pn-eyebrow-muted"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
-        <span
-          aria-hidden
-          style={{
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            backgroundColor: connected ? 'var(--ad-success)' : 'var(--ad-fg-faint)',
-          }}
-        />
-        Realtime · {connected ? 'Bağlı' : 'Bağlanıyor…'}
-      </div>
-    )
+    if (variant === 'pill') return pill
+    return <div style={{ marginBottom: '12px' }}>{pill}</div>
   }
 
   return (
@@ -113,10 +128,7 @@ export function RealtimeOrdersBanner() {
         </p>
       </div>
       <div style={{ display: 'flex', gap: '8px' }}>
-        <Link
-          href={`/admin/siparisler/${event.order_number}`}
-          className="pn-btn pn-btn-primary pn-btn-sm"
-        >
+        <Link href={`/admin/siparisler/${event.order_number}`} className="pn-btn pn-btn-primary pn-btn-sm">
           Detay →
         </Link>
         <button
@@ -129,12 +141,7 @@ export function RealtimeOrdersBanner() {
         >
           Yenile
         </button>
-        <button
-          type="button"
-          onClick={() => setEvent(null)}
-          aria-label="Kapat"
-          className="pn-icon-btn"
-        >
+        <button type="button" onClick={() => setEvent(null)} aria-label="Kapat" className="pn-icon-btn">
           ✕
         </button>
       </div>
