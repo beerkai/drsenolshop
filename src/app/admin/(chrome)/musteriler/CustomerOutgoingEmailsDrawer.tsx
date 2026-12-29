@@ -3,44 +3,27 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Mail, Paperclip } from 'lucide-react'
 import { Badge } from '@/components/admin/ui/Badge'
+import { AdminBottomSheet } from '@/components/admin/ui/AdminBottomSheet'
+import {
+  OutgoingEmailPreviewContent,
+  formatOutgoingEmailSentAt,
+} from '@/components/admin/email/OutgoingEmailPreviewContent'
 import {
   attachmentNamesFromLogRow,
   templateKeyToTurkishLabel,
   type CustomerEmailLogRow,
 } from '@/lib/customer-email-log'
 
-const TZ = 'Europe/Istanbul'
-
-function formatSentAt(iso: string): string {
-  return new Date(iso).toLocaleString('tr-TR', {
-    timeZone: TZ,
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
-
 /** Yalnızca en az bir ek gönderildiyse görünür */
-function AttachmentSentBadge({
-  names,
-  showFilenames = false,
-}: {
-  names: string[]
-  showFilenames?: boolean
-}) {
+function AttachmentSentBadge({ names }: { names: string[] }) {
   if (names.length === 0) return null
-  const filenameLine = showFilenames ? names.join(', ') : null
-  const title = filenameLine ? `Ek: ${filenameLine}` : 'E-posta eki gönderildi'
   return (
     <span
-      title={title}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
         gap: '5px',
-        marginTop: showFilenames ? '8px' : '6px',
+        marginTop: '6px',
       }}
     >
       <Badge tone="info">
@@ -49,11 +32,6 @@ function AttachmentSentBadge({
           Ek gönderildi
         </span>
       </Badge>
-      {showFilenames && filenameLine && (
-        <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-muted)' }}>
-          · {filenameLine}
-        </span>
-      )}
     </span>
   )
 }
@@ -64,21 +42,7 @@ interface Props {
   onClose: () => void
 }
 
-function ButtonBack({ onBack }: { onBack: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onBack}
-      className="pn-btn pn-btn-ghost pn-btn-sm"
-      style={{
-        margin: '10px 12px 0',
-        alignSelf: 'flex-start',
-      }}
-    >
-      ← Listeye dön
-    </button>
-  )
-}
+const MOBILE_MQ = '(max-width: 767px)'
 
 export default function CustomerOutgoingEmailsDrawer({ customerName, customerEmail, onClose }: Props) {
   const [emails, setEmails] = useState<CustomerEmailLogRow[] | null>(null)
@@ -86,15 +50,15 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
   const [error, setError] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [narrow, setNarrow] = useState(false)
-  const [mobilePreview, setMobilePreview] = useState(false)
+  const [sheetRow, setSheetRow] = useState<CustomerEmailLogRow | null>(null)
 
   const selected = emails?.find((e) => e.id === selectedId) ?? null
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 720px)')
+    const mq = window.matchMedia(MOBILE_MQ)
     const sync = () => {
       setNarrow(mq.matches)
-      if (!mq.matches) setMobilePreview(false)
+      if (!mq.matches) setSheetRow(null)
     }
     sync()
     mq.addEventListener('change', sync)
@@ -103,17 +67,18 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !sheetRow) onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, sheetRow])
 
   const load = useCallback(() => {
     setEmails(null)
     setError(null)
     setMigrationPending(false)
     setSelectedId(null)
+    setSheetRow(null)
     const q = encodeURIComponent(customerEmail)
     fetch(`/api/admin/customers/emails?email=${q}`)
       .then((r) => r.json())
@@ -126,11 +91,8 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
         const rows = (data.emails ?? []) as CustomerEmailLogRow[]
         setEmails(rows)
         setMigrationPending(Boolean(data.migrationPending))
-        setMobilePreview(false)
-        if (rows.length > 0 && !window.matchMedia('(max-width: 720px)').matches) {
+        if (rows.length > 0 && !window.matchMedia(MOBILE_MQ).matches) {
           setSelectedId(rows[0].id)
-        } else {
-          setSelectedId(null)
         }
       })
       .catch(() => {
@@ -142,6 +104,14 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
   useEffect(() => {
     load()
   }, [load])
+
+  const openRow = (row: CustomerEmailLogRow) => {
+    if (narrow) {
+      setSheetRow(row)
+    } else {
+      setSelectedId(row.id)
+    }
+  }
 
   return (
     <>
@@ -166,10 +136,10 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
           right: 0,
           bottom: 0,
           width: '100%',
-          maxWidth: '920px',
+          maxWidth: narrow ? '100%' : '920px',
           backgroundColor: 'var(--ad-surface)',
-          borderLeft: '1px solid var(--ad-line)',
-          boxShadow: '-16px 0 48px rgba(0,0,0,0.12)',
+          borderLeft: narrow ? 'none' : '1px solid var(--ad-line)',
+          boxShadow: narrow ? 'none' : '-16px 0 48px rgba(0,0,0,0.12)',
           zIndex: 75,
           display: 'flex',
           flexDirection: 'column',
@@ -204,20 +174,19 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
           </button>
         </div>
 
-        <div className="customer-emails-drawer-body" style={{ flex: 1, minHeight: 0, display: 'flex' }}>
+        <div
+          className="customer-emails-drawer-body"
+          style={{ flex: 1, minHeight: 0, display: 'flex' }}
+        >
           <div
-            className={[
-              'customer-emails-list-pane',
-              narrow && mobilePreview && 'is-hidden-mobile',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            className="customer-emails-list-pane"
             style={{
               width: '100%',
-              maxWidth: '360px',
-              borderRight: '1px solid var(--ad-line-faint)',
+              maxWidth: narrow ? 'none' : '360px',
+              borderRight: narrow ? 'none' : '1px solid var(--ad-line-faint)',
               overflowY: 'auto',
               flexShrink: 0,
+              flex: narrow ? 1 : undefined,
             }}
           >
             {migrationPending && (
@@ -251,16 +220,13 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {emails.map((e) => {
-                  const active = e.id === selectedId
+                  const active = !narrow && e.id === selectedId
                   const attachmentNames = attachmentNamesFromLogRow(e)
                   return (
                     <li key={e.id}>
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedId(e.id)
-                          if (narrow) setMobilePreview(true)
-                        }}
+                        onClick={() => openRow(e)}
                         style={{
                           width: '100%',
                           textAlign: 'left',
@@ -273,7 +239,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                           <span className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)' }}>
-                            {formatSentAt(e.sent_at)}
+                            {formatOutgoingEmailSentAt(e.sent_at)}
                           </span>
                           <Badge tone={e.status === 'sent' ? 'success' : 'danger'}>
                             {e.status === 'sent' ? 'Gönderildi' : 'Hata'}
@@ -295,61 +261,22 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
             )}
           </div>
 
-          <div
-            className={[
-              'customer-emails-preview-pane',
-              narrow && !mobilePreview && 'is-hidden-mobile',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
-          >
-            {narrow && mobilePreview ? (
-              <ButtonBack onBack={() => setMobilePreview(false)} />
-            ) : null}
-            {!selected ? (
-              <p style={{ padding: '24px', fontSize: '13px', color: 'var(--ad-fg-muted)' }}>Önizlemek için listeden bir e-posta seçin.</p>
-            ) : (
-              <>
-                <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ad-line-faint)', flexShrink: 0 }}>
-                  <p style={{ margin: 0, fontSize: '13px', fontWeight: 500, color: 'var(--ad-fg)' }}>{selected.subject}</p>
-                  <AttachmentSentBadge
-                    names={attachmentNamesFromLogRow(selected)}
-                    showFilenames
-                  />
-                  {selected.status === 'failed' && selected.error_message && (
-                    <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--ad-danger)' }}>
-                      Hata: {selected.error_message}
-                    </p>
-                  )}
-                  {selected.provider_message_id && (
-                    <p className="pn-mono" style={{ margin: '6px 0 0', fontSize: '10px', color: 'var(--ad-fg-faint)' }}>
-                      Resend: {selected.provider_message_id}
-                    </p>
-                  )}
+          {!narrow && (
+            <div
+              className="customer-emails-preview-pane"
+              style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+            >
+              {!selected ? (
+                <p style={{ padding: '24px', fontSize: '13px', color: 'var(--ad-fg-muted)' }}>
+                  Önizlemek için listeden bir e-posta seçin.
+                </p>
+              ) : (
+                <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: '12px 16px' }}>
+                  <OutgoingEmailPreviewContent row={selected} />
                 </div>
-                <div style={{ flex: 1, minHeight: 0, backgroundColor: 'var(--ad-surface-2)', padding: '12px' }}>
-                  {selected.html_body ? (
-                    <iframe
-                      title="E-posta önizleme"
-                      sandbox=""
-                      srcDoc={selected.html_body}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        minHeight: '280px',
-                        border: '1px solid var(--ad-line-faint)',
-                        backgroundColor: 'var(--ad-surface)',
-                        borderRadius: 'var(--ad-radius)',
-                      }}
-                    />
-                  ) : (
-                    <p style={{ fontSize: '13px', color: 'var(--ad-fg-muted)' }}>HTML içerik kaydedilmemiş.</p>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         <style>{`
@@ -357,22 +284,19 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
             max-width: 100%;
             padding-top: env(safe-area-inset-top, 0px);
           }
-          @media (max-width: 720px) {
-            .customer-emails-drawer-body { flex-direction: column !important; }
-            .customer-emails-list-pane,
-            .customer-emails-preview-pane {
-              max-width: none !important;
-              border-right: none !important;
-              flex: 1;
-              min-height: 0;
-            }
-            .customer-emails-list-pane.is-hidden-mobile,
-            .customer-emails-preview-pane.is-hidden-mobile {
-              display: none !important;
-            }
-          }
         `}</style>
       </aside>
+
+      {narrow && sheetRow ? (
+        <AdminBottomSheet
+          title={sheetRow.subject}
+          onClose={() => setSheetRow(null)}
+          maxHeight="min(92vh, 820px)"
+          className="outgoing-email-preview-sheet"
+        >
+          <OutgoingEmailPreviewContent row={sheetRow} />
+        </AdminBottomSheet>
+      ) : null}
     </>
   )
 }

@@ -3175,9 +3175,6 @@ html[data-admin-theme="light"] .urunler-card-c.is-inactive {
     min-width: 0;
     max-width: 100%;
   }
-  .pn-adm-cards {
-    display: none !important;
-  }
 
   .urunler-reorder-toolbar {
     display: none !important;
