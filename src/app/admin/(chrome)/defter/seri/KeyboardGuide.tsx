@@ -7,6 +7,7 @@ import {
   shortcutCaps,
   type KeyPlatform,
 } from '@/lib/ledger-keys'
+import { lockBodyScroll } from '@/lib/body-scroll-lock'
 
 const ROWS: { keys: { code: string; label: string; wide?: number }[] }[] = [
   { keys: [
@@ -61,10 +62,8 @@ export function KeyboardGuide({
 
   useEffect(() => {
     if (!open) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
-    return () => { document.body.style.overflow = prev }
+    return lockBodyScroll()
   }, [open])
 
   if (!open) return null

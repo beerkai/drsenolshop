@@ -15,6 +15,7 @@ import {
   matchPlatePresetKey,
 } from '@/lib/ledger-input'
 import { SelectField } from '@/components/admin/ui/SelectField'
+import { lockBodyScroll } from '@/lib/body-scroll-lock'
 
 interface Props {
   date: string
@@ -179,11 +180,7 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
-  }, [])
+  useEffect(() => lockBodyScroll(), [])
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))

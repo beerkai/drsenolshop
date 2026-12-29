@@ -15,6 +15,7 @@ import {
   type CustomerEmailLogRow,
 } from '@/lib/customer-email-log'
 import { ADMIN_CHROME_OVERLAY_OPEN } from '@/lib/admin-chrome-overlay'
+import { lockBodyScroll } from '@/lib/body-scroll-lock'
 
 /** Yalnızca en az bir ek gönderildiyse görünür */
 function AttachmentSentBadge({ names }: { names: string[] }) {
@@ -56,13 +57,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
 
   const selected = emails?.find((e) => e.id === selectedId) ?? null
 
-  useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [])
+  useEffect(() => lockBodyScroll(), [])
 
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_MQ)

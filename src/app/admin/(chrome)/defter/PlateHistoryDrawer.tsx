@@ -7,6 +7,7 @@ import { formatPrice } from '@/types'
 import { Badge } from '@/components/admin/ui/Badge'
 import { formatPlateForDisplay } from '@/lib/ledger-input'
 import type { LedgerEntry } from '@/lib/ledger'
+import { lockBodyScroll } from '@/lib/body-scroll-lock'
 
 interface Props {
   plate: string
@@ -18,12 +19,11 @@ export default function PlateHistoryDrawer({ plate, onClose }: Props) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prev
+      releaseScroll()
       window.removeEventListener('keydown', onKey)
     }
   }, [onClose])

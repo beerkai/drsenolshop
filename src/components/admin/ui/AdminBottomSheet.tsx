@@ -2,6 +2,7 @@
 
 import { useEffect, useId, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { lockBodyScroll } from '@/lib/body-scroll-lock'
 
 interface Props {
   title: string
@@ -25,14 +26,13 @@ export function AdminBottomSheet({
   const titleId = useId()
 
   useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prev
+      releaseScroll()
       window.removeEventListener('keydown', onKey)
     }
   }, [onClose])
