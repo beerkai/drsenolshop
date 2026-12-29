@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from '@/components/admin/toast/toast'
 import type { Employee, LedgerEntry } from '@/lib/ledger'
@@ -8,6 +8,7 @@ import {
   normalizePlate,
   isValidPlate,
   guideCommissionRate,
+  normalizeSaleAmountFieldInput,
   parseSaleAmount,
   saleAmountTl,
   formatPlateForDisplay,
@@ -133,6 +134,7 @@ function formFromPrefs(employees: Employee[]): FormState {
 export default function LedgerEntryModal({ date, employees, initial, onClose, onSaved }: Props) {
   const plateRef = useRef<HTMLInputElement>(null)
   const saleRef = useRef<HTMLInputElement>(null)
+  const saleSelectionRef = useRef<{ start: number; end: number } | null>(null)
   const [form, setForm] = useState<FormState>(() => (initial ? formFromInitial(initial) : DEFAULT_FORM))
   const [commissionAuto, setCommissionAuto] = useState(
     initial
@@ -182,21 +184,55 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
 
   useEffect(() => lockBodyScroll(), [])
 
+  useLayoutEffect(() => {
+    const el = saleRef.current
+    const sel = saleSelectionRef.current
+    if (!el || !sel) return
+    saleSelectionRef.current = null
+    el.setSelectionRange(sel.start, sel.end)
+  }, [form.sale_amount])
+
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
   function handleSaleAmountChange(v: string) {
+    const normalized = normalizeSaleAmountFieldInput(v)
     setForm((prev) => {
-      const next = { ...prev, sale_amount: v }
+      const next = { ...prev, sale_amount: normalized }
       if (prev.has_guide && commissionAuto) {
-        const tl = saleAmountTl(v)
-        if (tl != null) next.guide_commission = formatCommission(v, rateOf(employees, prev.employee_id))
+        const tl = saleAmountTl(normalized)
+        if (tl != null) next.guide_commission = formatCommission(normalized, rateOf(employees, prev.employee_id))
       }
       return next
     })
-    const parsed = parseSaleAmount(v)
-    setSalePreview(parsed.ok && parsed.display !== v.trim() ? parsed.display : null)
+    const parsed = parseSaleAmount(normalized)
+    setSalePreview(parsed.ok && parsed.display !== normalized.trim() ? parsed.display : null)
+  }
+
+  function handleSaleAmountBeforeInput(e: React.InputEvent<HTMLInputElement>) {
+    const native = e.nativeEvent
+    if (native.inputType !== 'insertText' || native.data !== ',') return
+    e.preventDefault()
+    const input = e.currentTarget
+    const start = input.selectionStart ?? 0
+    const end = input.selectionEnd ?? 0
+    const next = normalizeSaleAmountFieldInput(
+      form.sale_amount.slice(0, start) + '/' + form.sale_amount.slice(end),
+    )
+    saleSelectionRef.current = { start: start + 1, end: start + 1 }
+    handleSaleAmountChange(next)
+  }
+
+  function handleSaleAmountInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget
+    const selStart = input.selectionStart ?? 0
+    const selEnd = input.selectionEnd ?? 0
+    const raw = input.value
+    if (raw.includes(',')) {
+      saleSelectionRef.current = { start: selStart, end: selEnd }
+    }
+    handleSaleAmountChange(raw)
   }
 
   function handleSaleAmountBlur() {
@@ -578,7 +614,8 @@ export default function LedgerEntryModal({ date, employees, initial, onClose, on
               spellCheck={false}
               required
               value={form.sale_amount}
-              onChange={(e) => handleSaleAmountChange(e.target.value)}
+              onBeforeInput={handleSaleAmountBeforeInput}
+              onChange={handleSaleAmountInputChange}
               onBlur={handleSaleAmountBlur}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
