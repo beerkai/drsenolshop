@@ -1,6 +1,6 @@
 'use client'
 
-function FormFields() {
+export function FormFields() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>

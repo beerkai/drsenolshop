@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
 
 const NAV = [
@@ -21,8 +22,15 @@ export function MockProposalShell({
 }) {
   const title = mobileTitle ?? 'Öneri'
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-proposal-ready', 'true')
+    return () => {
+      document.documentElement.removeAttribute('data-proposal-ready')
+    }
+  }, [])
+
   return (
-    <div className="pn-shell-col">
+    <div className="pn-shell-col proposal-mock-shell" data-proposal-ready="true">
       <header className="pn-mobile-topbar proposal-mock-topbar" aria-hidden={false}>
         <span className="pn-mobile-topbar-title pn-display">{title}</span>
         <span className="proposal-mock-pill">Mock</span>
@@ -108,11 +116,38 @@ export function MockProposalShell({
         @media (max-width: 1279px) {
           .proposal-mock-sidebar { display: none !important; }
         }
-        .proposal-mock-tabbar {
+        .proposal-mock-shell {
+          min-height: 100vh;
+          background: var(--ad-bg);
+        }
+        .proposal-mock-tabbar.pn-mobile-tabbar {
+          position: static !important;
+          left: auto !important;
+          right: auto !important;
+          bottom: auto !important;
+          display: flex;
           justify-content: center;
           padding: 10px;
           border-top: 1px solid var(--ad-line);
           background: var(--ad-bg);
+          flex-shrink: 0;
+        }
+        .proposal-mobile-create {
+          position: relative;
+          min-height: calc(100vh - 120px);
+          overflow: hidden;
+        }
+        .proposal-mobile-create-behind {
+          max-height: calc(100vh - 48px);
+          overflow: hidden;
+          pointer-events: none;
+          filter: brightness(0.55);
+        }
+        .proposal-create-desktop {
+          position: relative;
+        }
+        .proposal-create-desktop .proposal-modal-backdrop {
+          position: fixed;
         }
         .proposal-variant-cards { display: none; }
         @media (max-width: 640px) {
@@ -229,9 +264,11 @@ export function MockProposalShell({
         }
         @media (max-width: 1279px) {
           .proposal-desktop-only { display: none !important; }
+          .proposal-mobile-only { display: block !important; }
         }
         @media (min-width: 1280px) {
           .proposal-mobile-only { display: none !important; }
+          .proposal-desktop-only { display: block !important; }
         }
       `}</style>
     </div>

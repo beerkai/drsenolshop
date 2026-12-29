@@ -145,6 +145,7 @@ Ekran görüntüleri (repo):
 
 - `docs/oneri-fiyat-indirim-screenshots/oneri-urun-mobile-dark.png`
 - `docs/oneri-fiyat-indirim-screenshots/oneri-urun-desktop-dark.png`
+- `docs/oneri-fiyat-indirim-screenshots/oneri-urun-desktop-light.png`
 - `docs/oneri-fiyat-indirim-screenshots/oneri-indirimler-mobile-dark.png`
 - `docs/oneri-fiyat-indirim-screenshots/oneri-indirimler-desktop-dark.png`
 - `docs/oneri-fiyat-indirim-screenshots/oneri-indirimler-light-desktop.png`

@@ -1,14 +1,5 @@
-import {
-  ProposalDiscountFormDesktopModal,
-  ProposalDiscountFormMobileSheet,
-} from '../../ProposalDiscountForm'
+import { ProposalDiscountCreateView } from '../../ProposalDiscountCreateView'
 
-/** Mobil: alt sayfa; masaüstü: aynı URL üzerinde modal mock. */
 export default function ProposalDiscountCreatePage() {
-  return (
-    <>
-      <ProposalDiscountFormMobileSheet />
-      <ProposalDiscountFormDesktopModal />
-    </>
-  )
+  return <ProposalDiscountCreateView />
 }
