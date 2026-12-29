@@ -8,6 +8,7 @@ import { NavIcon } from './nav-icons'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { ProfileCard } from './ProfileCard'
 import { AdminBrandMark } from './AdminBrandMark'
+import { lockBodyScroll } from '@/lib/body-scroll-lock'
 
 export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onClose: () => void; pendingOrders?: number }) {
   const pathname = usePathname()
@@ -21,9 +22,7 @@ export function MobileNav({ open, onClose, pendingOrders }: { open: boolean; onC
 
   useEffect(() => {
     if (!open) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
+    return lockBodyScroll()
   }, [open])
 
   if (!open) return null

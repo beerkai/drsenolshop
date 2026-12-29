@@ -140,6 +140,7 @@ export default async function CustomerDetailPage({ params }: Props) {
                   aside={<StatusBadge value={o.status} />}
                 />
                 <AdminMobileMetaGrid
+                  columns={3}
                   items={[
                     {
                       label: 'Tutar',

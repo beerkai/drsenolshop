@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { ADMIN_COMMANDS, filterCommands, type AdminCommand } from './commands'
+import { lockBodyScroll } from '@/lib/body-scroll-lock'
 import { IconSearch } from '../ui/Icon'
 
 interface Props {
@@ -27,13 +28,9 @@ export function CommandPalette({ open, onClose, onHelpRequest }: Props) {
     }
   }, [open])
 
-  // Body scroll lock
   useEffect(() => {
-    if (open) {
-      const prev = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      return () => { document.body.style.overflow = prev }
-    }
+    if (!open) return
+    return lockBodyScroll()
   }, [open])
 
   const filtered = useMemo(() => filterCommands(query), [query])
