@@ -2007,6 +2007,13 @@ html[data-admin-theme="light"] .defter-card-c__amount-split {
   background: rgba(0, 0, 0, 0.52);
   backdrop-filter: blur(2px);
 }
+.ad-sheet-backdrop.ad-sheet--overlay-drawer {
+  z-index: 110;
+}
+.ad-sheet.ad-sheet--overlay-drawer {
+  z-index: 111;
+}
+
 .ad-sheet {
   position: fixed;
   left: 0;
@@ -2124,6 +2131,9 @@ html[data-admin-theme="light"] .ad-sheet__close {
   overflow: hidden;
 }
 @media (max-width: 767px) {
+  .customer-emails-backdrop {
+    top: calc(env(safe-area-inset-top, 0px) + var(--ad-mobile-header-h, 52px));
+  }
   .customer-emails-drawer {
     top: calc(env(safe-area-inset-top, 0px) + var(--ad-mobile-header-h, 52px));
     max-width: 100%;

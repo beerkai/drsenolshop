@@ -246,6 +246,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
           title={sheetRow.subject}
           onClose={() => setSheetRow(null)}
           maxHeight="min(92vh, 820px)"
+          stack="overlay-drawer"
           className="outgoing-email-preview-sheet"
         >
           <OutgoingEmailPreviewContent row={sheetRow} />

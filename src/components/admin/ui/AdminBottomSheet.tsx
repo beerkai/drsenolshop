@@ -9,10 +9,19 @@ interface Props {
   children: ReactNode
   className?: string
   maxHeight?: string
+  /** Çekmece (z≈101) üstünde açılması gereken sheet — giden mail önizleme vb. */
+  stack?: 'default' | 'overlay-drawer'
 }
 
 /** Mobil/admin alt sayfa — portal, scroll kilidi, üst nav’un üstünde */
-export function AdminBottomSheet({ title, onClose, children, className, maxHeight }: Props) {
+export function AdminBottomSheet({
+  title,
+  onClose,
+  children,
+  className,
+  maxHeight,
+  stack = 'default',
+}: Props) {
   const titleId = useId()
 
   useEffect(() => {
@@ -28,13 +37,19 @@ export function AdminBottomSheet({ title, onClose, children, className, maxHeigh
     }
   }, [onClose])
 
+  const overlayClass = stack === 'overlay-drawer' ? 'ad-sheet--overlay-drawer' : ''
+
   const node = (
     <>
-      <div className="ad-sheet-backdrop" onClick={onClose} aria-hidden />
+      <div
+        className={['ad-sheet-backdrop', overlayClass].filter(Boolean).join(' ')}
+        onClick={onClose}
+        aria-hidden
+      />
       <div
         role="dialog"
         aria-labelledby={titleId}
-        className={['ad-sheet', className].filter(Boolean).join(' ')}
+        className={['ad-sheet', overlayClass, className].filter(Boolean).join(' ')}
         style={maxHeight ? { maxHeight } : undefined}
       >
         <div className="ad-sheet__grab" aria-hidden />
