@@ -6,6 +6,7 @@ import { IconSearch } from '../ui/Icon'
 import { useCommandPalette } from '../command/CommandProvider'
 import { MobileNav } from './MobileNav'
 import { AdminBrandMark } from './AdminBrandMark'
+import { notifyAdminChromeOverlayOpen } from '@/lib/admin-chrome-overlay'
 
 const PATH_LABELS: Record<string, string> = {
   admin: 'Pano',
@@ -53,6 +54,10 @@ export function MobileHeader({ pendingOrders }: { pendingOrders?: number }) {
     window.addEventListener('pn-open-mobile-nav', open)
     return () => window.removeEventListener('pn-open-mobile-nav', open)
   }, [])
+
+  useEffect(() => {
+    if (mobileNavOpen) notifyAdminChromeOverlayOpen()
+  }, [mobileNavOpen])
 
   return (
     <>

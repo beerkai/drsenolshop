@@ -14,6 +14,7 @@ import {
   templateKeyToTurkishLabel,
   type CustomerEmailLogRow,
 } from '@/lib/customer-email-log'
+import { ADMIN_CHROME_OVERLAY_OPEN } from '@/lib/admin-chrome-overlay'
 
 /** Yalnızca en az bir ek gönderildiyse görünür */
 function AttachmentSentBadge({ names }: { names: string[] }) {
@@ -81,6 +82,15 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose, sheetRow])
+
+  useEffect(() => {
+    const dismiss = () => {
+      setSheetRow(null)
+      onClose()
+    }
+    window.addEventListener(ADMIN_CHROME_OVERLAY_OPEN, dismiss)
+    return () => window.removeEventListener(ADMIN_CHROME_OVERLAY_OPEN, dismiss)
+  }, [onClose])
 
   const load = useCallback(() => {
     setEmails(null)

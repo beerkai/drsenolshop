@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { usePathname, useRouter } from 'next/navigation'
 import { isAdminPickerOverlayOpen, isInsideAdminFloatingPanel } from '@/lib/admin-picker'
 import { isSeriGuidePath } from '@/lib/ledger-keys'
+import { notifyAdminChromeOverlayOpen } from '@/lib/admin-chrome-overlay'
 import { CommandPalette } from './CommandPalette'
 import { HelpDrawer } from './HelpDrawer'
 
@@ -50,6 +51,10 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
 
   const open = useCallback(() => setPaletteOpen(true), [])
   const close = useCallback(() => setPaletteOpen(false), [])
+
+  useEffect(() => {
+    if (paletteOpen) notifyAdminChromeOverlayOpen()
+  }, [paletteOpen])
 
   // Global klavye dinleyici
   useEffect(() => {
