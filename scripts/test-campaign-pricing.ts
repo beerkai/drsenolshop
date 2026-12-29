@@ -1,6 +1,33 @@
 /** npx tsx scripts/test-campaign-pricing.ts */
 import { campaignUnitPrice, priceFromListAndDiscount } from '../src/lib/campaign'
+import type { CatalogDiscountIndex } from '../src/lib/catalog-discounts-types'
 import { getVariantPrice, type ProductVariant } from '../src/types'
+
+const DEFAULT_START = '2026-12-05T00:00:00+03:00'
+const DEFAULT_END = '2026-12-31T23:59:59+03:00'
+
+function dbCatalogIndex(): CatalogDiscountIndex {
+  return {
+    loadedFromDb: true,
+    discounts: [
+      {
+        id: 'a0000000-0000-4000-8000-000000000001',
+        name: 'Yılbaşı indirimi',
+        discount_type: 'percent',
+        discount_value: 30,
+        scope_type: 'all',
+        category_id: null,
+        starts_at: DEFAULT_START,
+        ends_at: DEFAULT_END,
+        is_active: true,
+        priority: 0,
+      },
+    ],
+    productIdsByDiscount: {},
+  }
+}
+
+const pricingDb = { catalogIndex: dbCatalogIndex(), productId: 'p1', categoryId: null }
 
 const NOW = Date.parse('2026-12-15T12:00:00+03:00')
 const BUNDLE = 'signature-collection-6-in-1'
@@ -68,5 +95,29 @@ const klasikIntroAfter = priceFromListAndDiscount(
   'klasik-tanisma-paketi',
 )
 assert(klasikIntroAfter.current === 2700 && klasikIntroAfter.campaignLabel === null, 'klasik tanışma kampanya bitince liste')
+
+const viaDb = priceFromListAndDiscount(2000, 1700, NOW, NORMAL, pricingDb)
+assert(viaDb.current === 1400, 'DB catalog 30% replaces env (no double apply)')
+assert(viaDb.catalogDiscountId != null, 'catalog id on quote when DB applies')
+
+const dbOnlyInactive = {
+  catalogIndex: {
+    loadedFromDb: true,
+    discounts: [
+      {
+        ...dbCatalogIndex().discounts[0]!,
+        is_active: false,
+      },
+    ],
+    productIdsByDiscount: {},
+  } satisfies CatalogDiscountIndex,
+  productId: 'p1',
+  categoryId: null,
+}
+const envOffWhenDbRows = priceFromListAndDiscount(2000, null, NOW, NORMAL, dbOnlyInactive)
+assert(
+  envOffWhenDbRows.current === 2000 && envOffWhenDbRows.campaignLabel === null,
+  'env campaign off when catalog_discounts has rows but none active',
+)
 
 console.log('OK: campaign pricing assertions passed')

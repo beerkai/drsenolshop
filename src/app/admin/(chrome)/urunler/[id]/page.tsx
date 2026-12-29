@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { getProductDetailById } from '@/lib/admin-data'
 import { getAllCategories } from '@/lib/categories'
 import { IconExternal } from '@/components/admin/ui/Icon'
+import { getCatalogDiscountIndexForPricing } from '@/lib/catalog-discounts-server'
 import ProductEditForm from './ProductEditForm'
 
 type Props = { params: Promise<{ id: string }> }
@@ -13,7 +14,10 @@ export default async function AdminProductEditPage({ params }: Props) {
   const { id } = await params
   const product = await getProductDetailById(id)
   if (!product) notFound()
-  const categories = await getAllCategories()
+  const [categories, catalogIndex] = await Promise.all([
+    getAllCategories(),
+    getCatalogDiscountIndexForPricing(),
+  ])
 
   return (
     <div className="pn-page">
@@ -42,7 +46,7 @@ export default async function AdminProductEditPage({ params }: Props) {
         </Link>
       </header>
 
-      <ProductEditForm product={product} categories={categories} />
+      <ProductEditForm product={product} categories={categories} catalogIndex={catalogIndex} />
     </div>
   )
 }

@@ -15,6 +15,7 @@ import { defaultOgImages, withSocialSharing } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site-url';
 import { routing } from '@/i18n/routing';
 import { getCampaignConfig, isCampaignActive } from '@/lib/campaign';
+import { getCatalogDiscountIndexForPricing } from '@/lib/catalog-discounts-server';
 import WhatsAppButton from '@/components/WhatsAppButton';
 
 export const viewport: Viewport = {
@@ -74,7 +75,11 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   // Katalog etiketleri tema editöründen gelir; istek başına tek okuma (cache)
-  const [{ productLabels }, messages] = await Promise.all([getHomeContent(), getMessages()]);
+  const [{ productLabels }, messages, catalogPricingSnapshot] = await Promise.all([
+    getHomeContent(),
+    getMessages(),
+    getCatalogDiscountIndexForPricing(),
+  ]);
   const campaignEnd = getCampaignConfig().endsAt;
 
   return (
@@ -92,7 +97,9 @@ export default async function LocaleLayout({
           }}
         />
         <NextIntlClientProvider messages={messages}>
-          <Providers productLabels={productLabels}>{children}</Providers>
+          <Providers productLabels={productLabels} catalogPricingSnapshot={catalogPricingSnapshot}>
+            {children}
+          </Providers>
           <WhatsAppButton />
           <CookieConsent />
           <Analytics />

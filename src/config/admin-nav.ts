@@ -36,6 +36,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { href: '/admin/urunler', label: 'Ürünler' },
       { href: '/admin/kategoriler', label: 'Kategoriler' },
       { href: '/admin/vitrin', label: 'Vitrin' },
+      { href: '/admin/indirimler', label: 'İndirimler' },
     ],
   },
   {

@@ -14,6 +14,7 @@ import {
 } from '@/types'
 import { productDescriptionParagraphs } from '@/lib/product-description'
 import { productLd, breadcrumbLd, toJsonLdScript } from '@/lib/jsonld'
+import { getCatalogDiscountIndexForPricing } from '@/lib/catalog-discounts-server'
 import { getApprovedReviews, getReviewStats } from '@/lib/reviews'
 import ProductReviews from '@/components/product/ProductReviews'
 import ProductTrustPanel from '@/components/product/ProductTrustPanel'
@@ -79,13 +80,14 @@ export default async function UrunPage({ params, searchParams }: Props) {
   const description = getProductDescription(product)
   const descriptionParagraphs = productDescriptionParagraphs(description)
 
-  const [related, reviews, stats, shippingConfig] = await Promise.all([
+  const [related, reviews, stats, shippingConfig, catalogIndex] = await Promise.all([
     product.category?.slug
       ? getProductsByCategory(product.category.slug, { limit: 4 })
       : Promise.resolve([]),
     getApprovedReviews(product.id, 20),
     getReviewStats(product.id),
     getShippingConfigCached(),
+    getCatalogDiscountIndexForPricing(),
   ])
   const relatedProducts = related.filter((p) => p.id !== product.id).slice(0, 3)
   const relatedPosts = blogPostsForProduct(product.slug)
@@ -100,7 +102,7 @@ export default async function UrunPage({ params, searchParams }: Props) {
   breadcrumbs.push({ label: product.name, href: `/urun/${product.slug}` })
 
   // Product JSON-LD'ye AggregateRating ekle (varsa)
-  const productSchema = productLd(product, Date.now()) as Record<string, unknown>
+  const productSchema = productLd(product, Date.now(), catalogIndex) as Record<string, unknown>
   if (stats && stats.review_count > 0) {
     productSchema.aggregateRating = {
       '@type': 'AggregateRating',

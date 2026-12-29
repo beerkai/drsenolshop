@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { priceFromListAndDiscount, type PriceQuote } from '@/lib/campaign'
+import { resolveCatalogPricingOpts, type CatalogPricingOpts } from '@/lib/catalog-discounts'
 import { INTRO_PACK_LABEL } from '@/lib/intro-packages'
 import { formatGrams, formatVolumeMl, normalizeVariantLabelText } from '@/lib/format'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
@@ -450,12 +451,22 @@ export function getVariantPrice(
   variant: ProductVariant,
   now = Date.now(),
   productSlug?: string | null,
+  pricing?: CatalogPricingOpts | null,
 ): PriceQuote {
   const price = toFiniteNumber(variant.price, 0)
   const dpRaw = variant.discount_price
   const dp = dpRaw !== null && dpRaw !== undefined ? toFiniteNumber(dpRaw, NaN) : NaN
   const discountPrice = !Number.isNaN(dp) ? dp : null
-  const quote = priceFromListAndDiscount(price, discountPrice, now, productSlug)
+  const quote = priceFromListAndDiscount(
+    price,
+    discountPrice,
+    now,
+    productSlug,
+    resolveCatalogPricingOpts({
+      ...pricing,
+      productId: pricing?.productId ?? variant.product_id,
+    }),
+  )
   if (isBundleProductSlug(productSlug)) {
     return {
       ...quote,
@@ -523,7 +534,17 @@ export function findDefaultVariant(variants: ProductVariant[]): ProductVariant |
 }
 
 /** Ürün listeleme fiyatı: varsayılan varyant veya base_price/compare_price */
-export function getProductStartingPrice(product: ProductWithRelations, now = Date.now()): PriceQuote | null {
+export function getProductStartingPrice(
+  product: ProductWithRelations,
+  now = Date.now(),
+  pricing?: CatalogPricingOpts | null,
+): PriceQuote | null {
+  const pricingOpts = resolveCatalogPricingOpts({
+    ...pricing,
+    productId: pricing?.productId ?? product.id,
+    categoryId: pricing?.categoryId ?? product.category_id,
+  })
+
   const variants = product.variants
   if (!variants || variants.length === 0) {
     const baseRaw = product.base_price
@@ -531,13 +552,13 @@ export function getProductStartingPrice(product: ProductWithRelations, now = Dat
     const base = toFiniteNumber(baseRaw, NaN)
     if (Number.isNaN(base)) return null
 
-    return priceFromListAndDiscount(base, null, now, product.slug)
+    return priceFromListAndDiscount(base, null, now, product.slug, pricingOpts)
   }
 
   const defaultVar = findDefaultVariant(variants)
   if (!defaultVar) return null
 
-  const quote = getVariantPrice(defaultVar, now, product.slug)
+  const quote = getVariantPrice(defaultVar, now, product.slug, pricingOpts)
   if (
     isBundleProductSlug(product.slug) &&
     product.bundleSeparatePurchaseTotal !== null &&

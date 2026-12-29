@@ -2,8 +2,13 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import type { CatalogDiscountIndex } from '@/lib/catalog-discounts-types'
 import type { Category, ProductWithRelations } from '@/types'
-import { formatPrice, getVariantLabel } from '@/types'
+import { getVariantLabel } from '@/types'
+import ProductVariantPricing, {
+  buildInitialVariantPrices,
+  type VariantPriceDraft,
+} from './ProductVariantPricing'
 import { toast } from '@/components/admin/toast/toast'
 import ProductImageManager from './ProductImageManager'
 import { SelectField } from '@/components/admin/ui/SelectField'
@@ -11,9 +16,11 @@ import { SelectField } from '@/components/admin/ui/SelectField'
 export default function ProductEditForm({
   product,
   categories = [],
+  catalogIndex = null,
 }: {
   product: ProductWithRelations
   categories?: Category[]
+  catalogIndex?: CatalogDiscountIndex | null
 }) {
   const router = useRouter()
   const [isActive, setIsActive] = useState(product.is_active !== false)
@@ -40,6 +47,10 @@ export default function ProductEditForm({
   const [images, setImages] = useState<string[]>(product.images ?? [])
 
   // Varyant stokları
+  const [variantPrices, setVariantPrices] = useState<VariantPriceDraft>(() =>
+    buildInitialVariantPrices(product),
+  )
+
   const [variantStocks, setVariantStocks] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {}
     for (const v of product.variants ?? []) {
@@ -86,6 +97,7 @@ export default function ProductEditForm({
           stock_quantity: stockQuantity === '' ? null : Number(stockQuantity),
           tax_rate: taxRate === '' ? 0 : Number(taxRate),
           variant_stocks: variantStocks,
+          variant_prices: variantPrices,
           variant_images: variantImages,
         }),
       })
@@ -224,113 +236,28 @@ export default function ProductEditForm({
         </div>
       </div>
 
-      {/* Fiyat & KDV */}
-      <div className="pn-card">
-        <p className="pn-eyebrow" style={{ marginBottom: '16px' }}>Fiyat & KDV</p>
-        <div style={{ marginBottom: '12px' }}>
-          <label className="pn-label">Temel Fiyat (TL)</label>
-          <input
-            type="number"
-            step="0.01"
-            value={basePrice}
-            onChange={(e) => setBasePrice(e.target.value)}
-            className="pn-input"
-            disabled={hasVariants}
-            placeholder={hasVariants ? 'Varyant fiyatları aşağıda' : ''}
-          />
-          {hasVariants && (
-            <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.05em' }}>
-              Varyant ürünlerde temel fiyat kullanılmaz.
-            </p>
-          )}
-        </div>
-        <div>
-          <label className="pn-label">KDV Oranı (%)</label>
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            max="100"
-            value={taxRate}
-            onChange={(e) => setTaxRate(e.target.value)}
-            className="pn-input"
-          />
-          <p className="pn-mono" style={{ fontSize: '10px', color: 'var(--ad-fg-faint)', marginTop: '4px', letterSpacing: '0.05em' }}>
-            Gıda: 1 · Kozmetik: 20 · KDV fiyata dahil hesaplanır.
-          </p>
-        </div>
-      </div>
+      <ProductVariantPricing
+        product={product}
+        catalogIndex={catalogIndex}
+        hasVariants={hasVariants}
+        basePrice={basePrice}
+        onBasePriceChange={setBasePrice}
+        taxRate={taxRate}
+        onTaxRateChange={setTaxRate}
+        variantPrices={variantPrices}
+        onVariantPricesChange={setVariantPrices}
+        variantStocks={variantStocks}
+        onVariantStockChange={(variantId, value) =>
+          setVariantStocks((prev) => ({ ...prev, [variantId]: value }))
+        }
+        stockQuantity={stockQuantity}
+        onStockQuantityChange={setStockQuantity}
+      />
 
-      {/* Stok — varyant yoksa */}
-      {!hasVariants && (
-        <div className="pn-card">
-          <p className="pn-eyebrow" style={{ marginBottom: '16px' }}>Stok</p>
-          <div>
-            <label className="pn-label">Adet</label>
-            <input
-              type="number"
-              min="0"
-              value={stockQuantity}
-              onChange={(e) => setStockQuantity(e.target.value)}
-              className="pn-input"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Varyant stokları */}
+      {/* Varyant görselleri */}
       {hasVariants && (
         <div className="pn-card" style={{ gridColumn: '1 / -1' }}>
-          <p className="pn-eyebrow" style={{ marginBottom: '16px' }}>Varyantlar</p>
-          <div className="pn-table-wrap" style={{ border: '1px solid var(--ad-line-faint)' }}>
-            <table className="pn-table" style={{ minWidth: '420px' }}>
-              <thead>
-                <tr>
-                  <th>Etiket</th>
-                  <th className="is-right">Fiyat</th>
-                  <th className="is-right">Stok</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(product.variants ?? []).map((v) => (
-                  <tr key={v.id}>
-                    <td>
-                      <span style={{ color: 'var(--ad-fg)' }}>{getVariantLabel(v)}</span>
-                      {v.is_active === false && (
-                        <span
-                          style={{
-                            marginLeft: '8px',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            color: 'var(--ad-danger)',
-                          }}
-                        >
-                          pasif
-                        </span>
-                      )}
-                    </td>
-                    <td className="is-right">
-                      <span className="pn-mono" style={{ fontSize: '15px', color: 'var(--ad-fg)' }}>
-                        {formatPrice(v.price ?? 0)}
-                      </span>
-                    </td>
-                    <td className="is-right">
-                      <input
-                        type="number"
-                        min="0"
-                        value={variantStocks[v.id] ?? ''}
-                        onChange={(e) => setVariantStocks((prev) => ({ ...prev, [v.id]: e.target.value }))}
-                        className="pn-input"
-                        style={{ width: '100px', textAlign: 'right', padding: '8px 10px' }}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div style={{ marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <p className="pn-eyebrow" style={{ margin: 0 }}>
               Varyant görselleri
             </p>

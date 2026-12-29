@@ -9,6 +9,10 @@
 // ═══════════════════════════════════════════════════════════════
 
 import {
+  resolveBestCatalogOffer,
+  type CatalogPricingOpts,
+} from '@/lib/catalog-discounts'
+import {
   getCampaignExcludeSlugs,
   isBundleProductSlug,
   isCampaignExcludedSlug,
@@ -28,6 +32,8 @@ export interface PriceQuote {
   original: number | null
   discount: number
   campaignLabel: string | null
+  /** Katalog indirimi kaynağı (admin) */
+  catalogDiscountId?: string | null
   isSetBundle?: boolean
   separatePurchaseTotal?: number | null
 }
@@ -113,23 +119,22 @@ function shelfUnitPrice(listPrice: number, discountPrice: number | null | undefi
   return dp
 }
 
-export function priceFromListAndDiscount(
-  listPrice: number,
-  discountPrice: number | null | undefined,
-  now = Date.now(),
-  productSlug?: string | null,
+function quoteFromShelfAndCaps(
+  price: number,
+  shelf: number,
+  now: number,
+  productSlug: string | null | undefined,
+  catalogOffer: ReturnType<typeof resolveBestCatalogOffer>,
+  envConfig: CampaignConfig,
+  /** catalog_discounts tablosu yüklü ve en az bir kayıt var → env kampanyası kapalı */
+  dbCatalogManaged: boolean,
 ): PriceQuote {
-  const config = getCampaignConfig()
-  const price = roundMoney(listPrice)
-  if (price <= 0) {
-    return { current: 0, original: null, discount: 0, campaignLabel: null }
-  }
-
   const isSet = isBundleProductSlug(productSlug)
-  // Kampanya aktifken paket ve hariç listesindeki ürünler de kampanyaya dahildir.
-  const excluded = !isCampaignActive(now, config) && (isSet || isCampaignExcludedSlug(productSlug))
-  const shelf = shelfUnitPrice(price, discountPrice)
   const hasShelfDiscount = shelf < price
+  const excluded =
+    !catalogOffer &&
+    !isCampaignActive(now, envConfig) &&
+    (isSet || isCampaignExcludedSlug(productSlug))
 
   if (excluded) {
     return {
@@ -137,22 +142,36 @@ export function priceFromListAndDiscount(
       original: hasShelfDiscount ? price : null,
       discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
       campaignLabel: null,
+      catalogDiscountId: null,
       isSetBundle: isSet && hasShelfDiscount,
       separatePurchaseTotal: isSet && hasShelfDiscount ? price : null,
     }
   }
 
-  if (!isCampaignActive(now, config)) {
+  let capPrice: number | null = null
+  let campaignLabel: string | null = null
+  let catalogDiscountId: string | null = null
+
+  if (catalogOffer) {
+    capPrice = catalogOffer.capPrice
+    campaignLabel = catalogOffer.label
+    catalogDiscountId = catalogOffer.discountId
+  } else if (!dbCatalogManaged && isCampaignActive(now, envConfig)) {
+    capPrice = roundMoney((price * (100 - envConfig.percent)) / 100)
+    campaignLabel = envConfig.label
+  }
+
+  if (capPrice === null) {
     return {
       current: shelf,
       original: hasShelfDiscount ? price : null,
       discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
       campaignLabel: null,
+      catalogDiscountId: null,
     }
   }
 
-  const campaignCap = roundMoney((price * (100 - config.percent)) / 100)
-  const effective = roundMoney(Math.min(shelf, campaignCap))
+  const effective = roundMoney(Math.min(shelf, capPrice))
 
   if (!(effective > 0) || effective >= price) {
     return {
@@ -160,17 +179,49 @@ export function priceFromListAndDiscount(
       original: hasShelfDiscount ? price : null,
       discount: hasShelfDiscount ? Math.round(((price - shelf) / price) * 100) : 0,
       campaignLabel: null,
+      catalogDiscountId: null,
     }
   }
 
-  const appliedCampaign = effective <= campaignCap + 0.001
+  const appliedCatalog = catalogOffer && effective <= capPrice + 0.001
 
   return {
     current: effective,
     original: price,
     discount: Math.round(((price - effective) / price) * 100),
-    campaignLabel: appliedCampaign ? config.label : null,
+    campaignLabel: appliedCatalog || !catalogOffer ? campaignLabel : null,
+    catalogDiscountId: appliedCatalog ? catalogDiscountId : null,
   }
+}
+
+export function priceFromListAndDiscount(
+  listPrice: number,
+  discountPrice: number | null | undefined,
+  now = Date.now(),
+  productSlug?: string | null,
+  pricing?: CatalogPricingOpts | null,
+): PriceQuote {
+  const envConfig = getCampaignConfig()
+  const price = roundMoney(listPrice)
+  if (price <= 0) {
+    return { current: 0, original: null, discount: 0, campaignLabel: null, catalogDiscountId: null }
+  }
+
+  const shelf = shelfUnitPrice(price, discountPrice)
+  const dbCatalogManaged = Boolean(
+    pricing?.catalogIndex?.loadedFromDb && pricing.catalogIndex.discounts.length > 0,
+  )
+  const catalogOffer = dbCatalogManaged
+    ? resolveBestCatalogOffer(
+        price,
+        now,
+        pricing?.productId,
+        pricing?.categoryId,
+        pricing?.catalogIndex ?? null,
+      )
+    : null
+
+  return quoteFromShelfAndCaps(price, shelf, now, productSlug, catalogOffer, envConfig, dbCatalogManaged)
 }
 
 export function withCampaign(
@@ -189,8 +240,9 @@ export function campaignUnitPrice(
   amount: number,
   now = Date.now(),
   productSlug?: string | null,
+  pricing?: CatalogPricingOpts | null,
 ): PriceQuote {
-  return priceFromListAndDiscount(roundMoney(amount), null, now, productSlug)
+  return priceFromListAndDiscount(roundMoney(amount), null, now, productSlug, pricing ?? null)
 }
 
 export function resolveLowStockThreshold(productThreshold: number | null | undefined): number {

@@ -78,6 +78,13 @@ export function NavIcon({ href }: { href: string }) {
           <path d="M12 6v12" />
         </Svg>
       )
+    case '/admin/indirimler':
+      return (
+        <Svg>
+          <path d="M12 3 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7l-9-4z" />
+          <path d="m9 12 2 2 4-4" />
+        </Svg>
+      )
     case '/admin/epostalar':
       return (
         <Svg>

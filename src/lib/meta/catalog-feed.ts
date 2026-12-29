@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { getCampaignConfig, isCampaignActive, type PriceQuote } from '@/lib/campaign'
+import type { CatalogDiscountIndex } from '@/lib/catalog-discounts-types'
 import { getProducts } from '@/lib/products'
 import { getSiteUrl } from '@/lib/site-url'
 import {
@@ -94,6 +95,7 @@ export interface MetaCatalogRow {
 export function buildMetaCatalogRowsForProduct(
   product: ProductWithRelations,
   now = Date.now(),
+  catalogIndex: CatalogDiscountIndex | null = null,
 ): MetaCatalogRow[] {
   const variants = (product.variants ?? []).filter((v) => v.is_active !== false)
   if (variants.length === 0) return []
@@ -103,7 +105,11 @@ export function buildMetaCatalogRowsForProduct(
   const image = absoluteUrl(getProductImage(product))
 
   return variants.map((variant) => {
-    const quote = getVariantPrice(variant, now, product.slug)
+    const quote = getVariantPrice(variant, now, product.slug, {
+      productId: product.id,
+      categoryId: product.category_id,
+      catalogIndex,
+    })
     const { price, salePrice, effective } = priceFields(quote, now)
     const link = `${site}/urun/${encodeURIComponent(product.slug)}?${productVariantQueryString(variant.id)}`
 
@@ -130,13 +136,15 @@ export function buildMetaCatalogRowsForProduct(
 }
 
 export async function buildMetaCatalogCsv(now = Date.now()): Promise<{ csv: string; variantCount: number }> {
+  const { getCatalogDiscountIndexForPricing } = await import('@/lib/catalog-discounts-server')
+  const catalogIndex = await getCatalogDiscountIndexForPricing()
   const { products } = await getProducts({ limit: 500, offset: 0, inStockOnly: false })
   const active = products.filter((p) => p.is_active !== false)
   const lines: string[] = [META_CATALOG_CSV_HEADERS.join(',')]
   let variantCount = 0
 
   for (const product of active) {
-    const rows = buildMetaCatalogRowsForProduct(product, now)
+    const rows = buildMetaCatalogRowsForProduct(product, now, catalogIndex)
     for (const row of rows) {
       lines.push(row.csv)
       variantCount++
