@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import write from 'write-excel-file/node'
-import { blank, cents, formatPlateForDisplay, guideCommissionRate, isUnknownPlate, isValidPlate, ledgerNetCommissionSubline, normalizePlate, parseLine, parseSaleAmount, UNKNOWN_PLATE, UNKNOWN_PLATE_DISPLAY, validDay } from '../src/lib/ledger-input'
+import { blank, cents, formatPlateForDisplay, guideCommissionRate, isUnknownPlate, isValidPlate, ledgerNetCommissionSubline, normalizePlate, normalizeSaleAmountFieldInput, parseLine, parseSaleAmount, UNKNOWN_PLATE, UNKNOWN_PLATE_DISPLAY, validDay } from '../src/lib/ledger-input'
 import { isCrossDateLedgerSearch, resolveSaleAmountTl } from '../src/lib/ledger'
 import { fetchEntries, workbook } from '../src/lib/ledger-excel'
 import { isSeriGuidePath, matchSeriShortcut, shortcutHint } from '../src/lib/ledger-keys'
@@ -18,6 +18,12 @@ async function test() {
   assert.equal(cents('50.25'), 5025)
   assert.equal(cents('0,01'), 1)
   for (const invalid of ['', '-5', '1,002', '0.0001', '1e3', '100000000']) assert.equal(cents(invalid), null)
+  assert.equal(normalizeSaleAmountFieldInput('1500,1500'), '1500/1500')
+  assert.equal(normalizeSaleAmountFieldInput('1250,50'), '1250/50')
+  const fromComma = parseSaleAmount(normalizeSaleAmountFieldInput('1500,1500'))
+  assert(fromComma.ok)
+  if (fromComma.ok) assert.equal(fromComma.display, '3000')
+
   const mul = parseSaleAmount('7675*2')
   assert(mul.ok)
   if (mul.ok) {

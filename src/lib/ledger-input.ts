@@ -108,7 +108,15 @@ export function cents(text: string): number | null {
   return value <= 9999999999 ? value : null
 }
 
-const SALE_AMOUNT_ERROR = 'Tutar ifadesi geçersiz. Örn. 1250,50, 7675*2 veya 1500/1500'
+const SALE_AMOUNT_ERROR = 'Tutar ifadesi geçersiz. Örn. 1250.50, 7675*2 veya 1500/1500'
+
+/**
+ * Defter satış alanı girişi: iOS ondalık klavyesindeki virgül → yan yana ayırıcı /.
+ * Ondalık için nokta kullanılır (1250.50); virgül bu alanda ondalık sayılmaz.
+ */
+export function normalizeSaleAmountFieldInput(raw: string): string {
+  return raw.replace(/,/g, '/')
+}
 
 export type SaleAmountResult =
   | { ok: true; cents: number; display: string }
