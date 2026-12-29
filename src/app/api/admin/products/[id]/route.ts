@@ -18,6 +18,11 @@ interface PatchBody {
   stock_quantity?: number | null
   tax_rate?: number
   variant_stocks?: Record<string, string | number>
+  /** Varyant id → liste / raf fiyatı (string form admin formundan) */
+  variant_prices?: Record<
+    string,
+    { price?: string | number; discount_price?: string | number | null }
+  >
 
   // İçerik
   name?: string
@@ -192,6 +197,82 @@ export async function PATCH(
       )
     }
     if (tasks.length > 0) await Promise.all(tasks)
+  }
+
+  if (body.variant_prices && typeof body.variant_prices === 'object') {
+    const { data: variantRows, error: variantListErr } = await supabase
+      .from('product_variants')
+      .select('id, price')
+      .eq('product_id', id)
+
+    if (variantListErr) {
+      return NextResponse.json({ ok: false, message: 'Varyantlar okunamadı.' }, { status: 500 })
+    }
+    const priceById = new Map<string, number>()
+    const allowed = new Set<string>()
+    for (const row of variantRows ?? []) {
+      const vid = String((row as { id: string }).id)
+      allowed.add(vid)
+      priceById.set(vid, Number((row as { price?: number }).price ?? NaN))
+    }
+    const tasks: Promise<void>[] = []
+
+    for (const [variantId, raw] of Object.entries(body.variant_prices)) {
+      if (!allowed.has(variantId) || !raw || typeof raw !== 'object') continue
+      const updates: Record<string, number | null> = {}
+
+      if (raw.price !== undefined && raw.price !== '') {
+        const price = typeof raw.price === 'number' ? raw.price : Number(raw.price)
+        if (!Number.isFinite(price) || price < 0) {
+          return NextResponse.json({ ok: false, message: 'Geçersiz liste fiyatı.' }, { status: 400 })
+        }
+        updates.price = price
+      }
+
+      if (raw.discount_price !== undefined) {
+        if (raw.discount_price === null || raw.discount_price === '') {
+          updates.discount_price = null
+        } else {
+          const dp =
+            typeof raw.discount_price === 'number' ? raw.discount_price : Number(raw.discount_price)
+          if (!Number.isFinite(dp) || dp < 0) {
+            return NextResponse.json({ ok: false, message: 'Geçersiz indirimli fiyat.' }, { status: 400 })
+          }
+          const list = updates.price ?? priceById.get(variantId) ?? NaN
+          if (Number.isFinite(list) && dp >= list) {
+            return NextResponse.json(
+              { ok: false, message: 'İndirimli fiyat liste fiyatından düşük olmalı.' },
+              { status: 400 },
+            )
+          }
+          updates.discount_price = dp
+        }
+      }
+
+      if (Object.keys(updates).length === 0) continue
+      tasks.push(
+        (async () => {
+          const { error } = await supabase
+            .from('product_variants')
+            .update(updates)
+            .eq('id', variantId)
+            .eq('product_id', id)
+          if (error) throw error
+        })(),
+      )
+    }
+    if (tasks.length > 0) {
+      try {
+        await Promise.all(tasks)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        console.error('[products PATCH] variant_prices:', msg)
+        return NextResponse.json(
+          { ok: false, message: 'Varyant fiyatları güncellenemedi.' },
+          { status: 500 },
+        )
+      }
+    }
   }
 
   // Varyant stokları

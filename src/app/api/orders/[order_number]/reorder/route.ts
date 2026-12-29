@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server'
 import { getCurrentCustomer } from '@/lib/customer-auth'
 import { getSupabaseAdmin } from '@/lib/supabase'
+import { getCatalogDiscountIndexForPricing } from '@/lib/catalog-discounts-server'
 import { getProductsByIds } from '@/lib/products'
 import {
   findDefaultVariant,
@@ -52,7 +53,10 @@ export async function POST(
   }
 
   const productIds = Array.from(new Set(orderItems.map((i) => i.product_id).filter(Boolean) as string[]))
-  const products = await getProductsByIds(productIds)
+  const [products, catalogIndex] = await Promise.all([
+    getProductsByIds(productIds),
+    getCatalogDiscountIndexForPricing(),
+  ])
   const productMap = new Map(products.map((p) => [p.id, p]))
 
   const cartLines: Array<{
@@ -87,7 +91,11 @@ export async function POST(
     let label: string | null = null
 
     if (variant) {
-      const p = getVariantPrice(variant, Date.now(), product.slug)
+      const p = getVariantPrice(variant, Date.now(), product.slug, {
+        productId: product.id,
+        categoryId: product.category_id,
+        catalogIndex,
+      })
       price = p?.current ?? 0
       stock = getVariantStock(variant)
       label = getVariantLabel(variant)

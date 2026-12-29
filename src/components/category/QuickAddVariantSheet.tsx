@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef } from 'react'
+import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import { formatPrice, getVariantDisplayLabel, getVariantPrice, getVariantStock } from '@/types'
 import type { ProductVariant, ProductWithRelations } from '@/types'
 import { sortVariantsForPicker } from '@/lib/quick-add-variants'
@@ -20,6 +21,10 @@ export default function QuickAddVariantSheet({
   onClose,
   onConfirm,
 }: Props) {
+  const pricingOpts = useCatalogPricingOpts({
+    productId: product.id,
+    categoryId: product.category_id,
+  })
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const ordered = sortVariantsForPicker(variants)
@@ -113,7 +118,7 @@ export default function QuickAddVariantSheet({
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {ordered.map((v) => {
             const stock = getVariantStock(v)
-            const price = getVariantPrice(v, Date.now(), product.slug)
+            const price = getVariantPrice(v, Date.now(), product.slug, pricingOpts)
             const label = getVariantDisplayLabel(v)
             return (
               <li key={v.id}>

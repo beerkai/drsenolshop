@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation'
 import { Container, SectionHeading } from '@/components/brand-ui'
 import HomeProductCard from '@/components/home/HomeProductCard'
 import { toHomeProductCardModel } from '@/lib/home-product-card-model'
+import type { CatalogDiscountIndex } from '@/lib/catalog-discounts-types'
 import type { ProductWithRelations } from '@/types'
 import type { ReactNode } from 'react'
 
@@ -13,6 +14,7 @@ type Props = {
   viewAllHref: string
   viewAllLabel: string
   products: ProductWithRelations[]
+  catalogIndex?: CatalogDiscountIndex | null
   emptyMessage?: string
   /** Tanışma paketleri iki geniş kart; diğer ızgaralar dört kolon. */
   columns?: 2 | 4
@@ -25,11 +27,12 @@ export default function HomeProductGridSection({
   viewAllHref,
   viewAllLabel,
   products,
+  catalogIndex = null,
   emptyMessage,
   columns = 4,
 }: Props) {
   const cards = products
-    .map((product, index) => toHomeProductCardModel(product, index))
+    .map((product, index) => toHomeProductCardModel(product, index, catalogIndex))
     .filter((card): card is NonNullable<typeof card> => card !== null)
 
   return (

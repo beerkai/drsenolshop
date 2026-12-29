@@ -26,6 +26,8 @@ import { validateCoupon, incrementCouponUsage } from './coupons'
 import { retryWithoutMissingColumns } from './order-schema-fallback'
 import { MAX_CUSTOMER_ORDER_QTY } from './order-qty'
 import { campaignUnitPrice } from './campaign'
+import { getCatalogDiscountIndexForPricing } from './catalog-discounts-server'
+import type { CatalogPricingOpts } from './catalog-discounts-types'
 import {
   findDefaultVariant,
   getVariantPrice,
@@ -95,6 +97,7 @@ export async function validateCartItems(
   const productIds = Array.from(new Set(items.map((i) => i.productId)))
   const products = await getProductsForCart(productIds)
   const productMap = new Map(products.map((p) => [p.id, p]))
+  const catalogIndex = await getCatalogDiscountIndexForPricing()
 
   const lines: CheckoutLine[] = []
   const demandLines: ComponentDemandLine[] = []
@@ -130,15 +133,21 @@ export async function validateCartItems(
     let listUnitPrice = 0
     let campaignLabel: string | null = null
 
+    const pricingOpts: CatalogPricingOpts = {
+      productId: product.id,
+      categoryId: product.category_id,
+      catalogIndex,
+    }
+
     if (variant) {
-      const pd = getVariantPrice(variant, Date.now(), product.slug)
+      const pd = getVariantPrice(variant, Date.now(), product.slug, pricingOpts)
       unitPrice = pd.current
       listUnitPrice = pd.original && pd.original > pd.current ? pd.original : pd.current
       campaignLabel = pd.campaignLabel
       stock = getVariantStock(variant)
       variantLabel = getVariantLabel(variant)
     } else {
-      const pd = campaignUnitPrice(product.base_price ?? 0, Date.now(), product.slug)
+      const pd = campaignUnitPrice(product.base_price ?? 0, Date.now(), product.slug, pricingOpts)
       unitPrice = pd.current
       listUnitPrice = pd.original && pd.original > pd.current ? pd.original : pd.current
       campaignLabel = pd.campaignLabel

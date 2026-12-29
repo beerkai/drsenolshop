@@ -16,6 +16,7 @@ import {
 import { isBrandId } from '@/lib/brand/types'
 import { getBundleComponentRefs } from '@/lib/bundle-composition'
 import { resolveBundleSeparatePurchaseTotals } from '@/lib/bundle-savings'
+import { getCatalogDiscountIndexForPricing } from '@/lib/catalog-discounts-server'
 import { filterAndRankProductsBySearch } from '@/lib/turkish-search'
 import { isBundleProductSlug } from '@/lib/seasonal-config'
 import { INTRO_CATEGORY_SLUG, isIntroPackageSlug } from '@/lib/intro-packages'
@@ -180,12 +181,20 @@ async function enrichBundleSeparatePurchaseTotals(
   }
   if (componentSlugs.size === 0) return products
 
-  const componentProducts = await fetchProductsBySlugs([...componentSlugs])
+  const [componentProducts, catalogIndex] = await Promise.all([
+    fetchProductsBySlugs([...componentSlugs]),
+    getCatalogDiscountIndexForPricing(),
+  ])
   if (componentProducts.length === 0) return products
 
   return products.map((product) => {
     if (!isBundleProductSlug(product.slug)) return product
-    const separate = resolveBundleSeparatePurchaseTotals(product.slug, componentProducts)
+    const separate = resolveBundleSeparatePurchaseTotals(
+      product.slug,
+      componentProducts,
+      Date.now(),
+      catalogIndex,
+    )
     return { ...product, bundleSeparatePurchaseTotal: separate }
   })
 }

@@ -14,6 +14,7 @@ import {
   getVariantStock,
   isProductInStock,
 } from '@/types'
+import type { CatalogDiscountIndex } from '@/lib/catalog-discounts-types'
 import { getCampaignConfig, isCampaignActive } from './campaign'
 import { ORGANIZATION_LOGO_PATH } from './home-hero'
 import { getLegalCompany } from './legal-info'
@@ -98,18 +99,27 @@ function offerLd(
   }
 }
 
-export function productLd(product: ProductWithRelations, now = Date.now()): Record<string, unknown> {
+export function productLd(
+  product: ProductWithRelations,
+  now = Date.now(),
+  catalogIndex: CatalogDiscountIndex | null = null,
+): Record<string, unknown> {
   const rawImage = getProductImage(product)
   const image = rawImage && rawImage.startsWith('/') ? `${SITE_URL}${rawImage}` : rawImage
   const description = stripHtml(getProductDescription(product) || product.short_desc)
-  const price = getProductStartingPrice(product, now)
+  const pricingOpts = {
+    productId: product.id,
+    categoryId: product.category_id,
+    catalogIndex,
+  }
+  const price = getProductStartingPrice(product, now, pricingOpts)
   const inStock = isProductInStock(product)
   const url = `${SITE_URL}/urun/${product.slug}`
 
   const variantOffers = (product.variants ?? [])
     .filter((variant) => variant.is_active !== false)
     .map((variant) => {
-      const quote = getVariantPrice(variant, now, product.slug)
+      const quote = getVariantPrice(variant, now, product.slug, pricingOpts)
       if (!quote.current || quote.current <= 0) return null
       return offerLd(product, quote.current, getVariantStock(variant) > 0, now)
     })

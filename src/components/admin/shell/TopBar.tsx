@@ -43,6 +43,7 @@ const PATH_LABELS: Record<string, string> = {
   kategoriler: 'Kategoriler',
   yorumlar: 'Yorumlar',
   kuponlar: 'Kuponlar',
+  indirimler: 'İndirimler',
   seri: 'Seri Giriş',
   giris: 'Giriş',
 }
