@@ -144,6 +144,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                   {c.phone ? <span className="pn-mono">{c.phone}</span> : null}
                 </AdminMobileCardStack>
                 <AdminMobileMetaGrid
+                  columns={3}
                   items={[
                     { label: 'Sipariş', value: c.total_orders, align: 'right' },
                     {

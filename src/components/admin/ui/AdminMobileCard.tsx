@@ -35,11 +35,14 @@ export function AdminMobileCardStack({ children }: { children: ReactNode }) {
 
 export function AdminMobileMetaGrid({
   items,
+  columns = 2,
 }: {
   items: { label: string; value: ReactNode; align?: 'left' | 'right' }[]
+  /** 3 = tek satırda üç alan (müşteri kartları vb.) */
+  columns?: 2 | 3
 }) {
   return (
-    <dl className="pn-adm-card__meta">
+    <dl className={['pn-adm-card__meta', columns === 3 && 'is-cols-3'].filter(Boolean).join(' ')}>
       {items.map((item) => (
         <div key={item.label} className="pn-adm-card__meta-item">
           <dt>{item.label}</dt>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Mail, Paperclip } from 'lucide-react'
 import { Badge } from '@/components/admin/ui/Badge'
 import { AdminBottomSheet } from '@/components/admin/ui/AdminBottomSheet'
@@ -53,6 +54,14 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
   const [sheetRow, setSheetRow] = useState<CustomerEmailLogRow | null>(null)
 
   const selected = emails?.find((e) => e.id === selectedId) ?? null
+
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_MQ)
@@ -113,58 +122,21 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
     }
   }
 
-  return (
+  const drawer = (
     <>
-      <div
-        onClick={onClose}
-        aria-hidden
-        style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(10,9,8,0.35)',
-          backdropFilter: 'blur(2px)',
-          zIndex: 70,
-        }}
-      />
+      <div className="customer-emails-backdrop" onClick={onClose} aria-hidden />
       <aside
         role="dialog"
         aria-label={`${customerName} giden mailler`}
         className="customer-emails-drawer"
-        style={{
-          position: 'fixed',
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: '100%',
-          maxWidth: narrow ? '100%' : '920px',
-          backgroundColor: 'var(--ad-surface)',
-          borderLeft: narrow ? 'none' : '1px solid var(--ad-line)',
-          boxShadow: narrow ? 'none' : '-16px 0 48px rgba(0,0,0,0.12)',
-          zIndex: 75,
-          display: 'flex',
-          flexDirection: 'column',
-          animation: 'pn-fadeup 0.22s cubic-bezier(0.16,1,0.3,1) both',
-        }}
       >
-        <div
-          className="pn-drawer-head"
-          style={{
-            flexShrink: 0,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: '16px',
-            borderBottom: '1px solid var(--ad-line-faint)',
-          }}
-        >
+        <div className="customer-emails-drawer__head">
           <div>
             <p className="pn-drawer-kicker" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Mail size={14} strokeWidth={1.75} aria-hidden />
               Giden mailler
             </p>
-            <h2 className="pn-drawer-title" style={{ marginBottom: '4px' }}>
-              {customerName}
-            </h2>
+            <h2 className="pn-drawer-title">{customerName}</h2>
             <p className="pn-mono" style={{ fontSize: '12px', color: 'var(--ad-fg-muted)', margin: 0 }}>
               {customerEmail}
             </p>
@@ -174,21 +146,8 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
           </button>
         </div>
 
-        <div
-          className="customer-emails-drawer-body"
-          style={{ flex: 1, minHeight: 0, display: 'flex' }}
-        >
-          <div
-            className="customer-emails-list-pane"
-            style={{
-              width: '100%',
-              maxWidth: narrow ? 'none' : '360px',
-              borderRight: narrow ? 'none' : '1px solid var(--ad-line-faint)',
-              overflowY: 'auto',
-              flexShrink: 0,
-              flex: narrow ? 1 : undefined,
-            }}
-          >
+        <div className="customer-emails-drawer-body">
+          <div className="customer-emails-list-pane">
             {migrationPending && (
               <p
                 style={{
@@ -262,10 +221,7 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
           </div>
 
           {!narrow && (
-            <div
-              className="customer-emails-preview-pane"
-              style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
-            >
+            <div className="customer-emails-preview-pane">
               {!selected ? (
                 <p style={{ padding: '24px', fontSize: '13px', color: 'var(--ad-fg-muted)' }}>
                   Önizlemek için listeden bir e-posta seçin.
@@ -278,15 +234,13 @@ export default function CustomerOutgoingEmailsDrawer({ customerName, customerEma
             </div>
           )}
         </div>
-
-        <style>{`
-          .customer-emails-drawer.customer-emails-drawer {
-            max-width: 100%;
-            padding-top: env(safe-area-inset-top, 0px);
-          }
-        `}</style>
       </aside>
+    </>
+  )
 
+  return (
+    <>
+      {typeof document !== 'undefined' ? createPortal(drawer, document.body) : null}
       {narrow && sheetRow ? (
         <AdminBottomSheet
           title={sheetRow.subject}
