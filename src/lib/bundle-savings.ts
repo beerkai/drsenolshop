@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { roundMoney } from '@/lib/campaign'
+import type { CatalogDiscountIndex } from '@/lib/catalog-discounts-types'
 import { getBundleComponentRefs, BUNDLE_SET_TAGLINE_TR } from '@/lib/bundle-composition'
 import {
   findDefaultVariant,
@@ -17,6 +18,7 @@ const SAVINGS_EPSILON = 0.004
 export function computeBundleSeparatePurchaseTotal(
   components: ProductWithRelations[],
   now = Date.now(),
+  catalogIndex: CatalogDiscountIndex | null = null,
 ): number | null {
   if (components.length === 0) return null
 
@@ -25,7 +27,11 @@ export function computeBundleSeparatePurchaseTotal(
     const variants = product.variants ?? []
     const variant = findDefaultVariant(variants)
     if (!variant) return null
-    const quote = getVariantPrice(variant, now, product.slug)
+    const quote = getVariantPrice(variant, now, product.slug, {
+      productId: product.id,
+      categoryId: product.category_id,
+      catalogIndex,
+    })
     if (!quote.current || quote.current <= 0) return null
     total += quote.current
   }
@@ -37,6 +43,7 @@ export function resolveBundleSeparatePurchaseTotals(
   bundleSlug: string,
   componentProducts: ProductWithRelations[],
   now = Date.now(),
+  catalogIndex: CatalogDiscountIndex | null = null,
 ): number | null {
   const refs = getBundleComponentRefs(bundleSlug)
   if (!refs) return null
@@ -50,7 +57,7 @@ export function resolveBundleSeparatePurchaseTotals(
     for (let i = 0; i < qty; i++) resolved.push(product)
   }
 
-  return computeBundleSeparatePurchaseTotal(resolved, now)
+  return computeBundleSeparatePurchaseTotal(resolved, now, catalogIndex)
 }
 
 export type BundleSavingsCopy = {

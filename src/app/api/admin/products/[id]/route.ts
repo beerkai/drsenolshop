@@ -215,7 +215,7 @@ export async function PATCH(
       allowed.add(vid)
       priceById.set(vid, Number((row as { price?: number }).price ?? NaN))
     }
-    const tasks: Promise<unknown>[] = []
+    const tasks: Promise<void>[] = []
 
     for (const [variantId, raw] of Object.entries(body.variant_prices)) {
       if (!allowed.has(variantId) || !raw || typeof raw !== 'object') continue
@@ -252,15 +252,27 @@ export async function PATCH(
       if (Object.keys(updates).length === 0) continue
       tasks.push(
         (async () => {
-          await supabase
+          const { error } = await supabase
             .from('product_variants')
             .update(updates)
             .eq('id', variantId)
             .eq('product_id', id)
+          if (error) throw error
         })(),
       )
     }
-    if (tasks.length > 0) await Promise.all(tasks)
+    if (tasks.length > 0) {
+      try {
+        await Promise.all(tasks)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        console.error('[products PATCH] variant_prices:', msg)
+        return NextResponse.json(
+          { ok: false, message: 'Varyant fiyatları güncellenemedi.' },
+          { status: 500 },
+        )
+      }
+    }
   }
 
   // Varyant stokları

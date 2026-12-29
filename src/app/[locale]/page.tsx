@@ -15,6 +15,7 @@ import { INTRO_CATEGORY_NAME, INTRO_CATEGORY_SLUG } from '@/lib/intro-packages'
 import { getHomeFeaturedHoneyProducts } from '@/lib/home-featured-honey'
 import { defaultHomeCuratedSettings } from '@/lib/cms/home-curated-defaults'
 import { getInstagramFeedPosts } from '@/lib/instagram/feed'
+import { getCatalogDiscountIndexForPricing } from '@/lib/catalog-discounts-server'
 import { getLocale } from '@/lib/i18n/locale'
 import { withCanonical } from '@/lib/seo'
 import { isEnglishStorefrontHidden } from '@/lib/i18n/english-storefront'
@@ -60,10 +61,11 @@ export default async function HomePage() {
     ? curated.signature
     : defaultHomeCuratedSettings.signature
 
-  const [honeyProducts, signatureProducts, introPackages] = await Promise.all([
+  const [honeyProducts, signatureProducts, introPackages, catalogIndex] = await Promise.all([
     getHomeFeaturedHoneyProducts(),
     getCuratedBlockProducts({ ...signatureConfig, categorySlug: 'signature', limit: 4 }),
     listIntroStorefrontProducts(),
+    getCatalogDiscountIndexForPricing(),
   ])
 
   return (
@@ -86,6 +88,7 @@ export default async function HomePage() {
           viewAllHref="/kategori/bal"
           viewAllLabel={copy.honey.viewAll}
           products={honeyProducts}
+          catalogIndex={catalogIndex}
         />
         <HomeSignatureStrip locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeProductGridSection
@@ -95,6 +98,7 @@ export default async function HomePage() {
           viewAllHref="/kategori/signature"
           viewAllLabel={copy.signature.viewAll}
           products={signatureProducts}
+          catalogIndex={catalogIndex}
         />
         <HomeProductGridSection
           id="tanisma-paketleri"
@@ -103,6 +107,7 @@ export default async function HomePage() {
           viewAllHref={`/kategori/${INTRO_CATEGORY_SLUG}`}
           viewAllLabel="Paketleri gör"
           products={introPackages}
+          catalogIndex={catalogIndex}
           columns={2}
         />
         <HomeJournalSection content={cms.journal} />

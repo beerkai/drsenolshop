@@ -2,6 +2,8 @@
 // /links öne çıkan ürünler — yapılandırma + canlı katalog verisi
 // ═══════════════════════════════════════════════════════════════
 
+import { getCatalogDiscountIndexForPricing } from '@/lib/catalog-discounts-server'
+import type { CatalogDiscountIndex } from '@/lib/catalog-discounts-types'
 import { getLinksPageConfig } from '@/lib/cms/links-page-config'
 import { INTRO_PACK_LABEL, isIntroPackageSlug } from '@/lib/intro-packages'
 import { getProductsBySlugs } from '@/lib/products'
@@ -133,8 +135,13 @@ function cardFromProduct(
   subtitle: string,
   position: number,
   locale: Locale,
+  catalogIndex: CatalogDiscountIndex | null,
 ): LinksFeaturedCard | null {
-  const quote = getProductStartingPrice(product)
+  const quote = getProductStartingPrice(product, Date.now(), {
+    productId: product.id,
+    categoryId: product.category_id,
+    catalogIndex,
+  })
   if (!quote) return null
 
   const hasDiscount =
@@ -191,7 +198,10 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
   sectionTitle: string
   cards: LinksFeaturedCard[]
 }> {
-  const config = await getLinksPageConfig()
+  const [config, catalogIndex] = await Promise.all([
+    getLinksPageConfig(),
+    getCatalogDiscountIndexForPricing(),
+  ])
   const slugs = config.items.map((i) => i.slug)
   const products = await getProductsBySlugs(slugs)
 
@@ -218,7 +228,7 @@ export async function resolveLinksFeaturedCards(locale: Locale): Promise<{
       position += 1
       const inStock = isProductInStock(product)
       if (config.hideOutOfStock && !inStock) continue
-      const card = cardFromProduct(product, item.subtitle, position, locale)
+      const card = cardFromProduct(product, item.subtitle, position, locale, catalogIndex)
       if (card) cards.push(card)
       continue
     }

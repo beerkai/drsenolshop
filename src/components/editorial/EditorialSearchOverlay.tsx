@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Link, useRouter } from '@/i18n/navigation'
+import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import type { ProductWithRelations } from '@/types'
 import ProductPriceRow from '@/components/product/ProductPriceRow'
 import { getProductImage, getProductStartingPrice } from '@/types'
@@ -25,6 +26,7 @@ export default function EditorialSearchOverlay({
   placeholder = 'Hasat, flora veya ürün ara…',
   emptyHint = 'Aramak için en az 2 karakter yazın.',
 }: Props) {
+  const catalogPricingOpts = useCatalogPricingOpts()
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
@@ -175,7 +177,11 @@ export default function EditorialSearchOverlay({
           ) : (
             <ul className="flex flex-col gap-1" role="listbox" aria-label="Arama sonuçları">
               {results.map((product, i) => {
-                const price = getProductStartingPrice(product)
+                const price = getProductStartingPrice(product, Date.now(), {
+                  ...catalogPricingOpts,
+                  productId: product.id,
+                  categoryId: product.category_id,
+                })
                 const image = getProductImage(product)
                 const active = i === activeIdx
                 return (

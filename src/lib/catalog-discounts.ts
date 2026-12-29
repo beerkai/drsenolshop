@@ -99,22 +99,12 @@ export function resolveBestCatalogOffer(
   return { capPrice: best.capPrice, label: best.label, discountId: best.discountId }
 }
 
-let clientSnapshot: CatalogDiscountIndex | null = null
-
-export function setCatalogPricingSnapshot(index: CatalogDiscountIndex | null) {
-  clientSnapshot = index
-}
-
-export function getCatalogPricingSnapshot(): CatalogDiscountIndex | null {
-  return clientSnapshot
-}
-
 export function resolveCatalogPricingOpts(
   extra?: CatalogPricingOpts | null,
 ): CatalogPricingOpts {
   return {
     productId: extra?.productId,
     categoryId: extra?.categoryId,
-    catalogIndex: extra?.catalogIndex ?? getCatalogPricingSnapshot(),
+    catalogIndex: extra?.catalogIndex ?? null,
   }
 }

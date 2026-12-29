@@ -290,9 +290,10 @@ export default function CatalogDiscountsClient({
   products: PickerProduct[]
 }) {
   const router = useRouter()
-  const [discounts, setDiscounts] = useState<CatalogDiscountListRow[] | null>(null)
+  const [discounts, setDiscounts] = useState<CatalogDiscountListRow[]>([])
   const [tableMissing, setTableMissing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
   const [pending, setPending] = useState<Set<string>>(new Set())
   const [editor, setEditor] = useState<'create' | { id: string } | null>(null)
   const [form, setForm] = useState<FormState>(emptyForm)
@@ -307,10 +308,12 @@ export default function CatalogDiscountsClient({
       message?: string
       discounts?: CatalogDiscountListRow[]
       tableMissing?: boolean
+      migrationRequired?: boolean
     }
     if (!res.ok || !json.ok) throw new Error(json.message ?? 'Liste alınamadı.')
     setDiscounts(json.discounts ?? [])
-    setTableMissing(Boolean(json.tableMissing))
+    setTableMissing(Boolean(json.migrationRequired || json.tableMissing))
+    setError(null)
   }, [])
 
   useEffect(() => {
@@ -318,9 +321,14 @@ export default function CatalogDiscountsClient({
     void (async () => {
       try {
         await reload()
-        if (!cancelled) setError(null)
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Yüklenemedi.')
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : 'Yüklenemedi.')
+          setDiscounts([])
+          setTableMissing(false)
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
       }
     })()
     return () => {
@@ -532,20 +540,30 @@ export default function CatalogDiscountsClient({
         </div>
       ) : null}
 
-      {error ? (
-        <div className="pn-card" style={{ padding: 20 }}>
-          <p style={{ color: 'var(--ad-danger)' }}>{error}</p>
-        </div>
-      ) : null}
-
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end' }}>
         <button type="button" className="pn-btn pn-btn-primary" onClick={openCreate}>
           Yeni indirim
         </button>
       </div>
 
-      {!discounts ? (
+      {loading ? (
         <div className="pn-card" style={{ padding: 24, color: 'var(--ad-fg-muted)' }}>Yükleniyor…</div>
+      ) : error ? (
+        <div className="pn-card" style={{ padding: 20 }}>
+          <p style={{ margin: '0 0 12px', color: 'var(--ad-danger)' }}>{error}</p>
+          <button
+            type="button"
+            className="pn-btn pn-btn-primary"
+            onClick={() => {
+              setLoading(true)
+              void reload()
+                .catch((e) => setError(e instanceof Error ? e.message : 'Yüklenemedi.'))
+                .finally(() => setLoading(false))
+            }}
+          >
+            Yeniden dene
+          </button>
+        </div>
       ) : discounts.length === 0 ? (
         <div className="pn-card" style={{ padding: 24, color: 'var(--ad-fg-muted)' }}>
           Kayıtlı katalog indirimi yok.

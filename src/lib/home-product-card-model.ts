@@ -2,6 +2,7 @@
 // Anasayfa ürün kartı — ad, gramaj, fiyat (short_desc yok)
 // ═══════════════════════════════════════════════════════════════
 
+import type { CatalogDiscountIndex } from '@/lib/catalog-discounts-types'
 import type { ProductWithRelations } from '@/types'
 import {
   findDefaultVariant,
@@ -36,15 +37,21 @@ const TONES: ProductCardTone[] = ['sand', 'lavender', 'sage', 'honey']
 export function toHomeProductCardModel(
   product: ProductWithRelations,
   index: number,
+  catalogIndex: CatalogDiscountIndex | null = null,
 ): HomeProductCardModel | null {
+  const pricingOpts = {
+    productId: product.id,
+    categoryId: product.category_id,
+    catalogIndex,
+  }
   const images = getProductImages(product)
   const src = images[0]
   if (!src) return null
 
   const variant = findDefaultVariant(product.variants ?? [])
   const quote = variant
-    ? getVariantPrice(variant, Date.now(), product.slug)
-    : getProductStartingPrice(product)
+    ? getVariantPrice(variant, Date.now(), product.slug, pricingOpts)
+    : getProductStartingPrice(product, Date.now(), pricingOpts)
   if (!quote || quote.current <= 0) return null
 
   const sizeLabel = getProductCardMetaLine(product, '')

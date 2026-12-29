@@ -15,6 +15,7 @@ import {
 } from '@/lib/quick-add-variants'
 import { isLikelyEnglish } from '@/lib/text-lang'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
+import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import { bundleSavingsFromProduct } from '@/lib/bundle-savings'
@@ -49,6 +50,10 @@ export default function ProductCard({
   variant = 'light',
 }: ProductCardProps) {
   const labels = useProductLabels()
+  const pricingOpts = useCatalogPricingOpts({
+    productId: product.id,
+    categoryId: product.category_id,
+  })
   const { dispatch, openCart } = useCart()
   const [pickerOpen, setPickerOpen] = useState(false)
   const addLockRef = useRef(false)
@@ -58,7 +63,7 @@ export default function ProductCard({
     (images[0] ? getOptimizedImageUrl(images[0]) : null) ??
     (getProductImage(product) ? getOptimizedImageUrl(getProductImage(product)) : null)
   const showcase = findDefaultVariant(product.variants ?? [])
-  const priceQuote = getProductStartingPrice(product)
+  const priceQuote = getProductStartingPrice(product, Date.now(), pricingOpts)
   const inStock = isProductInStock(product)
   const showcaseStock = showcase ? getVariantStock(showcase) : (product.stock_quantity ?? 0)
   const canQuickAdd = inStock && showcaseStock > 0
@@ -104,7 +109,7 @@ export default function ProductCard({
     if (stock <= 0) return
     addLockRef.current = true
     const maxQty = customerOrderCap(stock)
-    const priceData = getVariantPrice(variant, Date.now(), product.slug)
+    const priceData = getVariantPrice(variant, Date.now(), product.slug, pricingOpts)
     const currentPrice = priceData.current
 
     dispatch({

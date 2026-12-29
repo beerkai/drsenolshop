@@ -4,7 +4,18 @@ import { getCurrentAdmin } from '@/lib/admin-auth'
 import { catalogDiscountStatus, countProductsForDiscount } from '@/lib/catalog-discounts-admin'
 import type { CatalogDiscountRow } from '@/lib/catalog-discounts-types'
 import { istanbulLocalInputToIso } from '@/lib/coupon-datetime'
+import { isCatalogDiscountSchemaError } from '@/lib/catalog-discounts-schema'
 import { getSupabaseAdmin } from '@/lib/supabase'
+
+function migrationRequiredResponse(message: string) {
+  return NextResponse.json({
+    ok: true,
+    discounts: [],
+    migrationRequired: true,
+    tableMissing: true,
+    message,
+  })
+}
 
 export const dynamic = 'force-dynamic'
 
@@ -63,14 +74,10 @@ export async function GET() {
     .order('created_at', { ascending: false })
 
   if (error) {
-    const missing = error.message?.includes('does not exist') || error.code === '42P01'
-    if (missing) {
-      return NextResponse.json({
-        ok: true,
-        discounts: [],
-        tableMissing: true,
-        message: 'catalog_discounts tablosu henüz yok. Migration 0045 uygulayın.',
-      })
+    if (isCatalogDiscountSchemaError(error)) {
+      return migrationRequiredResponse(
+        'catalog_discounts tablosu henüz yok. Migration 0045 uygulayın.',
+      )
     }
     console.error('[catalog-discounts GET]', error.message)
     return NextResponse.json({ ok: false, message: 'Liste alınamadı.' }, { status: 500 })
@@ -78,6 +85,16 @@ export async function GET() {
 
   const rows = (data ?? []).map((r) => mapRow(r as Record<string, unknown>))
   const productLinks = await supabase.from('catalog_discount_products').select('discount_id, product_id')
+
+  if (productLinks.error) {
+    if (isCatalogDiscountSchemaError(productLinks.error)) {
+      return migrationRequiredResponse(
+        'catalog_discount_products tablosu henüz yok. Migration 0045 uygulayın.',
+      )
+    }
+    console.error('[catalog-discounts GET] junction', productLinks.error.message)
+    return NextResponse.json({ ok: false, message: 'Liste alınamadı.' }, { status: 500 })
+  }
 
   const byDiscount: Record<string, string[]> = {}
   for (const link of productLinks.data ?? []) {

@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
+import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import { useWishlist } from '@/lib/wishlist-context'
 import type { ProductWithRelations } from '@/types'
 import { getImageUrl } from '@/lib/images'
 import { formatPrice, getProductImage, getProductStartingPrice, isProductInStock } from '@/types'
 
 export default function FavorilerClient() {
+  const catalogPricingOpts = useCatalogPricingOpts()
   const { items, dispatch } = useWishlist()
   const [products, setProducts] = useState<Map<string, ProductWithRelations>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -135,7 +137,13 @@ export default function FavorilerClient() {
             {items.map((item) => {
               const product = products.get(item.productId) ?? null
               const inStock = product ? isProductInStock(product) : true
-              const priceData = product ? getProductStartingPrice(product) : null
+              const priceData = product
+                ? getProductStartingPrice(product, Date.now(), {
+                    ...catalogPricingOpts,
+                    productId: product.id,
+                    categoryId: product.category_id,
+                  })
+                : null
               const removed = !product && !loading
               return (
                 <FavCard

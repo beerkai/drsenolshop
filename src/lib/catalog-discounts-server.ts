@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { unstable_cache } from 'next/cache'
+import { isCatalogDiscountSchemaError } from '@/lib/catalog-discounts-schema'
 import { getSupabaseAdmin, isSupabaseConfigured } from '@/lib/supabase'
 import type { CatalogDiscountIndex, CatalogDiscountRow } from '@/lib/catalog-discounts-types'
 
@@ -43,9 +44,8 @@ export async function loadCatalogDiscountIndex(): Promise<CatalogDiscountIndex |
       .order('priority', { ascending: false })
 
     if (error) {
-      const msg = error.message ?? ''
-      if (msg.includes('does not exist') || error.code === '42P01') return null
-      console.error('[loadCatalogDiscountIndex] hata:', msg)
+      if (isCatalogDiscountSchemaError(error)) return null
+      console.error('[loadCatalogDiscountIndex] hata:', error.message ?? '')
       return null
     }
 
@@ -61,16 +61,15 @@ export async function loadCatalogDiscountIndex(): Promise<CatalogDiscountIndex |
         .in('discount_id', ids)
 
       if (linkErr) {
-        if (!linkErr.message?.includes('does not exist') && linkErr.code !== '42P01') {
-          console.error('[loadCatalogDiscountIndex] junction hata:', linkErr.message)
-        }
-      } else {
-        for (const link of links ?? []) {
-          const did = String((link as { discount_id: string }).discount_id)
-          const pid = String((link as { product_id: string }).product_id)
-          if (!productIdsByDiscount[did]) productIdsByDiscount[did] = []
-          productIdsByDiscount[did].push(pid)
-        }
+        if (isCatalogDiscountSchemaError(linkErr)) return null
+        console.error('[loadCatalogDiscountIndex] junction hata:', linkErr.message)
+        return null
+      }
+      for (const link of links ?? []) {
+        const did = String((link as { discount_id: string }).discount_id)
+        const pid = String((link as { product_id: string }).product_id)
+        if (!productIdsByDiscount[did]) productIdsByDiscount[did] = []
+        productIdsByDiscount[did].push(pid)
       }
     }
 

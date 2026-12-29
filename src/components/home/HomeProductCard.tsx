@@ -13,6 +13,7 @@ import {
   getVariantPrice,
 } from '@/types'
 import { getOptimizedImageUrl } from '@/lib/images'
+import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import { MAX_CUSTOMER_ORDER_QTY, customerOrderCap, useCart } from '@/lib/cart-context'
 import { getVariantStock } from '@/types'
 
@@ -42,6 +43,10 @@ export default function HomeProductCard({
   tone,
 }: Props) {
   const { dispatch, openCart } = useCart()
+  const pricingOpts = useCatalogPricingOpts({
+    productId: product.id,
+    categoryId: product.category_id,
+  })
   const variant = findDefaultVariant(product.variants ?? [])
 
   function handleAdd(event: React.MouseEvent) {
@@ -50,7 +55,7 @@ export default function HomeProductCard({
     if (!variant) return
     const stock = getVariantStock(variant)
     if (stock <= 0) return
-    const quote = getVariantPrice(variant, Date.now(), product.slug)
+    const quote = getVariantPrice(variant, Date.now(), product.slug, pricingOpts)
     const images = getProductImages(product)
     const image = images[0] ? getOptimizedImageUrl(images[0]) : null
     const cap = customerOrderCap(stock)

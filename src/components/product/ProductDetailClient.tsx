@@ -15,6 +15,7 @@ import { Link } from '@/i18n/navigation'
 import { Truck } from 'lucide-react'
 import { customerOrderCap, useCart } from '@/lib/cart-context'
 import { productDetailDeliveryLineForSelection } from '@/lib/product-shipping-preview'
+import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import { useProductLabels } from '@/lib/product-labels-context'
 import type { ProductWithRelations } from '@/types'
 import ProductDetailMobile from '@/components/product/ProductDetailMobile'
@@ -60,6 +61,10 @@ export default function ProductDetailClient({
 }: ProductDetailClientProps) {
   const { dispatch, openCart, items: cartItems } = useCart()
   const labels = useProductLabels()
+  const pricingOpts = useCatalogPricingOpts({
+    productId: product.id,
+    categoryId: product.category_id,
+  })
 
   const variants = (product.variants ?? []).filter((v) => v.is_active !== false)
   const orderedVariants = useMemo(
@@ -82,7 +87,9 @@ export default function ProductDetailClient({
   const thumbStripRef = useRef<HTMLDivElement>(null)
 
   const selectedVariant = variants.find((v) => v.id === selectedVariantId) ?? defaultVar ?? null
-  const priceData = selectedVariant ? getVariantPrice(selectedVariant, Date.now(), product.slug) : null
+  const priceData = selectedVariant
+    ? getVariantPrice(selectedVariant, Date.now(), product.slug, pricingOpts)
+    : null
   const basePrice = product.base_price ?? 0
   const currentPrice = priceData?.current ?? (basePrice > 0 ? basePrice : 0)
   const hasDiscount =
