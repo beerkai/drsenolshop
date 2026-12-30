@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import write from 'write-excel-file/node'
-import { blank, cents, formatPlateForDisplay, guideCommissionRate, isUnknownPlate, isValidPlate, ledgerNetCommissionSubline, normalizePlate, normalizeSaleAmountFieldInput, parseLine, parseSaleAmount, UNKNOWN_PLATE, UNKNOWN_PLATE_DISPLAY, validDay } from '../src/lib/ledger-input'
+import { blank, cents, formatLedgerSummaryNetCommission, formatPlateForDisplay, guideCommissionRate, isUnknownPlate, isValidPlate, ledgerNetCommissionSubline, normalizePlate, normalizeSaleAmountFieldInput, parseLine, parseSaleAmount, UNKNOWN_PLATE, UNKNOWN_PLATE_DISPLAY, validDay } from '../src/lib/ledger-input'
 import { isCrossDateLedgerSearch, resolveSaleAmountTl } from '../src/lib/ledger'
 import { fetchEntries, workbook } from '../src/lib/ledger-excel'
 import { isSeriGuidePath, matchSeriShortcut, shortcutHint } from '../src/lib/ledger-keys'
@@ -105,6 +105,8 @@ async function test() {
   assert.equal(ledgerNetCommissionSubline({ has_guide: false, sale_amount: 5000, guide_commission: 2500 }), null)
   assert.equal(ledgerNetCommissionSubline({ has_guide: true, sale_amount: 5000, guide_commission: 0 }), null)
   assert.equal(ledgerNetCommissionSubline({ has_guide: true, sale_amount: 5000, guide_commission: null }), null)
+  assert.equal(formatLedgerSummaryNetCommission(35000, 4600), '35.000/4.600')
+  assert.equal(formatLedgerSummaryNetCommission(39600 - 4600, 4600), '35.000/4.600')
   const exprLine = { ...blank(), id: randomUUID(), plate: '34ABC123', amount: '7675*2', guide: false, paid: true }
   assert.equal(parseLine(exprLine).sale_amount, 15350)
   const line = { ...blank(), id: randomUUID(), plate: 'şenol-İzmir', amount: '1.250,50', guide: true, commission: '250', paid: false, guidePaid: false }

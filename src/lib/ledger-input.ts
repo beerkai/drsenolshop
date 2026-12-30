@@ -242,6 +242,15 @@ function formatLedgerSplitPart(amount: number): string {
   return String(n)
 }
 
+/** Günlük özet satırı — `35.000/4.600` (tr-TR binlik, TL yok). */
+export function formatLedgerSummaryNetCommission(net: number, commission: number): string {
+  const fmt = (amount: number) => {
+    const n = Math.round(amount * 100) / 100
+    return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n)
+  }
+  return `${fmt(net)}/${fmt(commission)}`
+}
+
 /** Rehber komisyonu varsa `2500/2500` biçiminde alt satır; yoksa null. */
 export function ledgerNetCommissionSubline(entry: {
   has_guide: boolean
