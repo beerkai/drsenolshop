@@ -9,7 +9,7 @@ import { Badge } from '@/components/admin/ui/Badge'
 import { AdminBottomSheet } from '@/components/admin/ui/AdminBottomSheet'
 import { todayKeyTR, shiftDateKey } from '@/lib/datetime'
 import type { Employee, LedgerEntry, LedgerSummary } from '@/lib/ledger'
-import { formatPlateForDisplay, ledgerNetCommissionSubline } from '@/lib/ledger-input'
+import { formatPlateForDisplay, formatLedgerSummaryNetCommission, ledgerNetCommissionSubline } from '@/lib/ledger-input'
 import { ExcelPanel } from './ExcelPanel'
 import { fetchEntries, workbook } from '@/lib/ledger-excel'
 import LedgerEntryModal from './LedgerEntryModal'
@@ -101,6 +101,8 @@ export function DefterClient({
 
   const isToday = date === todayKeyTR()
   const tahsil = summary.totalSale - summary.receivable
+  const netToUs = summary.totalSale - summary.guideCommissionTotal
+  const summaryNetCommission = formatLedgerSummaryNetCommission(netToUs, summary.guideCommissionTotal)
 
   const activeFilterCount = (filter !== 'all' ? 1 : 0) + (search.trim() ? 1 : 0)
 
@@ -311,20 +313,24 @@ export function DefterClient({
             <DateField size="sm" value={date} onChange={(next) => updateUrl({ date: next })} aria-label="Görüntülenen gün" />
           </span>
         </div>
-        <p className="defter-mobile-strip__summary pn-mono">
-          <span className="defter-mobile-strip__tahsil">{formatPrice(tahsil)}</span>
-          {' · '}
-          <span>{summary.entryCount} kayıt</span>
+        <p className="defter-mobile-strip__summary defter-day-summary pn-mono">
+          <span className="defter-day-summary__seg">
+            <span className="defter-day-summary__ciro">{formatPrice(summary.totalSale)}</span>
+            {' · '}
+            <span className="defter-day-summary__split" title="Bize kalan / komisyon">{summaryNetCommission}</span>
+            {' · '}
+            <span>{summary.entryCount} kayıt</span>
+          </span>
           {summary.receivable > 0 && (
             <>
               {' · '}
-              <span className="defter-mobile-strip__warn">alacak {formatPrice(summary.receivable)}</span>
+              <span className="defter-day-summary__warn">alacak {formatPrice(summary.receivable)}</span>
             </>
           )}
           {summary.payable > 0 && (
             <>
               {' · '}
-              <span className="defter-mobile-strip__warn">rehber {formatPrice(summary.payable)}</span>
+              <span className="defter-day-summary__warn">rehber {formatPrice(summary.payable)}</span>
             </>
           )}
           {isPending && <span className="defter-loading-hint"> · …</span>}
@@ -398,6 +404,29 @@ export function DefterClient({
           </button>
         </div>
       </header>
+
+      <p className="defter-summary-line defter-day-summary pn-mono" aria-label="Gün özeti">
+        <span className="defter-day-summary__seg">
+          <span className="defter-day-summary__ciro">{formatPrice(summary.totalSale)}</span>
+          {' · '}
+          <span className="defter-day-summary__split" title="Bize kalan / komisyon">{summaryNetCommission}</span>
+          {' · '}
+          <span>{summary.entryCount} kayıt</span>
+        </span>
+        {summary.receivable > 0 && (
+          <>
+            {' · '}
+            <span className="defter-day-summary__warn">alacak {formatPrice(summary.receivable)}</span>
+          </>
+        )}
+        {summary.payable > 0 && (
+          <>
+            {' · '}
+            <span className="defter-day-summary__warn">rehber {formatPrice(summary.payable)}</span>
+          </>
+        )}
+        {isPending && <span className="defter-loading-hint"> · …</span>}
+      </p>
 
       <section className="defter-kpi-row pn-mono" aria-label="Özet">
         <article className="defter-kpi-row__cell">

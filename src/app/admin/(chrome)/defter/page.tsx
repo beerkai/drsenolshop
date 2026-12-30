@@ -34,8 +34,11 @@ export default async function DefterPage({ searchParams }: { searchParams: SP })
     listBase.date = date
   }
 
+  const summaryOpts: ListLedgerOptions = crossDateSearch ? listBase : { ...listBase, date }
+  const useFilteredSummary = crossDateSearch || filter !== 'all'
+
   const [summary, listing, employees] = await Promise.all([
-    crossDateSearch ? getLedgerSummaryForFilters(listBase) : getLedgerSummary(date),
+    useFilteredSummary ? getLedgerSummaryForFilters(summaryOpts) : getLedgerSummary(date),
     listLedgerEntries({ ...listBase, offset: (page - 1) * 200 }),
     listEmployees({ activeOnly: true }),
   ])
