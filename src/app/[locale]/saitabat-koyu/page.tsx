@@ -15,9 +15,7 @@ export const metadata: Metadata = withCanonical('/saitabat-koyu', {
 export default function SaitabatKoyuPage() {
   return (
     <StaticPageLayout
-      eyebrow="Marka · Saitabat Köyü"
-      title="Uludağ'ın saklı"
-      titleAccent="hazinesi."
+      title="Kestel'deki Saitabat Köyü"
       intro="Bursa'nın Kestel ilçesinde, 1.100 metre rakımda, kestane ve çamın aynı yamaçta buluştuğu bir mikro-iklim."
       breadcrumbs={[{ label: 'Saitabat Köyü' }]}
     >

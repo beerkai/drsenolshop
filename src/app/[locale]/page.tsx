@@ -78,13 +78,8 @@ export default async function HomePage() {
         <HomeStoryBridge locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeProductGridSection
           id="ham-bal"
-          eyebrow={copy.honey.eyebrow}
-          title={
-            <>
-              {copy.honey.titleLead}{' '}
-              <span className="text-accent italic">{copy.honey.titleAccent}</span>
-            </>
-          }
+          eyebrow={copy.honey.eyebrow || undefined}
+          title={copy.honey.titleAccent ? `${copy.honey.titleLead} ${copy.honey.titleAccent}` : copy.honey.titleLead}
           viewAllHref="/kategori/bal"
           viewAllLabel={copy.honey.viewAll}
           products={honeyProducts}
@@ -93,7 +88,6 @@ export default async function HomePage() {
         <HomeSignatureStrip locale={locale === 'en' ? 'en' : 'tr'} />
         <HomeProductGridSection
           id="signature"
-          eyebrow={copy.signature.eyebrow}
           title={<span lang="en">{copy.signature.title}</span>}
           viewAllHref="/kategori/signature"
           viewAllLabel={copy.signature.viewAll}
@@ -102,7 +96,6 @@ export default async function HomePage() {
         />
         <HomeProductGridSection
           id="tanisma-paketleri"
-          eyebrow="PAKETLER"
           title={<span lang="tr">{INTRO_CATEGORY_NAME}</span>}
           viewAllHref={`/kategori/${INTRO_CATEGORY_SLUG}`}
           viewAllLabel="Paketleri gör"

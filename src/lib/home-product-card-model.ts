@@ -14,12 +14,13 @@ import {
 import { getOptimizedImageUrl } from '@/lib/images'
 import { INTRO_FREE_SHIPPING_LABEL, introImageAlt, isIntroPackageSlug } from '@/lib/intro-packages'
 import { SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
-import { getProductCardMetaLine } from '@/lib/product-card-present'
+import { getProductCardMetaLine, splitProductCardTitle } from '@/lib/product-card-present'
 import type { ProductCardTone } from '@/components/brand-ui/types'
 
 export type HomeProductCardModel = {
   slug: string
   name: string
+  nameSubtitle?: string
   sizeLabel: string
   price: string
   compareAtPrice?: string
@@ -62,9 +63,12 @@ export function toHomeProductCardModel(
     quote.original && quote.original > quote.current ? quote.original : quote.current
   const squareFrame = isIntroPackageSlug(product.slug)
 
+  const { title, subtitle } = splitProductCardTitle(product.name)
+
   return {
     slug: product.slug,
-    name: product.name,
+    name: title,
+    nameSubtitle: subtitle ?? undefined,
     sizeLabel,
     price: formatPrice(quote.current),
     compareAtPrice: hasDiscount && quote.original ? formatPrice(quote.original) : undefined,

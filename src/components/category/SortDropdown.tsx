@@ -18,7 +18,7 @@ interface SortDropdownProps {
 }
 
 const OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'newest', label: 'En Yeni Hasat' },
+  { value: 'newest', label: 'En yeni hasat' },
   { value: 'popular', label: 'Öne Çıkanlar' },
   { value: 'price_asc', label: 'Fiyat: Düşükten Yükseğe' },
   { value: 'price_desc', label: 'Fiyat: Yüksekten Düşüğe' },
@@ -43,7 +43,11 @@ export default function SortDropdown({
     >
       <label
         htmlFor="ed-sort-select"
-        className="shrink-0 font-editorial-caption text-editorial-caption uppercase tracking-[0.14em] text-on-surface-variant"
+        className={
+          isToolbar
+            ? 'shrink-0 font-body-sm text-body-sm text-on-surface-variant'
+            : 'shrink-0 font-editorial-caption text-editorial-caption uppercase tracking-[0.14em] text-on-surface-variant'
+        }
       >
         {label}
       </label>
@@ -57,7 +61,7 @@ export default function SortDropdown({
           aria-label="Ürün sıralaması"
           options={OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
           onChange={(v) => onChange(v as SortOption)}
-          className={isToolbar ? 'min-w-0 max-w-full flex-1' : ''}
+          className={[isToolbar ? 'ed-native-select--sentence min-w-0 max-w-full flex-1' : ''].filter(Boolean).join(' ')}
         />
       </div>
     </div>

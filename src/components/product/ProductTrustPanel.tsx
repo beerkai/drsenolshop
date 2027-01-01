@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation'
 import ArchiveReportCitation from '@/components/analizler/ArchiveReportCitation'
 import { ANALYSIS_ARCHIVE_LINK, archiveReportForProductSlug, isPublishedArchivePdf } from '@/lib/published-analysis-reports'
 import { SITE_WHATSAPP_DISPLAY, SITE_WHATSAPP_URL } from '@/lib/site-contact'
-import { SHIPPING_CUTOFF, SHIPPING_WINDOW } from '@/lib/shipping-copy'
+import { SHIPPING_SAME_DAY_LINE, SHIPPING_WINDOW } from '@/lib/shipping-copy'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 import { formatPrice } from '@/types'
 
@@ -103,8 +103,8 @@ export default function ProductTrustPanel({
             </p>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
               {formatPrice(SHIPPING_FREE_THRESHOLD)} ve üzeri kargo ücretsiz, altında{' '}
-              {formatPrice(SHIPPING_FLAT_FEE)}. {SHIPPING_CUTOFF}&apos;e kadar onaylanan ödemeler aynı iş
-              günü çıkar; teslimat tipik olarak {SHIPPING_WINDOW}. Teslimden itibaren 14 gün cayma hakkı.
+              {formatPrice(SHIPPING_FLAT_FEE)}. {SHIPPING_SAME_DAY_LINE} Teslimat tipik olarak{' '}
+              {SHIPPING_WINDOW}. Teslimden itibaren 14 gün cayma hakkı.
             </p>
             <p className="mt-space-sm font-editorial-caption text-editorial-caption">
               <Link href="/kargo-teslimat" className="text-on-surface underline decoration-honey-amber underline-offset-4">

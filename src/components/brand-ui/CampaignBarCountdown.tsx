@@ -1,6 +1,5 @@
 'use client'
 
-import { Snowflake } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getCampaignConfig, isCampaignActive } from '@/lib/campaign'
 import { campaignOfferCopy } from '@/lib/campaign-bar-copy'
@@ -42,8 +41,8 @@ function StaticLines({
         {parts.map((part, i) => (
           <span key={part}>
             {i > 0 ? (
-              <span className="px-2 text-[var(--brand-color-footer-accent)]" aria-hidden>
-                ✦
+              <span className="px-1.5 opacity-80" aria-hidden>
+                ·
               </span>
             ) : null}
             {part}
@@ -79,10 +78,18 @@ function CountdownChips({ value, locale }: { value: Remaining; locale: 'tr' | 'e
     </span>
   )
 
+  const dot = (
+    <span className="px-0.5 opacity-70" aria-hidden>
+      ·
+    </span>
+  )
+
   return (
-    <span className="inline-flex flex-wrap items-baseline justify-center gap-x-1 gap-y-0.5">
+    <span className="inline-flex flex-wrap items-baseline justify-center gap-x-0.5 gap-y-0.5">
       {chip(value.days, unitG)}
+      {dot}
       {chip(value.hours, unitH)}
+      {dot}
       {chip(value.minutes, unitM)}
     </span>
   )
@@ -159,18 +166,9 @@ export default function CampaignBarCountdown({
   const endsLabelTr = 'Bitmesine'
   const endsLabelEn = 'Ends in'
 
-  const star = (
-    <Snowflake
-      className="mx-0.5 inline-block h-3 w-3 shrink-0 align-[-0.15em] opacity-90"
-      style={{ color: CHIP_ICON }}
-      strokeWidth={1.25}
-      aria-hidden
-    />
-  )
-
   const sep = (
-    <span className="mx-1.5 inline-block text-[var(--brand-color-footer-accent)]" aria-hidden>
-      ✦
+    <span className="mx-1.5 inline-block opacity-80" aria-hidden>
+      ·
     </span>
   )
 
@@ -179,10 +177,6 @@ export default function CampaignBarCountdown({
       <p className="m-0 px-0.5 text-center text-[clamp(0.625rem,2.7vw,0.6875rem)] font-normal leading-none text-[var(--brand-color-announcement-text)] lg:hidden">
         <span className="inline-flex max-w-full flex-nowrap items-center justify-center gap-x-1 whitespace-nowrap">
           <span>{offer.mobile}</span>
-          <span className="text-[var(--brand-color-footer-accent)]" aria-hidden>
-            ·
-          </span>
-          {star}
           <CountdownChips value={remaining} locale={locale} />
         </span>
       </p>
@@ -193,7 +187,6 @@ export default function CampaignBarCountdown({
           {sep}
           <span className="inline-flex flex-wrap items-baseline justify-center gap-0.5">
             {locale === 'tr' ? endsLabelTr : endsLabelEn}
-            {star}
             <CountdownChips value={remaining} locale={locale} />
           </span>
           {sep}

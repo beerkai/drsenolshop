@@ -6,14 +6,16 @@ import { Link } from '@/i18n/navigation'
 import type { ProductCardTone } from './types'
 
 const toneClass: Record<ProductCardTone, string> = {
-  sage: 'surface-card-sage',
-  lavender: 'surface-card-lavender',
-  sand: 'surface-card-sand',
-  honey: 'surface-card-honey',
+  sage: 'surface-card-base',
+  lavender: 'surface-card-base',
+  sand: 'surface-card-base',
+  honey: 'surface-card-base',
 }
 
 export type BrandProductCardProps = {
   name: string
+  /** `Ad | Açıklama` ayrımından gelen tek satır alt başlık */
+  nameSubtitle?: string
   /** Kategori · gramaj — nötr alt satır */
   metaLine?: string
   price: string
@@ -46,6 +48,7 @@ export type BrandProductCardProps = {
 
 export default function ProductCard({
   name,
+  nameSubtitle,
   metaLine,
   price,
   compareAtPrice,
@@ -122,23 +125,26 @@ export default function ProductCard({
         fill
         priority={imagePriority}
         sizes="(max-width: 640px) 50vw, 280px"
-        className="object-contain p-6"
+        className="product-card-photo object-contain p-4"
+        style={{ background: 'transparent' }}
       />
       )}
     </>
   )
 
   const imageShell = (
-    <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${imageFrame === 'square' ? 'aspect-square' : 'aspect-[4/5]'}`}>
+    <div
+      className={`product-card-media relative overflow-hidden radius-brand-lg ${imageFrame === 'square' ? 'aspect-square' : 'aspect-[4/5]'}`}
+    >
       {productHref ? (
         <Link
           href={productHref}
-          className="absolute inset-0 z-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="product-card-media__stage block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span className="relative block h-full min-h-full w-full">{imageSurface}</span>
         </Link>
       ) : (
-        <div className="relative z-0 h-full w-full">{imageSurface}</div>
+        <div className="product-card-media__stage">{imageSurface}</div>
       )}
       {canQuickAdd && onAdd ? (
         <button
@@ -159,9 +165,12 @@ export default function ProductCard({
 
   const textBlock = (
     <div className="flex flex-col gap-1">
-      <h3 lang={nameLang} className={titleClass}>
+      <h3 lang={nameLang} className={`product-card-title ${titleClass}`}>
         {name}
       </h3>
+      {nameSubtitle ? (
+        <p className={`${metaClass} line-clamp-1`}>{nameSubtitle}</p>
+      ) : null}
       {metaLine ? <p className={metaClass}>{metaLine}</p> : null}
       {limitedBatchNote ? <p className={noteClass}>{limitedBatchNote}</p> : null}
       <p className="mt-1 flex flex-wrap items-baseline gap-2">

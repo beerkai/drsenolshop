@@ -17,13 +17,6 @@ import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import { MAX_CUSTOMER_ORDER_QTY, customerOrderCap, useCart } from '@/lib/cart-context'
 import { getVariantStock } from '@/types'
 
-const toneClass: Record<HomeProductCardModel['tone'], string> = {
-  sage: 'surface-card-sage',
-  lavender: 'surface-card-lavender',
-  sand: 'surface-card-sand',
-  honey: 'surface-card-honey',
-}
-
 type Props = Omit<HomeProductCardModel, 'product'> & {
   product: HomeProductCardModel['product']
 }
@@ -32,6 +25,7 @@ export default function HomeProductCard({
   product,
   slug,
   name,
+  nameSubtitle,
   sizeLabel,
   price,
   compareAtPrice,
@@ -77,23 +71,30 @@ export default function HomeProductCard({
 
   return (
     <article className="flex flex-col gap-3">
-      <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}>
+      <div
+        className={`product-card-media relative overflow-hidden radius-brand-lg ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}
+      >
         {discountLabel ? (
           <span className="badge-discount pointer-events-none absolute left-3 top-3 z-[2]">
             {discountLabel}
           </span>
         ) : null}
-        <Link href={`/urun/${slug}`} className="absolute inset-0 z-[1]" aria-label={name}>
+        <Link
+          href={`/urun/${slug}`}
+          className="product-card-media__stage block"
+          aria-label={name}
+        >
           {packageImageSrcSet(imageSrc) ? (
             <PackagePhoto src={imageSrc} alt={imageAlt} sizes="(max-width: 640px) 50vw, 360px" />
           ) : (
-          <Image
-            src={imageSrc}
-            alt={imageAlt}
-            fill
-            sizes="(max-width: 640px) 50vw, 280px"
-            className="object-contain p-6"
-          />
+            <Image
+              src={imageSrc}
+              alt={imageAlt}
+              fill
+              sizes="(max-width: 640px) 50vw, 280px"
+              className="product-card-photo object-contain p-4"
+              style={{ background: 'transparent' }}
+            />
           )}
         </Link>
         {variant && getVariantStock(variant) > 0 ? (
@@ -108,11 +109,14 @@ export default function HomeProductCard({
         ) : null}
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="font-headline-md text-headline-md text-on-surface">
+        <h3 className="product-card-title font-headline-md text-headline-md text-on-surface">
           <Link href={`/urun/${slug}`} className="hover:text-primary">
             {name}
           </Link>
         </h3>
+        {nameSubtitle ? (
+          <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">{nameSubtitle}</p>
+        ) : null}
         {sizeLabel ? (
           <p className="font-body-sm text-body-sm text-on-surface-variant">{sizeLabel}</p>
         ) : null}

@@ -88,7 +88,6 @@ export function getSeckiSectionBanner(): BannerAsset {
 
 const CATEGORY_BANNER_BY_SLUG: Record<string, keyof typeof BANNERS> = {
   'ari-urunleri-bal': 'categoryHamBal',
-  'ari-sutu-polen': 'categorySuperblend',
   kozmetik: 'categoryGoldylium',
   'kozmetik-kadin-parfumleri': 'categoryGoldylium',
   'kozmetik-erkek-parfumleri': 'categoryGoldylium',
@@ -97,7 +96,6 @@ const CATEGORY_BANNER_BY_SLUG: Record<string, keyof typeof BANNERS> = {
 
 const CATEGORY_ALT: Record<string, string> = {
   'ari-urunleri-bal': 'Ham bal kategorisi — kavanozlar banner görselinin sağında',
-  'ari-sutu-polen': 'Superblend karışım ürünleri kategori başlığı',
   kozmetik: 'Goldylium parfüm koleksiyonu kategori görseli',
   'kozmetik-kadin-parfumleri': 'Goldylium kadın parfümleri kategori görseli',
   'kozmetik-erkek-parfumleri': 'Goldylium erkek parfümleri kategori görseli',

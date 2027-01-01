@@ -8,27 +8,22 @@ import { introPackageMetaLine, isIntroPackageSlug } from '@/lib/intro-packages'
 import type { Product, ProductVariant, ProductWithRelations } from '@/types'
 import { getVariantDisplayLabel, variantSizeGrams } from '@/types'
 
-const TONES: ProductCardTone[] = ['sand', 'sage', 'lavender', 'honey']
-
 type ToneProduct = Pick<Product, 'id' | 'slug'> & {
   category?: { slug: string; name?: string } | null
 }
 
-/** Kategori / slug'a göre kart arka plan tonu — deterministik */
-export function getProductCardTone(product: ToneProduct): ProductCardTone {
-  const cat = product.category?.slug ?? ''
-  if (cat.includes('lavanta') || cat.includes('lavender')) return 'lavender'
-  if (cat.includes('cam') || cat.includes('pine') || cat.includes('cekik')) return 'sage'
-  if (cat.includes('signature') || cat.includes('superblend') || cat.includes('karisim')) {
-    return 'honey'
-  }
+/** Vitrin kartları — tek açık yüzey (fotoğrafla uyum) */
+export function getProductCardTone(_product: ToneProduct): ProductCardTone {
+  return 'sand'
+}
 
-  let hash = 0
-  const key = product.slug || product.id
-  for (let i = 0; i < key.length; i++) {
-    hash = (hash + key.charCodeAt(i) * (i + 1)) % 997
-  }
-  return TONES[hash % TONES.length] ?? 'sand'
+/** `Ad | Alt başlık` formatında DB adını kart başlığı + tek satır alt başlığa ayırır */
+export function splitProductCardTitle(name: string): { title: string; subtitle: string | null } {
+  const sep = name.indexOf(' | ')
+  if (sep === -1) return { title: name, subtitle: null }
+  const title = name.slice(0, sep).trim()
+  const subtitle = name.slice(sep + 3).trim()
+  return { title: title || name, subtitle: subtitle || null }
 }
 
 function variantSortKey(variant: ProductVariant): number {

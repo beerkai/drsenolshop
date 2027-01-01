@@ -14,9 +14,7 @@ export const metadata: Metadata = withCanonical('/bilim-yaklasimimiz', {
 export default function BilimYaklasimimizPage() {
   return (
     <StaticPageLayout
-      eyebrow="Marka · Bilim Yaklaşımımız"
-      title="Doğanın titizliği,"
-      titleAccent="bilimin gözüyle."
+      title="Bal analizinde hangi değerlere bakılır"
       intro="Yayımladığımız analiz raporları ve bal analizinde sık bakılan değerler."
       breadcrumbs={[{ label: 'Bilim Yaklaşımımız' }]}
     >

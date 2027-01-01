@@ -62,9 +62,19 @@ export default function HomeOpening({ initialId, locale }: Props) {
               {spec.eyebrow}
             </p>
             <h1 id="home-hero-title">
-              {spec.titleBefore}
-              {spec.accentInline ? ' ' : <br />}
-              <i lang={spec.id === 'matcha' || spec.id === 'signature' ? 'en' : undefined}>{spec.titleAccent}</i>
+              {spec.titleAccent
+                ? spec.accentInline
+                  ? `${spec.titleBefore} ${spec.titleAccent}`
+                  : (
+                      <>
+                        {spec.titleBefore}
+                        <br />
+                        <span lang={spec.id === 'matcha' || spec.id === 'signature' ? 'en' : undefined}>
+                          {spec.titleAccent}
+                        </span>
+                      </>
+                    )
+                : spec.titleBefore}
             </h1>
             <p>{spec.subtitle}</p>
             <div className="home-opening__links">

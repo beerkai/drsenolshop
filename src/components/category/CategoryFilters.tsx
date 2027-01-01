@@ -31,7 +31,7 @@ interface CategoryFiltersProps {
 }
 
 const CHIP_BASE =
-  'whitespace-nowrap rounded-full px-3.5 py-1.5 font-nav-caps text-nav-caps uppercase tracking-[0.12em] transition-colors duration-200'
+  'whitespace-nowrap rounded-full px-3.5 py-1.5 font-body-sm text-body-sm transition-colors duration-200'
 const CHIP_ON = 'bg-primary text-on-primary'
 const CHIP_OFF =
   'border border-hairline-light bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant hover:text-on-surface'
@@ -80,17 +80,44 @@ export default function CategoryFilters({
     <div className="min-w-0">
       <style>{`
         .cat-chip-scroller {
-          scroll-padding-inline: 0.5rem;
-          mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 14px), transparent);
+          scroll-padding-inline: 1rem;
+          scroll-snap-type: x proximity;
+          mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 24px,
+            #000 calc(100% - 24px),
+            transparent
+          );
+        }
+        .cat-chip-scroller > a {
+          scroll-snap-align: start;
+        }
+        .cat-chip-row__nav {
+          display: none;
+        }
+        @media (min-width: 640px) {
+          .cat-chip-row__nav {
+            display: flex;
+          }
+          .cat-chip-scroller {
+            mask-image: linear-gradient(
+              to right,
+              transparent,
+              #000 12px,
+              #000 calc(100% - 12px),
+              transparent
+            );
+          }
         }
       `}</style>
-      <div className="flex items-stretch gap-1">
+      <div className="flex items-stretch gap-2">
         <button
           type="button"
           aria-label="Kategorileri sola kaydır"
           onClick={() => scrollByChunk(-1)}
           disabled={!canScrollLeft}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
+          className="cat-chip-row__nav flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         </button>
@@ -113,7 +140,7 @@ export default function CategoryFilters({
           {categories.map((c) => {
             const active = activeCategorySlug === c.slug
             const childActive = (c.children ?? []).some((ch) => ch.slug === activeCategorySlug)
-            const chipLang = isLikelyEnglish(c.name) ? 'en' : undefined
+            const chipLang = isLikelyEnglish(c.name) ? 'en' : 'tr'
             return (
               <Link
                 key={c.slug}
@@ -133,7 +160,7 @@ export default function CategoryFilters({
           aria-label="Kategorileri sağa kaydır"
           onClick={() => scrollByChunk(1)}
           disabled={!canScrollRight}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
+          className="cat-chip-row__nav flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         </button>

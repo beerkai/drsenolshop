@@ -17,9 +17,7 @@ export const metadata: Metadata = withCanonical('/hikaye', {
 export default function HikayemizPage() {
   return (
     <StaticPageLayout
-      eyebrow="Marka · Hikâyemiz"
-      title="Bir köy, bir laboratuvar,"
-      titleAccent="kırk yıl."
+      title="Bir köy, bir laboratuvar, kırk yıl"
       intro="Saitabat Köyü'nde 1985'te başlayan bir hikâye. Üç kuşak boyunca süren bir tutku."
       introAfter={
         <div className="relative mt-5 aspect-[5/4] w-full overflow-hidden radius-brand-lg sm:mt-7 sm:aspect-[3/2]">

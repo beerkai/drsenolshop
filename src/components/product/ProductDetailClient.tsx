@@ -100,20 +100,8 @@ export default function ProductDetailClient({
   const inStock = stock > 0
   const scarcity = stockScarcityLabel(stock, product.low_stock_threshold)
   const limitedNote = product.limited_batch_label?.trim() || null
-  const ctaLabel = !inStock
-    ? labels.outOfStock
-    : added
-      ? labels.addedToCart
-      : priceData?.campaignLabel
-        ? `${labels.addToCart} · %${priceData.discount}`
-        : labels.addToCart
-  const mobileCtaLabel = !inStock
-    ? labels.outOfStock
-    : added
-      ? labels.addedToCart
-      : priceData?.campaignLabel
-        ? `${labels.addToCartShort} · %${priceData.discount}`
-        : labels.addToCartShort
+  const ctaLabel = !inStock ? labels.outOfStock : added ? labels.addedToCart : labels.addToCart
+  const mobileCtaLabel = !inStock ? labels.outOfStock : added ? labels.addedToCart : labels.addToCartShort
   const maxQty = inStock ? customerOrderCap(stock) : 1
 
   useMetaViewContent({
@@ -163,8 +151,7 @@ export default function ProductDetailClient({
     () => getProductPageHeading(product, selectedVariant),
     [product, selectedVariant]
   )
-  const provenanceEyebrow =
-    product.origin_location?.trim().toUpperCase() || 'SAİTABAT / BURSA'
+  const provenanceEyebrow = product.origin_location?.trim() || 'Saitabat Köyü, Bursa'
 
   useEffect(() => {
     setActiveImageIndex(0)
@@ -233,7 +220,16 @@ export default function ProductDetailClient({
             aspect-ratio: 1;
             overflow: hidden;
             border: 1px solid var(--color-hairline-light);
-            background: var(--color-surface-container-low);
+            border-radius: var(--brand-radius-lg, 0.75rem);
+            background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
+          }
+          .product-detail-root .pdc-gallery-main :is(span) {
+            background-color: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0)) !important;
+          }
+          .product-detail-root .pdc-gallery-main .product-card-photo,
+          .product-detail-root .pdc-gallery-main img {
+            mix-blend-mode: darken;
+            background: transparent !important;
           }
           .product-detail-root .pdc-gallery-main.is-square-pack img,
           .product-detail-root .pdc-gallery-thumb.is-square-pack img {
@@ -293,9 +289,13 @@ export default function ProductDetailClient({
             scroll-snap-align: center;
             overflow: hidden;
             border: 2px solid transparent;
-            background: var(--color-surface-container-low);
+            border-radius: var(--brand-radius-md, 0.5rem);
+            background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
             transition: border-color 0.2s ease, opacity 0.2s ease;
             opacity: 0.72;
+          }
+          .product-detail-root .pdc-gallery-thumb img {
+            mix-blend-mode: darken;
           }
           .product-detail-root .pdc-gallery-thumb.is-active {
             border-color: var(--color-honey-amber);
@@ -324,7 +324,9 @@ export default function ProductDetailClient({
             flex-shrink: 0;
             align-items: center;
             justify-content: space-between;
-            background: var(--color-surface-container-low);
+            border: 1px solid var(--color-outline);
+            border-radius: var(--brand-radius-pill, 9999px);
+            background: var(--color-surface-container-lowest);
             padding-left: 0.75rem;
             padding-right: 0.75rem;
           }
@@ -346,7 +348,8 @@ export default function ProductDetailClient({
             font-size: 0.75rem;
             font-weight: 500;
             letter-spacing: 0.14em;
-            text-transform: uppercase;
+            text-transform: none;
+            border-radius: var(--brand-radius-pill, 9999px);
             transition: background-color 0.2s ease, color 0.2s ease;
           }
           @media (min-width: 40rem) {
@@ -513,11 +516,11 @@ export default function ProductDetailClient({
                     <span className="font-nav-caps text-nav-caps uppercase tracking-widest text-on-surface">
                       {labels.variantHeading}
                     </span>
-                    <span className="font-label-spec text-[11px] text-on-surface-variant">
-                      {selectedVariant
-                        ? labels.variantSelected
-                        : labels.variantNote.trim() || null}
-                    </span>
+                    {labels.variantNote.trim() ? (
+                      <span className="font-label-spec text-[11px] text-on-surface-variant">
+                        {labels.variantNote.trim()}
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className="grid grid-cols-3 gap-space-xs">
@@ -543,17 +546,15 @@ export default function ProductDetailClient({
                           <span className="font-headline-sm text-headline-sm">
                             {getVariantDisplayLabel(v)}
                           </span>
-                          <span
-                            className={`font-label-spec text-[10px] ${
-                              active ? 'text-on-primary' : 'text-on-surface-variant'
-                            }`}
-                          >
-                            {vStock > 0
-                              ? active
-                                ? labels.variantSelected
-                                : labels.variantAvailable
-                              : labels.outOfStock}
-                          </span>
+                          {vStock <= 0 ? (
+                            <span
+                              className={`font-label-spec text-[10px] ${
+                                active ? 'text-on-primary' : 'text-on-surface-variant'
+                              }`}
+                            >
+                              {labels.outOfStock}
+                            </span>
+                          ) : null}
                         </button>
                       )
                     })}
@@ -597,7 +598,7 @@ export default function ProductDetailClient({
                 href={SITE_WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant underline decoration-honey-amber underline-offset-4"
+                className="font-body-sm text-body-sm text-on-surface-variant underline decoration-honey-amber underline-offset-4"
               >
                 WhatsApp ile sorun
               </a>
@@ -634,7 +635,8 @@ export default function ProductDetailClient({
                         fill
                         priority={safeImageIndex === 0}
                         sizes="(max-width: 64rem) 90vw, 55vw"
-                        className="object-contain p-space-md"
+                        className="product-card-photo object-contain p-space-md"
+                        style={{ background: 'transparent' }}
                       />
                       )
                     ) : null}

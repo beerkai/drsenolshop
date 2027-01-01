@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 
 type Props = {
   id?: string
-  eyebrow: string
+  eyebrow?: string
   title: ReactNode
   viewAllHref: string
   viewAllLabel: string

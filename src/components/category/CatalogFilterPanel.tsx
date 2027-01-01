@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/navigation'
+import { isLikelyEnglish } from '@/lib/text-lang'
 import type { Category } from '@/types'
 
 type CategoryWithCount = Category & {
@@ -22,14 +23,12 @@ export default function CatalogFilterPanel({
   allSelected = false,
 }: CatalogFilterPanelProps) {
   const chip =
-    'inline-block whitespace-nowrap rounded-full px-3 py-1 font-nav-caps text-[10px] uppercase tracking-[0.12em] transition-colors'
+    'inline-block whitespace-nowrap rounded-full px-3 py-1.5 font-body-sm text-body-sm transition-colors'
 
   return (
     <div className="flex flex-col gap-space-md">
       <div>
-        <p className="mb-space-sm font-nav-caps text-nav-caps uppercase tracking-[0.14em] text-on-surface">
-          Ürün grubu
-        </p>
+        <p className="mb-space-sm font-body-sm text-body-sm font-medium text-on-surface">Ürün grubu</p>
         <div className="flex flex-wrap gap-2">
           <Link
             href={allHref}
@@ -51,7 +50,8 @@ export default function CatalogFilterPanel({
                 href={`/kategori/${parent.slug}`}
                 className={`${chip} ${activeCategorySlug === parent.slug ? 'bg-primary text-on-primary' : parentActive ? 'border border-primary bg-surface-container-low text-on-surface' : 'border border-hairline-light bg-surface-container text-on-surface-variant hover:text-on-surface'}`}
               >
-                Tüm {parent.name}
+                Tüm{' '}
+                <span lang={isLikelyEnglish(parent.name) ? 'en' : 'tr'}>{parent.name}</span>
                 {typeof parent.product_count === 'number' ? ` (${parent.product_count})` : ''}
               </Link>
               {(parent.children ?? []).map((ch) => {
@@ -71,11 +71,6 @@ export default function CatalogFilterPanel({
           </div>
         )
       })}
-
-      <p className="font-body-sm text-body-sm text-on-surface-variant">
-        Stok ve sıralama için şeritteki <strong className="font-normal text-on-surface">Filtre</strong> ve{' '}
-        <strong className="font-normal text-on-surface">Sırala</strong> kontrollerini kullanın.
-      </p>
     </div>
   )
 }
