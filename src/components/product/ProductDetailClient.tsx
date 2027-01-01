@@ -228,7 +228,6 @@ export default function ProductDetailClient({
           }
           .product-detail-root .pdc-gallery-main .product-card-photo,
           .product-detail-root .pdc-gallery-main img {
-            mix-blend-mode: multiply;
             background: transparent !important;
           }
           .product-detail-root .pdc-gallery-main.is-square-pack img,
@@ -293,9 +292,6 @@ export default function ProductDetailClient({
             background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
             transition: border-color 0.2s ease, opacity 0.2s ease;
             opacity: 0.72;
-          }
-          .product-detail-root .pdc-gallery-thumb img {
-            mix-blend-mode: multiply;
           }
           .product-detail-root .pdc-gallery-thumb.is-active {
             border-color: var(--color-honey-amber);

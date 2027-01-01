@@ -141,7 +141,6 @@
 
 .brand-ui .product-card-media__stage img,
 .brand-ui .product-card-media__stage .product-card-photo {
-  mix-blend-mode: multiply;
   background: transparent !important;
 }
 

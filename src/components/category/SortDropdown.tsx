@@ -18,7 +18,7 @@ interface SortDropdownProps {
 }
 
 const OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'newest', label: 'En Yeni Hasat' },
+  { value: 'newest', label: 'En yeni hasat' },
   { value: 'popular', label: 'Öne Çıkanlar' },
   { value: 'price_asc', label: 'Fiyat: Düşükten Yükseğe' },
   { value: 'price_desc', label: 'Fiyat: Yüksekten Düşüğe' },
