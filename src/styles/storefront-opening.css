@@ -504,8 +504,8 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
   font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .home-next h2 {

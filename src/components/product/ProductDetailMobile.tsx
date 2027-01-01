@@ -324,7 +324,8 @@ export default function ProductDetailMobile({
           max-height: min(42vh, 280px);
           aspect-ratio: 1 / 1;
           border-radius: var(--brand-radius-xl, 0.75rem);
-          background: var(--brand-color-surface-card-sand, #f0ebe3);
+          background: var(--brand-color-surface-card-base, #fffaf0);
+          isolation: isolate;
           overflow: hidden;
           /* Yüzde yükseklik + scroll track için net kutu (aspect-ratio tek başına yetmiyor). */
           contain: layout style;
@@ -363,6 +364,7 @@ export default function ProductDetailMobile({
         .pdm-gallery-slide img {
           object-fit: contain;
           object-position: center center;
+          mix-blend-mode: multiply;
           padding: 0.35rem !important;
           transform: scale(1.08);
           transform-origin: center center;

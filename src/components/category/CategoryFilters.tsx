@@ -80,8 +80,20 @@ export default function CategoryFilters({
     <div className="min-w-0">
       <style>{`
         .cat-chip-scroller {
-          scroll-padding-inline: 0.5rem;
-          mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 14px), transparent);
+          scroll-padding-inline: 1.25rem;
+          scroll-snap-type: x proximity;
+          padding-inline: 0.75rem;
+          margin-inline: -0.75rem;
+          mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 28px,
+            #000 calc(100% - 28px),
+            transparent
+          );
+        }
+        .cat-chip-scroller > a {
+          scroll-snap-align: start;
         }
       `}</style>
       <div className="flex items-stretch gap-2">

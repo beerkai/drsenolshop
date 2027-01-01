@@ -78,7 +78,9 @@ export default function HomeProductCard({
 
   return (
     <article className="flex flex-col gap-3">
-      <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}>
+      <div
+        className={`product-card-media relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}
+      >
         {discountLabel ? (
           <span className="badge-discount pointer-events-none absolute left-3 top-3 z-[2]">
             {discountLabel}
@@ -109,7 +111,7 @@ export default function HomeProductCard({
         ) : null}
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="font-headline-md text-headline-md text-on-surface">
+        <h3 className="product-card-title font-headline-md text-headline-md text-on-surface">
           <Link href={`/urun/${slug}`} className="hover:text-primary">
             {name}
           </Link>

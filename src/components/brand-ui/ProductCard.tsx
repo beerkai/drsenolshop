@@ -132,7 +132,9 @@ export default function ProductCard({
   )
 
   const imageShell = (
-    <div className={`relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${imageFrame === 'square' ? 'aspect-square' : 'aspect-[4/5]'}`}>
+    <div
+      className={`product-card-media relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${imageFrame === 'square' ? 'aspect-square' : 'aspect-[4/5]'}`}
+    >
       {productHref ? (
         <Link
           href={productHref}
@@ -162,7 +164,7 @@ export default function ProductCard({
 
   const textBlock = (
     <div className="flex flex-col gap-1">
-      <h3 lang={nameLang} className={titleClass}>
+      <h3 lang={nameLang} className={`product-card-title ${titleClass}`}>
         {name}
       </h3>
       {nameSubtitle ? (

@@ -259,16 +259,19 @@ export default function CookieConsent() {
           color: var(--color-honey-amber-text);
         }
         .cookie-actions {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
+          display: flex;
+          flex-wrap: nowrap;
           gap: 6px;
           margin-top: 6px;
         }
         .cookie-btn {
+          flex: 1 1 0;
+          min-width: 0;
           min-height: 2.5rem;
-          padding: 6px 8px;
+          padding: 6px 10px;
           font-family: var(--font-body-sm);
-          font-size: 12px;
+          font-size: 13px;
+          white-space: nowrap;
           letter-spacing: normal;
           text-transform: none;
           cursor: pointer;
@@ -369,11 +372,12 @@ export default function CookieConsent() {
             padding: 12px 14px;
           }
           .cookie-copy { font-size: 13px; }
-          .cookie-kicker { font-size: 10px; }
+          .cookie-kicker { font-size: 11px; }
+          .cookie-btn { font-size: 13px; }
         }
         @media (max-width: 24.375rem) {
-          .cookie-copy { font-size: 10px; }
-          .cookie-btn { font-size: 8px; letter-spacing: 0.04em; }
+          .cookie-copy { font-size: 12px; }
+          .cookie-btn { font-size: 13px; padding: 6px 6px; }
         }
         @media (prefers-reduced-motion: no-preference) {
           .cookie-banner { animation: cookie-in 0.22s ease; }
@@ -398,7 +402,7 @@ export default function CookieConsent() {
         </p>
         <p className="cookie-copy">
           Zorunlu çerezler site için gereklidir. Analiz ve reklam ölçümü yalnızca izin verirseniz çalışır.{' '}
-          <Link href="/cerez-politikasi">Politika</Link>
+          <Link href="/cerez-politikasi">Çerez politikası</Link>
           {' · '}
           <Link href="/kvkk-aydinlatma">KVKK</Link>
         </p>

@@ -220,7 +220,13 @@ export default function ProductDetailClient({
             aspect-ratio: 1;
             overflow: hidden;
             border: 1px solid var(--color-hairline-light);
-            background: var(--color-surface-container-low);
+            border-radius: var(--brand-radius-lg, 0.75rem);
+            background: var(--brand-color-surface-card-base, #fffaf0);
+            isolation: isolate;
+          }
+          .product-detail-root .pdc-gallery-main .product-card-photo,
+          .product-detail-root .pdc-gallery-main img {
+            mix-blend-mode: multiply;
           }
           .product-detail-root .pdc-gallery-main.is-square-pack img,
           .product-detail-root .pdc-gallery-thumb.is-square-pack img {
@@ -280,9 +286,13 @@ export default function ProductDetailClient({
             scroll-snap-align: center;
             overflow: hidden;
             border: 2px solid transparent;
-            background: var(--color-surface-container-low);
+            border-radius: var(--brand-radius-md, 0.5rem);
+            background: var(--brand-color-surface-card-base, #fffaf0);
             transition: border-color 0.2s ease, opacity 0.2s ease;
             opacity: 0.72;
+          }
+          .product-detail-root .pdc-gallery-thumb img {
+            mix-blend-mode: multiply;
           }
           .product-detail-root .pdc-gallery-thumb.is-active {
             border-color: var(--color-honey-amber);
@@ -311,7 +321,9 @@ export default function ProductDetailClient({
             flex-shrink: 0;
             align-items: center;
             justify-content: space-between;
-            background: var(--color-surface-container-low);
+            border: 1px solid var(--color-outline);
+            border-radius: var(--brand-radius-pill, 9999px);
+            background: var(--color-surface-container-lowest);
             padding-left: 0.75rem;
             padding-right: 0.75rem;
           }
@@ -620,7 +632,7 @@ export default function ProductDetailClient({
                         fill
                         priority={safeImageIndex === 0}
                         sizes="(max-width: 64rem) 90vw, 55vw"
-                        className="object-contain p-space-md"
+                        className="product-card-photo object-contain p-space-md"
                       />
                       )
                     ) : null}

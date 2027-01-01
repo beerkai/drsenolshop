@@ -153,14 +153,45 @@ export default function CatalogFilterSortBar({
           left: 0;
           right: 0;
           bottom: 0;
+          display: flex;
+          flex-direction: column;
           max-height: min(82vh, 520px);
-          overflow: auto;
+          overflow: hidden;
           border-radius: var(--brand-radius-lg, 0.75rem) var(--brand-radius-lg, 0.75rem) 0 0;
           border: 1px solid var(--color-outline);
           border-bottom: none;
           background: var(--color-surface);
-          padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+          padding: 1rem 1rem 0;
           box-shadow: var(--brand-shadow-md, 0 -4px 24px rgb(0 0 0 / 0.12));
+        }
+        .catalog-sheet__body {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          padding-bottom: 0.75rem;
+        }
+        .catalog-sheet__footer {
+          flex-shrink: 0;
+          padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
+          border-top: 1px solid var(--color-outline);
+          background: var(--color-surface);
+        }
+        .catalog-sheet__apply {
+          display: flex;
+          width: 100%;
+          min-height: 2.75rem;
+          align-items: center;
+          justify-content: center;
+          font-family: var(--font-body-sm);
+          font-size: 0.875rem;
+          font-weight: 600;
+          letter-spacing: normal;
+          text-transform: none;
+          border: none;
+          border-radius: var(--brand-radius-pill, 9999px);
+          background: var(--color-primary);
+          color: var(--color-on-primary);
+          cursor: pointer;
         }
         .catalog-sheet__head {
           display: flex;
@@ -261,24 +292,24 @@ export default function CatalogFilterSortBar({
                 <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
               </button>
             </div>
-            <div className="catalog-sheet__sort">
-              <SortDropdown value={sortBy} onChange={onSortChange} label="Sırala" layout="toolbar" />
+            <div className="catalog-sheet__body">
+              <div className="catalog-sheet__sort">
+                <SortDropdown value={sortBy} onChange={onSortChange} label="Sırala" layout="toolbar" />
+              </div>
+              <button
+                type="button"
+                onClick={toggleStock}
+                className={`catalog-toolbar__stock-chip mb-3 ${filters.inStockOnly ? 'is-on' : ''}`}
+              >
+                {filters.inStockOnly ? 'Yalnızca stoktakiler (açık)' : 'Yalnızca stoktakiler'}
+              </button>
+              {filterPanel}
             </div>
-            <button
-              type="button"
-              onClick={toggleStock}
-              className={`catalog-toolbar__stock-chip mb-3 ${filters.inStockOnly ? 'is-on' : ''}`}
-            >
-              {filters.inStockOnly ? 'Yalnızca stoktakiler (açık)' : 'Yalnızca stoktakiler'}
-            </button>
-            {filterPanel}
-            <button
-              type="button"
-              onClick={closeSheet}
-              className="catalog-toolbar__btn catalog-toolbar__btn--filter is-open mt-4 w-full justify-center"
-            >
-              Uygula
-            </button>
+            <div className="catalog-sheet__footer">
+              <button type="button" onClick={closeSheet} className="catalog-sheet__apply">
+                Uygula
+              </button>
+            </div>
           </div>
         </>
       ) : null}

@@ -109,11 +109,12 @@
   letter-spacing: normal;
   line-height: 1.2;
   text-transform: none;
-  color: var(--brand-color-discount-badge-text, var(--color-honey-amber-text));
-  background: transparent;
+  color: var(--color-primary, #1c392d);
+  background: rgb(28 57 45 / 0.08);
   border: none;
   box-shadow: none;
-  padding: 0;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--brand-radius-sm, 0.25rem);
 }
 
 @media (max-width: 40rem) {
@@ -122,8 +123,22 @@
   }
 }
 
-.brand-ui .product-card-photo {
+.brand-ui .product-card-media {
+  background-color: var(--brand-color-surface-card-base, #fffaf0);
+  isolation: isolate;
+}
+
+.brand-ui .product-card-media .product-card-photo {
   mix-blend-mode: multiply;
+}
+
+.brand-ui .product-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
+  min-height: calc(2 * 1.25em);
 }
 
 .brand-ui .badge-product.badge-product--below-discount {
