@@ -19,10 +19,8 @@ export default async function AnalizlerPage() {
 
   return (
     <StaticPageLayout
-      eyebrow="Marka · Analizler"
-      title="Laboratuvar"
-      titleAccent="raporları."
-      intro="Yayımladığımız analiz belgeleri burada."
+      title="Nanolab Akademi analiz raporları"
+      intro="Nanolab Akademi (TÜRKAK AB-0876-T) · 10.06.2021 — çiçek, kestane ve çam balı besin değeri raporları."
       breadcrumbs={[{ label: 'Analizler' }]}
     >
       <PublishedAnalysisReports locale={locale} />

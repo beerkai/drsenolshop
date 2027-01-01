@@ -100,20 +100,8 @@ export default function ProductDetailClient({
   const inStock = stock > 0
   const scarcity = stockScarcityLabel(stock, product.low_stock_threshold)
   const limitedNote = product.limited_batch_label?.trim() || null
-  const ctaLabel = !inStock
-    ? labels.outOfStock
-    : added
-      ? labels.addedToCart
-      : priceData?.campaignLabel
-        ? `${labels.addToCart} · %${priceData.discount}`
-        : labels.addToCart
-  const mobileCtaLabel = !inStock
-    ? labels.outOfStock
-    : added
-      ? labels.addedToCart
-      : priceData?.campaignLabel
-        ? `${labels.addToCartShort} · %${priceData.discount}`
-        : labels.addToCartShort
+  const ctaLabel = !inStock ? labels.outOfStock : added ? labels.addedToCart : labels.addToCart
+  const mobileCtaLabel = !inStock ? labels.outOfStock : added ? labels.addedToCart : labels.addToCartShort
   const maxQty = inStock ? customerOrderCap(stock) : 1
 
   useMetaViewContent({
@@ -163,8 +151,7 @@ export default function ProductDetailClient({
     () => getProductPageHeading(product, selectedVariant),
     [product, selectedVariant]
   )
-  const provenanceEyebrow =
-    product.origin_location?.trim().toUpperCase() || 'SAİTABAT / BURSA'
+  const provenanceEyebrow = product.origin_location?.trim() || 'Saitabat Köyü, Bursa'
 
   useEffect(() => {
     setActiveImageIndex(0)
@@ -346,7 +333,8 @@ export default function ProductDetailClient({
             font-size: 0.75rem;
             font-weight: 500;
             letter-spacing: 0.14em;
-            text-transform: uppercase;
+            text-transform: none;
+            border-radius: var(--brand-radius-pill, 9999px);
             transition: background-color 0.2s ease, color 0.2s ease;
           }
           @media (min-width: 40rem) {
@@ -513,11 +501,11 @@ export default function ProductDetailClient({
                     <span className="font-nav-caps text-nav-caps uppercase tracking-widest text-on-surface">
                       {labels.variantHeading}
                     </span>
-                    <span className="font-label-spec text-[11px] text-on-surface-variant">
-                      {selectedVariant
-                        ? labels.variantSelected
-                        : labels.variantNote.trim() || null}
-                    </span>
+                    {labels.variantNote.trim() ? (
+                      <span className="font-label-spec text-[11px] text-on-surface-variant">
+                        {labels.variantNote.trim()}
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className="grid grid-cols-3 gap-space-xs">
@@ -543,17 +531,15 @@ export default function ProductDetailClient({
                           <span className="font-headline-sm text-headline-sm">
                             {getVariantDisplayLabel(v)}
                           </span>
-                          <span
-                            className={`font-label-spec text-[10px] ${
-                              active ? 'text-on-primary' : 'text-on-surface-variant'
-                            }`}
-                          >
-                            {vStock > 0
-                              ? active
-                                ? labels.variantSelected
-                                : labels.variantAvailable
-                              : labels.outOfStock}
-                          </span>
+                          {vStock <= 0 ? (
+                            <span
+                              className={`font-label-spec text-[10px] ${
+                                active ? 'text-on-primary' : 'text-on-surface-variant'
+                              }`}
+                            >
+                              {labels.outOfStock}
+                            </span>
+                          ) : null}
                         </button>
                       )
                     })}
@@ -597,7 +583,7 @@ export default function ProductDetailClient({
                 href={SITE_WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-editorial-caption text-editorial-caption uppercase tracking-[0.12em] text-on-surface-variant underline decoration-honey-amber underline-offset-4"
+                className="font-body-sm text-body-sm text-on-surface-variant underline decoration-honey-amber underline-offset-4"
               >
                 WhatsApp ile sorun
               </a>

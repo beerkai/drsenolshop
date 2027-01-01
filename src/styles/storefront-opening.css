@@ -303,9 +303,9 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
   font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.06em;
   line-height: 1.2;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .home-opening__label::before {
@@ -318,19 +318,14 @@ html[data-brand='drsenol'] main :where(h1, h2, [id]) {
 
 .home-opening__hero h1 {
   margin: 25px 0 0;
-  max-width: 12ch;
+  max-width: min(14ch, 48vw);
+  padding-right: clamp(12px, 4vw, 48px);
   color: var(--ink);
   font-family: var(--font-source-serif-4), 'Source Serif 4', Georgia, serif;
   font-size: clamp(68px, 6.9vw, 121px);
   font-weight: 400;
   letter-spacing: -0.052em;
   line-height: 0.98;
-}
-
-.home-opening__hero h1 i {
-  color: var(--tone);
-  font-style: italic;
-  font-weight: 400;
 }
 
 .home-opening__hero p {

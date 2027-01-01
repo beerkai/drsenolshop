@@ -31,7 +31,7 @@ export function getProductPageHeading(
 
   return {
     title: product.name,
-    subtitle: gramPart ? `· ${gramPart}` : null,
+    subtitle: gramPart,
     titleLang: /[ğüşıöçĞÜŞİÖÇ]/.test(product.name) ? 'tr' : 'en',
   }
 }

@@ -37,15 +37,15 @@ export interface ProductLabels {
 }
 
 export const defaultProductLabels: ProductLabels = {
-  addToCart: 'Sepete Ekle',
+  addToCart: 'Sepete ekle',
   addToCartShort: 'Sepete ekle',
   addedToCart: 'Sepete Eklendi ✓',
   outOfStock: 'Tükendi',
   variantPricePlaceholder: 'Seçeneğe göre',
   variantHeading: 'Gramaj / Boyut',
   variantNote: '',
-  variantSelected: 'Seçili',
-  variantAvailable: 'Mevcut',
+  variantSelected: '',
+  variantAvailable: '',
   accordionStorageTitle: 'İçerik ve saklama',
   accordionStorageBody:
     'Ham bal; oda sıcaklığında, doğrudan güneş ışığından uzak ve kuru bir yerde, sıkı kapaklı cam kapta saklanmalıdır. Buzdolabına koymayın. Kristalleşme doğaldır.',

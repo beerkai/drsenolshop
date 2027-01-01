@@ -16,9 +16,9 @@ function DesktopBar({ text }: { text: string }) {
     <>
       {parts.map((part, i) => (
         <span key={part}>
-          {i > 0 ? (
-            <span className="px-2 text-[var(--brand-color-footer-accent)]" aria-hidden>
-              ✦
+            {i > 0 ? (
+            <span className="px-1.5 opacity-80" aria-hidden>
+              ·
             </span>
           ) : null}
           {part}

@@ -220,9 +220,6 @@ export default async function UrunPage({ params, searchParams }: Props) {
             <div className="ed-section-inner">
               <div className="ed-section-head">
                 <div>
-                  <span className="mb-1 block font-nav-caps text-nav-caps uppercase tracking-[0.16em] text-honey-amber-text">
-                    Aynı Aileden
-                  </span>
                   <h2 className="font-headline-lg text-headline-lg font-light text-on-surface">
                     Aynı koleksiyondan
                   </h2>

@@ -6,7 +6,9 @@ import { formatPrice } from '@/types'
 import type { ShippingConfig } from '@/lib/site-settings'
 import { SHIPPING_FLAT_FEE, SHIPPING_FREE_THRESHOLD } from '@/lib/shipping-policy'
 
-export const SHIPPING_CUTOFF = "hafta içi 14:00"
+export const SHIPPING_CUTOFF = "Hafta içi saat 14:00"
+export const SHIPPING_SAME_DAY_LINE =
+  "Hafta içi saat 14:00'e kadar onaylanan ödemelerin siparişleri aynı iş günü kargoya verilir."
 export const SHIPPING_WINDOW = '2–4 iş günü'
 
 function resolveShippingFees(config?: Partial<ShippingConfig>) {
@@ -33,7 +35,7 @@ export function productDetailShippingAccordionText(config?: Partial<ShippingConf
       : free_threshold > 0
         ? `${formatPrice(free_threshold)} ve üzeri siparişlerde kargo ücretsizdir; altında ${formatPrice(flat_fee)} uygulanır.`
         : `Kargo ücreti ${formatPrice(flat_fee)} olarak uygulanır.`
-  return `${feeLine} Ödemesi ${SHIPPING_CUTOFF}'e kadar onaylanan siparişler aynı iş günü kargoya verilir; teslimat tipik olarak ${SHIPPING_WINDOW} sürer. Teslimden itibaren 14 gün cayma hakkınız vardır.`
+  return `${feeLine} ${SHIPPING_SAME_DAY_LINE} Teslimat tipik olarak ${SHIPPING_WINDOW} sürer. Teslimden itibaren 14 gün cayma hakkınız vardır.`
 }
 
 export interface ShippingCopy {

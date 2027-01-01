@@ -491,7 +491,7 @@ export default function ProductDetailMobile({
         </div>
 
         <div className="flex flex-col gap-1.5 lg:contents">
-          <p className="font-nav-caps text-editorial-caption uppercase tracking-[0.14em] text-accent-eyebrow lg:hidden">
+          <p className="font-body-sm text-body-sm text-on-surface-variant lg:hidden" lang="tr">
             <span className="mr-2 inline-block h-px w-5 align-middle bg-accent" aria-hidden />
             {provenanceEyebrow}
           </p>

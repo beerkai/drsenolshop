@@ -107,6 +107,7 @@ function CategoryHeroCopy({
               <div className="flex items-center gap-2">
                 <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 bg-honey-amber" />
                 <p
+                  lang="tr"
                   className={`font-editorial-caption text-editorial-caption uppercase tracking-[0.2em] ${
                     textOnDark ? 'text-surface-container-highest' : 'text-on-surface-variant'
                   }`}

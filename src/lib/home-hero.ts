@@ -203,8 +203,8 @@ const COPY: Record<HomeHeroLocale, Record<HomeHeroId, Copy>> = {
     saitabat: {
       eyebrow: 'Bursa · 1985’ten beri',
       eyebrowLang: 'tr',
-      titleBefore: 'Saitabat’tan',
-      titleAccent: 'sofranıza.',
+      titleBefore: 'Saitabat’tan cam kavanozda ham bal',
+      titleAccent: '',
       accentInline: false,
       subtitle:
         'Kestanenin burukluğundan çamın reçinemsi tadına, damak zevkinize uygun balı bulun.',
@@ -217,8 +217,8 @@ const COPY: Record<HomeHeroLocale, Record<HomeHeroId, Copy>> = {
     kis: {
       eyebrow: 'Yılbaşı seçkisi',
       eyebrowLang: 'tr',
-      titleBefore: 'Yeni yılda',
-      titleAccent: 'tatlı bir başlangıç.',
+      titleBefore: 'Kış seçkisi',
+      titleAccent: 'hediye ve tadım setleri',
       accentInline: false,
       subtitle: 'Kahvaltıyı paylaşacağınız kişiye bu kez en sevdiği balı hediye edin.',
       primaryHref: '/urun/kis-isigi-yilbasi',

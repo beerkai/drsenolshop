@@ -19,7 +19,7 @@ export interface StaticBreadcrumbItem {
 }
 
 interface StaticPageLayoutProps {
-  eyebrow: string
+  eyebrow?: string
   title: string
   titleAccent?: string
   intro?: string
@@ -90,16 +90,18 @@ export default function StaticPageLayout({
           <header className="w-full border-b border-hairline-light ed-section-y">
             <div className="ed-section-inner">
               <div className="mx-auto max-w-[760px]">
-                <span className="static-eyebrow mb-space-sm block font-nav-caps text-nav-caps uppercase tracking-[0.2em]">
-                  {eyebrow}
-                </span>
+                {eyebrow ? (
+                  <span className="static-eyebrow mb-space-sm block font-nav-caps text-nav-caps uppercase tracking-[0.2em]" lang="tr">
+                    {eyebrow}
+                  </span>
+                ) : null}
 
                 <h1 className="font-headline-lg text-headline-lg font-normal tracking-[-0.02em] text-on-surface">
                   {title}
                   {titleAccent ? (
                     <>
                       {' '}
-                      <span className="static-title-accent">{titleAccent}</span>
+                      <span className="text-on-surface">{titleAccent}</span>
                     </>
                   ) : null}
                 </h1>
