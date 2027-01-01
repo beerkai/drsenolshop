@@ -18,10 +18,10 @@ import { MAX_CUSTOMER_ORDER_QTY, customerOrderCap, useCart } from '@/lib/cart-co
 import { getVariantStock } from '@/types'
 
 const toneClass: Record<HomeProductCardModel['tone'], string> = {
-  sage: 'surface-card-sage',
-  lavender: 'surface-card-lavender',
-  sand: 'surface-card-sand',
-  honey: 'surface-card-honey',
+  sage: 'surface-card-base',
+  lavender: 'surface-card-base',
+  sand: 'surface-card-base',
+  honey: 'surface-card-base',
 }
 
 type Props = Omit<HomeProductCardModel, 'product'> & {
@@ -32,6 +32,7 @@ export default function HomeProductCard({
   product,
   slug,
   name,
+  nameSubtitle,
   sizeLabel,
   price,
   compareAtPrice,
@@ -92,7 +93,7 @@ export default function HomeProductCard({
             alt={imageAlt}
             fill
             sizes="(max-width: 640px) 50vw, 280px"
-            className="object-contain p-6"
+            className="product-card-photo object-contain p-6"
           />
           )}
         </Link>
@@ -113,6 +114,9 @@ export default function HomeProductCard({
             {name}
           </Link>
         </h3>
+        {nameSubtitle ? (
+          <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">{nameSubtitle}</p>
+        ) : null}
         {sizeLabel ? (
           <p className="font-body-sm text-body-sm text-on-surface-variant">{sizeLabel}</p>
         ) : null}

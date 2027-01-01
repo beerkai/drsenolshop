@@ -8,7 +8,7 @@ import { useRef, useState } from 'react'
 import BrandProductCard from '@/components/brand-ui/ProductCard'
 import QuickAddVariantSheet from '@/components/category/QuickAddVariantSheet'
 import { getOptimizedImageUrl } from '@/lib/images'
-import { getProductCardMetaLine, getProductCardTone } from '@/lib/product-card-present'
+import { getProductCardMetaLine, getProductCardTone, splitProductCardTitle } from '@/lib/product-card-present'
 import {
   inStockVariants,
   needsVariantPickerBeforeQuickAdd,
@@ -141,10 +141,13 @@ export default function ProductCard({
     addVariantToCart()
   }
 
+  const { title: cardTitle, subtitle: cardSubtitle } = splitProductCardTitle(product.name)
+
   const card = (
     <BrandProductCard
-      name={product.name}
-      nameLang={isLikelyEnglish(product.name) ? 'en' : 'tr'}
+      name={cardTitle}
+      nameSubtitle={cardSubtitle ?? undefined}
+      nameLang={isLikelyEnglish(cardTitle) ? 'en' : 'tr'}
       metaLine={metaLine || undefined}
       price={price}
       compareAtPrice={compareAtPrice}

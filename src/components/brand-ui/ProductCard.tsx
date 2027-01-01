@@ -6,14 +6,16 @@ import { Link } from '@/i18n/navigation'
 import type { ProductCardTone } from './types'
 
 const toneClass: Record<ProductCardTone, string> = {
-  sage: 'surface-card-sage',
-  lavender: 'surface-card-lavender',
-  sand: 'surface-card-sand',
-  honey: 'surface-card-honey',
+  sage: 'surface-card-base',
+  lavender: 'surface-card-base',
+  sand: 'surface-card-base',
+  honey: 'surface-card-base',
 }
 
 export type BrandProductCardProps = {
   name: string
+  /** `Ad | Açıklama` ayrımından gelen tek satır alt başlık */
+  nameSubtitle?: string
   /** Kategori · gramaj — nötr alt satır */
   metaLine?: string
   price: string
@@ -46,6 +48,7 @@ export type BrandProductCardProps = {
 
 export default function ProductCard({
   name,
+  nameSubtitle,
   metaLine,
   price,
   compareAtPrice,
@@ -122,7 +125,7 @@ export default function ProductCard({
         fill
         priority={imagePriority}
         sizes="(max-width: 640px) 50vw, 280px"
-        className="object-contain p-6"
+        className="product-card-photo object-contain p-6"
       />
       )}
     </>
@@ -162,6 +165,9 @@ export default function ProductCard({
       <h3 lang={nameLang} className={titleClass}>
         {name}
       </h3>
+      {nameSubtitle ? (
+        <p className={`${metaClass} line-clamp-1`}>{nameSubtitle}</p>
+      ) : null}
       {metaLine ? <p className={metaClass}>{metaLine}</p> : null}
       {limitedBatchNote ? <p className={noteClass}>{limitedBatchNote}</p> : null}
       <p className="mt-1 flex flex-wrap items-baseline gap-2">
