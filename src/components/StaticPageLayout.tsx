@@ -22,6 +22,8 @@ interface StaticPageLayoutProps {
   eyebrow?: string
   title: string
   titleAccent?: string
+  /** Erişilebilirlik: tablo/liste aria-labelledby için */
+  titleId?: string
   intro?: string
   /** Giriş paragrafının hemen altı, başlık kolonu (max 760px) içinde */
   introAfter?: ReactNode
@@ -37,6 +39,7 @@ export default function StaticPageLayout({
   eyebrow,
   title,
   titleAccent,
+  titleId,
   intro,
   introAfter,
   breadcrumbs,
@@ -96,7 +99,10 @@ export default function StaticPageLayout({
                   </span>
                 ) : null}
 
-                <h1 className="font-headline-lg text-headline-lg font-normal tracking-[-0.02em] text-on-surface">
+                <h1
+                  {...(titleId ? { id: titleId } : {})}
+                  className="font-headline-lg text-headline-lg font-normal tracking-[-0.02em] text-on-surface"
+                >
                   {title}
                   {titleAccent ? (
                     <>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 import SortDropdown, { type SortOption } from './SortDropdown'
 import type { FilterState } from './CategoryFilters'
 
@@ -23,16 +23,33 @@ export default function CatalogFilterSortBar({
   className = '',
 }: CatalogFilterSortBarProps) {
   const [filterOpen, setFilterOpen] = useState(false)
-  const [stockTagOpen, setStockTagOpen] = useState(filters.inStockOnly)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [isMobileLayout, setIsMobileLayout] = useState(false)
 
   useEffect(() => {
-    setStockTagOpen(filters.inStockOnly)
-  }, [filters.inStockOnly])
+    const mq = window.matchMedia('(max-width: 639px)')
+    const sync = () => setIsMobileLayout(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    if (!sheetOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [sheetOpen])
 
   function toggleStock() {
     const next = !filters.inStockOnly
-    setStockTagOpen(next)
     onFiltersChange({ ...filters, inStockOnly: next })
+  }
+
+  function closeSheet() {
+    setSheetOpen(false)
   }
 
   return (
@@ -63,6 +80,7 @@ export default function CatalogFilterSortBar({
           padding: 0.35rem 0.6rem;
           display: flex;
           align-items: center;
+          border-radius: var(--brand-radius-pill, 9999px);
         }
         .catalog-toolbar__btn {
           display: inline-flex;
@@ -73,13 +91,14 @@ export default function CatalogFilterSortBar({
           align-items: center;
           justify-content: center;
           gap: 0.375rem;
-          padding: 0.45rem 0.65rem;
-          font-family: var(--font-nav-caps);
-          font-size: 0.6875rem;
+          padding: 0.45rem 0.85rem;
+          font-family: var(--font-body-sm);
+          font-size: 0.8125rem;
           font-weight: 500;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
+          letter-spacing: normal;
+          text-transform: none;
           white-space: nowrap;
+          border-radius: var(--brand-radius-pill, 9999px);
           transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .catalog-toolbar__btn--filter {
@@ -102,13 +121,13 @@ export default function CatalogFilterSortBar({
           border: 1px solid var(--color-outline);
           background: var(--color-surface-container-low);
           color: var(--color-on-surface-variant);
-          border-radius: 9999px;
+          border-radius: var(--brand-radius-pill, 9999px);
           min-height: 2rem;
           padding: 0.25rem 0.65rem;
-          font-family: var(--font-nav-caps);
-          font-size: 0.625rem;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
+          font-family: var(--font-body-sm);
+          font-size: 0.75rem;
+          letter-spacing: normal;
+          text-transform: none;
         }
         .catalog-toolbar__stock-chip.is-on {
           background: var(--color-primary);
@@ -120,6 +139,48 @@ export default function CatalogFilterSortBar({
           background: var(--color-surface-container-lowest);
           padding: var(--spacing-space-md);
           flex: 1 1 100%;
+          border-radius: var(--brand-radius-lg, 0.75rem);
+        }
+        .catalog-sheet-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 60;
+          background: rgb(10 30 24 / 0.45);
+        }
+        .catalog-sheet {
+          position: fixed;
+          z-index: 61;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          max-height: min(82vh, 520px);
+          overflow: auto;
+          border-radius: var(--brand-radius-lg, 0.75rem) var(--brand-radius-lg, 0.75rem) 0 0;
+          border: 1px solid var(--color-outline);
+          border-bottom: none;
+          background: var(--color-surface);
+          padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+          box-shadow: var(--brand-shadow-md, 0 -4px 24px rgb(0 0 0 / 0.12));
+        }
+        .catalog-sheet__head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          margin-bottom: 0.75rem;
+        }
+        .catalog-sheet__title {
+          margin: 0;
+          font-family: var(--font-headline-sm);
+          font-size: 1.125rem;
+          font-weight: 500;
+        }
+        .catalog-sheet__sort {
+          margin-bottom: 0.75rem;
+          border: 1px solid var(--color-outline);
+          border-radius: var(--brand-radius-lg, 0.75rem);
+          padding: 0.5rem 0.65rem;
+          background: var(--color-surface-container-low);
         }
         @media (min-width: 90rem) {
           .catalog-toolbar {
@@ -131,13 +192,18 @@ export default function CatalogFilterSortBar({
             max-width: none;
           }
         }
-        @media (max-width: 39.99rem) {
+        @media (max-width: 639px) {
           .catalog-toolbar__row {
             width: 100%;
           }
-          .catalog-toolbar__btn--filter,
-          .catalog-toolbar__sort {
-            flex: 1 1 calc(50% - 0.2rem);
+          .catalog-toolbar__row .catalog-toolbar__sort,
+          .catalog-toolbar__stock-chip,
+          .catalog-toolbar__panel {
+            display: none;
+          }
+          .catalog-toolbar__btn--filter {
+            flex: 1 1 auto;
+            justify-content: center;
           }
         }
       `}</style>
@@ -146,12 +212,15 @@ export default function CatalogFilterSortBar({
         <div className="catalog-toolbar__row">
           <button
             type="button"
-            aria-expanded={filterOpen}
-            onClick={() => setFilterOpen((o) => !o)}
-            className={`catalog-toolbar__btn catalog-toolbar__btn--filter ${filterOpen ? 'is-open' : ''}`}
+            aria-expanded={isMobileLayout ? sheetOpen : filterOpen}
+            onClick={() => {
+              if (isMobileLayout) setSheetOpen(true)
+              else setFilterOpen((o) => !o)
+            }}
+            className={`catalog-toolbar__btn catalog-toolbar__btn--filter ${!isMobileLayout && filterOpen ? 'is-open' : ''}`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-            Filtre
+            {isMobileLayout ? 'Filtrele' : 'Filtre'}
           </button>
 
           <div className="catalog-toolbar__sort">
@@ -161,7 +230,7 @@ export default function CatalogFilterSortBar({
 
         <button
           type="button"
-          aria-expanded={stockTagOpen}
+          aria-expanded={filters.inStockOnly}
           aria-pressed={filters.inStockOnly}
           aria-label={
             filters.inStockOnly ? 'Stok filtresini kapat' : 'Yalnızca stoktakileri göster'
@@ -172,8 +241,47 @@ export default function CatalogFilterSortBar({
           {filters.inStockOnly ? 'Stokta ×' : 'Stokta'}
         </button>
 
-        {filterOpen ? <div className="catalog-toolbar__panel">{filterPanel}</div> : null}
+        {!isMobileLayout && filterOpen ? <div className="catalog-toolbar__panel">{filterPanel}</div> : null}
       </div>
+
+      {isMobileLayout && sheetOpen ? (
+        <>
+          <button type="button" className="catalog-sheet-backdrop" aria-label="Kapat" onClick={closeSheet} />
+          <div className="catalog-sheet brand-ui" role="dialog" aria-modal="true" aria-labelledby="catalog-sheet-title">
+            <div className="catalog-sheet__head">
+              <h2 id="catalog-sheet-title" className="catalog-sheet__title">
+                Filtrele ve sırala
+              </h2>
+              <button
+                type="button"
+                onClick={closeSheet}
+                aria-label="Paneli kapat"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              </button>
+            </div>
+            <div className="catalog-sheet__sort">
+              <SortDropdown value={sortBy} onChange={onSortChange} label="Sırala" layout="toolbar" />
+            </div>
+            <button
+              type="button"
+              onClick={toggleStock}
+              className={`catalog-toolbar__stock-chip mb-3 ${filters.inStockOnly ? 'is-on' : ''}`}
+            >
+              {filters.inStockOnly ? 'Yalnızca stoktakiler (açık)' : 'Yalnızca stoktakiler'}
+            </button>
+            {filterPanel}
+            <button
+              type="button"
+              onClick={closeSheet}
+              className="catalog-toolbar__btn catalog-toolbar__btn--filter is-open mt-4 w-full justify-center"
+            >
+              Uygula
+            </button>
+          </div>
+        </>
+      ) : null}
     </>
   )
 }

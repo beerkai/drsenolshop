@@ -234,19 +234,20 @@ export default function CookieConsent() {
           border-radius: var(--brand-radius-lg, 0.75rem);
           box-shadow: var(--brand-shadow-md, 0 4px 12px rgb(0 0 0 / 0.06));
           padding: 8px 10px;
+          max-width: min(360px, calc(100% - 12px));
         }
         .cookie-kicker {
           margin: 0 0 2px;
-          font-family: var(--font-nav-caps);
-          font-size: 9px;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
+          font-family: var(--font-body-sm);
+          font-size: 11px;
+          letter-spacing: normal;
+          text-transform: none;
           color: var(--color-honey-amber-text);
         }
         .cookie-copy {
           margin: 0;
           font-family: var(--font-body-sm);
-          font-size: 11px;
+          font-size: 12px;
           line-height: 1.35;
           color: var(--color-on-surface-variant);
         }
@@ -264,12 +265,12 @@ export default function CookieConsent() {
           margin-top: 6px;
         }
         .cookie-btn {
-          min-height: 2.75rem;
-          padding: 6px 6px;
-          font-family: var(--font-nav-caps);
-          font-size: 9px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
+          min-height: 2.5rem;
+          padding: 6px 8px;
+          font-family: var(--font-body-sm);
+          font-size: 12px;
+          letter-spacing: normal;
+          text-transform: none;
           cursor: pointer;
           border-radius: var(--brand-radius-pill, 9999px);
           transition: background-color 0.15s, border-color 0.15s, color 0.15s;
@@ -396,9 +397,8 @@ export default function CookieConsent() {
           {mode === 'preferences' ? 'Çerez tercihleri' : 'Çerez tercihi'}
         </p>
         <p className="cookie-copy">
-          Zorunlu çerezler siteyi çalıştırır. Analiz ve pazarlama (Meta reklam ölçümü) yalnızca izin verirseniz
-          başlar; kararınızı sayfa altındaki “Çerez tercihleri” bağlantısından istediğiniz an değiştirebilirsiniz.{' '}
-          <Link href="/cerez-politikasi">Çerez politikası</Link>
+          Zorunlu çerezler site için gereklidir. Analiz ve reklam ölçümü yalnızca izin verirseniz çalışır.{' '}
+          <Link href="/cerez-politikasi">Politika</Link>
           {' · '}
           <Link href="/kvkk-aydinlatma">KVKK</Link>
         </p>

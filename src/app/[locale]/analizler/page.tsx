@@ -20,11 +20,17 @@ export default async function AnalizlerPage() {
   return (
     <StaticPageLayout
       title="Nanolab Akademi analiz raporları"
+      titleId="analiz-page-title"
       intro="Nanolab Akademi (TÜRKAK AB-0876-T) · 10.06.2021 — çiçek, kestane ve çam balı besin değeri raporları."
       breadcrumbs={[{ label: 'Analizler' }]}
     >
-      <PublishedAnalysisReports locale={locale} />
-      {visible.length > 0 ? <AnalysisReportGrid slots={visible} /> : null}
+      <PublishedAnalysisReports locale={locale} headingId="analiz-page-title" />
+      {visible.length > 0 ? (
+        <>
+          <h2 className="mt-10 font-headline-md text-headline-md text-on-surface">Ek raporlar</h2>
+          <AnalysisReportGrid slots={visible} />
+        </>
+      ) : null}
     </StaticPageLayout>
   )
 }

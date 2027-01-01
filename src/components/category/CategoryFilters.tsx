@@ -31,7 +31,7 @@ interface CategoryFiltersProps {
 }
 
 const CHIP_BASE =
-  'whitespace-nowrap rounded-full px-3.5 py-1.5 font-nav-caps text-nav-caps uppercase tracking-[0.12em] transition-colors duration-200'
+  'whitespace-nowrap rounded-full px-3.5 py-1.5 font-body-sm text-body-sm transition-colors duration-200'
 const CHIP_ON = 'bg-primary text-on-primary'
 const CHIP_OFF =
   'border border-hairline-light bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant hover:text-on-surface'
@@ -84,7 +84,8 @@ export default function CategoryFilters({
           mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 14px), transparent);
         }
       `}</style>
-      <div className="flex items-stretch gap-1">
+      <div className="flex items-stretch gap-2">
+        {canScrollLeft || canScrollRight ? (
         <button
           type="button"
           aria-label="Kategorileri sola kaydır"
@@ -94,6 +95,7 @@ export default function CategoryFilters({
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         </button>
+        ) : null}
 
         <div
           ref={(node) => {
@@ -113,7 +115,7 @@ export default function CategoryFilters({
           {categories.map((c) => {
             const active = activeCategorySlug === c.slug
             const childActive = (c.children ?? []).some((ch) => ch.slug === activeCategorySlug)
-            const chipLang = isLikelyEnglish(c.name) ? 'en' : undefined
+            const chipLang = isLikelyEnglish(c.name) ? 'en' : 'tr'
             return (
               <Link
                 key={c.slug}
@@ -128,6 +130,7 @@ export default function CategoryFilters({
           })}
         </div>
 
+        {canScrollLeft || canScrollRight ? (
         <button
           type="button"
           aria-label="Kategorileri sağa kaydır"
@@ -137,6 +140,7 @@ export default function CategoryFilters({
         >
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         </button>
+        ) : null}
       </div>
 
       {subChips.length > 0 ? (

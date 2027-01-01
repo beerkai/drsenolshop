@@ -374,7 +374,7 @@ export const editorialHomeContent: EditorialHomeContent = {
       },
       {
         title: 'Bülten',
-        body: `Hasat bültenleri ve sınırlı üretim duyuruları için abone olun. Genel sorularınız için ${SITE_EMAILS.hello} adresine yazabilirsiniz.`,
+        body: `Hasat bültenleri ve sınırlı üretim duyuruları. Reklam yok. Genel sorularınız için ${SITE_EMAILS.hello} adresine yazabilirsiniz.`,
       },
     ],
     footerNewsletter: { placeholder: 'E-posta adresiniz', submitLabel: 'Gönder' },
