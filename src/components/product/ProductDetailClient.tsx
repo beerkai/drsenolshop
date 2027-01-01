@@ -223,11 +223,12 @@ export default function ProductDetailClient({
             border-radius: var(--brand-radius-lg, 0.75rem);
             background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
           }
-          .product-detail-root .pdc-gallery-main :is(span, a, div) {
-            background-color: transparent !important;
+          .product-detail-root .pdc-gallery-main :is(span) {
+            background-color: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0)) !important;
           }
           .product-detail-root .pdc-gallery-main .product-card-photo,
           .product-detail-root .pdc-gallery-main img {
+            mix-blend-mode: multiply;
             background: transparent !important;
           }
           .product-detail-root .pdc-gallery-main.is-square-pack img,
@@ -292,6 +293,9 @@ export default function ProductDetailClient({
             background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
             transition: border-color 0.2s ease, opacity 0.2s ease;
             opacity: 0.72;
+          }
+          .product-detail-root .pdc-gallery-thumb img {
+            mix-blend-mode: multiply;
           }
           .product-detail-root .pdc-gallery-thumb.is-active {
             border-color: var(--color-honey-amber);

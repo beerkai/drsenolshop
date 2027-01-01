@@ -12,8 +12,8 @@ html:not([data-brand]),
   --brand-color-surface-subtle: #efe8dc;
   --brand-color-surface-hero-panel: #f6eedc;
   --brand-color-surface-card-base: #fffaf0;
-  /* Ürün JPEG’lerinin stüdyo zemini (saf beyaz) — görsel alanla birebir */
-  --brand-color-product-photo-matte: #ffffff;
+  /* Ürün görseli + kart yüzeyi — multiply ile beyaz JPEG kreme karışır */
+  --brand-color-product-photo-matte: #fffaf0;
   --brand-color-surface-card-sage: #f0f4ed;
   --brand-color-surface-card-lavender: #f2edee;
   --brand-color-surface-card-sand: #fffaf0;
