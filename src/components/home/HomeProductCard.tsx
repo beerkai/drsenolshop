@@ -17,13 +17,6 @@ import { useCatalogPricingOpts } from '@/lib/catalog-pricing-context'
 import { MAX_CUSTOMER_ORDER_QTY, customerOrderCap, useCart } from '@/lib/cart-context'
 import { getVariantStock } from '@/types'
 
-const toneClass: Record<HomeProductCardModel['tone'], string> = {
-  sage: 'surface-card-base',
-  lavender: 'surface-card-base',
-  sand: 'surface-card-base',
-  honey: 'surface-card-base',
-}
-
 type Props = Omit<HomeProductCardModel, 'product'> & {
   product: HomeProductCardModel['product']
 }
@@ -79,7 +72,7 @@ export default function HomeProductCard({
   return (
     <article className="flex flex-col gap-3">
       <div
-        className={`product-card-media relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}
+        className={`product-card-media relative overflow-hidden radius-brand-lg ${squareFrame ? 'aspect-square' : 'aspect-[4/5]'}`}
       >
         {discountLabel ? (
           <span className="badge-discount pointer-events-none absolute left-3 top-3 z-[2]">

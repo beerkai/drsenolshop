@@ -134,7 +134,7 @@ export default function ProductCard({
 
   const imageShell = (
     <div
-      className={`product-card-media relative overflow-hidden radius-brand-lg ${toneClass[tone]} ${imageFrame === 'square' ? 'aspect-square' : 'aspect-[4/5]'}`}
+      className={`product-card-media relative overflow-hidden radius-brand-lg ${imageFrame === 'square' ? 'aspect-square' : 'aspect-[4/5]'}`}
     >
       {productHref ? (
         <Link
