@@ -1615,3 +1615,11 @@ a {
   opacity: 0.5;
   pointer-events: none;
 }
+.ed-native-select--sentence .ed-native-select__trigger,
+.ed-native-select--sentence .ed-native-select__option {
+  font-family: var(--font-body-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}

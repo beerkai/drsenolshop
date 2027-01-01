@@ -86,17 +86,22 @@ export default function HomeProductCard({
             {discountLabel}
           </span>
         ) : null}
-        <Link href={`/urun/${slug}`} className="absolute inset-0 z-[1]" aria-label={name}>
+        <Link
+          href={`/urun/${slug}`}
+          className="product-card-media__stage block"
+          aria-label={name}
+        >
           {packageImageSrcSet(imageSrc) ? (
             <PackagePhoto src={imageSrc} alt={imageAlt} sizes="(max-width: 640px) 50vw, 360px" />
           ) : (
-          <Image
-            src={imageSrc}
-            alt={imageAlt}
-            fill
-            sizes="(max-width: 640px) 50vw, 280px"
-            className="product-card-photo object-contain p-6"
-          />
+            <Image
+              src={imageSrc}
+              alt={imageAlt}
+              fill
+              sizes="(max-width: 640px) 50vw, 280px"
+              className="product-card-photo object-contain p-6"
+              style={{ background: 'transparent' }}
+            />
           )}
         </Link>
         {variant && getVariantStock(variant) > 0 ? (

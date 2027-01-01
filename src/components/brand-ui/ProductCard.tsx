@@ -126,6 +126,7 @@ export default function ProductCard({
         priority={imagePriority}
         sizes="(max-width: 640px) 50vw, 280px"
         className="product-card-photo object-contain p-6"
+        style={{ background: 'transparent' }}
       />
       )}
     </>
@@ -138,12 +139,12 @@ export default function ProductCard({
       {productHref ? (
         <Link
           href={productHref}
-          className="absolute inset-0 z-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="product-card-media__stage block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span className="relative block h-full min-h-full w-full">{imageSurface}</span>
         </Link>
       ) : (
-        <div className="relative z-0 h-full w-full">{imageSurface}</div>
+        <div className="product-card-media__stage">{imageSurface}</div>
       )}
       {canQuickAdd && onAdd ? (
         <button

@@ -80,34 +80,47 @@ export default function CategoryFilters({
     <div className="min-w-0">
       <style>{`
         .cat-chip-scroller {
-          scroll-padding-inline: 1.25rem;
+          scroll-padding-inline: 1rem;
           scroll-snap-type: x proximity;
-          padding-inline: 0.75rem;
-          margin-inline: -0.75rem;
           mask-image: linear-gradient(
             to right,
             transparent,
-            #000 28px,
-            #000 calc(100% - 28px),
+            #000 24px,
+            #000 calc(100% - 24px),
             transparent
           );
         }
         .cat-chip-scroller > a {
           scroll-snap-align: start;
         }
+        .cat-chip-row__nav {
+          display: none;
+        }
+        @media (min-width: 640px) {
+          .cat-chip-row__nav {
+            display: flex;
+          }
+          .cat-chip-scroller {
+            mask-image: linear-gradient(
+              to right,
+              transparent,
+              #000 12px,
+              #000 calc(100% - 12px),
+              transparent
+            );
+          }
+        }
       `}</style>
       <div className="flex items-stretch gap-2">
-        {canScrollLeft || canScrollRight ? (
         <button
           type="button"
           aria-label="Kategorileri sola kaydır"
           onClick={() => scrollByChunk(-1)}
           disabled={!canScrollLeft}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
+          className="cat-chip-row__nav flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         </button>
-        ) : null}
 
         <div
           ref={(node) => {
@@ -142,17 +155,15 @@ export default function CategoryFilters({
           })}
         </div>
 
-        {canScrollLeft || canScrollRight ? (
         <button
           type="button"
           aria-label="Kategorileri sağa kaydır"
           onClick={() => scrollByChunk(1)}
           disabled={!canScrollRight}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
+          className="cat-chip-row__nav flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-light bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         </button>
-        ) : null}
       </div>
 
       {subChips.length > 0 ? (

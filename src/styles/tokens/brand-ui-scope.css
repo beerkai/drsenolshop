@@ -124,12 +124,29 @@
 }
 
 .brand-ui .product-card-media {
-  background-color: var(--brand-color-surface-card-base, #fffaf0);
-  isolation: isolate;
+  background-color: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
 }
 
-.brand-ui .product-card-media .product-card-photo {
+/* Fotoğraf katmanı: multiply yalnızca matte ile karışır (isolation yok). */
+.brand-ui .product-card-media__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
+}
+
+.brand-ui .product-card-media__stage :is(a, span, div) {
+  background-color: transparent !important;
+}
+
+.brand-ui .product-card-media__stage img,
+.brand-ui .product-card-media__stage .product-card-photo {
   mix-blend-mode: multiply;
+  background: transparent !important;
+}
+
+.brand-ui .product-card-media__stage img[data-nimg='fill'] {
+  color: transparent;
 }
 
 .brand-ui .product-card-title {

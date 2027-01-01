@@ -324,8 +324,7 @@ export default function ProductDetailMobile({
           max-height: min(42vh, 280px);
           aspect-ratio: 1 / 1;
           border-radius: var(--brand-radius-xl, 0.75rem);
-          background: var(--brand-color-surface-card-base, #fffaf0);
-          isolation: isolate;
+          background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
           overflow: hidden;
           /* Yüzde yükseklik + scroll track için net kutu (aspect-ratio tek başına yetmiyor). */
           contain: layout style;

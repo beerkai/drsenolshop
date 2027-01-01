@@ -221,12 +221,15 @@ export default function ProductDetailClient({
             overflow: hidden;
             border: 1px solid var(--color-hairline-light);
             border-radius: var(--brand-radius-lg, 0.75rem);
-            background: var(--brand-color-surface-card-base, #fffaf0);
-            isolation: isolate;
+            background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
+          }
+          .product-detail-root .pdc-gallery-main :is(span, a, div) {
+            background-color: transparent !important;
           }
           .product-detail-root .pdc-gallery-main .product-card-photo,
           .product-detail-root .pdc-gallery-main img {
             mix-blend-mode: multiply;
+            background: transparent !important;
           }
           .product-detail-root .pdc-gallery-main.is-square-pack img,
           .product-detail-root .pdc-gallery-thumb.is-square-pack img {
@@ -287,7 +290,7 @@ export default function ProductDetailClient({
             overflow: hidden;
             border: 2px solid transparent;
             border-radius: var(--brand-radius-md, 0.5rem);
-            background: var(--brand-color-surface-card-base, #fffaf0);
+            background: var(--brand-color-product-photo-matte, var(--brand-color-surface-card-base, #fffaf0));
             transition: border-color 0.2s ease, opacity 0.2s ease;
             opacity: 0.72;
           }
@@ -633,6 +636,7 @@ export default function ProductDetailClient({
                         priority={safeImageIndex === 0}
                         sizes="(max-width: 64rem) 90vw, 55vw"
                         className="product-card-photo object-contain p-space-md"
+                        style={{ background: 'transparent' }}
                       />
                       )
                     ) : null}
