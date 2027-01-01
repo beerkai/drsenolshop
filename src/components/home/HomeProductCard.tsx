@@ -92,7 +92,7 @@ export default function HomeProductCard({
               alt={imageAlt}
               fill
               sizes="(max-width: 640px) 50vw, 280px"
-              className="product-card-photo object-contain p-6"
+              className="product-card-photo object-contain p-4"
               style={{ background: 'transparent' }}
             />
           )}

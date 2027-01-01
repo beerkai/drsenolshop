@@ -228,7 +228,7 @@ export default function ProductDetailClient({
           }
           .product-detail-root .pdc-gallery-main .product-card-photo,
           .product-detail-root .pdc-gallery-main img {
-            mix-blend-mode: multiply;
+            mix-blend-mode: darken;
             background: transparent !important;
           }
           .product-detail-root .pdc-gallery-main.is-square-pack img,
@@ -295,7 +295,7 @@ export default function ProductDetailClient({
             opacity: 0.72;
           }
           .product-detail-root .pdc-gallery-thumb img {
-            mix-blend-mode: multiply;
+            mix-blend-mode: darken;
           }
           .product-detail-root .pdc-gallery-thumb.is-active {
             border-color: var(--color-honey-amber);

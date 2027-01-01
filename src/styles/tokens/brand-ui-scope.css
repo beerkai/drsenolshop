@@ -146,7 +146,8 @@
 .brand-ui .product-card-media__stage img,
 .product-card-media__stage .product-card-photo,
 .brand-ui .product-card-media__stage .product-card-photo {
-  mix-blend-mode: multiply;
+  /* multiply bazen next/image katmanında nötr kalır; darken açık zemini kremle eşler */
+  mix-blend-mode: darken;
   background: transparent !important;
 }
 

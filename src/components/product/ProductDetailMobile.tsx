@@ -363,7 +363,7 @@ export default function ProductDetailMobile({
         .pdm-gallery-slide img {
           object-fit: contain;
           object-position: center center;
-          mix-blend-mode: multiply;
+          mix-blend-mode: darken;
           padding: 0.35rem !important;
           transform: scale(1.08);
           transform-origin: center center;
